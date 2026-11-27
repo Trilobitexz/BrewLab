@@ -12,7 +12,7 @@
   <header class="topbar">
     <a class="brand" href="#home" aria-label="BrewLab 首頁"><span class="brand-mark">☕</span><span><span class="brand-name">BrewLab</span><span class="brand-sub">your brew journal</span></span></a>
     <nav class="nav" aria-label="主要導覽"><button class="active" data-page="home">總覽</button><button data-page="history">沖煮紀錄</button><button data-page="beans">咖啡豆</button><button data-page="recipes">沖煮模板</button><button data-page="settings">設定</button></nav>
-    <div class="top-actions"><button class="icon-btn" title="通知" aria-label="通知">♧</button><div class="avatar" title="個人帳戶">Y</div></div>
+    <div class="top-actions"><button class="btn btn-light btn-small" id="auth-button" onclick="toggleAuth()">使用 Google 登入</button><div class="avatar" id="auth-avatar" title="本機資料">B</div></div>
   </header>
   <main class="main">
     <section id="page-home" class="page active">
@@ -53,7 +53,7 @@
         <div class="field"><label>磨豆機 <span>選填，不預設機型</span></label><input name="grinder" placeholder="輸入你實際使用的磨豆機"></div>
         <div class="field full"><label>研磨設定 <span>選填，依自己的磨豆機刻度記錄</span></label><input name="grind" placeholder="例如 24 格、中細"></div>
       </div><div class="modal-actions"><button class="btn btn-primary">儲存基本設定</button></div></form>
-      <div style="margin-top:22px;padding:16px;border-radius:13px;background:#f8f7f3"><div class="eyebrow">目前資料模式</div><div style="font-weight:650;margin-top:5px">本機預覽模式</div><div class="sub" style="margin-top:4px">目前資料保存在此瀏覽器。Firebase 登入與雲端同步待專案設定完成後接入。</div></div></div>
+      <div style="margin-top:22px;padding:16px;border-radius:13px;background:#f8f7f3"><div class="eyebrow">目前資料模式</div><div id="data-mode-title" style="font-weight:650;margin-top:5px">本機儲存</div><div id="data-mode-description" class="sub" style="margin-top:4px">登入 Google 帳號後同步到你的 Firebase 個人資料。</div></div></div>
     </section>
   </main>
   <nav class="mobile-nav" aria-label="手機導覽"><button class="active" data-page="home"><span>⌂</span><span>總覽</span></button><button data-page="history"><span>◷</span><span>紀錄</span></button><button data-page="beans"><span>◉</span><span>豆款</span></button><button data-page="recipes"><span>▤</span><span>模板</span></button><button data-page="settings"><span>⚙</span><span>設定</span></button></nav>

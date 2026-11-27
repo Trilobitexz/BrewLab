@@ -1,5 +1,6 @@
 node_modules/
 .firebase/
+firebase.local.json
 .env
 .env.*
 !.env.example
