@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f5f0">
+  <title>BrewLab｜手沖紀錄實驗室</title>
+  <link rel="stylesheet" href="./src/styles.css">
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <a class="brand" href="#home" aria-label="BrewLab 首頁"><span class="brand-mark">☕</span><span><span class="brand-name">BrewLab</span><span class="brand-sub">your brew journal</span></span></a>
+    <nav class="nav" aria-label="主要導覽"><button class="active" data-page="home">總覽</button><button data-page="history">沖煮紀錄</button><button data-page="beans">咖啡豆</button><button data-page="recipes">沖煮模板</button><button data-page="settings">設定</button></nav>
+    <div class="top-actions"><button class="icon-btn" title="通知" aria-label="通知">♧</button><div class="avatar" title="個人帳戶">Y</div></div>
+  </header>
+  <main class="main">
+    <section id="page-home" class="page active">
+      <div class="heading-row"><div><div class="eyebrow" id="today-label">BREW JOURNAL</div><h1>早安，今天想沖哪一杯？</h1><p class="sub">每一次沖煮，都是更接近理想風味的一小步。</p></div><button class="btn btn-primary" onclick="openBrew()">＋ 新增沖煮紀錄</button></div>
+      <div class="grid stats" id="stats"></div>
+      <div class="grid dashboard-grid">
+        <div class="card"><div class="card-head"><div><h2>最近沖煮</h2><p>回顧每一次實驗的風味變化</p></div><button class="btn btn-quiet btn-small" onclick="navigate('history')">查看全部　→</button></div><div class="recent-list" id="recent-list"></div></div>
+        <div class="side-stack"><div class="feature-card"><div class="eyebrow">YOUR NEXT CUP</div><h2>從上次的好風味<br>繼續探索</h2><p>套用熟悉的參數開始，這次只改變一個變因。</p><button class="btn btn-small" onclick="openBrew()">開始記錄　→</button></div><div class="card template-mini"><div class="card-head" style="padding:0 0 9px"><div><h2>常用沖煮模板</h2></div><button class="btn btn-quiet btn-small" onclick="navigate('recipes')">管理</button></div><div id="mini-recipes"></div></div></div>
+      </div><div class="footer-note">BrewLab · 將日常沖煮，變成可回看的風味實驗</div>
+    </section>
+    <section id="page-history" class="page">
+      <div class="heading-row"><div><div class="eyebrow">BREW JOURNAL</div><h1>沖煮紀錄</h1><p class="sub">你的每一杯，都留下了下一次的線索。</p></div><button class="btn btn-primary" onclick="openBrew()">＋ 新增沖煮紀錄</button></div>
+      <div class="toolbar"><div class="filters"><input class="control search" id="history-search" placeholder="搜尋豆款或風味…" oninput="renderHistory()"><select class="control" id="filter-dripper" onchange="renderHistory()"><option value="">所有濾杯</option></select><select class="control" id="filter-time" onchange="renderHistory()"><option value="all">所有時間</option><option value="30">近 30 天</option><option value="90">近 3 個月</option></select></div><span class="pill" id="record-count"></span></div>
+      <div class="card table-card"><table class="history-table"><thead><tr><th>沖煮日期</th><th>咖啡豆</th><th>濾杯與參數</th><th>評分</th></tr></thead><tbody id="history-body"></tbody></table></div>
+    </section>
+    <section id="page-beans" class="page">
+      <div class="heading-row"><div><div class="eyebrow">BEAN LIBRARY</div><h1>我的咖啡豆</h1><p class="sub">整理豆款資料，追蹤每款豆子的沖煮表現。</p></div><button class="btn btn-primary" onclick="openBean()">＋ 新增咖啡豆</button></div>
+      <div class="toolbar"><div class="filters"><input class="control search" id="bean-search" placeholder="搜尋豆款、產區…" oninput="renderBeans()"></div><span class="pill" id="bean-count"></span></div><div class="grid cards-grid" id="bean-grid"></div>
+    </section>
+    <section id="page-recipes" class="page">
+      <div class="heading-row"><div><div class="eyebrow">BREW RECIPES</div><h1>沖煮模板</h1><p class="sub">保存測試過的參數，下一杯一鍵套用。</p></div><button class="btn btn-primary" onclick="openRecipe()">＋ 建立模板</button></div>
+      <div class="grid cards-grid" id="recipe-grid"></div>
+    </section>
+    <section id="page-settings" class="page">
+      <div class="heading-row"><div><div class="eyebrow">PREFERENCES</div><h1>基本設定</h1><p class="sub">設定常用單位與預設沖煮參數，記錄時可直接帶入。</p></div></div>
+      <div class="card" style="max-width:820px;padding:24px"><form id="settings-form" onsubmit="saveSettings(event)"><div class="form-grid">
+        <div class="section-label">地區與單位</div>
+        <div class="field"><label>介面語言</label><select name="locale"><option value="zh-TW">繁體中文</option></select></div>
+        <div class="field"><label>時區</label><select name="timezone"><option value="Asia/Taipei">台北（UTC+8）</option></select></div>
+        <div class="field"><label>重量單位</label><select name="weightUnit"><option value="g">公克（g）</option></select></div>
+        <div class="field"><label>溫度單位</label><select name="temperatureUnit"><option value="C">攝氏（°C）</option></select></div>
+        <div class="section-label">快速沖煮預設</div>
+        <div class="field"><label>預設咖啡粉量 <span>g</span></label><input name="dose" type="number" min="1" step="0.1" required></div>
+        <div class="field"><label>預設總水量 <span>g</span></label><input name="water" type="number" min="1" step="1" required></div>
+        <div class="field"><label>預設水溫 <span>°C</span></label><input name="temp" type="number" min="50" max="100" required></div>
+        <div class="field"><label>預設總沖煮時間 <span>秒</span></label><input name="time" type="number" min="1" required></div>
+        <div class="field"><label>預設濾杯</label><input name="dripper" list="settings-drippers" required><datalist id="settings-drippers"><option>Hario V60</option><option>Kalita Wave</option><option>Origami</option><option>April Brewer</option></datalist></div>
+        <div class="field"><label>磨豆機 <span>選填，不預設機型</span></label><input name="grinder" placeholder="輸入你實際使用的磨豆機"></div>
+        <div class="field full"><label>研磨設定 <span>選填，依自己的磨豆機刻度記錄</span></label><input name="grind" placeholder="例如 24 格、中細"></div>
+      </div><div class="modal-actions"><button class="btn btn-primary">儲存基本設定</button></div></form>
+      <div style="margin-top:22px;padding:16px;border-radius:13px;background:#f8f7f3"><div class="eyebrow">目前資料模式</div><div style="font-weight:650;margin-top:5px">本機預覽模式</div><div class="sub" style="margin-top:4px">目前資料保存在此瀏覽器。Firebase 登入與雲端同步待專案設定完成後接入。</div></div></div>
+    </section>
+  </main>
+  <nav class="mobile-nav" aria-label="手機導覽"><button class="active" data-page="home"><span>⌂</span><span>總覽</span></button><button data-page="history"><span>◷</span><span>紀錄</span></button><button data-page="beans"><span>◉</span><span>豆款</span></button><button data-page="recipes"><span>▤</span><span>模板</span></button><button data-page="settings"><span>⚙</span><span>設定</span></button></nav>
+</div>
+<div class="modal-backdrop" id="modal-backdrop" onclick="backdropClose(event)"><div class="modal" id="modal"></div></div><div class="toast" id="toast"></div>
+<script type="module" src="./src/app.js"></script>
+</body>
+</html>

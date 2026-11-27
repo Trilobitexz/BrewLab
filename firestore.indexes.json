@@ -1,0 +1,21 @@
+{
+  "indexes": [
+    {
+      "collectionGroup": "brews",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "dripper", "order": "ASCENDING" },
+        { "fieldPath": "brewedAt", "order": "DESCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "brews",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "beanId", "order": "ASCENDING" },
+        { "fieldPath": "brewedAt", "order": "DESCENDING" }
+      ]
+    }
+  ],
+  "fieldOverrides": []
+}

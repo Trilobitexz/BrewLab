@@ -1,0 +1,121 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function owns(userId) {
+      return request.auth != null && request.auth.uid == userId;
+    }
+
+    function validBean(data) {
+      return data.keys().hasAll(['name', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly([
+          'name', 'roaster', 'origin', 'process', 'roastLevel', 'roastDate',
+          'flavorNotes', 'notes', 'createdAt', 'updatedAt', 'archivedAt'
+        ])
+        && data.name is string && data.name.size() > 0 && data.name.size() <= 120
+        && data.createdAt is timestamp && data.updatedAt is timestamp;
+    }
+
+    function validRecipe(data) {
+      return data.keys().hasAll([
+          'name', 'doseGrams', 'waterGrams', 'temperatureC', 'dripper',
+          'totalTimeSeconds', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'name', 'beanId', 'doseGrams', 'waterGrams', 'temperatureC',
+          'grinderName', 'grindSetting', 'dripper', 'totalTimeSeconds',
+          'createdAt', 'updatedAt'
+        ])
+        && data.name is string && data.name.size() > 0 && data.name.size() <= 120
+        && data.doseGrams is number && data.doseGrams > 0 && data.doseGrams <= 100
+        && data.waterGrams is number && data.waterGrams > 0 && data.waterGrams <= 5000
+        && data.temperatureC is number && data.temperatureC >= 50 && data.temperatureC <= 100
+        && data.dripper is string && data.dripper.size() > 0 && data.dripper.size() <= 80
+        && data.totalTimeSeconds is int && data.totalTimeSeconds > 0 && data.totalTimeSeconds <= 7200
+        && data.createdAt is timestamp && data.updatedAt is timestamp;
+    }
+
+    function validBrew(data) {
+      return data.keys().hasAll([
+          'beanNameSnapshot', 'doseGrams', 'waterGrams', 'temperatureC',
+          'dripper', 'totalTimeSeconds', 'overallRating', 'flavorTags',
+          'brewedAt', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'beanId', 'recipeId', 'beanNameSnapshot', 'doseGrams', 'waterGrams',
+          'ratio', 'temperatureC', 'grinderName', 'grindSetting', 'dripper',
+          'totalTimeSeconds', 'overallRating', 'acidityRating', 'sweetnessRating',
+          'bitternessRating', 'bodyRating', 'flavorTags', 'tastingNotes',
+          'brewedAt', 'createdAt', 'updatedAt'
+        ])
+        && data.beanNameSnapshot is string && data.beanNameSnapshot.size() > 0
+        && data.beanNameSnapshot.size() <= 120
+        && data.doseGrams is number && data.doseGrams > 0 && data.doseGrams <= 100
+        && data.waterGrams is number && data.waterGrams > 0 && data.waterGrams <= 5000
+        && data.temperatureC is number && data.temperatureC >= 50 && data.temperatureC <= 100
+        && data.dripper is string && data.dripper.size() > 0 && data.dripper.size() <= 80
+        && data.totalTimeSeconds is int && data.totalTimeSeconds > 0 && data.totalTimeSeconds <= 7200
+        && data.overallRating is int && data.overallRating >= 1 && data.overallRating <= 5
+        && data.flavorTags is list && data.flavorTags.size() <= 30
+        && data.brewedAt is timestamp && data.createdAt is timestamp && data.updatedAt is timestamp;
+    }
+
+    function validSettings(data) {
+      return data.keys().hasAll([
+          'locale', 'timezone', 'weightUnit', 'temperatureUnit', 'dose',
+          'water', 'temp', 'time', 'dripper', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'locale', 'timezone', 'weightUnit', 'temperatureUnit', 'dose',
+          'water', 'temp', 'time', 'dripper', 'grinder', 'grind', 'updatedAt'
+        ])
+        && data.locale == 'zh-TW' && data.timezone == 'Asia/Taipei'
+        && data.weightUnit == 'g' && data.temperatureUnit == 'C'
+        && data.dose is number && data.dose > 0 && data.dose <= 100
+        && data.water is number && data.water > 0 && data.water <= 5000
+        && data.temp is number && data.temp >= 50 && data.temp <= 100
+        && data.time is int && data.time > 0 && data.time <= 7200
+        && data.dripper is string && data.dripper.size() > 0 && data.dripper.size() <= 80
+        && data.updatedAt is timestamp;
+    }
+
+    match /users/{userId}/beans/{beanId} {
+      allow read: if owns(userId);
+      allow create: if owns(userId) && validBean(request.resource.data);
+      allow update: if owns(userId)
+        && request.resource.data.createdAt == resource.data.createdAt
+        && validBean(request.resource.data);
+      allow delete: if owns(userId);
+    }
+
+    match /users/{userId}/recipes/{recipeId} {
+      allow read: if owns(userId);
+      allow create: if owns(userId) && validRecipe(request.resource.data);
+      allow update: if owns(userId)
+        && request.resource.data.createdAt == resource.data.createdAt
+        && validRecipe(request.resource.data);
+      allow delete: if owns(userId);
+    }
+
+    match /users/{userId}/brews/{brewId} {
+      allow read: if owns(userId);
+      allow create: if owns(userId) && validBrew(request.resource.data);
+      allow update: if owns(userId)
+        && request.resource.data.createdAt == resource.data.createdAt
+        && validBrew(request.resource.data);
+      allow delete: if owns(userId);
+    }
+
+    match /users/{userId}/settings/{settingsId} {
+      allow read: if owns(userId);
+      allow create: if owns(userId) && validSettings(request.resource.data);
+      allow update: if owns(userId)
+        && request.resource.data.updatedAt >= resource.data.updatedAt
+        && validSettings(request.resource.data);
+      allow delete: if owns(userId);
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
