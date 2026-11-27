@@ -5,7 +5,8 @@ import { brewParameters, latestBrewForBean, resolveBrewDefaults } from './core/b
 import { isFirebaseConfigured } from './core/firebase-config.js';
 
 let beans=loadValue('beans',initialBeans),recipes=loadValue('recipes',initialRecipes),brews=loadValue('brews',initialBrews),ratingValue=5;
-let preferences=loadValue('settings',{locale:'zh-TW',timezone:'Asia/Taipei',weightUnit:'g',temperatureUnit:'C',dose:15,water:240,temp:92,time:165,dripper:'Hario V60',grinder:'',grind:''});
+const DEFAULT_PREFERENCES={locale:'zh-TW',timezone:'Asia/Taipei',weightUnit:'g',temperatureUnit:'C',dose:15,water:240,temp:92,time:165,dripper:'Hario V60',grinder:'',grind:''};
+let preferences=loadValue('settings',DEFAULT_PREFERENCES);
 let currentUser=null,authController=null,cloudRepository=null,localSnapshot=null,authInitError=false;
 const seedIds={beans:new Set(initialBeans.map(x=>x.id)),recipes:new Set(initialRecipes.map(x=>x.id)),brews:new Set(initialBrews.map(x=>x.id))};
 function persist(){if(currentUser)return;saveValue('beans',beans);saveValue('recipes',recipes);saveValue('brews',brews)}
@@ -96,4 +97,62 @@ async function toggleAuth(){
 }
 async function syncCloudRecord(collectionName,record){if(!currentUser||!cloudRepository)return;try{await cloudRepository.upsertUserRecord(currentUser.uid,collectionName,collectionName==='settings'?'preferences':record.id,record)}catch(error){showToast('Firebase 同步失敗，記錄尚未確認寫入雲端，請稍後重試');console.error('BrewLab cloud write failed',error)}}
 async function deleteCloudRecord(collectionName,recordId){if(!currentUser||!cloudRepository)return;try{await cloudRepository.deleteUserRecord(currentUser.uid,collectionName,recordId)}catch(error){showToast('Firebase 刪除失敗，請稍後重試');console.error('BrewLab cloud delete failed',error)}}
+function editBeanDetails(id){
+  const bean=beanById(id);
+  if(!bean)return;
+  const levels=['淺焙','淺中焙','中焙','中深焙','深焙'];
+  const levelOptions='<option value="">尚未設定</option>'+levels.map(level=>'<option value="'+escapeHtml(level)+'" '+(bean.roastLevel===level?'selected':'')+'>'+escapeHtml(level)+'</option>').join('');
+  const idArg=JSON.stringify(String(id)).replace(/"/g,'&quot;');
+  const saveCall='BrewLab.saveBeanEdits(event,'+idArg+')';
+  const deleteCall='BrewLab.deleteBean('+idArg+')';
+  openModal('<div class="modal-head"><div><h2>編輯咖啡豆</h2><p>可先填已知資料，其餘欄位之後再補。</p></div><button class="close" onclick="BrewLab.closeModal()">×</button></div>'+
+    '<form class="form" onsubmit="'+saveCall+'"><div class="form-grid">'+
+    '<div class="field full"><label>咖啡豆名稱 <span>必填</span></label><input name="name" required value="'+escapeHtml(bean.name||'')+'"></div>'+
+    '<div class="field"><label>烘豆商 <span>選填</span></label><input name="roaster" value="'+escapeHtml(bean.roaster||'')+'"></div>'+
+    '<div class="field"><label>產區 <span>選填</span></label><input name="origin" value="'+escapeHtml(bean.origin||'')+'"></div>'+
+    '<div class="field"><label>處理法 <span>選填</span></label><input name="process" value="'+escapeHtml(bean.process||'')+'"></div>'+
+    '<div class="field"><label>烘焙度 <span>選填</span></label><select name="roastLevel">'+levelOptions+'</select></div>'+
+    '<div class="field"><label>烘焙日期 <span>選填</span></label><input name="roastDate" type="date" value="'+escapeHtml(bean.roastDate||'')+'"></div>'+
+    '<div class="field full"><label>風味描述 <span>選填</span></label><input name="flavorNotes" value="'+escapeHtml(bean.flavorNotes||'')+'"></div>'+
+    '<div class="field full"><label>備註 <span>選填</span></label><textarea name="note">'+escapeHtml(bean.note||'')+'</textarea></div>'+
+    '</div><div class="modal-actions"><button type="button" class="btn btn-light" onclick="'+deleteCall+'">封存豆款</button><button type="button" class="btn btn-light" onclick="BrewLab.closeModal()">取消</button><button class="btn btn-primary">儲存資料</button></div></form>');
+}
+function saveBeanEdits(event,id){
+  event.preventDefault();
+  const bean=beanById(id);
+  if(!bean)return;
+  const data=new FormData(event.target);
+  Object.assign(bean,{name:String(data.get('name')).trim(),roaster:String(data.get('roaster')||'').trim(),origin:String(data.get('origin')||'').trim(),process:String(data.get('process')||'').trim(),roastLevel:String(data.get('roastLevel')||''),roastDate:String(data.get('roastDate')||''),flavorNotes:String(data.get('flavorNotes')||'').trim(),note:String(data.get('note')||'').trim()});
+  persist();void syncCloudRecord('beans',bean);closeModal();renderAll();showToast('咖啡豆資料已更新');
+}
+function editRecipeDetails(id){
+  const recipe=recipes.find(item=>item.id===id);
+  if(!recipe)return;
+  const beanOptions='<option value="">通用模板</option>'+beans.map(bean=>'<option value="'+escapeHtml(bean.id)+'" '+(recipe.beanId===bean.id?'selected':'')+'>'+escapeHtml(bean.name)+'</option>').join('');
+  const idArg=JSON.stringify(String(id)).replace(/"/g,'&quot;');
+  const saveCall='BrewLab.saveRecipeEdits(event,'+idArg+')';
+  const deleteCall='BrewLab.deleteRecipe('+idArg+')';
+  openModal('<div class="modal-head"><div><h2>編輯沖煮模板</h2><p>更新後的新參數會套用在下次沖煮。</p></div><button class="close" onclick="BrewLab.closeModal()">×</button></div>'+
+    '<form class="form" onsubmit="'+saveCall+'"><div class="form-grid">'+
+    '<div class="field full"><label>模板名稱 <span>必填</span></label><input name="name" required value="'+escapeHtml(recipe.name||'')+'"></div>'+
+    '<div class="field"><label>咖啡粉量 <span>g</span></label><input name="dose" type="number" min="1" step="0.1" required value="'+recipe.dose+'"></div>'+
+    '<div class="field"><label>總水量 <span>g</span></label><input name="water" type="number" min="1" required value="'+recipe.water+'"></div>'+
+    '<div class="field"><label>水溫 <span>°C</span></label><input name="temp" type="number" min="50" max="100" required value="'+recipe.temp+'"></div>'+
+    '<div class="field"><label>總時間 <span>秒</span></label><input name="time" type="number" min="1" required value="'+recipe.time+'"></div>'+
+    '<div class="field"><label>濾杯</label><input name="dripper" required value="'+escapeHtml(recipe.dripper||'')+'"></div>'+
+    '<div class="field"><label>適用豆款 <span>選填</span></label><select name="beanId">'+beanOptions+'</select></div>'+
+    '<div class="field"><label>磨豆機 <span>選填</span></label><input name="grinder" value="'+escapeHtml(recipe.grinder||'')+'"></div>'+
+    '<div class="field"><label>研磨設定 <span>選填</span></label><input name="grind" value="'+escapeHtml(recipe.grind||'')+'"></div>'+
+    '</div><div class="modal-actions"><button type="button" class="btn btn-light" onclick="'+deleteCall+'">刪除模板</button><button type="button" class="btn btn-light" onclick="BrewLab.closeModal()">取消</button><button class="btn btn-primary">儲存模板</button></div></form>');
+}
+function saveRecipeEdits(event,id){
+  event.preventDefault();
+  const recipe=recipes.find(item=>item.id===id);
+  if(!recipe)return;
+  const data=new FormData(event.target);
+  Object.assign(recipe,{name:String(data.get('name')).trim(),dose:Number(data.get('dose')),water:Number(data.get('water')),temp:Number(data.get('temp')),time:Number(data.get('time')),dripper:String(data.get('dripper')).trim(),beanId:String(data.get('beanId')||''),grinder:String(data.get('grinder')||'').trim(),grind:String(data.get('grind')||'').trim()});
+  persist();void syncCloudRecord('recipes',recipe);closeModal();renderAll();showToast('沖煮模板已更新');
+}
+window.BrewLab=Object.freeze({...window.BrewLab,editBean:editBeanDetails,editRecipe:editRecipeDetails,saveBeanEdits,saveRecipeEdits});
+for(const [name,handler] of Object.entries(window.BrewLab))window[name]=handler;
 initializeFirebaseAuth();
