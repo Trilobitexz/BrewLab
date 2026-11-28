@@ -89,7 +89,14 @@
       <div style="margin-top:22px;padding:16px;border-radius:13px;background:#f8f7f3"><div class="eyebrow">目前資料模式</div><div id="data-mode-title" style="font-weight:650;margin-top:5px">本機儲存</div><div id="data-mode-description" class="sub" style="margin-top:4px">登入 Google 帳號後同步到你的 Firebase 個人資料。</div></div></div>
     </section>
   </main>
-  <nav class="mobile-nav" aria-label="手機導覽"><button class="active" data-page="home"><span>⌂</span><span>總覽</span></button><button data-page="history"><span>◷</span><span>紀錄</span></button><button data-page="beans"><span>◉</span><span>豆款</span></button><button data-page="recipes"><span>▤</span><span>模板</span></button><button data-page="knowledge"><span>✳</span><span>知識</span></button><button data-page="settings"><span>⚙</span><span>設定</span></button></nav>
+  <nav class="mobile-nav" aria-label="手機導覽">
+    <button class="active" data-page="home"><span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m3.5 10 8.5-7 8.5 7M5.5 9v12h13V9M9.5 21v-7h5v7"/></svg></span><span>總覽</span></button>
+    <button data-page="history"><span aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.2 2"/></svg></span><span>紀錄</span></button>
+    <button data-page="beans"><span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7.3 3.8c4.1-2.2 10.3.5 12.8 5.8s.7 10-3.2 11.2-9.5-2.4-12-7.7S3.2 6 7.3 3.8Z"/><path d="M5.1 18.7c2.5-2.1 4-4.5 4.9-7.2s1.1-4.9.4-6.8"/></svg></span><span>豆款</span></button>
+    <button data-page="recipes"><span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 5.5h14M5 12h14M5 18.5h14"/><circle cx="8" cy="5.5" r="1.5"/><circle cx="15" cy="12" r="1.5"/><circle cx="10" cy="18.5" r="1.5"/></svg></span><span>模板</span></button>
+    <button data-page="knowledge"><span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 7.3c-2.3-1.8-5.1-2.4-8.5-1.7v13.8c3.4-.7 6.2-.1 8.5 1.7 2.3-1.8 5.1-2.4 8.5-1.7V5.6c-3.4-.7-6.2-.1-8.5 1.7Z"/><path d="M12 7.5v13.2"/></svg></span><span>知識</span></button>
+    <button data-page="settings"><span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 6h10m4 0h2M4 12h3m4 0h9M4 18h7m4 0h5"/><circle cx="16" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="13" cy="18" r="2"/></svg></span><span>設定</span></button>
+  </nav>
 </div>
 <div class="modal-backdrop" id="modal-backdrop" onclick="backdropClose(event)"><div class="modal" id="modal"></div></div><div class="toast" id="toast"></div>
 <script type="module" src="./src/app.js"></script>
