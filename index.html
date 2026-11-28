@@ -39,10 +39,34 @@
     </section>
     <section id="page-knowledge" class="page">
       <div class="heading-row"><div><div class="eyebrow">COFFEE KNOWLEDGE</div><h1>咖啡知識</h1><p class="sub">從豆種、烘焙到沖煮，建立自己的風味理解。</p></div></div>
-      <div class="knowledge-intro"><span class="knowledge-intro-icon">✳</span><div><strong>咖啡沒有唯一標準答案</strong><p>同一種豆子會因產地、處理、烘焙與沖煮而呈現不同風味。以下內容整理常見原理與實作方向，建議每次先調整一個變因，再記下杯中差異。</p></div></div>
+      <div class="knowledge-intro"><span class="knowledge-intro-icon">✳</span><div><strong>咖啡沒有唯一標準答案</strong><p>從一個沖煮問題開始，依序認識豆子、方法與萃取。內容會標出資料性質和參考來源；風味描述是常見傾向，不是每杯都會出現的保證。</p></div></div>
+      <div class="knowledge-evidence-legend"><strong>怎麼看內容標示</strong><span><b>研究整理</b>　連結研究或感官資料，並保留研究適用範圍。</span><span><b>沖煮建議</b>　可重複嘗試的起始方向，仍要依豆子與喜好調整。</span><span><b>常見傾向</b>　常被描述的風味線索，不是每支豆子都會符合。</span></div>
+      <nav class="knowledge-jump" aria-label="知識頁快速導覽"><a href="#knowledge-troubleshooter">沖煮排查</a><a href="#knowledge-personal">為我推薦</a><a href="#knowledge-learning">學習路徑</a><a href="#knowledge-comparisons">差異比較</a><a href="#knowledge-library">知識文章</a></nav>
+      <section class="knowledge-section" id="knowledge-troubleshooter">
+        <div class="knowledge-section-heading"><div><div class="eyebrow">BREW TROUBLESHOOTER</div><h2>這杯喝起來怎麼了？</h2><p>選一個最明顯的感受，先測試一項調整，再用下一筆紀錄比較。</p></div><span class="knowledge-section-icon">⌕</span></div>
+        <div class="troubleshooter-layout"><div class="field"><label for="brew-symptom">我遇到的狀況</label><select id="brew-symptom" class="control" onchange="renderTroubleshooter()"><option value="sour">酸得尖銳、喝起來空</option><option value="bitter">苦澀或乾燥感明顯</option><option value="weak">味道太淡、像水</option><option value="strong">太濃、厚重或不平衡</option><option value="fast">手沖流得太快</option><option value="slow">手沖流得太慢</option><option value="uneven">每一口差異大、不穩定</option></select><small class="field-hint">最近沖煮：<span id="troubleshooter-brew-context">尚無沖煮紀錄</span></small></div><div class="troubleshooter-result" id="troubleshooter-result" aria-live="polite"></div></div>
+        <p class="knowledge-caveat">感官描述不是萃取診斷儀器。豆子烘焙、品種、水質與個人味覺都會影響判斷；若原本的明亮酸甜正合你意，不必為了符合標準而改配方。</p>
+      </section>
+      <section class="knowledge-section" id="knowledge-personal">
+        <div class="knowledge-section-heading"><div><div class="eyebrow">BASED ON YOUR JOURNAL</div><h2>從你的豆款與沖煮紀錄開始</h2><p>根據已填的烘焙度、處理法與最近一次沖煮，整理可能用得上的文章。</p></div></div>
+        <div class="knowledge-recommendations" id="knowledge-recommendations"></div>
+      </section>
+      <section class="knowledge-section" id="knowledge-learning">
+        <div class="knowledge-section-heading"><div><div class="eyebrow">LEARNING PATH</div><h2>新手學習路徑</h2><p>按順序建立概念，也可以依興趣跳著讀。進度會保存在目前的瀏覽器。</p></div><span class="knowledge-progress" id="knowledge-progress-label">0 / 6 完成</span></div>
+        <div class="learning-path" id="learning-path"></div>
+        <div class="glossary-heading"><div><h3>咖啡術語小字典</h3><p>沖煮和品飲時常遇到的詞，一句話看懂。</p></div><label class="glossary-search"><span aria-hidden="true">⌕</span><input id="glossary-search" type="search" placeholder="搜尋術語…" oninput="renderGlossary()"></label></div>
+        <div class="glossary-grid" id="glossary-grid"></div>
+      </section>
+      <section class="knowledge-section" id="knowledge-comparisons">
+        <div class="knowledge-section-heading"><div><div class="eyebrow">QUICK COMPARISON</div><h2>放在一起看差異</h2><p>比較的是常見做法和傾向，不代表好壞排名或固定結果。</p></div></div>
+        <div class="comparison-tabs" id="comparison-tabs"></div><div class="comparison-display" id="comparison-display"></div>
+      </section>
+      <section class="knowledge-section" id="knowledge-library">
+        <div class="knowledge-section-heading"><div><div class="eyebrow">KNOWLEDGE LIBRARY</div><h2>完整知識文章</h2><p>以關鍵字搜尋，或按主題篩選；每篇文章都標示內容性質與來源。</p></div><button class="knowledge-chip" id="knowledge-bookmarks-filter" type="button" onclick="toggleKnowledgeBookmarkFilter()">只看收藏 ☆</button></div>
       <div class="knowledge-tools"><label class="knowledge-search-wrap"><span aria-hidden="true">⌕</span><input class="control knowledge-search" id="knowledge-search" type="search" placeholder="搜尋沖煮方法、品種、風味…" oninput="renderKnowledge()"></label><div class="knowledge-categories" id="knowledge-categories" aria-label="咖啡知識分類"></div></div>
       <div class="knowledge-result-note" id="knowledge-result-note" aria-live="polite"></div>
       <div class="grid knowledge-grid" id="knowledge-grid"></div>
+      </section>
       <div class="knowledge-sources"><div><div class="eyebrow">KEEP LEARNING</div><h2>延伸閱讀</h2><p>知識卡片以研究與產業組織的公開資料為基礎，點選來源可閱讀完整說明。</p></div><div class="knowledge-source-links" id="knowledge-sources"></div></div>
     </section>
     <section id="page-settings" class="page">

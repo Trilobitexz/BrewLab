@@ -10,7 +10,96 @@ export const knowledgeSources = [
   { label: 'SCA｜咖啡水質與酸感', url: 'https://sca.coffee/sca-news/25/issue-9/english/water-and-coffee-acidity-how-to-adapt-your-water-for-different-extraction-methods-25-magazine-issue-9-pxjby' },
   { label: 'WCR｜阿拉比卡與羅布斯塔品種目錄', url: 'https://worldcoffeeresearch.org/resources/coffee-varieties-catalog' },
   { label: 'SCA｜手沖操作指南（PDF）', url: 'https://sca.coffee/s/best-practices-two-cup-pour-over-brewer.pdf' },
-  { label: 'SCA｜義式濃縮的沖煮參數', url: 'https://sca.coffee/sca-news/25-magazine/issue-3/defining-ever-changing-espresso-25-magazine-issue-3-zyx36' }
+  { label: 'SCA｜義式濃縮的沖煮參數', url: 'https://sca.coffee/sca-news/25-magazine/issue-3/defining-ever-changing-espresso-25-magazine-issue-3-zyx36' },
+  { label: 'SCA｜烘焙咖啡的新鮮度與排氣', url: 'https://sca.coffee/sca-news/coffee-decoded-9-fresh-coffee' },
+  { label: 'SCA｜咖啡苦味的來源', url: 'https://sca.coffee/sca-news/coffee-decoded-18-bitterness-in-coffee' },
+  { label: 'SCA｜冷萃與冰咖啡的感官研究', url: 'https://sca.coffee/sca-news/25/issue-19/cold-vs-iced-using-sensory-analysis-to-test-the-claim-that-cold-brew-is-sweeter-and-less-acidic-73yf5' },
+  { label: 'SCA｜Coffee Value Assessment 術語', url: 'https://sca.coffee/value-assessment/' }
+];
+
+export const knowledgeReviewedDate = '2026-11-28';
+
+export const knowledgeBasisByTitle = {
+  '咖啡樹的主要物種：阿拉比卡與羅布斯塔': '品種資料整理',
+  '品種名稱代表什麼？': 'WCR 品種目錄整理',
+  '產區、海拔與風味怎麼看？': '產區背景資料',
+  '淺焙、中焙、深焙的差異': '研究整理｜風味傾向因豆而異',
+  '水洗處理法': '處理法概念｜各產區作法不同',
+  '日曬與蜜處理': '處理法概念｜風味為常見傾向',
+  '厭氧與特殊發酵處理': '發酵資料整理｜作法並無單一標準',
+  '手沖濾杯：以注水控制流速': '沖煮指南與實作建議',
+  '浸泡式：法式濾壓壺與杯測': '沖煮方法概念',
+  'AeroPress：浸泡與濾壓的組合': '沖煮方法概念',
+  '義式濃縮：壓力下快速萃取': 'SCA 研究與沖煮參數',
+  '常見咖啡飲品有什麼不同？': '飲品作法概述｜店家配方可能不同',
+  '摩卡壺與土耳其咖啡': '沖煮方法概念',
+  '冷萃與冰手沖不是同一種做法': '感官研究與沖煮概念',
+  '粉水比：咖啡有多濃的起點': 'SCA 研究與沖煮概念',
+  '研磨粗細與時間': 'SCA 沖煮研究與實作建議',
+  '水溫與萃取': 'SCA 感官研究整理',
+  '酸、苦、澀與「萃取不足」': '感官研究整理｜感受不等於單一診斷',
+  '濃度、萃取率與粉水比': 'SCA／UC Davis 沖煮研究',
+  '如何有系統地調整一杯咖啡': 'SCA 沖煮建議｜個人偏好會不同',
+  '沖煮水的礦物質與緩衝能力': 'SCA 水質技術資料',
+  '咖啡豆保存與養豆': 'SCA 新鮮度研究整理',
+  '咖啡豆與咖啡粉如何選購': '選購與溯源實務建議'
+};
+
+export const learningPath = [
+  { title: '先認識豆子', description: '分清物種、品種與產區，知道豆袋上的名稱各自代表什麼。', articleTitle: '品種名稱代表什麼？' },
+  { title: '了解處理方式', description: '認識水洗、日曬與特殊發酵，理解加工資訊可以提供哪些線索。', articleTitle: '水洗處理法' },
+  { title: '看懂烘焙度', description: '把淺焙到深焙當作沖煮起點，避免把風味傾向當成保證。', articleTitle: '淺焙、中焙、深焙的差異' },
+  { title: '選一種沖煮法', description: '比較濾泡、浸泡和加壓方法，挑一種建立可重複的配方。', articleTitle: '手沖濾杯：以注水控制流速' },
+  { title: '建立配方基準', description: '記下粉量、水量、研磨、水溫與時間，先理解粉水比。', articleTitle: '粉水比：咖啡有多濃的起點' },
+  { title: '練習品飲與調整', description: '描述實際感受，一次改一個變因，回看紀錄判斷方向。', articleTitle: '如何有系統地調整一杯咖啡' }
+];
+
+export const coffeeGlossary = [
+  { term: '悶蒸 Bloom', definition: '手沖初段少量注水，讓咖啡粉吸水並釋放部分二氧化碳；時間和必要性會因豆子與配方而不同。', query: '手沖濾杯' },
+  { term: '攪動 Agitation', definition: '注水、攪拌或搖晃造成粉層移動，會改變咖啡粉與水的接觸；攪動太多或太少都可能影響結果。', query: '手沖濾杯' },
+  { term: '通道效應 Channeling', definition: '水偏向阻力較小的路徑通過粉層，可能造成萃取不均；常見於義式，也可用來描述粉床流路不均。', query: '研磨粗細與時間' },
+  { term: '繞流 Bypass', definition: '部分沖煮水沒有穿過咖啡粉，直接進入壺中；可用來調整杯中濃度，但需把額外加水記入配方。', query: '粉水比：咖啡有多濃的起點' },
+  { term: '粉水比 Brew ratio', definition: '沖煮水量與咖啡粉量的比例。手沖常寫作 1:x；義式則常用粉量和杯中液重描述粉液比。', query: '粉水比：咖啡有多濃的起點' },
+  { term: '濃度 TDS', definition: '飲品中溶解固體的比例，可作為咖啡濃淡的量化指標；不等於萃取率，也不直接等於好喝程度。', query: '濃度、萃取率與粉水比' },
+  { term: '萃取率 Extraction yield', definition: '咖啡粉裡有多少可溶物進入飲品的比例。沒有折射儀時，也可以先用風味和穩定紀錄比較。', query: '濃度、萃取率與粉水比' },
+  { term: '粉床 Coffee bed', definition: '沖煮後咖啡粉在濾杯或沖煮容器中形成的層；平整度、深度和水流會影響萃取均勻性。', query: '手沖濾杯' },
+  { term: '排氣 Degassing', definition: '烘焙後咖啡豆內的二氧化碳逐漸逸散。新鮮豆的排氣會影響悶蒸和水粉接觸，但不存在適用所有豆子的固定養豆天數。', query: '咖啡豆保存與養豆' },
+  { term: '醇厚度 Body', definition: '描述飲品在口中的重量感與質地；它和香氣、酸甜或 TDS 有關聯，但不是完全相同的概念。', query: '濃度、萃取率與粉水比' },
+  { term: '餘韻 Aftertaste', definition: '吞下或吐出咖啡後，口鼻中留存的味道與感受；可記錄持續時間、乾淨度和變化。', query: '如何有系統地調整一杯咖啡' },
+  { term: '發酵 Fermentation', definition: '咖啡果實處理過程中，微生物和酵素參與分解物質的變化；控制方式不同，結果也會不同。', query: '厭氧與特殊發酵處理' }
+];
+
+export const coffeeComparisons = [
+  {
+    id: 'roast', label: '淺焙／中焙／深焙', title: '烘焙度的常見差異', note: '這是常見風味與沖煮起點的概括；烘焙商的色階定義、豆子和沖煮條件都會改變結果。',
+    headers: ['比較面向', '淺焙', '中焙', '深焙'],
+    rows: [
+      ['常見杯感線索', '產地酸質、花果香可能較容易辨識', '甜感、酸質與烘焙香可能較平衡', '烘焙香、焦糖化與苦韻可能更明顯'],
+      ['可先留意', '若尖銳又空薄，檢查萃取是否足夠', '先以基準配方品飲，再決定調整方向', '若乾苦或焦，可試減少萃取或降低濃度'],
+      ['單一試驗方向', '逐次微調研磨或水溫其中一項', '先固定研磨、水溫和比例建立參考', '一次微調研磨粗細或沖煮水溫']
+    ], sourceIndexes: [2, 3]
+  },
+  {
+    id: 'process', label: '水洗／日曬／蜜處理', title: '常見咖啡處理法', note: '處理名稱說明加工線索，不是品質排名；同一處理法也會因產地與做法呈現不同結果。',
+    headers: ['處理法', '大致流程', '可能的杯中傾向'],
+    rows: [
+      ['水洗', '去除果皮果肉，發酵分解果膠後清洗、乾燥', '有時較容易感受到清晰酸質和分明風味'],
+      ['日曬', '咖啡果實在乾燥過程中保留果肉接觸', '有時出現較明顯熟果、莓果或發酵調性'],
+      ['蜜處理', '去除果皮，保留部分果膠乾燥', '風味可能介於不同加工特徵之間，依做法差異大'],
+      ['特殊發酵', '在不同容器、時間與環境條件下控制發酵', '可能出現鮮明發酵香氣，並非單一固定風格']
+    ], sourceIndexes: [3]
+  },
+  {
+    id: 'brew', label: '手沖／浸泡／義式', title: '沖煮方法快速比較', note: '各方法都能做出多種風味；粉水比、研磨與操作方式比方法名稱本身更能說明一杯咖啡。',
+    headers: ['方法', '水與咖啡如何接觸', '濾材與杯感線索'],
+    rows: [
+      ['手沖濾泡', '熱水流經粉床，注水和流速可調整', '紙濾常攔下較多細粉與油脂，口感較清晰'],
+      ['法式濾壓／浸泡', '咖啡粉在水中浸泡，再分離粉渣', '金屬濾網常保留較多油脂與細粉，口感較厚'],
+      ['AeroPress', '浸泡後施壓通過濾材', '配方彈性大，濾紙或金屬濾片會改變口感'],
+      ['義式濃縮', '加壓熱水快速通過細研磨粉層', '濃縮飲品，常以粉量和杯中液重記配方'],
+      ['冷萃', '冷水或室溫水長時間浸泡', '需過濾；冷萃與冰手沖的風味不能直接等同']
+    ], sourceIndexes: [0, 1, 7, 10]
+  }
 ];
 
 export const coffeeKnowledge = [
@@ -78,7 +167,7 @@ export const coffeeKnowledge = [
     category: '沖煮方法', title: '義式濃縮：壓力下快速萃取',
     summary: '義式濃縮以加壓熱水快速通過細研磨咖啡粉。粉量、液重、比例、研磨、均勻佈粉和流速彼此關聯。',
     points: ['用電子秤記錄粉量和杯中液重，粉水比可用 1:2 作為試驗起點，依烘焙和口味調整。', '若流速過快且味道尖薄，可嘗試更細研磨；若慢到滴流且苦澀，可嘗試更粗研磨。', '每次只調整研磨或出液量其中一項，否則不容易知道改變從何而來。'],
-    tags: ['espresso', '濃縮', '粉液比', '研磨'], sources: [0, 1]
+    tags: ['espresso', '濃縮', '粉液比', '研磨'], sources: [0, 1, 7]
   },
   {
     category: '沖煮方法', title: '常見咖啡飲品有什麼不同？',
@@ -96,7 +185,7 @@ export const coffeeKnowledge = [
     category: '沖煮方法', title: '冷萃與冰手沖不是同一種做法',
     summary: '冷萃通常以冷水或室溫水長時間浸泡；冰手沖則是熱水萃取後直接流到冰塊上冷卻。兩者風味與濃度都可不同。',
     points: ['冷萃可在冷藏環境長時間浸泡，完成後過濾；浸泡時長與粉水比依豆款和偏好校正。', '冰手沖常減少沖煮熱水量，將部分配方水量以冰塊補足，避免融冰後過淡。', '冷萃不必然「比較不酸」或「比較甜」；SCA 的感官研究指出結果會受到豆子與萃取條件影響。'],
-    tags: ['冷萃', '冰手沖', '冰咖啡', '冷泡'], sources: [0]
+    tags: ['冷萃', '冰手沖', '冰咖啡', '冷泡'], sources: [0, 10]
   },
   {
     category: '萃取與品飲', title: '粉水比：咖啡有多濃的起點',
@@ -120,7 +209,7 @@ export const coffeeKnowledge = [
     category: '萃取與品飲', title: '酸、苦、澀與「萃取不足」',
     summary: '酸味、苦味、澀感和濃淡是不同的感官線索；「酸」不一定代表萃取不足，「苦」也不一定只由過萃造成。',
     points: ['尖銳、空薄、甜感不足可作為嘗試增加萃取的線索；乾燥、粗糙或苦韻拖長可嘗試降低萃取。', '烘焙度、品種、發酵、飲品濃度、水質和品飲溫度都會改變酸苦平衡。', '先描述你實際喝到的感覺，再調整研磨或水溫；不要只套用「酸就更細、苦就更粗」的固定口訣。'],
-    tags: ['酸質', '苦味', '澀感', '萃取不足', '過萃'], sources: [0, 1]
+    tags: ['酸質', '苦味', '澀感', '萃取不足', '過萃'], sources: [0, 1, 9]
   },
   {
     category: '萃取與品飲', title: '濃度、萃取率與粉水比',
@@ -144,7 +233,7 @@ export const coffeeKnowledge = [
     category: '水質與保存', title: '咖啡豆保存與養豆',
     summary: '烘焙後咖啡會釋放二氧化碳並逐漸氧化。保存的目標是減少空氣、熱、濕氣與光線造成的變化。',
     points: ['豆袋開封後盡量排出多餘空氣並密封，放在陰涼乾燥處；避免頻繁日曬或靠近爐具。', '養豆時間會因烘焙度、豆種、烘焙方式和沖煮方法而異，可隔幾天沖一次記錄變化，而不是採用固定天數。', '若要冷凍，先分成單次份量、密封並避免反覆解凍；使用前讓密封袋回到室溫以減少結露。'],
-    tags: ['保存', '養豆', '排氣', '新鮮度'], sources: [2]
+    tags: ['保存', '養豆', '排氣', '新鮮度'], sources: [8]
   },
   {
     category: '水質與保存', title: '咖啡豆與咖啡粉如何選購',
