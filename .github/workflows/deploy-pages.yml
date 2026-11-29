@@ -32,7 +32,7 @@ jobs:
           cp coffee-bean.svg dist/coffee-bean.svg
           cp -R src dist/src
       - name: Upload static site
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v4
         with:
           path: dist
       - name: Deploy static site
