@@ -1,0 +1,152 @@
+# BrewLab
+
+**BrewLab 手沖咖啡實驗室**是一套繁體中文、手機優先的手沖咖啡紀錄 Web App。它把咖啡豆資料、單次沖煮紀錄和可重用的沖煮模板分開管理，讓使用者能快速記錄、比較結果，並沿用熟悉的參數。
+
+- **正式網站：** <https://trilobitexz.github.io/BrewLab/>
+- **GitHub：** <https://github.com/Trilobitexz/BrewLab>
+- **目前版本線：** `0.1.0`（版本規則見 [`docs/RELEASE-POLICY.md`](docs/RELEASE-POLICY.md)）
+- **維護與錯誤紀錄：** [`docs/MAINTENANCE-LOG.md`](docs/MAINTENANCE-LOG.md)
+
+## 功能一覽
+
+### 沖煮紀錄
+
+- 記錄咖啡豆、粉量、水量、水溫、濾杯、總沖煮時間、磨豆機與研磨設定。
+- 記錄整體評分、風味標籤與品飲筆記；粉水比會依粉量和水量自動計算。
+- 新增紀錄時可套用模板、沿用同款豆上次的參數，或使用個人預設值。
+- 歷史列表可搜尋豆名與筆記，並依濾杯、時間範圍篩選；日期和時分會依個人時區顯示。
+
+### 咖啡豆與沖煮模板
+
+- 咖啡豆資料和單次沖煮分開儲存；豆名必填，產區、處理法、烘焙度等資料可之後補上。
+- 模板可保存常用的粉水量、溫度、時間、濾杯和研磨設定，並可編輯、刪除或直接套用。
+- 模板可關聯特定豆款，也可建立通用模板。
+
+### 咖啡知識
+
+- **快速解答：** 依酸、苦、淡、濃、流速過快／過慢或風味不穩等狀況，提供一次調整一個變因的參考方向。
+- **主題瀏覽：** 搜尋與分類瀏覽沖煮、豆種、烘焙與處理、萃取品飲、水質與保存等內容；知識文章標示內容性質並附來源。
+- **個人化推薦：** 依目前豆款和最近一次沖煮資料推薦相關文章。
+- **學習路徑與術語：** 提供六步新手路徑、咖啡術語搜尋和概念比較。
+- **收藏與進度：** 收藏文章及學習進度保存在目前瀏覽器的本機儲存，不會同步到 Firebase。
+
+知識庫是靜態整理內容，快速解答是規則式提示；**目前沒有 Gemini 或其他 AI 服務整合**。
+
+### 個人設定與帳號
+
+- 個人預設為繁體中文、台北時區、g、°C、15 g 粉、240 g 水、92°C、165 秒與 Hario V60。
+- 可用 Google 帳號登入 Firebase，將咖啡豆、模板、沖煮紀錄和個人設定存到自己的 Firestore 路徑。
+- 登入按鈕、雲端資料載入與同步失敗訊息由 Firebase Auth 與 Firestore Repository 提供。
+
+## 系統架構
+
+```mermaid
+flowchart TD
+  Browser[手機或桌面瀏覽器]
+  UI[index.html + src/styles.css]
+  App[src/app.js：頁面組裝、狀態與互動]
+  Core[src/core：本機儲存、Firebase 設定、沖煮預設]
+  Data[src/data：示範資料、咖啡知識]
+  Shared[src/shared：日期、比例、HTML escaping]
+  Auth[src/features/auth + infrastructure/firebase]
+  Repo[Firestore User Data Repository]
+  Local[(localStorage)]
+  Firebase[Firebase Authentication + Cloud Firestore]
+  Pages[GitHub Pages]
+
+  Browser --> UI --> App
+  App --> Core
+  App --> Data
+  App --> Shared
+  App --> Auth --> Repo --> Firebase
+  Core --> Local
+  Pages --> UI
+```
+
+BrewLab 目前採用**模組化單體前端**，以原生 JavaScript ES Modules 載入，不使用 bundler、npm 套件或伺服端應用程式。GitHub Pages 提供靜態網站；Firebase 是登入和雲端資料服務。`src/app.js` 目前仍負責大部分頁面狀態與使用流程，其他模組逐步承接資料、格式化、驗證和基礎設施責任。
+
+### 程式碼目錄
+
+```text
+.
+├── index.html                         # SPA 畫面骨架、主要導覽與區塊
+├── src/
+│   ├── app.js                         # 啟動、頁面渲染、表單、資料流程與 Firebase 協調
+│   ├── styles.css                     # 桌面／手機版樣式與知識區塊樣式
+│   ├── core/
+│   │   ├── brew-defaults.js           # 同豆最近一次參數及個人預設值解析
+│   │   ├── firebase-config.js         # Firebase Web App 公開用戶端設定
+│   │   └── storage.js                 # localStorage JSON 讀寫
+│   ├── data/
+│   │   ├── coffee-knowledge.js        # 靜態知識、來源、比較表和學習內容
+│   │   └── demo-data.js               # 首次預覽用咖啡豆、模板和沖煮範例
+│   ├── features/
+│   │   ├── accessibility.js           # 對話框焦點、Esc/Tab、導覽語意與背景 inert
+│   │   └── auth/auth-controller.js    # Firebase Auth 的 UI 控制介面
+│   ├── infrastructure/firebase/
+│   │   ├── auth-service.js            # Google 登入、登出與登入狀態監聽
+│   │   ├── client.js                  # Firebase App/Auth/Firestore 延遲初始化
+│   │   └── user-data-repository.js    # Firestore 路徑、欄位映射與 CRUD
+│   └── shared/format.js               # 日期、時間、粉水比與 HTML escaping
+├── .github/workflows/deploy-pages.yml # GitHub Pages 靜態部署
+├── firestore.rules                   # Firestore 使用者隔離和欄位驗證
+├── firestore.indexes.json            # Firestore 複合索引
+├── firebase.json                     # Firebase CLI、Firestore 與 Emulator 設定
+├── 系統架構決策.md                    # 架構決策及後續方向
+├── 系統規劃書.md                      # 產品需求與系統規劃
+├── 咖啡資料來源研究.md                # 外部咖啡資料來源研究
+├── VERSION                           # 版本號來源
+├── CHANGELOG.md                      # 對使用者可見的版本變更
+└── docs/
+    ├── RELEASE-POLICY.md             # 版本號、遷移和發佈規則
+    └── MAINTENANCE-LOG.md            # 每次修改的自我檢核及錯誤紀錄
+```
+
+## 資料儲存與同步
+
+| 資料 | 主要欄位 | 未登入 | 登入 Firebase |
+| --- | --- | --- | --- |
+| 咖啡豆 | 名稱、烘豆商、產區、處理法、烘焙度、烘焙日、風味、備註 | 瀏覽器 `localStorage` | `users/{uid}/beans/{beanId}` |
+| 沖煮模板 | 名稱、適用豆款、粉量、水量、水溫、濾杯、時間、研磨設定 | 瀏覽器 `localStorage` | `users/{uid}/recipes/{recipeId}` |
+| 沖煮紀錄 | 豆款快照、時間、沖煮參數、評分、標籤、品飲筆記 | 瀏覽器 `localStorage` | `users/{uid}/brews/{brewId}` |
+| 個人設定 | 語言、時區、單位及沖煮預設 | 瀏覽器 `localStorage` | `users/{uid}/settings/preferences` |
+| 知識收藏／進度 | 文章收藏、學習步驟 | 瀏覽器 `localStorage` | 目前不做雲端同步 |
+
+未登入時，主要資料以 `brewlab-` 前綴的 localStorage key 儲存。登入後 App 會載入該 UID 的 Firestore 資料；**目前不會自動把原有本機豆款、紀錄或模板合併上傳**。切換帳號或登出時，App 會還原登入前保留的本機快照。跨瀏覽器／裝置同步需要登入同一 Firebase 帳號。
+
+`src/data/demo-data.js` 提供首次本機預覽用的範例豆款、沖煮和模板；範例不是使用者驗證過的個人配方。登入後個人豆款與沖煮紀錄依帳號從 Firestore 載入，尚未存在於帳號中的起始模板會在畫面中補上。
+
+Firestore Repository 將畫面欄位轉成雲端欄位（例如 `dose` → `doseGrams`），並在資料路徑中使用 Firebase UID。Security Rules 只允許讀寫登入者自己的四類資料，並檢查允許欄位和數值範圍。涉及資料欄位變更時，要同時檢視 `src/infrastructure/firebase/user-data-repository.js`、`firestore.rules` 和相關索引。
+
+## 本機執行
+
+專案沒有 `package.json` 或建置步驟。由專案根目錄啟動任一靜態 HTTP 伺服器即可預覽；不要以 `file://` 直接開啟 ES Modules。
+
+```powershell
+python -m http.server 4173
+```
+
+因為伺服器從專案根目錄啟動，請瀏覽 `http://localhost:4173/`。若改從專案的上一層目錄啟動，則瀏覽 `http://localhost:4173/BrewLab/`。停止伺服器按 `Ctrl+C`。純靜態預覽不保證 Google 登入可用；Firebase 登入還需要網路、正確 Firebase 設定，以及已授權的網域。
+
+## Firebase 與安全
+
+- Firebase 專案：`brewlab-trilobitexz-2026`；Firestore Standard，區域 `asia-east1`。
+- Google 登入由 Firebase Authentication 提供；Firestore 規則與索引分別位於 `firestore.rules`、`firestore.indexes.json`。
+- Web App config 位於 `src/core/firebase-config.js`。其中 Firebase Web API key 是瀏覽器識別設定，必須在 Google Cloud 設定 HTTP referrer/API 限制；**不要放入 Admin SDK 私密金鑰、服務帳號或伺服器 API secret**。
+- 網站正式網域需加入 Firebase Authentication 的 Authorized domains。
+- Emulator 的 Auth、Firestore 和 UI 埠號已列於 `firebase.json`；目前 Web client 尚未連接 Emulator。未接線前，不要把 Emulator 設定誤認為整合測試已在本機執行。
+- AI／Gemini 尚未整合，沒有前端 AI 金鑰或 Cloud Functions 部署流程。
+
+既有詳細資料見 [`架設說明.md`](架設說明.md)、[`系統架構決策.md`](系統架構決策.md)、[`系統規劃書.md`](系統規劃書.md) 和 [`咖啡資料來源研究.md`](咖啡資料來源研究.md)。
+
+## 部署
+
+`.github/workflows/deploy-pages.yml` 在推送到 `main` 時自動執行，也可從 GitHub Actions 手動觸發。工作流程把 `index.html`、`coffee-bean.svg` 和 `src/` 放進 Pages artifact，再部署到 GitHub Pages。規劃書、維護紀錄、Firebase Rules 和其他根目錄文件不會放入網站 artifact。
+
+每次推送後應確認 Actions 的 `Deploy BrewLab to GitHub Pages` 工作成功，並在正式網址檢視頁面。操作規則與故障處理請看 [`docs/RELEASE-POLICY.md`](docs/RELEASE-POLICY.md) 及 [`docs/MAINTENANCE-LOG.md`](docs/MAINTENANCE-LOG.md)。
+
+## 開發者自我檢核
+
+目前沒有自動化測試套件、lint script 或 build script；GitHub Actions 只負責包裝和部署靜態網站。每批修改至少檢查 Git diff、執行 `git diff --check`，對變更的 JavaScript 執行 `node --check <file>`，並在適用時以本機 HTTP 伺服器手動檢查受影響流程。Firebase 規則、索引或資料欄位變更，需要額外記錄規則驗證及部署狀態；不能只因靜態頁面載入成功就視為資料安全檢查通過。
+
+版本號、變更摘要、錯誤原因、修正、檢查結果及部署結果應依 [`AGENTS.md`](AGENTS.md) 的規則同步記錄。自我檢核紀錄模板在 [`docs/MAINTENANCE-LOG.md`](docs/MAINTENANCE-LOG.md)。
