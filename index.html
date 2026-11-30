@@ -34,7 +34,7 @@
     <section id="page-history" class="page">
       <div class="heading-row"><div><div class="eyebrow">BREW JOURNAL</div><h1>沖煮紀錄</h1><p class="sub">你的每一杯，都留下了下一次的線索。</p></div><button class="btn btn-primary" onclick="openBrew()">＋ 新增沖煮紀錄</button></div>
       <div class="toolbar"><div class="filters"><input class="control search" id="history-search" placeholder="搜尋豆款或風味…" oninput="renderHistory()"><select class="control" id="filter-dripper" onchange="renderHistory()"><option value="">所有濾杯</option></select><select class="control" id="filter-time" onchange="renderHistory()"><option value="all">所有時間</option><option value="30">近 30 天</option><option value="90">近 3 個月</option></select></div><span class="pill" id="record-count"></span></div>
-      <div class="card table-card"><table class="history-table"><thead><tr><th>沖煮日期</th><th>咖啡豆</th><th>濾杯與參數</th><th>評分</th></tr></thead><tbody id="history-body"></tbody></table></div>
+      <div id="brew-compare-slot"></div><div class="card table-card"><table class="history-table"><thead><tr><th><span class="sr-only">選取比較紀錄</span></th><th>沖煮日期</th><th>咖啡豆</th><th>濾杯與參數</th><th>評分</th></tr></thead><tbody id="history-body"></tbody></table></div>
     </section>
     <section id="page-beans" class="page">
       <div class="heading-row"><div><div class="eyebrow">BEAN LIBRARY</div><h1>我的咖啡豆</h1><p class="sub">整理豆款資料，追蹤每款豆子的沖煮表現；養豆與賞味提示只供參考，實際狀態依烘焙及包裝而異。</p></div><button class="btn btn-primary" onclick="openBean()">＋ 新增咖啡豆</button></div>
@@ -103,7 +103,7 @@
         <div class="field"><label>磨豆機 <span>選填，不預設機型</span></label><input name="grinder" placeholder="輸入你實際使用的磨豆機"></div>
         <div class="field full"><label>研磨設定 <span>選填，依自己的磨豆機刻度記錄</span></label><input name="grind" placeholder="例如 24 格、中細"></div>
       </div><div class="modal-actions"><button class="btn btn-primary">儲存基本設定</button></div></form>
-      <div style="margin-top:22px;padding:16px;border-radius:13px;background:#f8f7f3"><div class="eyebrow">目前資料模式</div><div id="data-mode-title" style="font-weight:650;margin-top:5px">本機儲存</div><div id="data-mode-description" class="sub" style="margin-top:4px">登入 Google 帳號後同步到你的 Firebase 個人資料。</div></div></div>
+      <section class="data-export" aria-labelledby="data-export-title"><div><div class="eyebrow">DATA PORTABILITY</div><h2 id="data-export-title">匯出個人資料</h2><p>下載目前瀏覽器或登入帳號已載入的資料快照；CSV 僅包含沖煮紀錄。</p></div><div class="data-export-actions"><button class="btn btn-light" type="button" onclick="exportBackup()">下載 JSON 完整備份</button><button class="btn btn-light" type="button" onclick="exportRecordsCsv()">下載沖煮紀錄 CSV</button></div></section><div style="margin-top:22px;padding:16px;border-radius:13px;background:#f8f7f3"><div class="eyebrow">目前資料模式</div><div id="data-mode-title" style="font-weight:650;margin-top:5px">本機儲存</div><div id="data-mode-description" class="sub" style="margin-top:4px">登入 Google 帳號後同步到你的 Firebase 個人資料。</div></div></div>
     </section>
   </main>
   <nav class="mobile-nav" aria-label="手機導覽">

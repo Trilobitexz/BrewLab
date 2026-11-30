@@ -4,7 +4,7 @@
 
 - **正式網站：** <https://trilobitexz.github.io/BrewLab/>
 - **GitHub：** <https://github.com/Trilobitexz/BrewLab>
-- **目前版本：** `0.5.0`（版本規則見 [`docs/RELEASE-POLICY.md`](docs/RELEASE-POLICY.md)）
+- **目前版本：** `0.6.0`（版本規則見 [`docs/RELEASE-POLICY.md`](docs/RELEASE-POLICY.md)）
 - **維護與錯誤紀錄：** [`docs/MAINTENANCE-LOG.md`](docs/MAINTENANCE-LOG.md)
 
 ## 功能一覽
@@ -15,7 +15,9 @@
 - 可編輯沖煮紀錄的參數和品飲內容，也可在確認後刪除；編輯保留原沖煮日期與紀錄 ID，並同步更新同一筆雲端文件。
 - 記錄個人喜好評分、酸度、甜度、苦度、醇厚度、風味描述與品飲筆記；單筆詳情以 SVG 雷達圖呈現四項感官強度自評，並可與同款豆前次紀錄比較。雷達圖記錄的是感受強弱，不是正式品質評分；粉水比會依粉量和水量自動計算。
 - 新增紀錄時可套用模板、沿用同款豆上次的參數，或使用個人預設值。
-- 歷史列表可搜尋豆名與筆記，並依濾杯、時間範圍篩選；日期和時分會依個人時區顯示。
+- 歷史列表可搜尋豆名與筆記，並依濾杯、時間範圍篩選；日期和時分會依個人時區顯示。可勾選兩筆紀錄並排比較沖煮參數、粉水比、喜好／感官評分與風味標籤，差異會醒目標示。
+- 新增沖煮時可用分段注水計時器；30 秒時提示悶蒸完成，結束後將實際經過時間帶入分、秒欄位。計時以單調時鐘計算，可暫停、繼續或重設。
+- 沖煮詳情可用 Canvas 產生風味分享 PNG；支援 Web Share API 檔案分享的裝置會開啟分享面板，其他瀏覽器下載 PNG。
 
 ### 咖啡豆與沖煮模板
 
@@ -42,6 +44,7 @@
 ### 個人設定與帳號
 
 - 個人預設為繁體中文、台北時區、g、°C、15 g 粉、240 g 水、92°C、165 秒與 Hario V60。
+- 可下載 JSON 完整資料備份及只含沖煮紀錄的 CSV；CSV 文字欄位會跳脫引號並防止試算表公式注入。匯出內容是當前已載入資料快照，登入時為目前 Firebase 帳號已同步載入的資料。
 - 常用濾杯建議包含 V60、Kalita Wave、Origami、April、Melitta／三孔梯形濾杯及 Clever Dripper 聰明濾杯。
 - 可用 Google 帳號登入 Firebase，將咖啡豆、模板、沖煮紀錄和個人設定存到自己的 Firestore 路徑。
 - 未登入時第一次開啟會載入本機範例資料並標示示範模式；登入後不會把範例自動上傳。新帳號的雲端豆款、模板和沖煮紀錄若全為空，總覽提供安全匯入按鈕。
@@ -59,6 +62,7 @@ flowchart TD
   Core[src/core：本機儲存、Firebase 設定、沖煮預設]
   Data[src/data：示範資料、咖啡知識]
   Shared[src/shared：日期、比例、HTML escaping]
+  Feature[src/features：比較、計時、分享卡、匯出與感官圖表]
   Auth[src/features/auth + infrastructure/firebase]
   Repo[Firestore User Data Repository]
   Local[(localStorage)]
@@ -70,6 +74,7 @@ flowchart TD
   App --> Core
   App --> Data
   App --> Shared
+  App --> Feature
   App --> Auth --> Repo --> Firebase
   Core --> Local
   Pages --> UI
@@ -84,7 +89,7 @@ BrewLab 目前採用**模組化單體前端**，以原生 JavaScript ES Modules 
 ├── index.html                         # SPA 畫面骨架、主要導覽與區塊
 ├── manifest.json                      # PWA 名稱、圖示和安裝啟動設定
 ├── src/
-│   ├── app.js                         # 啟動、頁面渲染、表單、資料流程與 Firebase 協調
+│   ├── app.js                         # 啟動、頁面狀態、資料流程與功能模組協調
 │   ├── styles.css                     # 桌面／手機版樣式與知識區塊樣式
 │   ├── core/
 │   │   ├── brew-defaults.js           # 同豆最近一次參數及個人預設值解析
@@ -97,6 +102,13 @@ BrewLab 目前採用**模組化單體前端**，以原生 JavaScript ES Modules 
 │   │   └── demo-data.js               # 首次預覽用咖啡豆、模板和沖煮範例
 │   ├── features/
 │   │   ├── brew-insights.js           # 感官評分雷達圖與烘焙天數提示
+│   │   ├── brew-form-view.js          # 新增沖煮表單、計時器和輸入欄位呈現
+│   │   ├── brew-history-view.js       # 歷史紀錄列及雙杯勾選呈現
+│   │   ├── brew-detail-view.js        # 沖煮詳情彈窗呈現
+│   │   ├── brew-comparison.js         # 雙杯差異計算與比較表格
+│   │   ├── brew-timer.js              # 分段注水計時、悶蒸提醒與時間回填
+│   │   ├── flavor-share-card.js       # Canvas 風味分享 PNG 及原生分享
+│   │   ├── data-export.js             # JSON 備份、CSV 產生及下載
 │   │   ├── accessibility.js           # 對話框焦點、Esc/Tab、導覽語意與背景 inert
 │   │   └── auth/auth-controller.js    # Firebase Auth 的 UI 控制介面
 │   ├── infrastructure/firebase/
@@ -114,6 +126,7 @@ BrewLab 目前採用**模組化單體前端**，以原生 JavaScript ES Modules 
 ├── playwright.config.mjs              # 桌面 Chrome 與 Pixel 7 Chromium E2E 設定
 ├── tests/
 │   ├── local-import.test.mjs          # 本機資料匯入規劃測試
+│   ├── features.test.mjs              # 比較資料、JSON 與 CSV 匯出測試
 │   ├── recipe-library.test.mjs         # 內建模板增量補入測試
 │   ├── firestore-rules.test.mjs       # Firestore Rules Emulator 測試
 │   └── e2e/
@@ -167,7 +180,7 @@ pnpm exec playwright install chromium
 pnpm test:e2e
 ```
 
-`pnpm test` 依序執行單元測試、Firestore Rules Emulator 測試，以及桌面 Chrome／Pixel 7 Chromium 瀏覽器流程。E2E 會啟動只供本機測試使用的靜態伺服器，涵蓋沖煮紀錄新增、查看、編輯、確認刪除、分秒輸入、設定保存、品牌返回首頁和手機導覽。瀏覽器安裝只需執行一次；CI 會在部署前安裝 Chromium 並執行完整測試。
+`pnpm test` 依序執行單元測試、Firestore Rules Emulator 測試，以及桌面 Chrome／Pixel 7 Chromium 瀏覽器流程。E2E 會啟動只供本機測試使用的靜態伺服器，涵蓋沖煮紀錄新增、查看、編輯、確認刪除、分秒輸入、雙杯比較、計時回填、分享卡下載、JSON／CSV 匯出、設定保存、品牌返回首頁和手機導覽。瀏覽器安裝只需執行一次；CI 會在部署前安裝 Chromium 並執行完整測試。
 
 ## Firebase 與安全
 

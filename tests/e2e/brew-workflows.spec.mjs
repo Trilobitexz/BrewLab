@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { readFile } from 'node:fs/promises';
 
 test.beforeEach(async ({ page }) => {
   await page.goto('/');
@@ -70,6 +71,62 @@ test('save and reload minute-and-second preferences', async ({ page }) => {
   await page.locator('[data-page="settings"]:visible').click();
   await expect(settingsForm.locator('input[name="timeMinutes"]')).toHaveValue('4');
   await expect(settingsForm.locator('input[name="timeSeconds"]')).toHaveValue('9');
+});
+
+test('compare two brews and highlight different parameters', async ({ page }) => {
+  await page.locator('[data-page="history"]:visible').click();
+  const selections = page.locator('.brew-compare-select');
+  await selections.nth(0).check();
+  await selections.nth(1).check();
+  const comparison = page.locator('#brew-compare-slot');
+  await expect(comparison.getByText('雙杯對比')).toBeVisible();
+  await expect(comparison.locator('tr.is-different').first()).toBeVisible();
+  await expect(comparison.locator('.brew-compare-table')).toContainText('喜好評分');
+  await expect(comparison.locator('.brew-compare-table')).toContainText('風味標籤');
+  await selections.nth(2).check();
+  await expect(selections.nth(0)).not.toBeChecked();
+  await expect(selections.nth(1)).toBeChecked();
+  await expect(selections.nth(2)).toBeChecked();
+});
+
+test('timer reminds at bloom and fills elapsed time into the brew form', async ({ page }) => {
+  await page.clock.install();
+  await page.locator('#page-home').getByRole('button', { name: /新增沖煮紀錄/ }).click();
+  const modal = page.locator('#modal');
+  const timer = modal.locator('.timer-card');
+  await timer.getByRole('button', { name: '開始計時' }).click();
+  await page.clock.fastForward(30_000);
+  await expect(timer.locator('[data-timer-status]')).toContainText('悶蒸完成');
+  await timer.getByRole('button', { name: '結束並帶入時間' }).click();
+  await expect(modal.locator('input[name="timeMinutes"]')).toHaveValue('0');
+  const recordedSeconds = Number(await modal.locator('input[name="timeSeconds"]').inputValue());
+  expect(recordedSeconds).toBeGreaterThanOrEqual(30);
+  expect(recordedSeconds).toBeLessThanOrEqual(31);
+  await expect(timer.locator('[data-timer-status]')).toHaveText(new RegExp(`0 分 ${recordedSeconds} 秒`));
+});
+
+test('download a flavor card and JSON/CSV data exports', async ({ page }) => {
+  await page.locator('[data-page="history"]:visible').click();
+  await page.locator('#history-body tr.history-row').first().click();
+  const cardDownloadPromise = page.waitForEvent('download');
+  await page.locator('#modal').getByRole('button', { name: '分享風味卡' }).click();
+  const cardDownload = await cardDownloadPromise;
+  expect(cardDownload.suggestedFilename()).toMatch(/^brewlab-.*\.png$/);
+
+  await page.locator('#modal .close').click();
+  await page.locator('[data-page="settings"]:visible').click();
+  const jsonDownloadPromise = page.waitForEvent('download');
+  await page.getByRole('button', { name: '下載 JSON 完整備份' }).click();
+  const jsonDownload = await jsonDownloadPromise;
+  const backup = JSON.parse(await readFile(await jsonDownload.path(), 'utf8'));
+  expect(backup.app).toBe('BrewLab');
+  expect(backup.data.brews.length).toBeGreaterThan(0);
+
+  const csvDownloadPromise = page.waitForEvent('download');
+  await page.getByRole('button', { name: '下載沖煮紀錄 CSV' }).click();
+  const csvDownload = await csvDownloadPromise;
+  expect(csvDownload.suggestedFilename()).toMatch(/^brewlab-brews-.*\.csv$/);
+  expect(await readFile(await csvDownload.path(), 'utf8')).toContain('沖煮日期');
 });
 
 test('sourced brewing templates show steps and allow updating source details', async ({ page }) => {

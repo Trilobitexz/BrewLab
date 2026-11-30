@@ -19,6 +19,17 @@
 
 ## 變更紀錄
 
+### 2026-11-30｜v0.6.0｜吧台操作與資料可攜功能
+
+- **變更範圍：** 新增 `src/features` 下雙杯比較、表單／歷史／詳情呈現、注水計時、Canvas 分享卡、JSON／CSV 匯出模組；更新 `index.html`、`src/app.js`、`src/styles.css`、`sw.js`、單元與 E2E 測試、README、CHANGELOG、VERSION 及版本政策。`src/app.js` 由原約 71.9 KB 降至約 68.1 KB。
+- **目的／行為變更：** 歷史頁最多勾選兩杯比較粉水量、粉水比、水溫、時間、濾杯、磨豆設定、喜好與感官評分、風味標籤；差異列高亮。新增計時支援開始／暫停／繼續／結束回填／重設，30 秒提醒悶蒸完成；詳情可輸出 PNG，支援 Web Share API 的裝置可直接分享，其他裝置下載；設定頁可下載含豆款、模板、紀錄與偏好的 JSON 備份或紀錄 CSV。CSV 欄位會跳脫雙引號並防止試算表公式注入。
+- **資料相容與回復：** 未修改 localStorage 或 Firestore schema、Rules、indexes，也不需遷移。JSON 是當前已載入資料快照，不含 Firebase UID 或帳號識別；CSV 僅含沖煮紀錄。回復方式為 revert 本次應用程式提交；匯出的檔案由使用者自行保管。
+- **自我檢查：** `node --check` 對 `src/app.js`、七個新增功能模組、`sw.js` 及兩個測試檔通過；`pnpm run test:unit` 10 項通過；`pnpm run test:e2e` 桌面 Chrome／Pixel 7 共 15 項通過、1 項桌面專屬測試依預期略過，涵蓋雙杯比較最多兩筆限制、30 秒悶蒸提示與時間回填、PNG 下載、JSON／CSV 下載及既有沖煮操作；`git diff --check` 通過。Firestore Rules Emulator 未執行，本次未改動 Firebase 資料路徑或規則。
+- **錯誤／警告：** 初次在受限 sandbox 執行 E2E 時，本機測試伺服器無法綁定 `127.0.0.1:4173`；一次桌面計時器測試預期恰為 30 秒，但使用者互動期間真實計時經過 31 秒而失敗。GitHub CLI `gh` 未安裝。Node／Playwright 另提示 `NO_COLOR` 與 `FORCE_COLOR` 同時設定。無使用者資料或網站功能受影響。
+- **根因與修正：** E2E 綁定失敗是執行環境限制，不是程式錯誤；依已授權的檢查流程以允許本機測試伺服器的方式重跑。計時器正常按實際經過時間回填；測試改驗證 30–31 秒範圍和回填一致性，避免在 30 秒提示後的互動延遲造成誤判，並重跑完整桌面／手機套件。因環境未安裝 GitHub CLI，推送後會由公開 Actions 頁面核對工作流程。色彩環境變數訊息為非阻擋警告，未更動全域環境設定。
+- **推送／部署：** 尚未推送；本機檢查已完成，GitHub Actions 與 Pages 結果尚未產生，推送後補記。
+- **未解事項／回復方式：** 無 schema 遷移。原生分享能力依瀏覽器支援而異，不支援時會下載 PNG。若需回復功能，revert 本次應用程式提交即可。
+
 ### 2026-11-30｜v0.5.0｜有來源手沖模板庫
 
 - **變更範圍：** `src/data/demo-data.js`、`src/app.js`、`src/core/recipe-library.mjs`、Firebase Repository、`firestore.rules`、桌面／手機 E2E 與單元測試、來源研究文件、README、CHANGELOG、VERSION、Service Worker。
