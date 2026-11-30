@@ -19,6 +19,16 @@
 
 ## 變更紀錄
 
+### 2026-11-30｜v0.4.1｜部署結果補記
+
+- **變更範圍：** 僅更新本檔，補記 v0.4.1 推送後的 CI 與 Pages 結果。
+- **目的／行為變更：** 記錄版本政策同步提交的實際驗證狀態；不改變應用程式行為。
+- **自我檢查：** `git diff --check` 通過；GitHub Actions `quality` 與 `deploy` jobs 均成功。正式首頁及 Service Worker 回應 HTTP 200，Service Worker 回傳 `brewlab-shell-v0.4.1`。
+- **錯誤／警告：** 無。
+- **根因與修正：** 無。
+- **推送／部署：** 應用程式／版本資訊 commit `89d9918` 已推送到 `main`；GitHub Actions [run #46360062267](https://github.com/Trilobitexz/BrewLab/actions/runs/46360062267) 的 quality、deploy 均成功。此補記會另以 `[skip ci]` 提交，不會重跑相同網站部署。
+- **未解事項／回復方式：** 無；本次僅補記部署狀態。
+
 ### 2026-11-30｜v0.4.1｜版本政策資訊同步
 
 - **變更範圍：** `VERSION`、`README.md`、`docs/RELEASE-POLICY.md`、`CHANGELOG.md`、`sw.js` 與本檔。
@@ -27,7 +37,7 @@
 - **自我檢查：** `git diff --check` 與 `node --check sw.js` 通過；比對 `VERSION`、README、版本政策及 Service Worker，均一致為 v0.4.1。
 - **錯誤／警告：** 無。
 - **根因與修正：** 盤點時發現版本政策文件的目前版本與實際 `VERSION` 不一致；已統一文件與版本來源。
-- **推送／部署：** 尚未推送；推送後補記 commit、遠端同步與 GitHub Actions／Pages 結果。
+- **推送／部署：** commit `89d9918` 已推送到 `main`，本機與 `origin/main` 相同。GitHub Actions [run #46360062267](https://github.com/Trilobitexz/BrewLab/actions/runs/46360062267) 的 quality、deploy 均成功；正式首頁及 Service Worker 均回應 HTTP 200。
 - **未解事項／回復方式：** 無。
 
 ### 2026-11-30｜v0.4.0｜部署與自我檢查結果補記
