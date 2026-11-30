@@ -26,8 +26,8 @@
 - **資料相容與回復：** 未修改 localStorage 或 Firestore schema、Rules、indexes，也不需遷移。JSON 是當前已載入資料快照，不含 Firebase UID 或帳號識別；CSV 僅含沖煮紀錄。回復方式為 revert 本次應用程式提交；匯出的檔案由使用者自行保管。
 - **自我檢查：** `node --check` 對 `src/app.js`、七個新增功能模組、`sw.js` 及兩個測試檔通過；`pnpm run test:unit` 10 項通過；`pnpm run test:e2e` 桌面 Chrome／Pixel 7 共 15 項通過、1 項桌面專屬測試依預期略過，涵蓋雙杯比較最多兩筆限制、30 秒悶蒸提示與時間回填、PNG 下載、JSON／CSV 下載及既有沖煮操作；`git diff --check` 通過。Firestore Rules Emulator 未執行，本次未改動 Firebase 資料路徑或規則。
 - **錯誤／警告：** 初次在受限 sandbox 執行 E2E 時，本機測試伺服器無法綁定 `127.0.0.1:4173`；一次桌面計時器測試預期恰為 30 秒，但使用者互動期間真實計時經過 31 秒而失敗。GitHub CLI `gh` 未安裝。Node／Playwright 另提示 `NO_COLOR` 與 `FORCE_COLOR` 同時設定。無使用者資料或網站功能受影響。
-- **根因與修正：** E2E 綁定失敗是執行環境限制，不是程式錯誤；依已授權的檢查流程以允許本機測試伺服器的方式重跑。計時器正常按實際經過時間回填；測試改驗證 30–31 秒範圍和回填一致性，避免在 30 秒提示後的互動延遲造成誤判，並重跑完整桌面／手機套件。因環境未安裝 GitHub CLI，推送後會由公開 Actions 頁面核對工作流程。色彩環境變數訊息為非阻擋警告，未更動全域環境設定。
-- **推送／部署：** 尚未推送；本機檢查已完成，GitHub Actions 與 Pages 結果尚未產生，推送後補記。
+- **根因與修正：** E2E 綁定失敗是執行環境限制，不是程式錯誤；依已授權的檢查流程以允許本機測試伺服器的方式重跑。計時器正常按實際經過時間回填；測試改驗證 30–31 秒範圍和回填一致性，避免在 30 秒提示後的互動延遲造成誤判，完整桌面／手機套件最終通過。因環境未安裝 GitHub CLI，改用 GitHub 公開 Actions API 和 Pages 網址核對。
+- **推送／部署：** commit `9578e29` 已推送至 `main`；`HEAD`、`origin/main` 相同，工作樹乾淨。GitHub Actions [run #46421661366](https://github.com/Trilobitexz/BrewLab/actions/runs/46421661366) 的 `quality` 和 `deploy` jobs 均成功。正式首頁與 `sw.js` 回應 HTTP 200；確認頁面包含雙杯比較與資料匯出入口，Service Worker revision 為 `brewlab-shell-v0.6.0`。本次維護紀錄部署結果補記將以文件提交 `[skip ci]` 推送，避免重跑相同網站部署。
 - **未解事項／回復方式：** 無 schema 遷移。原生分享能力依瀏覽器支援而異，不支援時會下載 PNG。若需回復功能，revert 本次應用程式提交即可。
 
 ### 2026-11-30｜v0.5.0｜有來源手沖模板庫
