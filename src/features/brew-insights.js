@@ -61,5 +61,5 @@ export function brewRadarSvg(current, previous = null) {
     return `<circle cx="${cx}" cy="${cy}" r="3.5" class="radar-dot"/>`;
   }).join('');
 
-  return `<svg class="flavor-radar" viewBox="0 0 300 300" role="img" aria-label="風味雷達圖：${escapeHtml(title)}"><title>風味評分：${escapeHtml(title)}</title><g>${rings}${spokes}</g>${previous ? `<polygon points="${pointList(previous)}" class="radar-previous"/>` : ''}<polygon points="${currentPoints}" class="radar-current"/>${dots}${labels}</svg>`;
+  return `<svg class="flavor-radar" viewBox="0 0 300 300" role="img" aria-label="感官強度雷達圖：${escapeHtml(title)}"><title>感官強度自評：${escapeHtml(title)}</title><g>${rings}${spokes}</g>${previous ? `<polygon points="${pointList(previous)}" class="radar-previous"/>` : ''}<polygon points="${currentPoints}" class="radar-current"/>${dots}${labels}</svg>`;
 }

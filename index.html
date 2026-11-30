@@ -98,7 +98,7 @@
         <div class="field"><label>預設咖啡粉量 <span>g</span></label><input name="dose" type="number" min="1" step="0.1" required></div>
         <div class="field"><label>預設總水量 <span>g</span></label><input name="water" type="number" min="1" step="1" required></div>
         <div class="field"><label>預設水溫 <span>°C</span></label><input name="temp" type="number" min="50" max="100" required></div>
-        <div class="field"><label>預設總沖煮時間 <span>秒</span></label><input name="time" type="number" min="1" required></div>
+        <div class="field duration-field"><label>預設總沖煮時間</label><div class="duration-inputs"><label><input name="timeMinutes" type="number" min="0" max="999" value="2" required aria-label="預設沖煮時間分鐘"><span>分</span></label><label><input name="timeSeconds" type="number" min="0" max="59" value="45" required aria-label="預設沖煮時間秒"><span>秒</span></label></div></div>
         <div class="field"><label>預設濾杯</label><input name="dripper" list="settings-drippers" required><datalist id="settings-drippers"><option>Hario V60</option><option>Kalita Wave</option><option>Origami</option><option>April Brewer</option><option>Melitta 梯形濾杯</option><option>三孔梯形濾杯</option><option>Clever Dripper 聰明濾杯</option></datalist></div>
         <div class="field"><label>磨豆機 <span>選填，不預設機型</span></label><input name="grinder" placeholder="輸入你實際使用的磨豆機"></div>
         <div class="field full"><label>研磨設定 <span>選填，依自己的磨豆機刻度記錄</span></label><input name="grind" placeholder="例如 24 格、中細"></div>
