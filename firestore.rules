@@ -12,7 +12,13 @@ service cloud.firestore {
           'flavorNotes', 'notes', 'createdAt', 'updatedAt', 'archivedAt'
         ])
         && data.name is string && data.name.size() > 0 && data.name.size() <= 120
-        && data.createdAt is timestamp && data.updatedAt is timestamp;
+        && data.createdAt is timestamp && data.updatedAt is timestamp
+        && (!data.keys().hasAny(['archivedAt']) || data.archivedAt == null || data.archivedAt is timestamp);
+    }
+
+    function validOptionalRating(data, fieldName) {
+      return !data.keys().hasAny([fieldName])
+        || (data[fieldName] is int && data[fieldName] >= 1 && data[fieldName] <= 5);
     }
 
     function validRecipe(data) {
@@ -55,6 +61,10 @@ service cloud.firestore {
         && data.dripper is string && data.dripper.size() > 0 && data.dripper.size() <= 80
         && data.totalTimeSeconds is int && data.totalTimeSeconds > 0 && data.totalTimeSeconds <= 7200
         && data.overallRating is int && data.overallRating >= 1 && data.overallRating <= 5
+        && validOptionalRating(data, 'acidityRating')
+        && validOptionalRating(data, 'sweetnessRating')
+        && validOptionalRating(data, 'bitternessRating')
+        && validOptionalRating(data, 'bodyRating')
         && data.flavorTags is list && data.flavorTags.size() <= 30
         && data.brewedAt is timestamp && data.createdAt is timestamp && data.updatedAt is timestamp;
     }

@@ -4,7 +4,7 @@
 
 - **正式網站：** <https://trilobitexz.github.io/BrewLab/>
 - **GitHub：** <https://github.com/Trilobitexz/BrewLab>
-- **目前版本：** `0.2.0`（版本規則見 [`docs/RELEASE-POLICY.md`](docs/RELEASE-POLICY.md)）
+- **目前版本：** `0.3.0`（版本規則見 [`docs/RELEASE-POLICY.md`](docs/RELEASE-POLICY.md)）
 - **維護與錯誤紀錄：** [`docs/MAINTENANCE-LOG.md`](docs/MAINTENANCE-LOG.md)
 
 ## 功能一覽
@@ -19,6 +19,7 @@
 ### 咖啡豆與沖煮模板
 
 - 咖啡豆資料和單次沖煮分開儲存；豆名必填，產區、處理法、烘焙度等資料可之後補上。豆卡會依烘焙日標示養豆、賞味期或優先品飲提示；天數是一般參考，實際風味變化受烘焙度、保存與包裝影響。
+- 豆款可封存或恢復；封存豆不出現在新沖煮選單，既有歷史和相關模板仍保留，套用封存豆款模板時會提示改選目前使用的豆子。
 - 模板可保存常用的粉水量、溫度、時間、濾杯和研磨設定，並可編輯、刪除或直接套用。
 - 模板可關聯特定豆款，也可建立通用模板。
 
@@ -37,8 +38,8 @@
 - 個人預設為繁體中文、台北時區、g、°C、15 g 粉、240 g 水、92°C、165 秒與 Hario V60。
 - 常用濾杯建議包含 V60、Kalita Wave、Origami、April、Melitta／三孔梯形濾杯及 Clever Dripper 聰明濾杯。
 - 可用 Google 帳號登入 Firebase，將咖啡豆、模板、沖煮紀錄和個人設定存到自己的 Firestore 路徑。
-- 未登入時第一次開啟會載入本機範例資料並標示示範模式；登入後不會把範例自動上傳。新帳號的雲端豆款、模板和沖煮紀錄若全為空，總覽提供一次性安全匯入按鈕。
-- 支援將網站加入手機主畫面或桌面；目前沒有 Service Worker 離線快取，Firebase 登入和資料同步仍需網路。
+- 未登入時第一次開啟會載入本機範例資料並標示示範模式；登入後不會把範例自動上傳。新帳號的雲端豆款、模板和沖煮紀錄若全為空，總覽提供安全匯入按鈕。
+- 支援將網站加入手機主畫面或桌面；Service Worker 會快取靜態 App Shell，離線可開啟介面，但 Firebase 登入和雲端資料仍需網路。離線時不會排隊保存雲端修改。
 - 登入按鈕、雲端資料載入與同步失敗訊息由 Firebase Auth 與 Firestore Repository 提供。
 
 ## 系統架構
@@ -48,6 +49,7 @@ flowchart TD
   Browser[手機或桌面瀏覽器]
   UI[index.html + src/styles.css]
   App[src/app.js：頁面組裝、狀態與互動]
+  SW[sw.js：靜態 App Shell 快取]
   Core[src/core：本機儲存、Firebase 設定、沖煮預設]
   Data[src/data：示範資料、咖啡知識]
   Shared[src/shared：日期、比例、HTML escaping]
@@ -58,6 +60,7 @@ flowchart TD
   Pages[GitHub Pages]
 
   Browser --> UI --> App
+  Browser --> SW
   App --> Core
   App --> Data
   App --> Shared
@@ -80,6 +83,7 @@ BrewLab 目前採用**模組化單體前端**，以原生 JavaScript ES Modules 
 │   ├── core/
 │   │   ├── brew-defaults.js           # 同豆最近一次參數及個人預設值解析
 │   │   ├── firebase-config.js         # Firebase Web App 公開用戶端設定
+│   │   ├── local-import.mjs           # 本機資料匯入預覽、去重及關聯重編號
 │   │   └── storage.js                 # localStorage JSON 讀寫
 │   ├── data/
 │   │   ├── coffee-knowledge.js        # 靜態知識、來源、比較表和學習內容
@@ -97,6 +101,12 @@ BrewLab 目前採用**模組化單體前端**，以原生 JavaScript ES Modules 
 ├── firestore.rules                   # Firestore 使用者隔離和欄位驗證
 ├── firestore.indexes.json            # Firestore 複合索引
 ├── firebase.json                     # Firebase CLI、Firestore 與 Emulator 設定
+├── sw.js                              # 靜態 App Shell 離線快取，不快取個人資料
+├── package.json                       # 本機與 CI 測試命令
+├── pnpm-lock.yaml                     # 開發測試工具鎖定版本
+├── tests/
+│   ├── local-import.test.mjs          # 本機資料匯入規劃測試
+│   └── firestore-rules.test.mjs       # Firestore Rules Emulator 測試
 ├── 系統架構決策.md                    # 架構決策及後續方向
 ├── 系統規劃書.md                      # 產品需求與系統規劃
 ├── 咖啡資料來源研究.md                # 外部咖啡資料來源研究
@@ -117,7 +127,7 @@ BrewLab 目前採用**模組化單體前端**，以原生 JavaScript ES Modules 
 | 個人設定 | 語言、時區、單位及沖煮預設 | 瀏覽器 `localStorage` | `users/{uid}/settings/preferences` |
 | 知識收藏／進度 | 文章收藏、學習步驟 | 瀏覽器 `localStorage` | 目前不做雲端同步 |
 
-未登入時，主要資料以 `brewlab-` 前綴的 localStorage key 儲存。登入後 App 會載入該 UID 的 Firestore 資料；**目前不會自動把原有本機豆款、紀錄或模板合併上傳**。切換帳號或登出時，App 會還原登入前保留的本機快照。跨瀏覽器／裝置同步需要登入同一 Firebase 帳號。
+未登入時，主要資料以 `brewlab-` 前綴的 localStorage key 儲存。登入後 App 會載入該 UID 的 Firestore 資料；**不會自動把原有本機資料合併上傳**。總覽可預覽本機資料匯入方案：未修改的示範列會略過、重複資料會去重、ID 衝突會重新編號並保留豆款／模板關聯；雲端已有資料和偏好不會被覆寫。本機原始資料會保留，使用者確認後才新增至雲端。當雲端豆款、模板與沖煮紀錄都為空時，另可選擇匯入示範資料。切換帳號或登出時，App 會還原登入前保留的本機快照。跨瀏覽器／裝置同步需要登入同一 Firebase 帳號。
 
 `src/data/demo-data.js` 提供首次本機預覽用的範例豆款、沖煮和模板；範例不是使用者驗證過的個人配方。本機示範不會自動上傳。登入後個人豆款與沖煮紀錄依帳號從 Firestore 載入，尚未存在於帳號中的起始模板會在畫面中補上。當雲端豆款、模板與沖煮紀錄全部為空時，總覽可一鍵匯入範例集合；寫入前由 Firestore 交易再次檢查目標文件，避免覆蓋登入後才新增的資料。
 
@@ -125,13 +135,23 @@ Firestore Repository 將畫面欄位轉成雲端欄位（例如 `dose` → `dose
 
 ## 本機執行
 
-專案沒有 `package.json` 或建置步驟。由專案根目錄啟動任一靜態 HTTP 伺服器即可預覽；不要以 `file://` 直接開啟 ES Modules。
+專案沒有前端 bundler 或建置步驟。由專案根目錄啟動任一靜態 HTTP 伺服器即可預覽；不要以 `file://` 直接開啟 ES Modules。
 
 ```powershell
 python -m http.server 4173
 ```
 
 因為伺服器從專案根目錄啟動，請瀏覽 `http://localhost:4173/`。若改從專案的上一層目錄啟動，則瀏覽 `http://localhost:4173/BrewLab/`。停止伺服器按 `Ctrl+C`。純靜態預覽不保證 Google 登入可用；Firebase 登入還需要網路、正確 Firebase 設定，以及已授權的網域。
+
+執行測試需 Node.js 24、pnpm 11.25.0 和 Java 21（Firestore Emulator）：
+
+```powershell
+pnpm install --frozen-lockfile
+pnpm test:unit
+pnpm test:rules
+```
+
+`pnpm test` 會依序執行單元測試與 Firestore Rules Emulator 測試。
 
 ## Firebase 與安全
 
@@ -146,12 +166,12 @@ python -m http.server 4173
 
 ## 部署
 
-`.github/workflows/deploy-pages.yml` 在推送到 `main` 時自動執行，也可從 GitHub Actions 手動觸發。工作流程把 `index.html`、`manifest.json`、`coffee-bean.svg` 和 `src/` 放進 Pages artifact，再部署到 GitHub Pages。規劃書、維護紀錄、Firebase Rules 和其他根目錄文件不會放入網站 artifact。
+`.github/workflows/deploy-pages.yml` 在推送到 `main` 時先安裝鎖定的測試工具並執行單元測試和 Firestore Rules Emulator 測試，通過後才部署。部署工作把 `index.html`、`manifest.json`、`coffee-bean.svg`、`sw.js` 和 `src/` 放進 Pages artifact。規劃書、維護紀錄、Firebase Rules 和其他根目錄文件不會放入網站 artifact。
 
 每次推送後應確認 Actions 的 `Deploy BrewLab to GitHub Pages` 工作成功，並在正式網址檢視頁面。操作規則與故障處理請看 [`docs/RELEASE-POLICY.md`](docs/RELEASE-POLICY.md) 及 [`docs/MAINTENANCE-LOG.md`](docs/MAINTENANCE-LOG.md)。
 
 ## 開發者自我檢核
 
-目前沒有自動化測試套件、lint script 或 build script；GitHub Actions 只負責包裝和部署靜態網站。每批修改至少檢查 Git diff、執行 `git diff --check`，對變更的 JavaScript 執行 `node --check <file>`，並在適用時以本機 HTTP 伺服器手動檢查受影響流程。Firebase 規則、索引或資料欄位變更，需要額外記錄規則驗證及部署狀態；不能只因靜態頁面載入成功就視為資料安全檢查通過。
+自動化測試目前涵蓋本機匯入規劃和 Firestore Security Rules；尚未加入 lint 或 build script。GitHub Actions 在部署前會執行兩類測試。每批修改仍需檢查 Git diff、執行 `git diff --check`，對變更的 JavaScript 執行 `node --check <file>`，並在適用時以本機 HTTP 伺服器手動檢查受影響流程。Firebase 規則、索引或資料欄位變更，要另行記錄規則測試與實際部署狀態；不能只因靜態頁面載入成功就視為資料安全檢查通過。
 
 版本號、變更摘要、錯誤原因、修正、檢查結果及部署結果應依 [`AGENTS.md`](AGENTS.md) 的規則同步記錄。自我檢核紀錄模板在 [`docs/MAINTENANCE-LOG.md`](docs/MAINTENANCE-LOG.md)。

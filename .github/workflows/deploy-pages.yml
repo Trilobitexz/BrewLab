@@ -7,15 +7,43 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
   group: pages
   cancel-in-progress: true
 
 jobs:
+  quality:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 11.25.0
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - name: Set up Java for Firestore Emulator
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Install development tools
+        run: pnpm install --frozen-lockfile
+      - name: Run unit and Firestore Rules tests
+        run: pnpm test
+
   deploy:
+    needs: quality
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -31,6 +59,7 @@ jobs:
           cp index.html dist/index.html
           cp manifest.json dist/manifest.json
           cp coffee-bean.svg dist/coffee-bean.svg
+          cp sw.js dist/sw.js
           cp -R src dist/src
       - name: Upload static site
         uses: actions/upload-pages-artifact@v4

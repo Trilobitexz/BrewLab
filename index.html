@@ -18,11 +18,13 @@
     <nav class="nav" aria-label="主要導覽"><button class="active" data-page="home">總覽</button><button data-page="history">沖煮紀錄</button><button data-page="beans">咖啡豆</button><button data-page="recipes">沖煮模板</button><button data-page="knowledge">咖啡知識</button><button data-page="settings">設定</button></nav>
     <div class="top-actions"><button class="btn btn-light btn-small" id="auth-button" onclick="toggleAuth()">使用 Google 登入</button><div class="avatar" id="auth-avatar" title="本機資料">B</div></div>
   </header>
+  <div class="offline-banner" id="offline-banner" hidden role="status" aria-live="polite"></div>
   <main class="main">
     <section id="page-home" class="page active">
       <div class="heading-row"><div><div class="eyebrow" id="today-label">BREW JOURNAL</div><h1>早安，今天想沖哪一杯？</h1><p class="sub">每一次沖煮，都是更接近理想風味的一小步。</p></div><button class="btn btn-primary" onclick="openBrew()">＋ 新增沖煮紀錄</button></div>
       <div class="demo-preview-note" id="demo-preview-note" hidden role="status"><span aria-hidden="true">✦</span><div><strong>範例體驗模式</strong><p>目前顯示預載的咖啡豆與沖煮紀錄，資料只存在這個瀏覽器。登入帳號會載入雲端資料，不會自動上傳這些範例。</p></div></div>
       <section class="card demo-import-card" id="demo-import-card" hidden aria-labelledby="demo-import-title"><div><div class="eyebrow">QUICK START</div><h2 id="demo-import-title">用範例資料快速體驗</h2><p>這個帳號的豆款、模板與沖煮紀錄目前都是空的。匯入 3 款豆子、3 組模板和 4 筆沖煮紀錄，立即試用搜尋、篩選和風味比較。</p></div><button class="btn btn-primary" type="button" onclick="importDemoData()">一鍵匯入範例資料</button></section>
+      <section class="card local-import-card" id="local-import-card" hidden aria-labelledby="local-import-title"><div><div class="eyebrow">LOCAL DATA</div><h2 id="local-import-title">匯入這個瀏覽器的個人資料</h2><p id="local-import-summary"></p><p class="local-import-note">這會把可匯入資料新增到目前登入的帳號。本機資料會保留；已存在的雲端資料不會被覆寫。</p></div><button class="btn btn-primary" type="button" onclick="importLocalData()">檢視並匯入</button></section>
       <div class="grid stats" id="stats"></div>
       <div class="grid dashboard-grid">
         <div class="card"><div class="card-head"><div><h2>最近沖煮</h2><p>回顧每一次實驗的風味變化</p></div><button class="btn btn-quiet btn-small" onclick="navigate('history')">查看全部　→</button></div><div class="recent-list" id="recent-list"></div></div>
@@ -36,7 +38,7 @@
     </section>
     <section id="page-beans" class="page">
       <div class="heading-row"><div><div class="eyebrow">BEAN LIBRARY</div><h1>我的咖啡豆</h1><p class="sub">整理豆款資料，追蹤每款豆子的沖煮表現；養豆與賞味提示只供參考，實際狀態依烘焙及包裝而異。</p></div><button class="btn btn-primary" onclick="openBean()">＋ 新增咖啡豆</button></div>
-      <div class="toolbar"><div class="filters"><input class="control search" id="bean-search" placeholder="搜尋豆款、產區…" oninput="renderBeans()"></div><span class="pill" id="bean-count"></span></div><div class="grid cards-grid" id="bean-grid"></div>
+      <div class="toolbar"><div class="filters"><input class="control search" id="bean-search" placeholder="搜尋豆款、產區…" oninput="renderBeans()"><button class="btn btn-light btn-small" id="show-archived-beans" type="button" onclick="toggleArchivedBeans()" aria-pressed="false">查看已封存</button></div><span class="pill" id="bean-count"></span></div><div class="grid cards-grid" id="bean-grid"></div>
     </section>
     <section id="page-recipes" class="page">
       <div class="heading-row"><div><div class="eyebrow">BREW RECIPES</div><h1>沖煮模板</h1><p class="sub">保存測試過的參數，下一杯一鍵套用。</p></div><button class="btn btn-primary" onclick="openRecipe()">＋ 建立模板</button></div>

@@ -31,7 +31,8 @@ function toCloudRecord(collectionName, values) {
       roastLevel: values.roastLevel ?? "",
       roastDate: values.roastDate ?? "",
       flavorNotes: values.flavorNotes ?? "",
-      notes: values.note ?? values.notes ?? ""
+      notes: values.note ?? values.notes ?? "",
+      archivedAt: values.archivedAt ? Timestamp.fromDate(new Date(values.archivedAt)) : null
     };
   }
 
@@ -95,7 +96,8 @@ function toCloudRecord(collectionName, values) {
 
 function fromCloudRecord(collectionName, id, data) {
   if (collectionName === "beans") {
-    return { id, name: data.name, roaster: data.roaster ?? "", origin: data.origin ?? "", process: data.process ?? "", roastLevel: data.roastLevel ?? "", roastDate: data.roastDate ?? "", flavorNotes: data.flavorNotes ?? "", note: data.notes ?? "" };
+    const archivedAt = data.archivedAt?.toDate ? data.archivedAt.toDate().toISOString() : data.archivedAt ?? null;
+    return { id, name: data.name, roaster: data.roaster ?? "", origin: data.origin ?? "", process: data.process ?? "", roastLevel: data.roastLevel ?? "", roastDate: data.roastDate ?? "", flavorNotes: data.flavorNotes ?? "", note: data.notes ?? "", archivedAt };
   }
   if (collectionName === "recipes") {
     return { id, name: data.name, beanId: data.beanId ?? "", dose: data.doseGrams, water: data.waterGrams, temp: data.temperatureC, grinder: data.grinderName ?? "", grind: data.grindSetting ?? "", dripper: data.dripper, time: data.totalTimeSeconds };
@@ -148,6 +150,45 @@ export async function importStarterData(userId, groups) {
     const now = serverTimestamp();
     entries.forEach(({ reference, data }) => transaction.set(reference, { ...data, createdAt: now, updatedAt: now }));
   });
+}
+
+export async function importLocalData(userId, plan) {
+  const entries = [];
+  for (const collectionName of ['beans', 'recipes', 'brews']) {
+    for (const record of plan[collectionName] ?? []) {
+      if (!record.id || String(record.id).includes('/')) throw new Error('本機資料含有無效識別碼，已停止匯入。');
+      entries.push({
+        reference: doc(userCollection(userId, collectionName), String(record.id)),
+        collectionName,
+        record
+      });
+    }
+  }
+  if (plan.preferences) {
+    entries.push({
+      reference: doc(userCollection(userId, 'settings'), 'preferences'),
+      collectionName: 'settings',
+      record: { id: 'preferences', ...plan.preferences }
+    });
+  }
+
+  const { db } = getFirebaseServices();
+  for (let index = 0; index < entries.length; index += 450) {
+    const chunk = entries.slice(index, index + 450);
+    await runTransaction(db, async (transaction) => {
+      const snapshots = await Promise.all(chunk.map(({ reference }) => transaction.get(reference)));
+      if (snapshots.some((snapshot) => snapshot.exists())) {
+        throw new Error('雲端資料在預覽後有變動；為避免覆寫已取消這批匯入，請重新預覽。');
+      }
+      const now = serverTimestamp();
+      chunk.forEach(({ reference, collectionName, record }) => {
+        const metadata = collectionName === 'settings'
+          ? { updatedAt: now }
+          : { createdAt: now, updatedAt: now };
+        transaction.set(reference, { ...toCloudRecord(collectionName, record), ...metadata });
+      });
+    });
+  }
 }
 
 export async function updateUserRecord(userId, collectionName, recordId, values) {

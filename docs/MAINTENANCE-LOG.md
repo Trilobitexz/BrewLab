@@ -19,6 +19,17 @@
 
 ## 變更紀錄
 
+### 2026-11-30｜v0.3.0｜本機資料保護與離線 App Shell
+
+- **變更範圍：** 本機資料匯入規劃與 Firestore Repository、豆款封存／恢復、Firestore Rules、Service Worker、Pages 品質工作、測試、README、版本與變更紀錄。
+- **目的／行為變更：** 登入後可預覽並確認新增本機資料至雲端；範例資料去重、重複資料略過、衝突識別碼重編並保留豆款／模板關聯，雲端既有文件不覆寫。本機資料不刪除。豆款以選填 `archivedAt` 時間戳封存，歷史資料保留。Service Worker 僅快取靜態 App Shell，不快取 Firebase 個人資料。Rules 新增向下相容的封存欄位驗證及感官分數範圍限制。
+- **資料相容與回復：** 舊豆款文件未含 `archivedAt` 時仍符合 Rules，無既有文件批次遷移或索引變更。匯入採新增文件交易；每個 450 筆批次分別提交，若後續批次失敗，重新預覽會識別已匯入的相同資料，並可再試。還原封存豆款可清除封存標記；回復程式版本不需轉換既有文件。
+- **自我檢查：** `pnpm install --frozen-lockfile` 通過；`pnpm run test:unit` 的 5 個本機匯入案例通過（含關聯保留與無效 Firestore ID 排除）；所有修改的 JavaScript 檔案 `node --check` 通過；JSON、YAML 解析及 `git diff --check` 通過。Firestore Rules Emulator 本機執行未啟動：Firebase CLI 無法產生 `java -version`，此環境未安裝 Java；GitHub Actions 已設定 Temurin Java 21 並將 Rules 測試列為部署必要條件，結果待推送後查核。桌面／手機瀏覽器畫面檢查未完成：沙箱無法連線到 localhost，提升權限後本機 HTTP 伺服器仍沒有回應，Chrome headless 未產生畫面截圖。沒有 Firebase Rules 實際部署結果；部署狀態待確認。
+- **錯誤／警告：** 初次在沙箱執行 pnpm 時，Windows 拒絕建立工作區 symlink（`EPERM`）；另一次測試安裝回報尚有套件 build scripts 未核准。這些是開發檢查環境／pnpm 設定問題，應用程式資料未受影響。
+- **根因與修正：** 提升權限後 `pnpm install --frozen-lockfile` 成功建立 symlink；`pnpm-workspace.yaml` 明確拒絕不需要的 `@firebase/util`、`protobufjs` build，並允許 Firebase CLI 所需的 `re2` 安裝腳本，取得相符的預編譯檔；之後鎖檔安裝與本機匯入測試通過。Firestore Emulator 本機測試的根因是未安裝 Java，Rules 執行結果尚待 Java 21 的 CI；未宣稱規則已通過或已部署。
+- **推送／部署：** 尚未推送；GitHub Actions 尚未觸發。待提交後補記 commit、Actions run 與 Pages 結果。Firebase Rules 目前只修改專案檔，尚未部署到 Firebase 專案。
+- **未解事項／回復方式：** 待 Actions Rules Emulator 和 Pages 部署完成後更新此紀錄。既有資料無需備份／遷移；如需回復程式改動可 revert 本次 commit，封存的豆款可在 App 內恢復。
+
 ### 2026-11-30｜v0.2.0｜風味洞察與行動版體驗
 
 - **變更範圍：** `index.html`、`manifest.json`、`src/app.js`、`src/features/brew-insights.js`、`src/infrastructure/firebase/user-data-repository.js`、`src/styles.css`、Pages workflow、`README.md`、`CHANGELOG.md`、`VERSION` 與本檔。

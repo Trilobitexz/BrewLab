@@ -1,0 +1,81 @@
+const SHELL_CACHE = 'brewlab-shell-v0.3.0';
+const SHELL_FILES = [
+  './',
+  './index.html',
+  './manifest.json',
+  './coffee-bean.svg',
+  './src/styles.css',
+  './src/app.js',
+  './src/shared/format.js',
+  './src/core/storage.js',
+  './src/core/brew-defaults.js',
+  './src/core/firebase-config.js',
+  './src/core/local-import.mjs',
+  './src/data/demo-data.js',
+  './src/data/coffee-knowledge.js',
+  './src/features/accessibility.js',
+  './src/features/brew-insights.js',
+  './src/features/auth/auth-controller.js',
+  './src/infrastructure/firebase/auth-service.js',
+  './src/infrastructure/firebase/client.js',
+  './src/infrastructure/firebase/user-data-repository.js'
+];
+
+const shellPaths = new Set(SHELL_FILES.map((file) => new URL(file, self.registration.scope).pathname));
+const appBasePath = new URL('./', self.registration.scope).pathname;
+const indexUrl = new URL('./index.html', self.registration.scope).href;
+
+self.addEventListener('install', (event) => {
+  event.waitUntil(
+    caches.open(SHELL_CACHE)
+      .then((cache) => cache.addAll(SHELL_FILES))
+      .then(() => self.skipWaiting())
+  );
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    caches.keys()
+      .then((keys) => Promise.all(keys
+        .filter((key) => key.startsWith('brewlab-shell-') && key !== SHELL_CACHE)
+        .map((key) => caches.delete(key))))
+      .then(() => self.clients.claim())
+  );
+});
+
+self.addEventListener('fetch', (event) => {
+  const { request } = event;
+  if (request.method !== 'GET') return;
+
+  const url = new URL(request.url);
+  if (url.origin !== self.location.origin || !url.pathname.startsWith(appBasePath)) return;
+
+  if (request.mode === 'navigate') {
+    event.respondWith(fetch(request).catch(async () => {
+      const cached = await caches.match(indexUrl);
+      return cached ?? new Response('BrewLab 離線頁面尚未快取，請連線後重新開啟。', {
+        status: 503,
+        headers: { 'Content-Type': 'text/plain; charset=utf-8' }
+      });
+    }));
+    return;
+  }
+
+  if (!shellPaths.has(url.pathname)) return;
+  event.respondWith((async () => {
+    const cache = await caches.open(SHELL_CACHE);
+    const cached = await cache.match(request, { ignoreSearch: true });
+    const networkUpdate = fetch(request).then((response) => {
+      if (response.ok) void cache.put(request, response.clone());
+      return response;
+    });
+    if (cached) {
+      void networkUpdate.catch(() => {});
+      return cached;
+    }
+    return networkUpdate.catch(() => new Response('BrewLab 離線資源尚未快取，請連線後重新開啟。', {
+      status: 503,
+      headers: { 'Content-Type': 'text/plain; charset=utf-8' }
+    }));
+  })());
+});
