@@ -25,10 +25,10 @@
 - **目的／行為變更：** 在 Pages 部署前執行本機資料匯入、Firestore Rules 和桌面／手機主要操作測試；操作案例涵蓋首頁導覽、沖煮紀錄新增／查看／編輯／確認刪除、分秒輸入、設定保存與手機底部導覽。失敗時保留 Playwright 報告。
 - **資料相容與回復：** 未修改使用者資料、localStorage 格式、Firestore 欄位、Rules 或 indexes。只新增開發依賴與 CI 測試；回復時 revert 本次提交即可。
 - **自我檢查：** `node --check playwright.config.mjs`、`node --check tests/e2e/server.mjs`、`node --check tests/e2e/brew-workflows.spec.mjs` 通過；`pnpm run test:unit` 5 項通過；`pnpm run test:e2e` 5 項通過、桌面專案的 1 個手機專屬案例依預期跳過；`git diff --check` 通過。完整 `pnpm test` 執行到 Firestore Rules Emulator 階段停止，沒有執行 E2E；之後獨立執行 E2E 通過。
-- **錯誤／警告：** 首次 E2E 執行的桌面新增紀錄案例未新增列（預期 5、實際 4），失敗畫面顯示秒數欄位為空。後續單獨重跑桌面案例及完整桌面／手機 E2E 均通過。完整 `pnpm test` 無法啟動 Firestore Emulator，因本機找不到 Java。Playwright 執行另有 `NO_COLOR` 與 `FORCE_COLOR` 設定提示，未影響測試。
-- **根因與修正：** 秒數欄位首次失敗的根因尚未確認；在測試中加入分鐘與秒數填入後的明確值檢查，避免欄位未填時才從列表筆數錯誤發現。未確認應用程式缺陷。Firestore Emulator 的原因為本機環境未安裝或未配置 Java；GitHub Actions workflow 已設定 Temurin Java 21，須以推送後 CI 結果確認 Rules 測試。
-- **推送／部署：** 待提交與推送後補記 GitHub Actions quality、deploy 結果及 Pages 回應。
-- **未解事項／回復方式：** 本機 Rules Emulator 尚未驗證；由 GitHub Actions Java 21 執行驗證。若 CI Rules 測試未通過，部署會因 quality job 失敗而停止，依 Actions 診斷修正後重跑。
+- **錯誤／警告：** 首次 E2E 執行的桌面新增紀錄案例未新增列（預期 5、實際 4），失敗畫面顯示秒數欄位為空。後續單獨重跑桌面案例及完整桌面／手機 E2E 均通過。完整 `pnpm test` 無法啟動 Firestore Emulator，因本機找不到 Java。GitHub Actions 另有 Node.js 20 棄用警告，未阻擋 quality job。
+- **根因與修正：** 秒數欄位首次失敗的根因尚未確認；在測試中加入分鐘與秒數填入後的明確值檢查，避免欄位未填時才從列表筆數錯誤發現。未確認應用程式缺陷。Firestore Emulator 的原因為本機環境未安裝或未配置 Java；GitHub Actions 已使用 Temurin Java 21，Rules Emulator 測試通過。部署動作失敗於 GitHub Pages artifact metadata：`Upload static site` 步驟成功，但 `Deploy static site` 回報找不到該 run 的 `github-pages` artifact，並提示無法取得 artifact metadata；目前無證據確認是程式碼或 workflow 設定錯誤。
+- **推送／部署：** commit `b4fc7e1` 已推送到 `main`，遠端 `origin/main` 與本機 HEAD 相同。GitHub Actions [run #46362597654](https://github.com/Trilobitexz/BrewLab/actions/runs/46362597654) 的 `quality` job 成功（含單元、Rules Emulator、桌面／手機 E2E），`deploy` job 失敗於 Pages artifact metadata。正式首頁目前回應 HTTP 200，但這只確認既有頁面可用，不能視為 v0.4.2 已部署；本維護紀錄更新推送後會觸發 workflow 重試。
+- **未解事項／回復方式：** Pages 部署重試待確認。本機 Rules Emulator 因 Java 缺失未能執行；Actions Rules 測試已通過。若重試再次出現 artifact metadata 錯誤，應保留失敗記錄並檢查 GitHub Pages／Actions 狀態及 artifact 服務。
 
 ### 2026-11-30｜v0.4.1｜部署結果補記
 
