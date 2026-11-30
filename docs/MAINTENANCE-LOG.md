@@ -19,16 +19,26 @@
 
 ## 變更紀錄
 
+### 2026-11-30｜v0.4.0｜部署與自我檢查結果補記
+
+- **變更範圍：** 僅更新本檔，記錄 v0.4.0 應用程式提交完成後的 GitHub Actions、Pages 與 Service Worker 驗證結果。
+- **目的／行為變更：** 補記已推送提交的檢查和部署狀態；本次文件更新不改變應用程式行為。
+- **自我檢查：** `git diff --check` 通過；沒有 JavaScript、資料模型或介面程式修改。GitHub Actions API 確認 quality、deploy jobs 均成功；正式 Pages 首頁與 Service Worker 回應 HTTP 200，Service Worker 回傳 `brewlab-shell-v0.4.0`。
+- **錯誤／警告：** 首次查詢 Pages 狀態時，PowerShell 將 `$home` 視為唯讀內建變數，該次查詢中止；重命名為 `$pageResponse` 後查詢成功，無應用程式影響。
+- **根因與修正：** PowerShell 變數名稱不區分大小寫，`$home` 與唯讀的 `$HOME` 衝突；改用專用變數名稱後重驗通過。
+- **推送／部署：** v0.4.0 應用程式 commit `e21a8d0` 已推送到 `main`；GitHub Actions [run #46358894141](https://github.com/Trilobitexz/BrewLab/actions/runs/46358894141) quality、deploy 均成功。此文件補記會另以 `[skip ci]` 提交，不觸發新的網站部署。
+- **未解事項／回復方式：** 本次文件補記無新增未解事項；前筆應用程式提交的桌面／手機實際操作檢查限制見上方紀錄。如需回復可 revert 本次文件提交。
+
 ### 2026-11-30｜v0.4.0｜沖煮紀錄編輯與分秒時間
 
 - **變更範圍：** `index.html`、`src/app.js`、`src/features/brew-insights.js`、`src/styles.css`、`sw.js`、`README.md`、`CHANGELOG.md`、`VERSION` 與本檔。
 - **目的／行為變更：** 沖煮詳情提供編輯與二次確認刪除；編輯保留原記錄 ID、沖煮日期和既有 Firestore 文件路徑。左上 BrewLab 標誌返回首頁。沖煮、模板和偏好時間改用分／秒輸入，列表、詳情及模板卡顯示 `分:秒`。星級標示為個人喜好，雷達圖標示為感官強度自評。Service Worker 快取名稱更新至 v0.4.0。
 - **資料相容與回復：** localStorage 的 `time` 仍為總秒數；Firestore 沿用 `totalTimeSeconds` 與原文件 ID，Rules 已允許使用者刪除自己的沖煮文件，未更動 schema、Rules 或 indexes，無需遷移。回復程式可 revert 本次提交；資料本身沒有轉換。
-- **自我檢查：** `git diff --check` 通過；`node --check src/app.js`、`node --check src/features/brew-insights.js`、`node --check sw.js` 通過；`pnpm run test:unit` 5 項通過。完整 `pnpm test` 的單元測試通過，但本機 Firestore Emulator 未啟動：Firebase CLI 無法執行 `java -version`，因此 Rules Emulator 測試未執行成功。以程式碼檢視確認編輯／刪除沿用既有 Repository 的 `upsertUserRecord`／`deleteUserRecord`，Rules 僅允許本人刪除。桌面與手機瀏覽器實際操作檢查未執行，當前工具環境沒有可操作的瀏覽器。
-- **錯誤／警告：** 本機 Rules Emulator 啟動失敗，阻擋檢查但未顯示應用程式錯誤；未發現其他檢查錯誤。
-- **根因與修正：** 環境未安裝或未提供 Java PATH，Firebase CLI 無法 spawn `java -version`。本次不涉及 Rules 修改；部署工作流程使用 Java 21，推送後以 Actions 結果補記 Rules 驗證。UI 實際點擊驗證仍待可用瀏覽器環境。
-- **推送／部署：** 尚未推送；提交後補記 commit、`origin/main` 同步與 GitHub Actions／Pages 實際結果。
-- **未解事項／回復方式：** 尚待 Actions Rules 測試及 Pages 部署結果；尚未人工檢視不同螢幕寬度。無資料遷移風險；如需回復，revert 本次程式提交即可。
+- **自我檢查：** `git diff --check` 通過；`node --check src/app.js`、`node --check src/features/brew-insights.js`、`node --check sw.js` 通過；`pnpm run test:unit` 5 項通過。完整 `pnpm test` 的單元測試通過，但本機 Firestore Emulator 未啟動：Firebase CLI 無法執行 `java -version`。推送後 GitHub Actions 的 `quality` 與 `deploy` jobs 均成功，包含 Rules Emulator 檢查。以程式碼檢視確認編輯／刪除沿用既有 Repository 的 `upsertUserRecord`／`deleteUserRecord`，Rules 僅允許本人刪除。正式 Pages 首頁和 Service Worker 回應 HTTP 200，回傳快取版本 `brewlab-shell-v0.4.0`。桌面與手機瀏覽器實際操作檢查未執行，當前工具環境沒有可操作的瀏覽器。
+- **錯誤／警告：** 本機 Rules Emulator 啟動失敗；沙箱首次建立 Git 提交被 `.git` 寫入權限阻擋；環境未安裝 `gh` CLI。未發現應用程式錯誤。
+- **根因與修正：** 本機缺少 Java，故 Emulator 無法 spawn `java -version`；Git metadata 不在一般可寫範圍，依使用者已授權的推送流程取得執行核准後提交成功；`gh` CLI 不存在，改用唯讀 GitHub REST API 查核 Actions。GitHub Actions 的 Java 21 環境完成 Rules 測試與部署。桌面／手機 UI 點擊驗證仍待可用瀏覽器環境。
+- **推送／部署：** commit `e21a8d0` 已推送至 `main`，`HEAD` 與 `origin/main` 相同且工作目錄乾淨。GitHub Actions [run #46358894141](https://github.com/Trilobitexz/BrewLab/actions/runs/46358894141) 的 `quality`、`deploy` 均成功；正式 Pages 首頁與 Service Worker 均回應 HTTP 200。
+- **未解事項／回復方式：** 尚未人工檢視不同螢幕寬度。無資料遷移風險；如需回復，revert commit `e21a8d0` 即可。
 
 ### 2026-11-30｜v0.3.0｜本機資料保護與離線 App Shell
 
