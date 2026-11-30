@@ -4,8 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f7f5f0">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <title>BrewLab｜手沖紀錄實驗室</title>
   <link rel="icon" type="image/svg+xml" href="./coffee-bean.svg">
+  <link rel="manifest" href="./manifest.json">
   <link rel="stylesheet" href="./src/styles.css">
 </head>
 <body>
@@ -18,6 +21,8 @@
   <main class="main">
     <section id="page-home" class="page active">
       <div class="heading-row"><div><div class="eyebrow" id="today-label">BREW JOURNAL</div><h1>早安，今天想沖哪一杯？</h1><p class="sub">每一次沖煮，都是更接近理想風味的一小步。</p></div><button class="btn btn-primary" onclick="openBrew()">＋ 新增沖煮紀錄</button></div>
+      <div class="demo-preview-note" id="demo-preview-note" hidden role="status"><span aria-hidden="true">✦</span><div><strong>範例體驗模式</strong><p>目前顯示預載的咖啡豆與沖煮紀錄，資料只存在這個瀏覽器。登入帳號會載入雲端資料，不會自動上傳這些範例。</p></div></div>
+      <section class="card demo-import-card" id="demo-import-card" hidden aria-labelledby="demo-import-title"><div><div class="eyebrow">QUICK START</div><h2 id="demo-import-title">用範例資料快速體驗</h2><p>這個帳號的豆款、模板與沖煮紀錄目前都是空的。匯入 3 款豆子、3 組模板和 4 筆沖煮紀錄，立即試用搜尋、篩選和風味比較。</p></div><button class="btn btn-primary" type="button" onclick="importDemoData()">一鍵匯入範例資料</button></section>
       <div class="grid stats" id="stats"></div>
       <div class="grid dashboard-grid">
         <div class="card"><div class="card-head"><div><h2>最近沖煮</h2><p>回顧每一次實驗的風味變化</p></div><button class="btn btn-quiet btn-small" onclick="navigate('history')">查看全部　→</button></div><div class="recent-list" id="recent-list"></div></div>
@@ -30,7 +35,7 @@
       <div class="card table-card"><table class="history-table"><thead><tr><th>沖煮日期</th><th>咖啡豆</th><th>濾杯與參數</th><th>評分</th></tr></thead><tbody id="history-body"></tbody></table></div>
     </section>
     <section id="page-beans" class="page">
-      <div class="heading-row"><div><div class="eyebrow">BEAN LIBRARY</div><h1>我的咖啡豆</h1><p class="sub">整理豆款資料，追蹤每款豆子的沖煮表現。</p></div><button class="btn btn-primary" onclick="openBean()">＋ 新增咖啡豆</button></div>
+      <div class="heading-row"><div><div class="eyebrow">BEAN LIBRARY</div><h1>我的咖啡豆</h1><p class="sub">整理豆款資料，追蹤每款豆子的沖煮表現；養豆與賞味提示只供參考，實際狀態依烘焙及包裝而異。</p></div><button class="btn btn-primary" onclick="openBean()">＋ 新增咖啡豆</button></div>
       <div class="toolbar"><div class="filters"><input class="control search" id="bean-search" placeholder="搜尋豆款、產區…" oninput="renderBeans()"></div><span class="pill" id="bean-count"></span></div><div class="grid cards-grid" id="bean-grid"></div>
     </section>
     <section id="page-recipes" class="page">
@@ -92,7 +97,7 @@
         <div class="field"><label>預設總水量 <span>g</span></label><input name="water" type="number" min="1" step="1" required></div>
         <div class="field"><label>預設水溫 <span>°C</span></label><input name="temp" type="number" min="50" max="100" required></div>
         <div class="field"><label>預設總沖煮時間 <span>秒</span></label><input name="time" type="number" min="1" required></div>
-        <div class="field"><label>預設濾杯</label><input name="dripper" list="settings-drippers" required><datalist id="settings-drippers"><option>Hario V60</option><option>Kalita Wave</option><option>Origami</option><option>April Brewer</option></datalist></div>
+        <div class="field"><label>預設濾杯</label><input name="dripper" list="settings-drippers" required><datalist id="settings-drippers"><option>Hario V60</option><option>Kalita Wave</option><option>Origami</option><option>April Brewer</option><option>Melitta 梯形濾杯</option><option>三孔梯形濾杯</option><option>Clever Dripper 聰明濾杯</option></datalist></div>
         <div class="field"><label>磨豆機 <span>選填，不預設機型</span></label><input name="grinder" placeholder="輸入你實際使用的磨豆機"></div>
         <div class="field full"><label>研磨設定 <span>選填，依自己的磨豆機刻度記錄</span></label><input name="grind" placeholder="例如 24 格、中細"></div>
       </div><div class="modal-actions"><button class="btn btn-primary">儲存基本設定</button></div></form>

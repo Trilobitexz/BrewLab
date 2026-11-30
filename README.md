@@ -4,7 +4,7 @@
 
 - **正式網站：** <https://trilobitexz.github.io/BrewLab/>
 - **GitHub：** <https://github.com/Trilobitexz/BrewLab>
-- **目前版本線：** `0.1.0`（版本規則見 [`docs/RELEASE-POLICY.md`](docs/RELEASE-POLICY.md)）
+- **目前版本：** `0.2.0`（版本規則見 [`docs/RELEASE-POLICY.md`](docs/RELEASE-POLICY.md)）
 - **維護與錯誤紀錄：** [`docs/MAINTENANCE-LOG.md`](docs/MAINTENANCE-LOG.md)
 
 ## 功能一覽
@@ -12,13 +12,13 @@
 ### 沖煮紀錄
 
 - 記錄咖啡豆、粉量、水量、水溫、濾杯、總沖煮時間、磨豆機與研磨設定。
-- 記錄整體評分、風味標籤與品飲筆記；粉水比會依粉量和水量自動計算。
+- 記錄整體評分、酸度、甜度、苦度、醇厚度、風味標籤與品飲筆記；單筆詳情以 SVG 雷達圖呈現四項感官評分，並可與同一款豆子的前一杯比較。粉水比會依粉量和水量自動計算。
 - 新增紀錄時可套用模板、沿用同款豆上次的參數，或使用個人預設值。
 - 歷史列表可搜尋豆名與筆記，並依濾杯、時間範圍篩選；日期和時分會依個人時區顯示。
 
 ### 咖啡豆與沖煮模板
 
-- 咖啡豆資料和單次沖煮分開儲存；豆名必填，產區、處理法、烘焙度等資料可之後補上。
+- 咖啡豆資料和單次沖煮分開儲存；豆名必填，產區、處理法、烘焙度等資料可之後補上。豆卡會依烘焙日標示養豆、賞味期或優先品飲提示；天數是一般參考，實際風味變化受烘焙度、保存與包裝影響。
 - 模板可保存常用的粉水量、溫度、時間、濾杯和研磨設定，並可編輯、刪除或直接套用。
 - 模板可關聯特定豆款，也可建立通用模板。
 
@@ -35,7 +35,10 @@
 ### 個人設定與帳號
 
 - 個人預設為繁體中文、台北時區、g、°C、15 g 粉、240 g 水、92°C、165 秒與 Hario V60。
+- 常用濾杯建議包含 V60、Kalita Wave、Origami、April、Melitta／三孔梯形濾杯及 Clever Dripper 聰明濾杯。
 - 可用 Google 帳號登入 Firebase，將咖啡豆、模板、沖煮紀錄和個人設定存到自己的 Firestore 路徑。
+- 未登入時第一次開啟會載入本機範例資料並標示示範模式；登入後不會把範例自動上傳。新帳號的雲端豆款、模板和沖煮紀錄若全為空，總覽提供一次性安全匯入按鈕。
+- 支援將網站加入手機主畫面或桌面；目前沒有 Service Worker 離線快取，Firebase 登入和資料同步仍需網路。
 - 登入按鈕、雲端資料載入與同步失敗訊息由 Firebase Auth 與 Firestore Repository 提供。
 
 ## 系統架構
@@ -70,6 +73,7 @@ BrewLab 目前採用**模組化單體前端**，以原生 JavaScript ES Modules 
 ```text
 .
 ├── index.html                         # SPA 畫面骨架、主要導覽與區塊
+├── manifest.json                      # PWA 名稱、圖示和安裝啟動設定
 ├── src/
 │   ├── app.js                         # 啟動、頁面渲染、表單、資料流程與 Firebase 協調
 │   ├── styles.css                     # 桌面／手機版樣式與知識區塊樣式
@@ -81,6 +85,7 @@ BrewLab 目前採用**模組化單體前端**，以原生 JavaScript ES Modules 
 │   │   ├── coffee-knowledge.js        # 靜態知識、來源、比較表和學習內容
 │   │   └── demo-data.js               # 首次預覽用咖啡豆、模板和沖煮範例
 │   ├── features/
+│   │   ├── brew-insights.js           # 感官評分雷達圖與烘焙天數提示
 │   │   ├── accessibility.js           # 對話框焦點、Esc/Tab、導覽語意與背景 inert
 │   │   └── auth/auth-controller.js    # Firebase Auth 的 UI 控制介面
 │   ├── infrastructure/firebase/
@@ -114,7 +119,7 @@ BrewLab 目前採用**模組化單體前端**，以原生 JavaScript ES Modules 
 
 未登入時，主要資料以 `brewlab-` 前綴的 localStorage key 儲存。登入後 App 會載入該 UID 的 Firestore 資料；**目前不會自動把原有本機豆款、紀錄或模板合併上傳**。切換帳號或登出時，App 會還原登入前保留的本機快照。跨瀏覽器／裝置同步需要登入同一 Firebase 帳號。
 
-`src/data/demo-data.js` 提供首次本機預覽用的範例豆款、沖煮和模板；範例不是使用者驗證過的個人配方。登入後個人豆款與沖煮紀錄依帳號從 Firestore 載入，尚未存在於帳號中的起始模板會在畫面中補上。
+`src/data/demo-data.js` 提供首次本機預覽用的範例豆款、沖煮和模板；範例不是使用者驗證過的個人配方。本機示範不會自動上傳。登入後個人豆款與沖煮紀錄依帳號從 Firestore 載入，尚未存在於帳號中的起始模板會在畫面中補上。當雲端豆款、模板與沖煮紀錄全部為空時，總覽可一鍵匯入範例集合；寫入前由 Firestore 交易再次檢查目標文件，避免覆蓋登入後才新增的資料。
 
 Firestore Repository 將畫面欄位轉成雲端欄位（例如 `dose` → `doseGrams`），並在資料路徑中使用 Firebase UID。Security Rules 只允許讀寫登入者自己的四類資料，並檢查允許欄位和數值範圍。涉及資料欄位變更時，要同時檢視 `src/infrastructure/firebase/user-data-repository.js`、`firestore.rules` 和相關索引。
 
@@ -141,7 +146,7 @@ python -m http.server 4173
 
 ## 部署
 
-`.github/workflows/deploy-pages.yml` 在推送到 `main` 時自動執行，也可從 GitHub Actions 手動觸發。工作流程把 `index.html`、`coffee-bean.svg` 和 `src/` 放進 Pages artifact，再部署到 GitHub Pages。規劃書、維護紀錄、Firebase Rules 和其他根目錄文件不會放入網站 artifact。
+`.github/workflows/deploy-pages.yml` 在推送到 `main` 時自動執行，也可從 GitHub Actions 手動觸發。工作流程把 `index.html`、`manifest.json`、`coffee-bean.svg` 和 `src/` 放進 Pages artifact，再部署到 GitHub Pages。規劃書、維護紀錄、Firebase Rules 和其他根目錄文件不會放入網站 artifact。
 
 每次推送後應確認 Actions 的 `Deploy BrewLab to GitHub Pages` 工作成功，並在正式網址檢視頁面。操作規則與故障處理請看 [`docs/RELEASE-POLICY.md`](docs/RELEASE-POLICY.md) 及 [`docs/MAINTENANCE-LOG.md`](docs/MAINTENANCE-LOG.md)。
 

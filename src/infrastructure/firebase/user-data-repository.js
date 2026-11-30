@@ -7,7 +7,8 @@ import {
   getDocs,
   serverTimestamp,
   setDoc,
-  Timestamp
+  Timestamp,
+  runTransaction
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 import { getFirebaseServices } from "./client.js";
 
@@ -129,6 +130,24 @@ export async function upsertUserRecord(userId, collectionName, recordId, values)
   if (collectionName !== "settings" && !existing.exists()) metadata.createdAt = serverTimestamp();
   await setDoc(recordRef, { ...toCloudRecord(collectionName, values), ...metadata }, { merge: true });
   return recordId;
+}
+
+export async function importStarterData(userId, groups) {
+  const entries = Object.entries(groups).flatMap(([collectionName, records]) => {
+    if (!['beans', 'recipes', 'brews'].includes(collectionName)) throw new Error('範例資料只能加入豆款、模板和沖煮紀錄。');
+    return records.map((record) => ({
+      reference: doc(userCollection(userId, collectionName), record.id),
+      data: toCloudRecord(collectionName, record)
+    }));
+  });
+  const { db } = getFirebaseServices();
+  return runTransaction(db, async (transaction) => {
+    const snapshots = [];
+    for (const entry of entries) snapshots.push(await transaction.get(entry.reference));
+    if (snapshots.some((snapshot) => snapshot.exists())) throw new Error('帳號資料已變動，為避免覆蓋內容已取消匯入。');
+    const now = serverTimestamp();
+    entries.forEach(({ reference, data }) => transaction.set(reference, { ...data, createdAt: now, updatedAt: now }));
+  });
 }
 
 export async function updateUserRecord(userId, collectionName, recordId, values) {

@@ -29,6 +29,7 @@ jobs:
         run: |
           mkdir -p dist
           cp index.html dist/index.html
+          cp manifest.json dist/manifest.json
           cp coffee-bean.svg dist/coffee-bean.svg
           cp -R src dist/src
       - name: Upload static site

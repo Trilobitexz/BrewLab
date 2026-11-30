@@ -1,0 +1,20 @@
+{
+  "id": "./",
+  "name": "BrewLab｜手沖紀錄實驗室",
+  "short_name": "BrewLab",
+  "description": "記錄手沖參數、咖啡豆與每一杯的風味變化。",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f7f5f0",
+  "theme_color": "#f7f5f0",
+  "categories": ["food", "lifestyle"],
+  "icons": [
+    {
+      "src": "./coffee-bean.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

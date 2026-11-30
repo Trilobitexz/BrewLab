@@ -19,6 +19,16 @@
 
 ## 變更紀錄
 
+### 2026-11-30｜v0.2.0｜風味洞察與行動版體驗
+
+- **變更範圍：** `index.html`、`manifest.json`、`src/app.js`、`src/features/brew-insights.js`、`src/infrastructure/firebase/user-data-repository.js`、`src/styles.css`、Pages workflow、`README.md`、`CHANGELOG.md`、`VERSION` 與本檔。
+- **目的／行為變更：** 新增四項感官分數與 SVG 風味雷達圖、同豆前次比較、烘焙天數提示、空雲端帳號的一鍵示範資料交易匯入、常見濾杯選項及 PWA manifest。未登入首頁會標示本機範例資料，登入不會自動上傳；資料 schema 和 Firestore Rules 未更動。
+- **自我檢查：** `node --check src/app.js`、`node --check src/infrastructure/firebase/user-data-repository.js`、`node --check src/features/brew-insights.js`、`git diff --check` 通過；`manifest.json`、`firebase.json` 和 `firestore.indexes.json` 均可解析。對 `brew-insights.js` 的冒煙檢查驗證了第 3 天養豆標示、賞味期分類、無效日期降級、完整／不完整評分辨識，以及目前與前次雷達圖輸出，全部通過。人工瀏覽器畫面檢查未執行：CUA 核心啟動回報 `helper_unknown_error: setup refresh had errors`；Playwright 套件可用，但 Chromium 執行檔不存在。Firestore 交易尚未連接 Emulator 或實際資料庫驗證。
+- **錯誤／警告：** 檢查環境無可用的自動化瀏覽器，因此無法確認實際桌面與手機畫面；這是檢查環境限制，未確認為應用程式錯誤。首次冒煙命令遇到 PowerShell 引號解析錯誤及 Node 不支援的旗標；改以 Node 原生 ESM 載入方式執行後通過。
+- **根因與修正：** 本機瀏覽器工具初始化失敗且缺少 Playwright Chromium，無法做視覺 QA。修正冒煙命令方式後，純邏輯檢查通過。剩餘風險是使用者實際裝置版面和 Firestore 交易尚未實測。
+- **推送／部署：** 本紀錄加入後再推送，並補上 commit、Pages Actions 結果和連結。
+- **未解事項／回復方式：** 先以 Chrome/Safari 在正式網址驗證桌面、手機及加入主畫面流程；再用 Firestore Emulator 驗證一鍵匯入與既有文件保護。資料 schema 未變更，不需資料遷移；回復時還原本次 commit。
+
 ### 2026-11-30｜v0.1.0｜專案架構文件與版本檢核規則
 
 - **變更範圍：** `README.md`、`VERSION`、`CHANGELOG.md`、`AGENTS.md`、本檔與 `docs/RELEASE-POLICY.md`。
