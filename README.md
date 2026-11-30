@@ -4,7 +4,7 @@
 
 - **正式網站：** <https://trilobitexz.github.io/BrewLab/>
 - **GitHub：** <https://github.com/Trilobitexz/BrewLab>
-- **目前版本：** `0.4.1`（版本規則見 [`docs/RELEASE-POLICY.md`](docs/RELEASE-POLICY.md)）
+- **目前版本：** `0.4.2`（版本規則見 [`docs/RELEASE-POLICY.md`](docs/RELEASE-POLICY.md)）
 - **維護與錯誤紀錄：** [`docs/MAINTENANCE-LOG.md`](docs/MAINTENANCE-LOG.md)
 
 ## 功能一覽
@@ -74,7 +74,7 @@ flowchart TD
   Pages --> UI
 ```
 
-BrewLab 目前採用**模組化單體前端**，以原生 JavaScript ES Modules 載入，不使用 bundler、npm 套件或伺服端應用程式。GitHub Pages 提供靜態網站；Firebase 是登入和雲端資料服務。`src/app.js` 目前仍負責大部分頁面狀態與使用流程，其他模組逐步承接資料、格式化、驗證和基礎設施責任。
+BrewLab 目前採用**模組化單體前端**，以原生 JavaScript ES Modules 載入，不使用 bundler、執行階段 npm 套件或伺服端應用程式。pnpm 僅管理開發與測試工具。GitHub Pages 提供靜態網站；Firebase 是登入和雲端資料服務。`src/app.js` 目前仍負責大部分頁面狀態與使用流程，其他模組逐步承接資料、格式化、驗證和基礎設施責任。
 
 ### 程式碼目錄
 
@@ -109,9 +109,13 @@ BrewLab 目前採用**模組化單體前端**，以原生 JavaScript ES Modules 
 ├── sw.js                              # 靜態 App Shell 離線快取，不快取個人資料
 ├── package.json                       # 本機與 CI 測試命令
 ├── pnpm-lock.yaml                     # 開發測試工具鎖定版本
+├── playwright.config.mjs              # 桌面 Chrome 與 Pixel 7 Chromium E2E 設定
 ├── tests/
 │   ├── local-import.test.mjs          # 本機資料匯入規劃測試
-│   └── firestore-rules.test.mjs       # Firestore Rules Emulator 測試
+│   ├── firestore-rules.test.mjs       # Firestore Rules Emulator 測試
+│   └── e2e/
+│       ├── brew-workflows.spec.mjs     # 桌面／手機主要使用流程瀏覽器測試
+│       └── server.mjs                  # E2E 使用的本機靜態 HTTP 伺服器
 ├── 系統架構決策.md                    # 架構決策及後續方向
 ├── 系統規劃書.md                      # 產品需求與系統規劃
 ├── 咖啡資料來源研究.md                # 外部咖啡資料來源研究
@@ -148,15 +152,17 @@ python -m http.server 4173
 
 因為伺服器從專案根目錄啟動，請瀏覽 `http://localhost:4173/`。若改從專案的上一層目錄啟動，則瀏覽 `http://localhost:4173/BrewLab/`。停止伺服器按 `Ctrl+C`。純靜態預覽不保證 Google 登入可用；Firebase 登入還需要網路、正確 Firebase 設定，以及已授權的網域。
 
-執行測試需 Node.js 24、pnpm 11.25.0 和 Java 21（Firestore Emulator）：
+執行完整測試需 Node.js 24、pnpm 11.25.0、Java 21（Firestore Emulator）及 Playwright Chromium：
 
 ```powershell
 pnpm install --frozen-lockfile
 pnpm test:unit
 pnpm test:rules
+pnpm exec playwright install chromium
+pnpm test:e2e
 ```
 
-`pnpm test` 會依序執行單元測試與 Firestore Rules Emulator 測試。
+`pnpm test` 依序執行單元測試、Firestore Rules Emulator 測試，以及桌面 Chrome／Pixel 7 Chromium 瀏覽器流程。E2E 會啟動只供本機測試使用的靜態伺服器，涵蓋沖煮紀錄新增、查看、編輯、確認刪除、分秒輸入、設定保存、品牌返回首頁和手機導覽。瀏覽器安裝只需執行一次；CI 會在部署前安裝 Chromium 並執行完整測試。
 
 ## Firebase 與安全
 
@@ -171,12 +177,12 @@ pnpm test:rules
 
 ## 部署
 
-`.github/workflows/deploy-pages.yml` 在推送到 `main` 時先安裝鎖定的測試工具並執行單元測試和 Firestore Rules Emulator 測試，通過後才部署。部署工作把 `index.html`、`manifest.json`、`coffee-bean.svg`、`sw.js` 和 `src/` 放進 Pages artifact。規劃書、維護紀錄、Firebase Rules 和其他根目錄文件不會放入網站 artifact。
+`.github/workflows/deploy-pages.yml` 在推送到 `main` 時先安裝鎖定的測試工具和 Chromium，執行單元測試、Firestore Rules Emulator 測試及桌面／手機瀏覽器測試，通過後才部署。部署工作把 `index.html`、`manifest.json`、`coffee-bean.svg`、`sw.js` 和 `src/` 放進 Pages artifact。規劃書、維護紀錄、Firebase Rules 和其他根目錄文件不會放入網站 artifact。
 
 每次推送後應確認 Actions 的 `Deploy BrewLab to GitHub Pages` 工作成功，並在正式網址檢視頁面。操作規則與故障處理請看 [`docs/RELEASE-POLICY.md`](docs/RELEASE-POLICY.md) 及 [`docs/MAINTENANCE-LOG.md`](docs/MAINTENANCE-LOG.md)。
 
 ## 開發者自我檢核
 
-自動化測試目前涵蓋本機匯入規劃和 Firestore Security Rules；尚未加入 lint 或 build script。GitHub Actions 在部署前會執行兩類測試。每批修改仍需檢查 Git diff、執行 `git diff --check`，對變更的 JavaScript 執行 `node --check <file>`，並在適用時以本機 HTTP 伺服器手動檢查受影響流程。Firebase 規則、索引或資料欄位變更，要另行記錄規則測試與實際部署狀態；不能只因靜態頁面載入成功就視為資料安全檢查通過。
+自動化測試涵蓋本機匯入規劃、Firestore Security Rules，以及桌面和手機 Chromium 的主要使用流程；尚未加入 lint 或 build script。GitHub Actions 在部署前會執行三類測試。每批修改仍需檢查 Git diff、執行 `git diff --check`，對變更的 JavaScript 執行 `node --check <file>`，並在適用時檢視測試報告。Firebase 規則、索引或資料欄位變更，要另行記錄規則測試與實際部署狀態；不能只因靜態頁面載入成功就視為資料安全檢查通過。
 
 版本號、變更摘要、錯誤原因、修正、檢查結果及部署結果應依 [`AGENTS.md`](AGENTS.md) 的規則同步記錄。自我檢核紀錄模板在 [`docs/MAINTENANCE-LOG.md`](docs/MAINTENANCE-LOG.md)。

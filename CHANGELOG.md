@@ -8,6 +8,13 @@
 
 - 無。
 
+## [0.4.2] - 2026-11-30
+
+### Quality
+
+- 新增桌面 Chrome 與 Pixel 7 Chromium 主要操作流程測試，並將單元、Firestore Rules 和瀏覽器測試設為 Pages 部署前置檢查；失敗時保留 Playwright 報告供診斷。
+- README 補充測試工具、執行方式和測試範圍。
+
 ## [0.4.1] - 2026-11-30
 
 ### Fixed

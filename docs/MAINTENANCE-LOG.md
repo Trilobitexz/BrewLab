@@ -19,6 +19,17 @@
 
 ## 變更紀錄
 
+### 2026-11-30｜v0.4.2｜桌面與手機瀏覽器測試
+
+- **變更範圍：** Playwright 桌面 Chrome／Pixel 7 Chromium 測試、測試伺服器、pnpm scripts、Pages workflow、README、CHANGELOG、VERSION、版本政策與本檔。
+- **目的／行為變更：** 在 Pages 部署前執行本機資料匯入、Firestore Rules 和桌面／手機主要操作測試；操作案例涵蓋首頁導覽、沖煮紀錄新增／查看／編輯／確認刪除、分秒輸入、設定保存與手機底部導覽。失敗時保留 Playwright 報告。
+- **資料相容與回復：** 未修改使用者資料、localStorage 格式、Firestore 欄位、Rules 或 indexes。只新增開發依賴與 CI 測試；回復時 revert 本次提交即可。
+- **自我檢查：** `node --check playwright.config.mjs`、`node --check tests/e2e/server.mjs`、`node --check tests/e2e/brew-workflows.spec.mjs` 通過；`pnpm run test:unit` 5 項通過；`pnpm run test:e2e` 5 項通過、桌面專案的 1 個手機專屬案例依預期跳過；`git diff --check` 通過。完整 `pnpm test` 執行到 Firestore Rules Emulator 階段停止，沒有執行 E2E；之後獨立執行 E2E 通過。
+- **錯誤／警告：** 首次 E2E 執行的桌面新增紀錄案例未新增列（預期 5、實際 4），失敗畫面顯示秒數欄位為空。後續單獨重跑桌面案例及完整桌面／手機 E2E 均通過。完整 `pnpm test` 無法啟動 Firestore Emulator，因本機找不到 Java。Playwright 執行另有 `NO_COLOR` 與 `FORCE_COLOR` 設定提示，未影響測試。
+- **根因與修正：** 秒數欄位首次失敗的根因尚未確認；在測試中加入分鐘與秒數填入後的明確值檢查，避免欄位未填時才從列表筆數錯誤發現。未確認應用程式缺陷。Firestore Emulator 的原因為本機環境未安裝或未配置 Java；GitHub Actions workflow 已設定 Temurin Java 21，須以推送後 CI 結果確認 Rules 測試。
+- **推送／部署：** 待提交與推送後補記 GitHub Actions quality、deploy 結果及 Pages 回應。
+- **未解事項／回復方式：** 本機 Rules Emulator 尚未驗證；由 GitHub Actions Java 21 執行驗證。若 CI Rules 測試未通過，部署會因 quality job 失敗而停止，依 Actions 診斷修正後重跑。
+
 ### 2026-11-30｜v0.4.1｜部署結果補記
 
 - **變更範圍：** 僅更新本檔，補記 v0.4.1 推送後的 CI 與 Pages 結果。
