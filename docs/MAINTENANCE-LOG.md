@@ -26,9 +26,19 @@
 - **資料相容與回復：** 未修改使用者資料、localStorage 格式、Firestore 欄位、Rules 或 indexes。只新增開發依賴與 CI 測試；回復時 revert 本次提交即可。
 - **自我檢查：** `node --check playwright.config.mjs`、`node --check tests/e2e/server.mjs`、`node --check tests/e2e/brew-workflows.spec.mjs` 通過；`pnpm run test:unit` 5 項通過；`pnpm run test:e2e` 5 項通過、桌面專案的 1 個手機專屬案例依預期跳過；`git diff --check` 通過。完整 `pnpm test` 執行到 Firestore Rules Emulator 階段停止，沒有執行 E2E；之後獨立執行 E2E 通過。
 - **錯誤／警告：** 首次 E2E 執行的桌面新增紀錄案例未新增列（預期 5、實際 4），失敗畫面顯示秒數欄位為空。後續單獨重跑桌面案例及完整桌面／手機 E2E 均通過。完整 `pnpm test` 無法啟動 Firestore Emulator，因本機找不到 Java。GitHub Actions 另有 Node.js 20 棄用警告，未阻擋 quality job。
-- **根因與修正：** 秒數欄位首次失敗的根因尚未確認；在測試中加入分鐘與秒數填入後的明確值檢查，避免欄位未填時才從列表筆數錯誤發現。未確認應用程式缺陷。Firestore Emulator 的原因為本機環境未安裝或未配置 Java；GitHub Actions 已使用 Temurin Java 21，Rules Emulator 測試通過。部署動作失敗於 GitHub Pages artifact metadata：`Upload static site` 步驟成功，但 `Deploy static site` 回報找不到該 run 的 `github-pages` artifact，並提示無法取得 artifact metadata；目前無證據確認是程式碼或 workflow 設定錯誤。
-- **推送／部署：** commit `b4fc7e1` 已推送到 `main`，遠端 `origin/main` 與本機 HEAD 相同。GitHub Actions [run #46362597654](https://github.com/Trilobitexz/BrewLab/actions/runs/46362597654) 的 `quality` job 成功（含單元、Rules Emulator、桌面／手機 E2E），`deploy` job 失敗於 Pages artifact metadata。正式首頁目前回應 HTTP 200，但這只確認既有頁面可用，不能視為 v0.4.2 已部署；本維護紀錄更新推送後會觸發 workflow 重試。
-- **未解事項／回復方式：** Pages 部署重試待確認。本機 Rules Emulator 因 Java 缺失未能執行；Actions Rules 測試已通過。若重試再次出現 artifact metadata 錯誤，應保留失敗記錄並檢查 GitHub Pages／Actions 狀態及 artifact 服務。
+- **根因與修正：** 秒數欄位首次失敗的根因尚未確認；在測試中加入分鐘與秒數填入後的明確值檢查，避免欄位未填時才從列表筆數錯誤發現。未確認應用程式缺陷。Firestore Emulator 的原因為本機未配置 Java；GitHub Actions 使用 Temurin Java 21，Rules Emulator 測試通過。首次部署的 artifact metadata 錯誤根因未能確認；後續同一 workflow 設定重跑成功，沒有程式或設定修正可證明根因，推測是暫時性 GitHub Actions／Pages artifact metadata 問題。
+- **推送／部署：** commit `b4fc7e1` 已推送到 `main`。GitHub Actions [run #46362597654](https://github.com/Trilobitexz/BrewLab/actions/runs/46362597654) 的 `quality` 成功、`deploy` 因找不到 `github-pages` artifact metadata 失敗。維護紀錄追記 commit `37da1b9` 推送後觸發重跑，[run #46362950963](https://github.com/Trilobitexz/BrewLab/actions/runs/46362950963) 的 `quality`、`deploy` 均成功。正式首頁與 `sw.js` 均回應 HTTP 200；Service Worker 快取版本仍為 `brewlab-shell-v0.4.1`，因本批沒有更動網站執行檔。
+- **未解事項／回復方式：** 完整本機 `pnpm test` 受 Java 缺失限制；GitHub Actions 已完整通過 unit、Rules Emulator 和 E2E。首次部署 metadata 失敗已由後續重跑成功，無目前部署阻塞。程式回復方式為 revert `b4fc7e1`。
+
+### 2026-11-30｜v0.4.2｜部署結果補記
+
+- **變更範圍：** 僅更新本檔，補記 v0.4.2 測試基礎設施的部署重試結果。
+- **目的／行為變更：** 記錄首次 Pages deploy artifact metadata 失敗、後續重跑成功，以及正式網站驗證；不改變網站行為。
+- **自我檢查：** `git diff --check` 通過；GitHub Actions run #46362950963 的 quality、deploy 均成功；正式首頁與 Service Worker 回應 HTTP 200，Service Worker cache revision 為 `brewlab-shell-v0.4.1`。
+- **錯誤／警告：** 首次 run #46362597654 的 deploy job 找不到該 run 的 `github-pages` artifact metadata；同一程式與 workflow 的後續 run 成功。根因未能確認。
+- **根因與修正：** 後續重跑成功，沒有程式碼或 workflow 設定修正可證實根因；以暫時性 GitHub Actions／Pages artifact metadata 問題記錄，保留不確定性。
+- **推送／部署：** 功能提交 `b4fc7e1` 與部署重試觸發提交 `37da1b9` 均已推送至 `main`；兩次提交後 `origin/main` 與本機 HEAD 一致。紀錄補記使用 `[skip ci]`，不重跑相同網站部署。
+- **未解事項／回復方式：** 無目前部署阻塞；本機 Firestore Emulator 仍因未配置 Java 無法執行，Actions 已通過 Rules 測試。本筆文件可獨立 revert。
 
 ### 2026-11-30｜v0.4.1｜部署結果補記
 
