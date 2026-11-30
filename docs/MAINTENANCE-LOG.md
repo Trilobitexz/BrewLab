@@ -19,6 +19,17 @@
 
 ## 變更紀錄
 
+### 2026-11-30｜v0.4.1｜版本政策資訊同步
+
+- **變更範圍：** `VERSION`、`README.md`、`docs/RELEASE-POLICY.md`、`CHANGELOG.md`、`sw.js` 與本檔。
+- **目的／行為變更：** 修正版本政策仍指向 v0.3.0 的過期說明，統一目前版號 v0.4.1 及 PATCH／MINOR 範例；提升 Service Worker cache revision，確保 PWA 可更新。
+- **資料相容與回復：** 沒有改變使用者資料、Firestore 欄位、Rules 或 indexes。回復時還原版本字串與 cache revision 即可。
+- **自我檢查：** `git diff --check` 與 `node --check sw.js` 通過；比對 `VERSION`、README、版本政策及 Service Worker，均一致為 v0.4.1。
+- **錯誤／警告：** 無。
+- **根因與修正：** 盤點時發現版本政策文件的目前版本與實際 `VERSION` 不一致；已統一文件與版本來源。
+- **推送／部署：** 尚未推送；推送後補記 commit、遠端同步與 GitHub Actions／Pages 結果。
+- **未解事項／回復方式：** 無。
+
 ### 2026-11-30｜v0.4.0｜部署與自我檢查結果補記
 
 - **變更範圍：** 僅更新本檔，記錄 v0.4.0 應用程式提交完成後的 GitHub Actions、Pages 與 Service Worker 驗證結果。
