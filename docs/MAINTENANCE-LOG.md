@@ -27,8 +27,8 @@
 - **自我檢查：** `git diff --check` 通過；`node --check` 對 `src/app.js`、`src/data/demo-data.js`、`src/core/recipe-library.mjs`、`src/infrastructure/firebase/user-data-repository.js`、`sw.js`、單元／Rules／Playwright 測試均通過；`pnpm run test:unit` 7 項通過；`pnpm run test:e2e` 桌面 Chrome／Pixel 7 共 9 項通過，1 個桌面專屬案例依預期跳過。瀏覽器驗證四份模板均顯示來源，步驟可展開，來源註記可編輯，舊本機模板合併與刪除不復活流程通過。推送後 GitHub Actions quality job 的完整單元、Rules Emulator、桌面／手機 E2E 測試成功。
 - **錯誤／警告：** 本機 Rules Emulator 無法啟動，錯誤為無法執行 `java -version`；此環境沒有可用 Java。Firebase CLI 另印出 update-check 設定路徑權限警告，但 Emulator 的明確阻斷原因是 Java 缺失。Node／Playwright 印出 `NO_COLOR` 與 `FORCE_COLOR` 同時設定的無害警告；Git 提示 LF 可能轉為 CRLF，`git diff --check` 仍通過。YouTube 頁面未能擷取字幕，伊藤篤臣參數以使用者提供的筆記記錄並在模板中標示未核實限制。
 - **根因與修正：** 本機 Rules Emulator 未到測例階段，原因是主機沒有 Java。GitHub Actions 配置 Java 後，同一批 Rules Emulator 測試成功，涵蓋舊模板、新來源欄位、建立／更新欄位驗證、網址／長度拒絕與未知欄位拒絕。來源無法從 YouTube 取回時，沒有補造參數，改在模板備註中保留資料來源與不確定性。
-- **推送／部署：** commit `b4d2d28` 已推送到 `main`；本機 `HEAD`、`origin/main` 都為 `b4d2d28`，工作目錄在功能提交後乾淨。GitHub Actions [run #46388845066](https://github.com/Trilobitexz/BrewLab/actions/runs/46388845066) quality、deploy 均成功。正式首頁與 `sw.js` 回應 HTTP 200；Service Worker revision 為 `brewlab-shell-v0.5.0`。
-- **未解事項／回復方式：** GitHub Pages workflow 不會部署 Firestore Rules，本次 Rules 尚未更新到 Firebase 專案；同步新來源欄位前需部署已通過 Actions Emulator 驗證的 `firestore.rules`。若需回復應用程式，revert `b4d2d28`；一次性 localStorage 標記可保留，以免未來再次載入時重新加入已刪除模板。
+- **推送／部署：** commit `b4d2d28` 已推送到 `main`；GitHub Actions [run #46388845066](https://github.com/Trilobitexz/BrewLab/actions/runs/46388845066) quality、deploy 均成功。正式首頁與 `sw.js` 回應 HTTP 200；Service Worker revision 為 `brewlab-shell-v0.5.0`。依使用者核准執行 `pnpm exec firebase deploy --only firestore:rules --project brewlab-trilobitexz-2026 --non-interactive`，Firebase 編譯成功並回報 Rules 已 released 至 Cloud Firestore。
+- **未解事項／回復方式：** Rules Emulator CI 通過，Rules 已部署；尚未用已登入的真實帳號手動驗證新來源欄位寫入。若需回復應用程式，revert `b4d2d28`；若需回復 Rules，從 Firebase Console／CLI 部署前一版規則；一次性 localStorage 標記可保留，以免未來再次載入時重新加入已刪除模板。
 
 ### 2026-11-30｜v0.4.2｜桌面與手機瀏覽器測試
 
