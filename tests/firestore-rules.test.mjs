@@ -59,6 +59,24 @@ function validBrew(overrides = {}) {
   };
 }
 
+function validRecipe(overrides = {}) {
+  const timestamp = Timestamp.now();
+  return {
+    name: '4:6 法測試模板',
+    beanId: '',
+    doseGrams: 20,
+    waterGrams: 300,
+    temperatureC: 92,
+    grinderName: '',
+    grindSetting: '粗研磨',
+    dripper: 'Hario V60',
+    totalTimeSeconds: 240,
+    createdAt: timestamp,
+    updatedAt: timestamp,
+    ...overrides
+  };
+}
+
 test('owner can create, archive, restore, and read a bean', async () => {
   const database = testEnvironment.authenticatedContext('alice').firestore();
   const reference = doc(database, 'users/alice/beans/bean-1');
@@ -76,6 +94,44 @@ test('bean archive marker must be a timestamp or null', async () => {
 test('users cannot read another account bean', async () => {
   const database = testEnvironment.authenticatedContext('bob').firestore();
   await assertFails(getDoc(doc(database, 'users/alice/beans/bean-1')));
+});
+
+test('recipe rules accept legacy records and optional attributed method data', async () => {
+  const database = testEnvironment.authenticatedContext('alice').firestore();
+  await assertSucceeds(setDoc(doc(database, 'users/alice/recipes/legacy'), validRecipe()));
+  await assertSucceeds(setDoc(doc(database, 'users/alice/recipes/sourced'), validRecipe({
+    brewSteps: '00:00｜注水至 50g',
+    sourceTitle: '教學來源',
+    sourceUrl: 'https://example.com/recipe',
+    relatedSourceTitle: '補充資料',
+    relatedSourceUrl: 'https://example.com/extra',
+    sourceNote: '這是換算後的起始參數。'
+  })));
+});
+
+test('recipe rules bound source fields and reject unsafe URLs and unknown fields', async () => {
+  const database = testEnvironment.authenticatedContext('alice').firestore();
+  const invalid = [
+    { sourceTitle: 123 },
+    { brewSteps: 'x'.repeat(2401) },
+    { sourceNote: 'x'.repeat(2001) },
+    { sourceUrl: 'http://example.com/recipe' },
+    { relatedSourceUrl: 'javascript:alert(1)' },
+    { unexpected: 'not allowed' }
+  ];
+  for (const [index, override] of invalid.entries()) {
+    await assertFails(setDoc(doc(database, `users/alice/recipes/invalid-${index}`), validRecipe(override)));
+  }
+});
+
+test('recipe updates enforce source validation and keep creation timestamps immutable', async () => {
+  const database = testEnvironment.authenticatedContext('alice').firestore();
+  const reference = doc(database, 'users/alice/recipes/update-check');
+  await assertSucceeds(setDoc(reference, validRecipe()));
+  await assertSucceeds(updateDoc(reference, { sourceTitle: '合法來源', sourceUrl: 'https://example.com/recipe' }));
+  await assertFails(updateDoc(reference, { sourceUrl: 'http://example.com/recipe' }));
+  await assertFails(updateDoc(reference, { sourceNote: 'x'.repeat(2001) }));
+  await assertFails(updateDoc(reference, { createdAt: Timestamp.fromMillis(0) }));
 });
 
 test('brew sensory ratings allow the 1–5 integer range', async () => {

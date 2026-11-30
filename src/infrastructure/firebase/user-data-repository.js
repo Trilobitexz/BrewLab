@@ -1,6 +1,7 @@
 import {
   addDoc,
   collection,
+  deleteField,
   deleteDoc,
   doc,
   getDoc,
@@ -37,7 +38,7 @@ function toCloudRecord(collectionName, values) {
   }
 
   if (collectionName === "recipes") {
-    return {
+    const record = {
       name: values.name,
       beanId: values.beanId ?? "",
       doseGrams: Number(values.dose),
@@ -48,6 +49,11 @@ function toCloudRecord(collectionName, values) {
       dripper: values.dripper,
       totalTimeSeconds: Number(values.time)
     };
+    const attributionFields = ['brewSteps', 'sourceTitle', 'sourceUrl', 'relatedSourceTitle', 'relatedSourceUrl', 'sourceNote'];
+    if (attributionFields.some((field) => String(values[field] ?? '').trim())) {
+      for (const field of attributionFields) record[field] = values[field] ?? '';
+    }
+    return record;
   }
 
   if (collectionName === "brews") {
@@ -100,7 +106,7 @@ function fromCloudRecord(collectionName, id, data) {
     return { id, name: data.name, roaster: data.roaster ?? "", origin: data.origin ?? "", process: data.process ?? "", roastLevel: data.roastLevel ?? "", roastDate: data.roastDate ?? "", flavorNotes: data.flavorNotes ?? "", note: data.notes ?? "", archivedAt };
   }
   if (collectionName === "recipes") {
-    return { id, name: data.name, beanId: data.beanId ?? "", dose: data.doseGrams, water: data.waterGrams, temp: data.temperatureC, grinder: data.grinderName ?? "", grind: data.grindSetting ?? "", dripper: data.dripper, time: data.totalTimeSeconds };
+    return { id, name: data.name, beanId: data.beanId ?? "", dose: data.doseGrams, water: data.waterGrams, temp: data.temperatureC, grinder: data.grinderName ?? "", grind: data.grindSetting ?? "", dripper: data.dripper, time: data.totalTimeSeconds, brewSteps: data.brewSteps ?? "", sourceTitle: data.sourceTitle ?? "", sourceUrl: data.sourceUrl ?? "", relatedSourceTitle: data.relatedSourceTitle ?? "", relatedSourceUrl: data.relatedSourceUrl ?? "", sourceNote: data.sourceNote ?? "" };
   }
   if (collectionName === "brews") {
     const brewedAt = data.brewedAt?.toDate ? data.brewedAt.toDate().toISOString() : data.brewedAt;
@@ -130,7 +136,14 @@ export async function upsertUserRecord(userId, collectionName, recordId, values)
   const existing = await getDoc(recordRef);
   const metadata = { updatedAt: serverTimestamp() };
   if (collectionName !== "settings" && !existing.exists()) metadata.createdAt = serverTimestamp();
-  await setDoc(recordRef, { ...toCloudRecord(collectionName, values), ...metadata }, { merge: true });
+  const data = toCloudRecord(collectionName, values);
+  if (collectionName === 'recipes' && existing.exists()) {
+    const attributionFields = ['brewSteps', 'sourceTitle', 'sourceUrl', 'relatedSourceTitle', 'relatedSourceUrl', 'sourceNote'];
+    if (!attributionFields.some((field) => String(values[field] ?? '').trim())) {
+      for (const field of attributionFields) data[field] = deleteField();
+    }
+  }
+  await setDoc(recordRef, { ...data, ...metadata }, { merge: true });
   return recordId;
 }
 

@@ -4,7 +4,7 @@
 
 - **正式網站：** <https://trilobitexz.github.io/BrewLab/>
 - **GitHub：** <https://github.com/Trilobitexz/BrewLab>
-- **目前版本：** `0.4.2`（版本規則見 [`docs/RELEASE-POLICY.md`](docs/RELEASE-POLICY.md)）
+- **目前版本：** `0.5.0`（版本規則見 [`docs/RELEASE-POLICY.md`](docs/RELEASE-POLICY.md)）
 - **維護與錯誤紀錄：** [`docs/MAINTENANCE-LOG.md`](docs/MAINTENANCE-LOG.md)
 
 ## 功能一覽
@@ -21,7 +21,8 @@
 
 - 咖啡豆資料和單次沖煮分開儲存；豆名必填，產區、處理法、烘焙度等資料可之後補上。豆卡會依烘焙日標示養豆、賞味期或優先品飲提示；天數是一般參考，實際風味變化受烘焙度、保存與包裝影響。
 - 豆款可封存或恢復；封存豆不出現在新沖煮選單，既有歷史和相關模板仍保留，套用封存豆款模板時會提示改選目前使用的豆子。
-- 模板可保存常用的粉水量、溫度、時間、濾杯和研磨設定，並可編輯、刪除或直接套用。
+- 模板可保存常用的粉水量、溫度、時間、濾杯和研磨設定，並可編輯、刪除或直接套用；可記錄分段注水步驟、來源連結及參數註記。
+- 內建粕谷哲 4:6 法、Switch 惡魔手沖 2.0、AD Cafe 厚實甜感四段注水，以及伊藤篤臣深焙三段注水模板。參考值與推算值會在模板中分開註明；教學配方不是保證結果，應依豆子、研磨機和濾杯調整。
 - 模板可關聯特定豆款，也可建立通用模板。
 
 ### 咖啡知識
@@ -87,6 +88,7 @@ BrewLab 目前採用**模組化單體前端**，以原生 JavaScript ES Modules 
 │   ├── styles.css                     # 桌面／手機版樣式與知識區塊樣式
 │   ├── core/
 │   │   ├── brew-defaults.js           # 同豆最近一次參數及個人預設值解析
+│   │   ├── recipe-library.mjs          # 將新增內建模板合併到舊版本機模板清單
 │   │   ├── firebase-config.js         # Firebase Web App 公開用戶端設定
 │   │   ├── local-import.mjs           # 本機資料匯入預覽、去重及關聯重編號
 │   │   └── storage.js                 # localStorage JSON 讀寫
@@ -112,6 +114,7 @@ BrewLab 目前採用**模組化單體前端**，以原生 JavaScript ES Modules 
 ├── playwright.config.mjs              # 桌面 Chrome 與 Pixel 7 Chromium E2E 設定
 ├── tests/
 │   ├── local-import.test.mjs          # 本機資料匯入規劃測試
+│   ├── recipe-library.test.mjs         # 內建模板增量補入測試
 │   ├── firestore-rules.test.mjs       # Firestore Rules Emulator 測試
 │   └── e2e/
 │       ├── brew-workflows.spec.mjs     # 桌面／手機主要使用流程瀏覽器測試
@@ -131,7 +134,7 @@ BrewLab 目前採用**模組化單體前端**，以原生 JavaScript ES Modules 
 | 資料 | 主要欄位 | 未登入 | 登入 Firebase |
 | --- | --- | --- | --- |
 | 咖啡豆 | 名稱、烘豆商、產區、處理法、烘焙度、烘焙日、風味、備註 | 瀏覽器 `localStorage` | `users/{uid}/beans/{beanId}` |
-| 沖煮模板 | 名稱、適用豆款、粉量、水量、水溫、濾杯、時間、研磨設定 | 瀏覽器 `localStorage` | `users/{uid}/recipes/{recipeId}` |
+| 沖煮模板 | 名稱、適用豆款、粉量、水量、水溫、濾杯、時間、研磨設定、分段步驟、來源與註記 | 瀏覽器 `localStorage` | `users/{uid}/recipes/{recipeId}` |
 | 沖煮紀錄 | 豆款快照、時間、沖煮參數、評分、標籤、品飲筆記 | 瀏覽器 `localStorage` | `users/{uid}/brews/{brewId}` |
 | 個人設定 | 語言、時區、單位及沖煮預設 | 瀏覽器 `localStorage` | `users/{uid}/settings/preferences` |
 | 知識收藏／進度 | 文章收藏、學習步驟 | 瀏覽器 `localStorage` | 目前不做雲端同步 |
@@ -140,7 +143,9 @@ BrewLab 目前採用**模組化單體前端**，以原生 JavaScript ES Modules 
 
 `src/data/demo-data.js` 提供首次本機預覽用的範例豆款、沖煮和模板；範例不是使用者驗證過的個人配方。本機示範不會自動上傳。登入後個人豆款與沖煮紀錄依帳號從 Firestore 載入，尚未存在於帳號中的起始模板會在畫面中補上。當雲端豆款、模板與沖煮紀錄全部為空時，總覽可一鍵匯入範例集合；寫入前由 Firestore 交易再次檢查目標文件，避免覆蓋登入後才新增的資料。
 
-Firestore Repository 將畫面欄位轉成雲端欄位（例如 `dose` → `doseGrams`），並在資料路徑中使用 Firebase UID。Security Rules 只允許讀寫登入者自己的四類資料，並檢查允許欄位和數值範圍。涉及資料欄位變更時，要同時檢視 `src/infrastructure/firebase/user-data-repository.js`、`firestore.rules` 和相關索引。
+Firestore Repository 將畫面欄位轉成雲端欄位（例如 `dose` → `doseGrams`），並在資料路徑中使用 Firebase UID。模板來源欄位 `brewSteps`、`sourceTitle`、`sourceUrl`、`relatedSourceTitle`、`relatedSourceUrl`、`sourceNote` 為選填；舊模板沒有這些欄位時讀取為空值，不需遷移。Security Rules 驗證新欄位型別、長度與 HTTPS 網址；本次沒有新增查詢或改變索引。一般未附來源的舊模板仍只寫原有欄位；要將來源和步驟同步到 Firestore，管理者須先部署本版隨附的 `firestore.rules`。
+
+未登入的既有使用者會在第一次載入新版時，將缺少的內建來源模板附加到現有本機模板清單，已有自訂模板與同 ID 資料保留。此一次性新增由 localStorage 標記避免在刪除模板後反覆補回。雲端帳號會如既有起始模板模式載入尚未存在的內建模板；使用者可先查看，使用範例資料匯入或編輯儲存時才寫入 Firestore。
 
 ## 本機執行
 

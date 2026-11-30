@@ -21,6 +21,17 @@ service cloud.firestore {
         || (data[fieldName] is int && data[fieldName] >= 1 && data[fieldName] <= 5);
     }
 
+    function validOptionalText(data, fieldName, maxLength) {
+      return !data.keys().hasAny([fieldName])
+        || (data[fieldName] is string && data[fieldName].size() <= maxLength);
+    }
+
+    function validOptionalHttpsUrl(data, fieldName) {
+      return !data.keys().hasAny([fieldName])
+        || (data[fieldName] is string && data[fieldName].size() <= 500
+          && (data[fieldName] == '' || data[fieldName].matches('^https://[^ ]+$')));
+    }
+
     function validRecipe(data) {
       return data.keys().hasAll([
           'name', 'doseGrams', 'waterGrams', 'temperatureC', 'dripper',
@@ -29,6 +40,8 @@ service cloud.firestore {
         && data.keys().hasOnly([
           'name', 'beanId', 'doseGrams', 'waterGrams', 'temperatureC',
           'grinderName', 'grindSetting', 'dripper', 'totalTimeSeconds',
+          'brewSteps', 'sourceTitle', 'sourceUrl', 'relatedSourceTitle',
+          'relatedSourceUrl', 'sourceNote',
           'createdAt', 'updatedAt'
         ])
         && data.name is string && data.name.size() > 0 && data.name.size() <= 120
@@ -37,6 +50,12 @@ service cloud.firestore {
         && data.temperatureC is number && data.temperatureC >= 50 && data.temperatureC <= 100
         && data.dripper is string && data.dripper.size() > 0 && data.dripper.size() <= 80
         && data.totalTimeSeconds is int && data.totalTimeSeconds > 0 && data.totalTimeSeconds <= 7200
+        && validOptionalText(data, 'brewSteps', 2400)
+        && validOptionalText(data, 'sourceTitle', 160)
+        && validOptionalHttpsUrl(data, 'sourceUrl')
+        && validOptionalText(data, 'relatedSourceTitle', 160)
+        && validOptionalHttpsUrl(data, 'relatedSourceUrl')
+        && validOptionalText(data, 'sourceNote', 2000)
         && data.createdAt is timestamp && data.updatedAt is timestamp;
     }
 

@@ -19,6 +19,17 @@
 
 ## 變更紀錄
 
+### 2026-11-30｜v0.5.0｜有來源手沖模板庫
+
+- **變更範圍：** `src/data/demo-data.js`、`src/app.js`、`src/core/recipe-library.mjs`、Firebase Repository、`firestore.rules`、桌面／手機 E2E 與單元測試、來源研究文件、README、CHANGELOG、VERSION、Service Worker。
+- **目的／行為變更：** 新增粕谷哲 4:6 法、Switch 惡魔手沖 2.0、AD Cafe 厚實甜感四段注水，以及伊藤篤臣深焙三段注水模板。模板可展開步驟、來源及參數註記，也可編輯；舊版本機清單以一次性增量方式加入內建模板，不覆蓋自訂資料，刪除後不會再次自動補回。
+- **資料相容與回復：** Recipe Firestore 文件新增選填 `brewSteps`、`sourceTitle`、`sourceUrl`、`relatedSourceTitle`、`relatedSourceUrl`、`sourceNote`；舊文件缺欄時 Repository 讀為空字串，沒有來源的模板仍只寫原有欄位。當來源資料全清空時更新會刪除雲端選填欄位。新版 Rules 限制字串長度、URL 為 HTTPS，建立與更新共用同一驗證器。localStorage 只新增版本標記 `brewlab-curated-recipes-v1` 並合併缺少的四筆固定 ID；既有同 ID／自訂模板不覆寫。沒有索引或沖煮紀錄欄位變更。回復程式可 revert 本次提交；已存在的選填雲端欄位不影響舊資料讀取。
+- **自我檢查：** `git diff --check` 通過；`node --check` 對 `src/app.js`、`src/data/demo-data.js`、`src/core/recipe-library.mjs`、`src/infrastructure/firebase/user-data-repository.js`、`sw.js`、兩個新增／修改的單元與 Rules 測試、Playwright 測試均通過；`pnpm run test:unit` 7 項通過；`pnpm run test:e2e` 桌面 Chrome／Pixel 7 共 9 項通過，1 個桌面專屬案例依預期跳過。瀏覽器驗證四份模板均顯示來源，步驟可展開，來源註記可編輯，舊本機模板合併與刪除不復活流程通過。`pnpm run test:rules` 未能執行測例，Firebase Emulator 啟動前失敗，詳見下方。
+- **錯誤／警告：** 本機 Rules Emulator 無法啟動，錯誤為無法執行 `java -version`；此環境沒有可用 Java。Firebase CLI 另印出 update-check 設定路徑權限警告，但 Emulator 的明確阻斷原因是 Java 缺失。Node／Playwright 印出 `NO_COLOR` 與 `FORCE_COLOR` 同時設定的無害警告；Git 提示 LF 可能轉為 CRLF，`git diff --check` 仍通過。YouTube 頁面未能擷取字幕，伊藤篤臣參數以使用者提供的筆記記錄並在模板中標示未核實限制。
+- **根因與修正：** Rules 測試未到執行階段；目前確認根因為主機沒有 Java，尚無本機 Rules 測試結果。已新增 Emulator 測試覆蓋舊模板、新來源欄位、網址／長度拒絕與未知欄位拒絕；推送後由 Actions 的 Java 環境驗證。來源無法從 YouTube 取回時，沒有補造參數，改在模板備註中保留資料來源與不確定性。
+- **推送／部署：** 尚未提交或推送；GitHub Actions／Pages 尚未觸發。推送後查核本機與 `origin/main`、Actions quality/deploy 和正式 Pages，再補記實際結果。
+- **未解事項／回復方式：** Rules Emulator 僅待 CI 驗證；GitHub Pages workflow 不會部署 Firestore Rules，本次規則尚未對 Firebase 專案部署。若需回復應用程式，revert 本次功能提交；一次性 localStorage 標記可保留，以免未來再次載入時重新加入已刪除模板。
+
 ### 2026-11-30｜v0.4.2｜桌面與手機瀏覽器測試
 
 - **變更範圍：** Playwright 桌面 Chrome／Pixel 7 Chromium 測試、測試伺服器、pnpm scripts、Pages workflow、README、CHANGELOG、VERSION、版本政策與本檔。
