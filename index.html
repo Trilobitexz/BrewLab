@@ -51,7 +51,7 @@
     </section>
     <section id="page-knowledge" class="page">
       <div class="heading-row"><div><div class="eyebrow">COFFEE KNOWLEDGE</div><h1>咖啡知識</h1><p class="sub">從豆種、烘焙到沖煮，建立自己的風味理解。</p></div></div>
-      <div class="knowledge-intro"><span class="knowledge-intro-icon">✳</span><div><strong>咖啡沒有唯一標準答案</strong><p>從一個沖煮問題開始，依序認識豆子、方法與萃取。內容會標出資料性質和參考來源；風味描述是常見傾向，不是每杯都會出現的保證。</p></div></div>
+      <div class="knowledge-intro"><span class="knowledge-intro-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M12 3.5v4.25m0 8.5v4.25M3.5 12h4.25m8.5 0h4.25M5.99 5.99l3 3m6.02 6.02 3 3m0-12.02-3 3m-6.02 6.02-3 3"/><circle cx="12" cy="12" r="1.15"/></svg></span><div><strong>咖啡沒有唯一標準答案</strong><p>從一個沖煮問題開始，依序認識豆子、方法與萃取。內容會標出資料性質和參考來源；風味描述是常見傾向，不是每杯都會出現的保證。</p></div></div>
       <div class="knowledge-evidence-legend"><strong>怎麼看內容標示</strong><span><b>研究整理</b>　連結研究或感官資料，並保留研究適用範圍。</span><span><b>沖煮建議</b>　可重複嘗試的起始方向，仍要依豆子與喜好調整。</span><span><b>常見傾向</b>　常被描述的風味線索，不是每支豆子都會符合。</span></div>
       <div class="knowledge-tabs" id="knowledge-tabs" role="group" aria-label="知識內容分類">
         <button type="button" class="knowledge-tab active" data-knowledge-panel="quick" aria-pressed="true"><span>01</span><b>快速解答</b></button>
@@ -96,19 +96,19 @@
       <div class="settings-stack">
       <section class="card settings-panel" aria-labelledby="settings-preferences-title"><div class="settings-panel-heading"><div class="eyebrow">BREW PREFERENCES</div><h2 id="settings-preferences-title">地區與沖煮預設</h2><p>設定常用單位和預設參數，記錄時會自動帶入。</p></div><form id="settings-form" onsubmit="saveSettings(event)"><div class="form-grid">
         <div class="section-label">地區與單位</div>
-        <div class="field"><label>介面語言</label><select name="locale"><option value="zh-TW">繁體中文</option></select></div>
-        <div class="field"><label>時區</label><select name="timezone"><option value="Asia/Taipei">台北（UTC+8）</option></select></div>
-        <div class="field"><label>重量單位</label><select name="weightUnit"><option value="g">公克（g）</option></select></div>
-        <div class="field"><label>溫度單位</label><select name="temperatureUnit"><option value="C">攝氏（°C）</option></select></div>
+        <div class="field"><label>介面語言</label><div class="settings-static-value">繁體中文</div><small class="field-hint">目前介面提供繁體中文，其他語言尚未完成翻譯。</small><input name="locale" type="hidden" value="zh-TW"></div>
+        <div class="field"><label for="settings-timezone">時區</label><select id="settings-timezone" name="timezone"><option value="Asia/Taipei">台北（UTC+8）</option><option value="Asia/Tokyo">東京（UTC+9）</option><option value="Asia/Seoul">首爾（UTC+9）</option><option value="Asia/Singapore">新加坡（UTC+8）</option><option value="Asia/Hong_Kong">香港（UTC+8）</option><option value="Australia/Sydney">雪梨（UTC+10／+11）</option><option value="Europe/London">倫敦（UTC+0／+1）</option><option value="Europe/Paris">巴黎（UTC+1／+2）</option><option value="America/Los_Angeles">洛杉磯（UTC−8／−7）</option><option value="America/New_York">紐約（UTC−5／−4）</option><option value="UTC">協調世界時（UTC）</option></select><small class="field-hint">影響沖煮紀錄日期、時間與近 7 天統計。</small></div>
+        <div class="field"><label for="settings-weight-unit">重量單位</label><select id="settings-weight-unit" name="weightUnit" onchange="updateSettingsUnits()"><option value="g">公克（g）</option><option value="oz">盎司（oz）</option></select><small class="field-hint">套用到沖煮輸入、歷史紀錄、比較與分享卡。</small></div>
+        <div class="field"><label for="settings-temperature-unit">溫度單位</label><select id="settings-temperature-unit" name="temperatureUnit" onchange="updateSettingsUnits()"><option value="C">攝氏（°C）</option><option value="F">華氏（°F）</option></select><small class="field-hint">套用到沖煮輸入、歷史紀錄、比較與分享卡。</small></div>
         <div class="section-label">快速沖煮預設</div>
-        <div class="field"><label>預設咖啡粉量 <span>g</span></label><input name="dose" type="number" min="1" step="0.1" required></div>
-        <div class="field"><label>預設總水量 <span>g</span></label><input name="water" type="number" min="1" step="1" required></div>
-        <div class="field"><label>預設水溫 <span>°C</span></label><input name="temp" type="number" min="50" max="100" required></div>
+        <div class="field"><label>預設咖啡粉量 <span id="settings-dose-unit">g</span></label><input name="dose" type="number" min="1" step="0.1" required></div>
+        <div class="field"><label>預設總水量 <span id="settings-water-unit">g</span></label><input name="water" type="number" min="1" step="1" required></div>
+        <div class="field"><label>預設水溫 <span id="settings-temperature-unit-label">°C</span></label><input name="temp" type="number" min="50" max="100" step="0.1" required></div>
         <div class="field duration-field"><label>預設總沖煮時間</label><div class="duration-inputs"><label><input name="timeMinutes" type="number" min="0" max="999" value="2" required aria-label="預設沖煮時間分鐘"><span>分</span></label><label><input name="timeSeconds" type="number" min="0" max="59" value="45" required aria-label="預設沖煮時間秒"><span>秒</span></label></div></div>
         <div class="field"><label>預設濾杯</label><input name="dripper" list="settings-drippers" required><datalist id="settings-drippers"><option>Hario V60</option><option>Kalita Wave</option><option>Origami</option><option>April Brewer</option><option>Melitta 梯形濾杯</option><option>三孔梯形濾杯</option><option>Clever Dripper 聰明濾杯</option></datalist></div>
         <div class="field"><label>磨豆機 <span>選填，不預設機型</span></label><input name="grinder" placeholder="輸入你實際使用的磨豆機"></div>
         <div class="field full"><label>研磨設定 <span>選填，依自己的磨豆機刻度記錄</span></label><input name="grind" placeholder="例如 24 格、中細"></div>
-      </div><div class="modal-actions"><button class="btn btn-primary">儲存基本設定</button></div></form></section>
+      </div><p class="settings-unit-note">沖煮紀錄會依偏好顯示單位；本機與雲端仍以公克（g）、攝氏（°C）標準化保存，備份格式保持相容。</p><div class="modal-actions"><button class="btn btn-primary">儲存基本設定</button></div></form></section>
       <section class="settings-data-section" aria-labelledby="data-management-title"><div class="settings-panel-heading"><div class="eyebrow">DATA MANAGEMENT</div><h2 id="data-management-title">資料管理與備份</h2><p>匯入本機資料、下載備份，並查看目前資料儲存位置。</p></div><div class="settings-data-grid">
         <section class="card local-import-card" id="local-import-card" hidden aria-labelledby="local-import-title"><div><div class="eyebrow">LOCAL DATA</div><h3 id="local-import-title">匯入這個瀏覽器的個人資料</h3><p id="local-import-summary"></p><p class="local-import-note">這會把可匯入資料新增到目前登入的帳號。本機資料會保留；已存在的雲端資料不會被覆寫。</p></div><button class="btn btn-primary" type="button" onclick="importLocalData()">檢視並匯入</button></section>
         <section class="card data-mode-card" aria-labelledby="data-mode-title"><span class="data-mode-icon" aria-hidden="true">⇄</span><div><div class="eyebrow">SYNC STATUS</div><h3 id="data-mode-title">本機儲存</h3><p id="data-mode-description">登入 Google 帳號後同步到你的 Firebase 個人資料。</p></div></section>

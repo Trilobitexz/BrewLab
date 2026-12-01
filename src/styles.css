@@ -116,3 +116,9 @@
   .settings-data-grid .data-mode-card{padding:16px}
   .settings-data-grid .data-export{padding:16px}
 }
+
+/* Settings controls and the knowledge intro icon share the same restrained visual system. */
+.settings-static-value{display:flex;align-items:center;min-height:42px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:#f7f6f2;color:var(--ink);font-size:13px}
+.settings-unit-note{margin:12px 0 0;padding:11px 13px;border:1px solid #e7e9df;border-radius:11px;background:#f8f9f5;color:var(--muted);font-size:10px;line-height:1.7}
+.knowledge-intro-icon svg{display:block;width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:680px){.settings-static-value{min-height:40px}.settings-unit-note{margin-top:9px;padding:10px 11px;font-size:10px}.knowledge-intro-icon{width:32px;height:32px;border-radius:10px}.knowledge-intro-icon svg{width:18px;height:18px}}

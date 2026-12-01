@@ -101,6 +101,65 @@ test('save and reload minute-and-second preferences', async ({ page }) => {
   await expect(settingsForm.locator('input[name="timeSeconds"]')).toHaveValue('9');
 });
 
+test('settings change units and time zone throughout the brew workflow', async ({ page }) => {
+  await page.locator('[data-page="history"]:visible').click();
+  const originalClock = await page.locator('#history-body tr.history-row').first().locator('td').nth(1).locator('.brew-meta').textContent();
+  await page.locator('[data-page="settings"]:visible').click();
+  const settings = page.locator('#settings-form');
+  await settings.locator('[name="weightUnit"]').selectOption('oz');
+  await settings.locator('[name="temperatureUnit"]').selectOption('F');
+  await settings.locator('[name="timezone"]').selectOption('UTC');
+  await expect(settings.locator('[name="dose"]')).toHaveValue('0.529');
+  await expect(settings.locator('[name="water"]')).toHaveValue('8.466');
+  await expect(settings.locator('[name="temp"]')).toHaveValue('197.6');
+  await settings.getByRole('button', { name: '儲存基本設定' }).click();
+
+  await page.locator('[data-page="history"]:visible').click();
+  const changedClock = await page.locator('#history-body tr.history-row').first().locator('td').nth(1).locator('.brew-meta').textContent();
+  expect(changedClock).not.toBe(originalClock);
+  const firstBrewParameters = page.locator('#history-body tr.history-row').first().locator('td').nth(3).locator('.brew-meta');
+  await expect(firstBrewParameters).toContainText('oz 粉');
+  await expect(firstBrewParameters).toContainText('°F');
+  await page.locator('#history-body tr.history-row').first().click();
+  await expect(page.locator('#modal .brew-detail-specs')).toContainText('oz');
+  await expect(page.locator('#modal .brew-detail-specs')).toContainText('°F');
+  await page.locator('#modal .close').click();
+  await page.locator('[data-page="knowledge"]:visible').click();
+  await expect(page.locator('#troubleshooter-brew-context')).toContainText('oz');
+  await page.locator('[data-page="history"]:visible').click();
+  await page.locator('#page-history').getByRole('button', { name: /新增沖煮紀錄/ }).click();
+  const form = page.locator('#modal form');
+  await expect(form.locator('input[name="dose"]')).toHaveValue('0.529');
+  await expect(form.locator('input[name="temp"]')).toHaveValue('197.6');
+  await form.locator('input[name="dose"]').fill('0.600');
+  await form.locator('input[name="water"]').fill('9.600');
+  await expect(form.locator('#ratio-value')).toHaveText('1 : 16.0');
+  await form.getByRole('button', { name: '取消' }).click();
+
+  await page.reload();
+  await page.locator('[data-page="settings"]:visible').click();
+  await expect(settings.locator('[name="weightUnit"]')).toHaveValue('oz');
+  await expect(settings.locator('[name="temperatureUnit"]')).toHaveValue('F');
+  await expect(settings.locator('[name="timezone"]')).toHaveValue('UTC');
+
+  await page.locator('[data-page="recipes"]:visible').click();
+  await page.locator('#page-recipes').getByRole('button', { name: '＋ 建立模板' }).click();
+  const recipeForm = page.locator('#modal form');
+  await expect(recipeForm.locator('[name="dose"]')).toHaveValue('0.529');
+  await expect(recipeForm.locator('[name="water"]')).toHaveValue('8.466');
+  await expect(recipeForm.locator('[name="temp"]')).toHaveValue('197.6');
+  await recipeForm.locator('[name="name"]').fill('E2E unit template');
+  await recipeForm.locator('[name="dripper"]').fill('Hario V60');
+  await recipeForm.getByRole('button', { name: '保存模板' }).click();
+  const savedTemplateCard = page.locator('.recipe-card').filter({ hasText: 'E2E unit template' });
+  await expect(savedTemplateCard).toContainText('0.529 oz');
+  await expect(savedTemplateCard).toContainText('197.6 °F');
+  const savedRecipe = await page.evaluate(() => JSON.parse(localStorage.getItem('brewlab-recipes')).find(recipe => recipe.name === 'E2E unit template'));
+  expect(savedRecipe.dose).toBeCloseTo(15, 1);
+  expect(savedRecipe.water).toBeCloseTo(240, 1);
+  expect(savedRecipe.temp).toBe(92);
+});
+
 test('compare two brews and highlight different parameters', async ({ page }) => {
   await page.locator('[data-page="history"]:visible').click();
   const selections = page.locator('.brew-compare-select');

@@ -97,8 +97,14 @@ service cloud.firestore {
           'locale', 'timezone', 'weightUnit', 'temperatureUnit', 'dose',
           'water', 'temp', 'time', 'dripper', 'grinder', 'grind', 'updatedAt'
         ])
-        && data.locale == 'zh-TW' && data.timezone == 'Asia/Taipei'
-        && data.weightUnit == 'g' && data.temperatureUnit == 'C'
+        && data.locale == 'zh-TW'
+        && data.timezone in [
+          'Asia/Taipei', 'Asia/Tokyo', 'Asia/Seoul', 'Asia/Singapore',
+          'Asia/Hong_Kong', 'Australia/Sydney', 'Europe/London', 'Europe/Paris',
+          'America/Los_Angeles', 'America/New_York', 'UTC'
+        ]
+        && data.weightUnit in ['g', 'oz']
+        && data.temperatureUnit in ['C', 'F']
         && data.dose is number && data.dose > 0 && data.dose <= 100
         && data.water is number && data.water > 0 && data.water <= 5000
         && data.temp is number && data.temp >= 50 && data.temp <= 100

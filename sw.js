@@ -1,4 +1,4 @@
-const SHELL_CACHE = 'brewlab-shell-v0.9.2';
+const SHELL_CACHE = 'brewlab-shell-v0.10.0';
 const SHELL_FILES = [
   './',
   './index.html',
@@ -8,6 +8,8 @@ const SHELL_FILES = [
   './src/styles.css',
   './src/app.js',
   './src/shared/format.js',
+  './src/shared/units.js',
+  './src/shared/preferences.js',
   './src/core/storage.js',
   './src/core/brew-defaults.js',
   './src/core/firebase-config.js',

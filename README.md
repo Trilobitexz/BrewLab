@@ -4,7 +4,7 @@
 
 - **正式網站：** <https://trilobitexz.github.io/BrewLab/>
 - **GitHub：** <https://github.com/Trilobitexz/BrewLab>
-- **目前版本：** `0.9.2`（版本規則見 [`docs/RELEASE-POLICY.md`](docs/RELEASE-POLICY.md)）
+- **目前版本：** `0.10.0`（版本規則見 [`docs/RELEASE-POLICY.md`](docs/RELEASE-POLICY.md)）
 - **維護與錯誤紀錄：** [`docs/MAINTENANCE-LOG.md`](docs/MAINTENANCE-LOG.md)
 
 ## 功能一覽
@@ -45,7 +45,8 @@
 
 ### 個人設定與帳號
 
-- 個人預設為繁體中文、台北時區、g、°C、15 g 粉、240 g 水、92°C、165 秒與 Hario V60。
+- 可切換台北、東京、首爾、新加坡、香港、雪梨、倫敦、巴黎、洛杉磯、紐約或 UTC 時區；日期、時間和近七日活動圖會套用選擇結果。重量可選 g／oz，溫度可選 °C／°F，並套用到新沖煮、模板輸入、歷史、詳情、比較及分享卡；粉水比維持一致。
+- 個人預設為繁體中文、台北時區、g、°C、15 g 粉、240 g 水、92°C、165 秒與 Hario V60。咖啡豆、模板、沖煮紀錄和雲端偏好仍以公克與攝氏保存；目前介面語言只有繁體中文。
 - 可下載 JSON 完整資料備份及只含沖煮紀錄的 CSV；CSV 文字欄位會跳脫引號並防止試算表公式注入。匯出內容是當前已載入資料快照，登入時為目前 Firebase 帳號已同步載入的資料。
 - 登入後若目前瀏覽器有可匯入的個人資料，可在「設定 → 資料管理與備份」檢視差異並匯入；本機原始資料會保留，重複資料略過，既有雲端資料不會被覆寫。
 - 常用濾杯建議包含 V60、Kalita Wave、Origami、April、Melitta／三孔梯形濾杯及 Clever Dripper 聰明濾杯。
@@ -64,7 +65,7 @@ flowchart TD
   SW[sw.js：靜態 App Shell 快取]
   Core[src/core：本機儲存、Firebase 設定、沖煮預設]
   Data[src/data：示範資料、咖啡知識]
-  Shared[src/shared：日期、比例、HTML escaping]
+  Shared[src/shared：日期、比例、單位換算、偏好驗證與 HTML escaping]
   Feature[src/features：比較、計時、手沖模擬、活動圖、分享卡、匯出與感官圖表]
   Auth[src/features/auth + infrastructure/firebase]
   Repo[Firestore User Data Repository]
@@ -122,7 +123,10 @@ BrewLab 目前採用**模組化單體前端**，以原生 JavaScript ES Modules 
 │   │   ├── auth-service.js            # Google 登入、登出與登入狀態監聽
 │   │   ├── client.js                  # Firebase App/Auth/Firestore 延遲初始化
 │   │   └── user-data-repository.js    # Firestore 路徑、欄位映射與 CRUD
-│   └── shared/format.js               # 日期、時間、粉水比與 HTML escaping
+│   └── shared/
+│       ├── format.js                  # 日期、時間、粉水比與 HTML escaping
+│       ├── units.js                   # 公克／盎司、攝氏／華氏換算與輸入限制
+│       └── preferences.js             # 可用時區、單位偏好正規化
 ├── .github/workflows/deploy-pages.yml # GitHub Pages 靜態部署
 ├── firestore.rules                   # Firestore 使用者隔離和欄位驗證
 ├── firestore.indexes.json            # Firestore 複合索引

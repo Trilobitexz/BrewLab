@@ -1,4 +1,6 @@
-function canvasForBrew(brew) {
+import { formatTemperature, formatWeight } from '../shared/units.js';
+
+function canvasForBrew(brew, weightUnit, temperatureUnit) {
   const canvas = document.createElement('canvas');
   canvas.width = 1200;
   canvas.height = 1500;
@@ -30,8 +32,8 @@ function canvasForBrew(brew) {
   context.stroke();
   const specs = [
     ['粉水比', Number(brew.dose) > 0 ? `1 : ${(Number(brew.water) / Number(brew.dose)).toFixed(1)}` : '—'],
-    ['粉量 / 水量', `${brew.dose ?? '—'} g  /  ${brew.water ?? '—'} g`],
-    ['水溫', `${brew.temp ?? '—'} °C`],
+    ['粉量 / 水量', `${formatWeight(brew.dose, weightUnit)}  /  ${formatWeight(brew.water, weightUnit)}`],
+    ['水溫', formatTemperature(brew.temp, temperatureUnit)],
     ['沖煮時間', `${Math.floor((Number(brew.time) || 0) / 60)}:${String((Number(brew.time) || 0) % 60).padStart(2, '0')}`]
   ];
   specs.forEach(([label, value], index) => {
@@ -53,8 +55,8 @@ function canvasForBrew(brew) {
   return canvas;
 }
 
-export async function shareBrewCard(brew, { share = navigator.share, canShare = navigator.canShare } = {}) {
-  const canvas = canvasForBrew(brew);
+export async function shareBrewCard(brew, { share = navigator.share, canShare = navigator.canShare, weightUnit = 'g', temperatureUnit = 'C' } = {}) {
+  const canvas = canvasForBrew(brew, weightUnit, temperatureUnit);
   const filename = `brewlab-${String(brew.beanName || 'brew').replace(/[\\/:*?"<>|]/g, '-').slice(0, 28)}.png`;
   const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
   if (!blob) throw new Error('無法產生分享圖片');

@@ -19,6 +19,17 @@
 
 ## 變更紀錄
 
+### 2026-12-01｜v0.10.0｜可切換的地區與單位偏好
+
+- **變更範圍：** `index.html`、`src/app.js`、`src/shared/units.js`、`src/shared/preferences.js`、沖煮表單／歷史／詳情／比較／分享卡模組、`src/styles.css`、`firestore.rules`、Rules／單位／E2E 測試、`sw.js`、README、CHANGELOG、版本與本紀錄。
+- **目的／行為變更：** 時區可切換台北、東京、首爾、新加坡、香港、雪梨、倫敦、巴黎、洛杉磯、紐約及 UTC；重量可切換 g／oz，溫度可切換 °C／°F。偏好套用到沖煮和模板輸入、首頁／歷史／詳情／比較／分享卡、知識個人化提示、日期時間與近七日圖。介面目前仍僅提供繁體中文。切換單位會換算輸入並維持粉水比；豆款、模板、紀錄及同步到 Firestore 的測量值仍以 g／°C 標準化保存。Settings Rules 只放寬本人設定文件允許的時區與單位列舉，不改變 UID 隔離、欄位驗證或索引。
+- **資料相容與回復：** localStorage 原有 `settings` 物件新增偏好值，缺省或不支援的選項會退回台北／g／°C；Firestore 原有 `users/{uid}/settings/preferences` 欄位已存在，現只增加可接受的 enum 值。測量資料維持公克與攝氏，無資料遷移或備份需求。Rules 已部署；回復程式可 revert 本次程式提交，Rules 回復需重新部署前一版 `firestore.rules`。
+- **自我檢查：** 所有修改的 JavaScript 執行 `node --check` 通過；`package.json` JSON 解析和 `git diff --check` 通過。完整 `pnpm test` 通過：單元測試 16 項、Firestore Rules Emulator 10 項、桌面 Chromium／iPhone 16 WebKit E2E 20 項通過、2 項依 Windows／平台條件略過。E2E 覆蓋偏好保存與重載、oz／°F 輸入與粉水比、歷史／詳情／知識提示顯示、模板建立後仍以 g／°C 儲存，以及桌面和 iPhone 版設定操作。Emulator 驗證支援的時區／單位可建立與更新，不支援值會拒絕。Firebase CLI 確認目標專案 `brewlab-trilobitexz-2026` 後，`firebase deploy --only firestore:rules --project brewlab-trilobitexz-2026` 成功，Rules 編譯並釋出完成。無索引修改。
+- **錯誤／警告：** 受限執行環境第一次啟動 Firestore Emulator 時，`127.0.0.1:4400` 無法監聽而逾時；第一次 E2E 暴露溫度選單被清空及數字表單原生驗證阻擋提交，首輪桌面／iPhone 共 6 個案例失敗。Git 顯示 LF／CRLF 轉換提醒；Playwright 顯示 `NO_COLOR` 與 `FORCE_COLOR` 同設提醒。Rules Emulator 的 `PERMISSION_DENIED` 是測試刻意寫入不合法資料時的預期結果。應用程式錯誤已修復，無未解警告。
+- **根因與修正：** Emulator 需要本機 loopback，改在允許本機測試連線的環境重跑後 10 項通過。溫度單位選單和動態標籤原先共用 HTML `id`，切換單位會清除 select 的 option；為標籤改用獨立 ID 後重驗。重量欄位的 `min=0.01` 與 g／oz 的 `step` 不對齊，瀏覽器因此阻止有效預設值提交；依單位設定有效最小值，桌面與 iPhone 表單重驗通過。LF／CRLF 與色彩環境提醒未影響檢查結果。
+- **推送／部署：** 正式 Firebase Firestore Rules 已部署到 `brewlab-trilobitexz-2026`。應用程式 Git 提交尚待完成，GitHub Actions／Pages 尚未觸發；推送後補記 commit、Actions 與正式 Pages 結果。
+- **未解事項／回復方式：** 尚未由實體 iPhone Safari 驗證；本輪用 Playwright iPhone 16 WebKit。兩項平台略過為桌面專屬手機導覽檢查及 Windows iPhone WebKit 的 Blob 下載管理器案例，其他設定流程均通過。若需復原本功能，還原程式／Rules 提交並部署舊 Rules；不需要更動使用者資料。
+
 ### 2026-12-01｜v0.9.2｜設定頁圓角與手機版留白
 
 - **變更範圍：** `src/styles.css`、`VERSION`、`README.md`、`CHANGELOG.md`、`docs/RELEASE-POLICY.md`、`sw.js` 與本檔。

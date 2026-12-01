@@ -77,6 +77,22 @@ function validRecipe(overrides = {}) {
   };
 }
 
+function validSettings(overrides = {}) {
+  return {
+    locale: 'zh-TW',
+    timezone: 'Asia/Taipei',
+    weightUnit: 'g',
+    temperatureUnit: 'C',
+    dose: 15,
+    water: 240,
+    temp: 92,
+    time: 165,
+    dripper: 'Hario V60',
+    updatedAt: Timestamp.now(),
+    ...overrides
+  };
+}
+
 test('owner can create, archive, restore, and read a bean', async () => {
   const database = testEnvironment.authenticatedContext('alice').firestore();
   const reference = doc(database, 'users/alice/beans/bean-1');
@@ -149,5 +165,25 @@ test('brew sensory ratings reject values outside 1–5 and non-integers', async 
       const reference = doc(database, `users/alice/brews/${fieldName}-${index}`);
       await assertFails(setDoc(reference, validBrew({ [fieldName]: value })));
     }
+  }
+});
+
+test('settings rules accept supported time zones and display units', async () => {
+  const database = testEnvironment.authenticatedContext('alice').firestore();
+  const reference = doc(database, 'users/alice/settings/preferences');
+  await assertSucceeds(setDoc(reference, validSettings({ timezone: 'America/Los_Angeles', weightUnit: 'oz', temperatureUnit: 'F' })));
+  await assertSucceeds(updateDoc(reference, { timezone: 'Europe/Paris', weightUnit: 'g', temperatureUnit: 'C', updatedAt: Timestamp.now() }));
+});
+
+test('settings rules reject unsupported locale, time zone, and units', async () => {
+  const database = testEnvironment.authenticatedContext('alice').firestore();
+  const invalid = [
+    { timezone: 'Mars/Olympus' },
+    { weightUnit: 'lb' },
+    { temperatureUnit: 'K' },
+    { locale: 'en-US' }
+  ];
+  for (const [index, override] of invalid.entries()) {
+    await assertFails(setDoc(doc(database, `users/alice/settings/invalid-${index}`), validSettings(override)));
   }
 });
