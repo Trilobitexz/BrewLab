@@ -19,6 +19,17 @@
 
 ## 變更紀錄
 
+### 2026-12-01｜v0.9.2｜設定頁圓角與手機版留白
+
+- **變更範圍：** `src/styles.css`、`VERSION`、`README.md`、`CHANGELOG.md`、`docs/RELEASE-POLICY.md`、`sw.js` 與本檔。
+- **目的／行為變更：** 統一設定頁資料卡片圓角，增加主要設定卡與資料卡的內距及區塊間距；手機版沖煮預設欄位改為單欄，避免長標籤與輸入欄位擠在雙欄。版本升至 `0.9.2` 並更新 PWA cache revision。
+- **資料相容與回復：** 僅介面樣式與版本標記調整，沒有變更 localStorage、Firestore、Rules 或 indexes。回復時 revert 本次提交即可，無需資料遷移。
+- **自我檢查：** `git diff --check`、`node --check sw.js` 通過；`pnpm test` 單元測試 13 項、Firestore Rules 8 項、桌面 Chromium／iPhone 16 WebKit E2E 18 項通過，2 項既有平台情境略過。Playwright 截圖檢視 1440px 桌面及 iPhone 16 設定頁；為檢視登入後才出現的匯入卡片，截圖檢視時僅暫時顯示該卡片，未操作 Firebase。手機欄位改為單欄後，長標籤完整可讀，卡片留白與圓角一致。未修改 JavaScript 邏輯。
+- **錯誤／警告：** Rules 測試預期輸出 `PERMISSION_DENIED` 以驗證拒絕無效資料；Playwright 顯示 `NO_COLOR` 與 `FORCE_COLOR` 同設警告，均未影響通過結果。應用程式錯誤：無。
+- **根因與修正：** 畫面檢視發現手機仍沿用雙欄表單，部分文字與輸入區顯得擁擠，且匯出卡片圓角與其他卡片不一致；已改為手機單欄、統一卡片圓角並補足內距和區塊間隔，桌面與手機截圖重驗完成。
+- **推送／部署：** 本筆提交後待查；稍後補記本機／`origin/main` 同步狀態及 GitHub Actions、Pages 結果。
+- **未解事項／回復方式：** 無。截圖檔僅為本機檢視產物，不納入專案提交。
+
 ### 2026-12-01｜v0.9.1｜設定頁資料管理整理
 
 - **變更範圍：** `index.html`、`src/styles.css`、`README.md`、`CHANGELOG.md`、`VERSION`、`docs/RELEASE-POLICY.md`、`sw.js` 與本檔。
@@ -27,7 +38,7 @@
 - **自我檢查：** `git diff --check` 通過。`pnpm test` 通過：單元測試 13 項、Firestore Rules 8 項、桌面 Chromium／iPhone WebKit E2E 18 項；2 項因既有平台限制略過（桌面專屬手機導覽案例、iPhone WebKit Blob 下載案例）。E2E 覆蓋設定頁導覽、偏好儲存、資料匯出及手機設定頁入口。JavaScript 未修改，未執行 `node --check`。未執行手動截圖檢視。
 - **錯誤／警告：** 第一次在受限沙盒執行 `pnpm test` 時，Firestore Emulator 無法連接 `127.0.0.1:4400`，60 秒後逾時，整體測試中止；重跑成功。Rules 測試輸出的 `PERMISSION_DENIED` 是測試刻意驗證拒絕無效資料，非失敗；Playwright 有 `NO_COLOR` 與 `FORCE_COLOR` 同設警告，未影響測試。
 - **根因與修正：** 沙盒限制 Emulator 所需的本機 loopback 測試連線；在允許本機測試 socket 的執行環境重跑後，Rules 與桌面／iPhone E2E 均通過。沒有發現應用程式錯誤。
-- **推送／部署：** 尚未推送；待提交後查核本機與 `origin/main`、GitHub Actions 及 Pages 狀態，再補記實際結果。
+- **推送／部署：** commit `97005f5` 已推送至 `main`，本機 HEAD 與 `origin/main` 相同。GitHub Actions [run #46664391220](https://github.com/Trilobitexz/BrewLab/actions/runs/46664391220) 的 `quality`、`deploy` jobs 均成功。正式 Pages 首頁與 `sw.js` 回應 HTTP 200，`sw.js` 已提供 `brewlab-shell-v0.9.1`。
 - **未解事項／回復方式：** 本輪未人工檢視不同尺寸畫面截圖；E2E 已操作桌面和 iPhone 設定流程。無資料遷移風險；如需回復可 revert 本次提交。
 
 ### 2026-12-01｜v0.9.0｜推送與 Pages 部署結果補記
