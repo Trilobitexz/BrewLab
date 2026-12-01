@@ -4,13 +4,14 @@
 
 - **正式網站：** <https://trilobitexz.github.io/BrewLab/>
 - **GitHub：** <https://github.com/Trilobitexz/BrewLab>
-- **目前版本：** `0.6.0`（版本規則見 [`docs/RELEASE-POLICY.md`](docs/RELEASE-POLICY.md)）
+- **目前版本：** `0.8.0`（版本規則見 [`docs/RELEASE-POLICY.md`](docs/RELEASE-POLICY.md)）
 - **維護與錯誤紀錄：** [`docs/MAINTENANCE-LOG.md`](docs/MAINTENANCE-LOG.md)
 
 ## 功能一覽
 
 ### 沖煮紀錄
 
+- 總覽以近 7 天 SVG 長條圖顯示每天的沖煮杯數，依個人時區統計；沒有近期紀錄時顯示空狀態，不增加資料欄位或第三方圖表套件。
 - 記錄咖啡豆、粉量、水量、水溫、濾杯、總沖煮時間、磨豆機與研磨設定；時間以分、秒輸入並呈現，資料仍保存為總秒數。
 - 可編輯沖煮紀錄的參數和品飲內容，也可在確認後刪除；編輯保留原沖煮日期與紀錄 ID，並同步更新同一筆雲端文件。
 - 記錄個人喜好評分、酸度、甜度、苦度、醇厚度、風味描述與品飲筆記；單筆詳情以 SVG 雷達圖呈現四項感官強度自評，並可與同款豆前次紀錄比較。雷達圖記錄的是感受強弱，不是正式品質評分；粉水比會依粉量和水量自動計算。
@@ -24,6 +25,7 @@
 - 咖啡豆資料和單次沖煮分開儲存；豆名必填，產區、處理法、烘焙度等資料可之後補上。豆卡會依烘焙日標示養豆、賞味期或優先品飲提示；天數是一般參考，實際風味變化受烘焙度、保存與包裝影響。
 - 豆款可封存或恢復；封存豆不出現在新沖煮選單，既有歷史和相關模板仍保留，套用封存豆款模板時會提示改選目前使用的豆子。
 - 模板可保存常用的粉水量、溫度、時間、濾杯和研磨設定，並可編輯、刪除或直接套用；可記錄分段注水步驟、來源連結及參數註記。
+- 模板可開啟互動式手沖模擬，逐段或自動預演注水，動畫顯示濾杯與分享壺水位、累計水量和步驟進度；沒有步驟的模板會以標示為示意的三段注水播放。此視覺模擬不代表實際萃取或風味預測，也不寫入沖煮紀錄。
 - 內建粕谷哲 4:6 法、Switch 惡魔手沖 2.0、AD Cafe 厚實甜感四段注水，以及伊藤篤臣深焙三段注水模板。參考值與推算值會在模板中分開註明；教學配方不是保證結果，應依豆子、研磨機和濾杯調整。
 - 模板可關聯特定豆款，也可建立通用模板。
 
@@ -62,7 +64,7 @@ flowchart TD
   Core[src/core：本機儲存、Firebase 設定、沖煮預設]
   Data[src/data：示範資料、咖啡知識]
   Shared[src/shared：日期、比例、HTML escaping]
-  Feature[src/features：比較、計時、分享卡、匯出與感官圖表]
+  Feature[src/features：比較、計時、手沖模擬、活動圖、分享卡、匯出與感官圖表]
   Auth[src/features/auth + infrastructure/firebase]
   Repo[Firestore User Data Repository]
   Local[(localStorage)]
@@ -107,6 +109,8 @@ BrewLab 目前採用**模組化單體前端**，以原生 JavaScript ES Modules 
 │   │   ├── brew-detail-view.js        # 沖煮詳情彈窗呈現
 │   │   ├── brew-comparison.js         # 雙杯差異計算與比較表格
 │   │   ├── brew-timer.js              # 分段注水計時、悶蒸提醒與時間回填
+│   │   ├── brew-simulator.js          # 模板步驟預演、濾杯滴濾 SVG 動畫與水量進度
+│   │   ├── brew-activity-chart.js     # 總覽近七日每日沖煮杯數 SVG 圖表
 │   │   ├── flavor-share-card.js       # Canvas 風味分享 PNG 及原生分享
 │   │   ├── data-export.js             # JSON 備份、CSV 產生及下載
 │   │   ├── accessibility.js           # 對話框焦點、Esc/Tab、導覽語意與背景 inert
@@ -123,10 +127,11 @@ BrewLab 目前採用**模組化單體前端**，以原生 JavaScript ES Modules 
 ├── sw.js                              # 靜態 App Shell 離線快取，不快取個人資料
 ├── package.json                       # 本機與 CI 測試命令
 ├── pnpm-lock.yaml                     # 開發測試工具鎖定版本
-├── playwright.config.mjs              # 桌面 Chrome 與 Pixel 7 Chromium E2E 設定
+├── playwright.config.mjs              # 桌面 Chromium 與 iPhone 16 WebKit E2E 設定
 ├── tests/
 │   ├── local-import.test.mjs          # 本機資料匯入規劃測試
 │   ├── features.test.mjs              # 比較資料、JSON 與 CSV 匯出測試
+│   ├── dashboard.test.mjs             # 近七日活動圖日期分組與空狀態測試
 │   ├── recipe-library.test.mjs         # 內建模板增量補入測試
 │   ├── firestore-rules.test.mjs       # Firestore Rules Emulator 測試
 │   └── e2e/
@@ -170,17 +175,17 @@ python -m http.server 4173
 
 因為伺服器從專案根目錄啟動，請瀏覽 `http://localhost:4173/`。若改從專案的上一層目錄啟動，則瀏覽 `http://localhost:4173/BrewLab/`。停止伺服器按 `Ctrl+C`。純靜態預覽不保證 Google 登入可用；Firebase 登入還需要網路、正確 Firebase 設定，以及已授權的網域。
 
-執行完整測試需 Node.js 24、pnpm 11.25.0、Java 21（Firestore Emulator）及 Playwright Chromium：
+執行完整測試需 Node.js 24、pnpm 11.25.0、Java 21（Firestore Emulator），以及 Playwright Chromium 和 WebKit：
 
 ```powershell
 pnpm install --frozen-lockfile
 pnpm test:unit
 pnpm test:rules
-pnpm exec playwright install chromium
+pnpm exec playwright install chromium webkit
 pnpm test:e2e
 ```
 
-`pnpm test` 依序執行單元測試、Firestore Rules Emulator 測試，以及桌面 Chrome／Pixel 7 Chromium 瀏覽器流程。E2E 會啟動只供本機測試使用的靜態伺服器，涵蓋沖煮紀錄新增、查看、編輯、確認刪除、分秒輸入、雙杯比較、計時回填、分享卡下載、JSON／CSV 匯出、設定保存、品牌返回首頁和手機導覽。瀏覽器安裝只需執行一次；CI 會在部署前安裝 Chromium 並執行完整測試。
+`pnpm test` 依序執行單元測試、Firestore Rules Emulator 測試，以及桌面 Chromium／iPhone 16 WebKit 瀏覽器流程。iPhone 設定模擬 Safari 的 WebKit、螢幕尺寸與觸控能力，不等同實體 iPhone。E2E 會啟動只供本機測試使用的靜態伺服器，涵蓋近七日活動圖、手沖模擬、沖煮紀錄新增／查看／編輯／確認刪除、分秒輸入、雙杯比較、計時回填、分享卡下載、JSON／CSV 匯出、設定保存、首頁導覽和手機底部導覽。瀏覽器安裝只需執行一次；CI 會在部署前安裝 Chromium、WebKit 並執行完整測試。
 
 ## Firebase 與安全
 
@@ -195,12 +200,12 @@ pnpm test:e2e
 
 ## 部署
 
-`.github/workflows/deploy-pages.yml` 在推送到 `main` 時先安裝鎖定的測試工具和 Chromium，執行單元測試、Firestore Rules Emulator 測試及桌面／手機瀏覽器測試，通過後才部署。部署工作把 `index.html`、`manifest.json`、`coffee-bean.svg`、`sw.js` 和 `src/` 放進 Pages artifact。規劃書、維護紀錄、Firebase Rules 和其他根目錄文件不會放入網站 artifact。
+`.github/workflows/deploy-pages.yml` 在推送到 `main` 時先安裝鎖定的測試工具、Chromium 和 WebKit，執行單元測試、Firestore Rules Emulator 測試及桌面／iPhone 瀏覽器測試，通過後才部署。部署工作把 `index.html`、`manifest.json`、`coffee-bean.svg`、`sw.js` 和 `src/` 放進 Pages artifact。規劃書、維護紀錄、Firebase Rules 和其他根目錄文件不會放入網站 artifact。
 
 每次推送後應確認 Actions 的 `Deploy BrewLab to GitHub Pages` 工作成功，並在正式網址檢視頁面。操作規則與故障處理請看 [`docs/RELEASE-POLICY.md`](docs/RELEASE-POLICY.md) 及 [`docs/MAINTENANCE-LOG.md`](docs/MAINTENANCE-LOG.md)。
 
 ## 開發者自我檢核
 
-自動化測試涵蓋本機匯入規劃、Firestore Security Rules，以及桌面和手機 Chromium 的主要使用流程；尚未加入 lint 或 build script。GitHub Actions 在部署前會執行三類測試。每批修改仍需檢查 Git diff、執行 `git diff --check`，對變更的 JavaScript 執行 `node --check <file>`，並在適用時檢視測試報告。Firebase 規則、索引或資料欄位變更，要另行記錄規則測試與實際部署狀態；不能只因靜態頁面載入成功就視為資料安全檢查通過。
+自動化測試涵蓋本機匯入規劃、近七日活動圖、Firestore Security Rules，以及桌面 Chromium 和 iPhone 16 WebKit 的主要流程；尚未加入 lint 或 build script。GitHub Actions 在部署前會執行單元、Rules Emulator 和瀏覽器測試。每批修改仍需檢查 Git diff、執行 `git diff --check`，對變更的 JavaScript 執行 `node --check <file>`，並在適用時檢視測試報告。Firebase 規則、索引或資料欄位變更，要另行記錄規則測試與實際部署狀態；不能只因靜態頁面載入成功就視為資料安全檢查通過。
 
 版本號、變更摘要、錯誤原因、修正、檢查結果及部署結果應依 [`AGENTS.md`](AGENTS.md) 的規則同步記錄。自我檢核紀錄模板在 [`docs/MAINTENANCE-LOG.md`](docs/MAINTENANCE-LOG.md)。

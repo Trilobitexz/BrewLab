@@ -1,4 +1,4 @@
-const SHELL_CACHE = 'brewlab-shell-v0.6.0';
+const SHELL_CACHE = 'brewlab-shell-v0.8.0';
 const SHELL_FILES = [
   './',
   './index.html',
@@ -16,11 +16,13 @@ const SHELL_FILES = [
   './src/data/coffee-knowledge.js',
   './src/features/accessibility.js',
   './src/features/brew-insights.js',
+  './src/features/brew-activity-chart.js',
   './src/features/brew-form-view.js',
   './src/features/brew-history-view.js',
   './src/features/brew-detail-view.js',
   './src/features/brew-comparison.js',
   './src/features/brew-timer.js',
+  './src/features/brew-simulator.js',
   './src/features/data-export.js',
   './src/features/flavor-share-card.js',
   './src/features/auth/auth-controller.js',

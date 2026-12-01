@@ -35,8 +35,8 @@ jobs:
           java-version: 21
       - name: Install development tools
         run: pnpm install --frozen-lockfile
-      - name: Install Playwright Chromium
-        run: pnpm exec playwright install --with-deps chromium
+      - name: Install Playwright Chromium and WebKit
+        run: pnpm exec playwright install --with-deps chromium webkit
       - name: Run unit, Firestore Rules, and browser tests
         run: pnpm test
       - name: Upload browser test report on failure

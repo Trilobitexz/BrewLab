@@ -14,7 +14,7 @@ export default defineConfig({
   },
   projects: [
     { name: 'desktop-chromium', use: { ...devices['Desktop Chrome'] } },
-    { name: 'mobile-chromium', use: { ...devices['Pixel 7'] } }
+    { name: 'mobile-iphone-webkit', use: { ...devices['iPhone 16'] } }
   ],
   webServer: {
     command: 'node tests/e2e/server.mjs',

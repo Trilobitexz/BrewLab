@@ -27,7 +27,13 @@
       <section class="card local-import-card" id="local-import-card" hidden aria-labelledby="local-import-title"><div><div class="eyebrow">LOCAL DATA</div><h2 id="local-import-title">匯入這個瀏覽器的個人資料</h2><p id="local-import-summary"></p><p class="local-import-note">這會把可匯入資料新增到目前登入的帳號。本機資料會保留；已存在的雲端資料不會被覆寫。</p></div><button class="btn btn-primary" type="button" onclick="importLocalData()">檢視並匯入</button></section>
       <div class="grid stats" id="stats"></div>
       <div class="grid dashboard-grid">
-        <div class="card"><div class="card-head"><div><h2>最近沖煮</h2><p>回顧每一次實驗的風味變化</p></div><button class="btn btn-quiet btn-small" onclick="navigate('history')">查看全部　→</button></div><div class="recent-list" id="recent-list"></div></div>
+        <div class="dashboard-primary">
+          <section class="card activity-card" id="brew-activity-card" aria-labelledby="brew-activity-title">
+            <div class="card-head"><div><h2 id="brew-activity-title">近 7 天沖煮活動</h2><p>依個人時區統計每天的沖煮杯數</p></div><span class="activity-period">最近一週</span></div>
+            <div class="activity-chart" id="brew-activity-chart"></div>
+          </section>
+          <div class="card"><div class="card-head"><div><h2>最近沖煮</h2><p>回顧每一次實驗的風味變化</p></div><button class="btn btn-quiet btn-small" onclick="navigate('history')">查看全部　→</button></div><div class="recent-list" id="recent-list"></div></div>
+        </div>
         <div class="side-stack"><div class="feature-card"><div class="eyebrow">YOUR NEXT CUP</div><h2>從上次的好風味<br>繼續探索</h2><p>套用熟悉的參數開始，這次只改變一個變因。</p><button class="btn btn-small" onclick="openBrew()">開始記錄　→</button></div><div class="card template-mini"><div class="card-head" style="padding:0 0 9px"><div><h2>常用沖煮模板</h2></div><button class="btn btn-quiet btn-small" onclick="navigate('recipes')">管理</button></div><div id="mini-recipes"></div></div></div>
       </div><div class="footer-note">BrewLab · 將日常沖煮，變成可回看的風味實驗</div>
     </section>
