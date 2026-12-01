@@ -19,6 +19,17 @@
 
 ## 變更紀錄
 
+### 2026-12-01｜v0.9.1｜設定頁資料管理整理
+
+- **變更範圍：** `index.html`、`src/styles.css`、`README.md`、`CHANGELOG.md`、`VERSION`、`docs/RELEASE-POLICY.md`、`sw.js` 與本檔。
+- **目的／行為變更：** 將本機個人資料匯入卡片從總覽移至「設定 → 資料管理與備份」，把沖煮預設、資料模式、匯入和匯出整理成設定分區。總覽保留空雲端帳號的範例資料快速匯入入口。保留匯入卡片原有 ID、提示和預覽／新增流程；不改變 localStorage、Firestore 欄位或匯入安全行為。版本由 `0.9.0` 升為 `0.9.1`，同步更新 PWA cache revision。
+- **資料相容與回復：** 無資料格式、Firestore Rules 或索引變更。回復時 revert 本次程式提交即可；不需資料遷移。
+- **自我檢查：** `git diff --check` 通過。`pnpm test` 通過：單元測試 13 項、Firestore Rules 8 項、桌面 Chromium／iPhone WebKit E2E 18 項；2 項因既有平台限制略過（桌面專屬手機導覽案例、iPhone WebKit Blob 下載案例）。E2E 覆蓋設定頁導覽、偏好儲存、資料匯出及手機設定頁入口。JavaScript 未修改，未執行 `node --check`。未執行手動截圖檢視。
+- **錯誤／警告：** 第一次在受限沙盒執行 `pnpm test` 時，Firestore Emulator 無法連接 `127.0.0.1:4400`，60 秒後逾時，整體測試中止；重跑成功。Rules 測試輸出的 `PERMISSION_DENIED` 是測試刻意驗證拒絕無效資料，非失敗；Playwright 有 `NO_COLOR` 與 `FORCE_COLOR` 同設警告，未影響測試。
+- **根因與修正：** 沙盒限制 Emulator 所需的本機 loopback 測試連線；在允許本機測試 socket 的執行環境重跑後，Rules 與桌面／iPhone E2E 均通過。沒有發現應用程式錯誤。
+- **推送／部署：** 尚未推送；待提交後查核本機與 `origin/main`、GitHub Actions 及 Pages 狀態，再補記實際結果。
+- **未解事項／回復方式：** 本輪未人工檢視不同尺寸畫面截圖；E2E 已操作桌面和 iPhone 設定流程。無資料遷移風險；如需回復可 revert 本次提交。
+
 ### 2026-12-01｜v0.9.0｜推送與 Pages 部署結果補記
 
 - **變更範圍：** 僅更新本檔，記錄 v0.9.0 應用程式提交、GitHub Actions 與正式 Pages 檢查結果。
