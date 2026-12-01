@@ -19,6 +19,16 @@
 
 ## 變更紀錄
 
+### 2026-12-01｜v0.9.0｜推送與 Pages 部署結果補記
+
+- **變更範圍：** 僅更新本檔，記錄 v0.9.0 應用程式提交、GitHub Actions 與正式 Pages 檢查結果。
+- **目的／行為變更：** 補齊實際推送及部署狀態，不改變網站程式或資料。
+- **自我檢查：** GitHub Actions [run #46659660077](https://github.com/Trilobitexz/BrewLab/actions/runs/46659660077) 的 `quality` 和 `deploy` 均成功。正式首頁、`coffee-bean.jpg`（HTTP 200，42,167 bytes）及 `sw.js`（HTTP 200）均回應成功；部署的 Service Worker cache 名稱為 `brewlab-shell-v0.9.0`。`git diff --check` 通過。
+- **錯誤／警告：** 首次用 PowerShell 擷取快取名稱時，檢查命令的 regex 多了一個結尾跳脫字元而失敗；修正 pattern 後重驗通過。應用程式與部署沒有因此失敗。
+- **根因與修正：** 檢查指令中的 regex escaping 錯誤；以 PowerShell `-match` 重寫為簡單 pattern 後，成功取得 cache 名稱並完成驗證。
+- **推送／部署：** 程式提交 `ef5d9e3`（`feat: refine brew simulator animation`）已推送至 `main`。本機 HEAD 與 `origin/main` 均為 `ef5d9e392c92e58b2c547f48975d746db9cfe945`；該提交的 Actions quality 與 Pages deploy 成功。此維護紀錄補記為純文件更新，不需重新部署網站。
+- **未解事項／回復方式：** 無；若需回復此筆紀錄，只需還原本段文件文字，網站不受影響。
+
 ### 2026-12-01｜v0.9.0｜模擬動畫與品牌圖像
 
 - **變更範圍：** 手沖模擬器逐幀注水／滴濾動畫與視覺細節；使用根目錄 `coffee-bean.jpg` 作為品牌圖示；更新 `index.html`、`src/features/brew-simulator.js`、`src/styles.css`、Service Worker、GitHub Pages workflow、README、CHANGELOG 及本檔。
@@ -26,8 +36,8 @@
 - **自我檢查：** `git diff --check`、`node --check src/features/brew-simulator.js`、`node --check sw.js` 通過。第一次在受限沙盒執行 `pnpm test` 時，單元測試 13 項通過，Firestore Emulator 因 loopback port 4400 無法啟動而中止；在允許本機測試 socket 的執行環境重跑後，單元測試 13 項、Firestore Rules 8 項通過，桌面 Chromium／iPhone 16 WebKit E2E 共 18 項通過、2 項略過、0 項失敗。兩種瀏覽器的手沖模擬逐步操作均通過；手動截圖檢視未執行。
 - **錯誤／警告：** 受限沙盒首次啟動 Emulator 逾時；完整重跑通過。Emulator 的 `PERMISSION_DENIED` 訊息是規則測試刻意驗證拒絕違規寫入，非測試失敗。Playwright 顯示 `NO_COLOR` 與 `FORCE_COLOR` 同設的環境警告，測試未受影響。兩項略過為桌面專屬手機導覽案例及 iPhone WebKit Blob 下載案例。
 - **根因與修正：** Emulator 首次失敗根因為沙盒禁止所需本機 loopback 連線；在允許本機測試 socket 的執行環境重跑後，Rules 與 E2E 均通過。程式動畫由階段定時切換改為 `requestAnimationFrame` 逐幀插值，重播與關閉時取消尚未完成的動畫影格。
-- **推送／部署：** 程式、文件與部署設定已完成檢查；提交與 GitHub 推送待執行，Actions／Pages 尚未觸發。
-- **未解事項／回復方式：** 桌面與 iPhone E2E 已操作模擬器，但本輪未人工檢視截圖，實際視覺質感仍可後續確認。若需回復，可還原本筆應用程式、部署與文件修改，保留原始 `coffee-bean.jpg`。
+- **推送／部署：** 程式提交 `ef5d9e3` 已推送至 `main`；GitHub Actions [run #46659660077](https://github.com/Trilobitexz/BrewLab/actions/runs/46659660077) 的 quality 與 Pages deploy 均成功。正式首頁、品牌圖片與 Service Worker 回應 HTTP 200。
+- **未解事項／回復方式：** 桌面與 iPhone E2E 已操作模擬器，但本輪未人工檢視截圖，實際視覺質感仍可後續確認。若需回復，可 revert 本提交，並保留原始 `coffee-bean.jpg`。
 
 ### 2026-12-01｜v0.8.0｜純文件補記合併規則
 
