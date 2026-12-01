@@ -1,9 +1,10 @@
-const SHELL_CACHE = 'brewlab-shell-v0.8.0';
+const SHELL_CACHE = 'brewlab-shell-v0.9.0';
 const SHELL_FILES = [
   './',
   './index.html',
   './manifest.json',
   './coffee-bean.svg',
+  './coffee-bean.jpg',
   './src/styles.css',
   './src/app.js',
   './src/shared/format.js',

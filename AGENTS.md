@@ -7,7 +7,7 @@
 1. 依 `docs/RELEASE-POLICY.md` 判斷是否需要更新 `VERSION`；使用者可見的修正與功能都要更新 `CHANGELOG.md`。
 2. 在 `docs/MAINTENANCE-LOG.md` 增加一筆紀錄，列出日期、版本、修改範圍、檢查項目、實際結果、錯誤根因／解法（若有）及 GitHub Actions 部署結果。沒有錯誤時明記「無」。不可只寫預計或尚未執行的檢查。
 3. 至少執行 `git diff --check`。JavaScript 有修改時，對修改檔案執行 `node --check <file>`。介面改動要檢查相應畫面與操作；Firebase 資料／規則改動要驗證對應資料路徑、欄位和安全規則。沒有執行的檢查要明確標示。
-4. 檢查完整差異後，提交並推送到 `main`（使用者已授權自動推送），然後確認本機與 `origin/main` 一致，以及 GitHub Pages Actions 結果。若執行環境、審查或 GitHub 阻擋，記錄實際原因，不要聲稱已推送或部署。
+4. 檢查完整差異後，通常提交並推送到 `main`（使用者已授權自動推送），然後確認本機與 `origin/main` 一致，以及 GitHub Pages Actions 結果。若本批只有 `CHANGELOG.md`、`docs/MAINTENANCE-LOG.md` 等紀錄檔的小幅文字補記，且不影響程式執行、部署、安全或使用者操作，可先留在工作樹，併入下一個版本／程式提交，不必單獨推送。涉及程式、部署、安全或需要即時對外說明的修改仍依需要推送。若執行環境、審查或 GitHub 阻擋，記錄實際原因，不要聲稱已推送或部署。
 
 ## 資料、安全和文件
 

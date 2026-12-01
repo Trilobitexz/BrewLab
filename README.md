@@ -4,7 +4,7 @@
 
 - **正式網站：** <https://trilobitexz.github.io/BrewLab/>
 - **GitHub：** <https://github.com/Trilobitexz/BrewLab>
-- **目前版本：** `0.8.0`（版本規則見 [`docs/RELEASE-POLICY.md`](docs/RELEASE-POLICY.md)）
+- **目前版本：** `0.9.0`（版本規則見 [`docs/RELEASE-POLICY.md`](docs/RELEASE-POLICY.md)）
 - **維護與錯誤紀錄：** [`docs/MAINTENANCE-LOG.md`](docs/MAINTENANCE-LOG.md)
 
 ## 功能一覽
@@ -25,7 +25,7 @@
 - 咖啡豆資料和單次沖煮分開儲存；豆名必填，產區、處理法、烘焙度等資料可之後補上。豆卡會依烘焙日標示養豆、賞味期或優先品飲提示；天數是一般參考，實際風味變化受烘焙度、保存與包裝影響。
 - 豆款可封存或恢復；封存豆不出現在新沖煮選單，既有歷史和相關模板仍保留，套用封存豆款模板時會提示改選目前使用的豆子。
 - 模板可保存常用的粉水量、溫度、時間、濾杯和研磨設定，並可編輯、刪除或直接套用；可記錄分段注水步驟、來源連結及參數註記。
-- 模板可開啟互動式手沖模擬，逐段或自動預演注水，動畫顯示濾杯與分享壺水位、累計水量和步驟進度；沒有步驟的模板會以標示為示意的三段注水播放。此視覺模擬不代表實際萃取或風味預測，也不寫入沖煮紀錄。
+- 模板可開啟互動式手沖模擬，逐段或自動預演注水；依模板辨識閥控浸泡、平底濾杯、4:6 比例或一般分段手沖，調整濾杯造型、水柱型態、注水節奏、濾杯暫存水位和分享壺液面。注水壺會隨注水傾斜，水面、注水量和分享壺液面逐幀平滑變化，並以水面漣漪和滴濾動畫補充細節；尊重系統減少動態設定。沒有步驟的模板以明確標示的三段示意注水播放。此視覺模擬不代表實際萃取或風味預測，也不寫入沖煮紀錄。
 - 內建粕谷哲 4:6 法、Switch 惡魔手沖 2.0、AD Cafe 厚實甜感四段注水，以及伊藤篤臣深焙三段注水模板。參考值與推算值會在模板中分開註明；教學配方不是保證結果，應依豆子、研磨機和濾杯調整。
 - 模板可關聯特定豆款，也可建立通用模板。
 
@@ -89,6 +89,8 @@ BrewLab 目前採用**模組化單體前端**，以原生 JavaScript ES Modules 
 ```text
 .
 ├── index.html                         # SPA 畫面骨架、主要導覽與區塊
+├── coffee-bean.jpg                    # 頂部品牌咖啡豆插畫
+├── coffee-bean.svg                    # 網站圖示與 PWA 圖示
 ├── manifest.json                      # PWA 名稱、圖示和安裝啟動設定
 ├── src/
 │   ├── app.js                         # 啟動、頁面狀態、資料流程與功能模組協調
@@ -200,7 +202,7 @@ pnpm test:e2e
 
 ## 部署
 
-`.github/workflows/deploy-pages.yml` 在推送到 `main` 時先安裝鎖定的測試工具、Chromium 和 WebKit，執行單元測試、Firestore Rules Emulator 測試及桌面／iPhone 瀏覽器測試，通過後才部署。部署工作把 `index.html`、`manifest.json`、`coffee-bean.svg`、`sw.js` 和 `src/` 放進 Pages artifact。規劃書、維護紀錄、Firebase Rules 和其他根目錄文件不會放入網站 artifact。
+`.github/workflows/deploy-pages.yml` 在推送到 `main` 時先安裝鎖定的測試工具、Chromium 和 WebKit，執行單元測試、Firestore Rules Emulator 測試及桌面／iPhone 瀏覽器測試，通過後才部署。部署工作把 `index.html`、`manifest.json`、`coffee-bean.jpg`、`coffee-bean.svg`、`sw.js` 和 `src/` 放進 Pages artifact。規劃書、維護紀錄、Firebase Rules 和其他根目錄文件不會放入網站 artifact。
 
 每次推送後應確認 Actions 的 `Deploy BrewLab to GitHub Pages` 工作成功，並在正式網址檢視頁面。操作規則與故障處理請看 [`docs/RELEASE-POLICY.md`](docs/RELEASE-POLICY.md) 及 [`docs/MAINTENANCE-LOG.md`](docs/MAINTENANCE-LOG.md)。
 

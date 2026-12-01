@@ -71,6 +71,7 @@ jobs:
           cp index.html dist/index.html
           cp manifest.json dist/manifest.json
           cp coffee-bean.svg dist/coffee-bean.svg
+          cp coffee-bean.jpg dist/coffee-bean.jpg
           cp sw.js dist/sw.js
           cp -R src dist/src
       - name: Upload static site

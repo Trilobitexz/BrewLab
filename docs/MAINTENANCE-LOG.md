@@ -19,6 +19,26 @@
 
 ## 變更紀錄
 
+### 2026-12-01｜v0.9.0｜模擬動畫與品牌圖像
+
+- **變更範圍：** 手沖模擬器逐幀注水／滴濾動畫與視覺細節；使用根目錄 `coffee-bean.jpg` 作為品牌圖示；更新 `index.html`、`src/features/brew-simulator.js`、`src/styles.css`、Service Worker、GitHub Pages workflow、README、CHANGELOG 及本檔。
+- **目的／行為變更：** 液面、水量和分享壺液位連續過渡；注水時壺身輕微傾斜，水面增加漣漪，滴濾速度隨該段水量調整。減少動態偏好會略過逐幀動畫並停用裝飾動效。沒有修改資料格式或新增執行期依賴。
+- **自我檢查：** `git diff --check`、`node --check src/features/brew-simulator.js`、`node --check sw.js` 通過。第一次在受限沙盒執行 `pnpm test` 時，單元測試 13 項通過，Firestore Emulator 因 loopback port 4400 無法啟動而中止；在允許本機測試 socket 的執行環境重跑後，單元測試 13 項、Firestore Rules 8 項通過，桌面 Chromium／iPhone 16 WebKit E2E 共 18 項通過、2 項略過、0 項失敗。兩種瀏覽器的手沖模擬逐步操作均通過；手動截圖檢視未執行。
+- **錯誤／警告：** 受限沙盒首次啟動 Emulator 逾時；完整重跑通過。Emulator 的 `PERMISSION_DENIED` 訊息是規則測試刻意驗證拒絕違規寫入，非測試失敗。Playwright 顯示 `NO_COLOR` 與 `FORCE_COLOR` 同設的環境警告，測試未受影響。兩項略過為桌面專屬手機導覽案例及 iPhone WebKit Blob 下載案例。
+- **根因與修正：** Emulator 首次失敗根因為沙盒禁止所需本機 loopback 連線；在允許本機測試 socket 的執行環境重跑後，Rules 與 E2E 均通過。程式動畫由階段定時切換改為 `requestAnimationFrame` 逐幀插值，重播與關閉時取消尚未完成的動畫影格。
+- **推送／部署：** 程式、文件與部署設定已完成檢查；提交與 GitHub 推送待執行，Actions／Pages 尚未觸發。
+- **未解事項／回復方式：** 桌面與 iPhone E2E 已操作模擬器，但本輪未人工檢視截圖，實際視覺質感仍可後續確認。若需回復，可還原本筆應用程式、部署與文件修改，保留原始 `coffee-bean.jpg`。
+
+### 2026-12-01｜v0.8.0｜純文件補記合併規則
+
+- **變更範圍：** `AGENTS.md`、`docs/RELEASE-POLICY.md` 與本檔。
+- **目的／行為變更：** 小幅的 CHANGELOG／維護紀錄文字補記，若不影響執行、部署、安全或使用者操作，可留在工作樹並與下一次版本／程式提交合併；需要即時對外說明的事件仍即時推送。不影響應用程式行為，無需升版或更新 `CHANGELOG.md`。
+- **自我檢查：** `git diff --check` 通過；僅修改 Markdown 文件，未執行 JavaScript／應用程式測試。
+- **錯誤／警告：** 無。
+- **根因與修正：** 無。
+- **推送／部署：** 依使用者偏好，本次純文件規則補記留在工作樹，與下一個版本／程式提交一併推送；未觸發 GitHub Actions 或 Pages 部署。
+- **未解事項／回復方式：** 無；如需取消此規則，還原上述文件的本筆文字即可。
+
 ### 2026-12-01｜v0.8.0｜推送與部署結果補記
 
 - **變更範圍：** 僅更新本檔，補記 v0.8.0 應用程式提交完成後的遠端同步、GitHub Actions 和正式 Pages 檢查結果。
