@@ -5,6 +5,7 @@ function canvasForBrew(brew, weightUnit, temperatureUnit) {
   canvas.width = 1200;
   canvas.height = 1500;
   const context = canvas.getContext('2d');
+  if (!context) throw new Error('目前瀏覽器無法建立圖片畫布');
   const gradient = context.createLinearGradient(0, 0, 1200, 1500);
   gradient.addColorStop(0, '#f7f4ec');
   gradient.addColorStop(1, '#e8eee5');
@@ -12,7 +13,20 @@ function canvasForBrew(brew, weightUnit, temperatureUnit) {
   context.fillRect(0, 0, canvas.width, canvas.height);
   context.fillStyle = '#344b3c';
   context.beginPath();
-  context.roundRect(60, 60, 1080, 1380, 34);
+  if (typeof context.roundRect === 'function') context.roundRect(60, 60, 1080, 1380, 34);
+  else {
+    const x = 60, y = 60, width = 1080, height = 1380, radius = 34;
+    context.moveTo(x + radius, y);
+    context.lineTo(x + width - radius, y);
+    context.quadraticCurveTo(x + width, y, x + width, y + radius);
+    context.lineTo(x + width, y + height - radius);
+    context.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
+    context.lineTo(x + radius, y + height);
+    context.quadraticCurveTo(x, y + height, x, y + height - radius);
+    context.lineTo(x, y + radius);
+    context.quadraticCurveTo(x, y, x + radius, y);
+    context.closePath();
+  }
   context.fill();
   context.fillStyle = '#dce6d8';
   context.font = '700 28px system-ui, sans-serif';
@@ -58,13 +72,31 @@ function canvasForBrew(brew, weightUnit, temperatureUnit) {
 export async function shareBrewCard(brew, { share = navigator.share, canShare = navigator.canShare, weightUnit = 'g', temperatureUnit = 'C' } = {}) {
   const canvas = canvasForBrew(brew, weightUnit, temperatureUnit);
   const filename = `brewlab-${String(brew.beanName || 'brew').replace(/[\\/:*?"<>|]/g, '-').slice(0, 28)}.png`;
+  const canShareFiles = typeof canShare === 'function' && typeof share === 'function' && typeof File === 'function'
+    ? canShare.bind(navigator)
+    : null;
+  if (canShareFiles) {
+    let supported = false;
+    try { supported = canShareFiles({ files: [new File([], filename, { type: 'image/png' })] }); }
+    catch { supported = false; }
+    if (supported) {
+      const dataUrl = canvas.toDataURL('image/png');
+      const encoded = dataUrl.slice(dataUrl.indexOf(',') + 1);
+      const binary = atob(encoded);
+      const bytes = new Uint8Array(binary.length);
+      for (let index = 0; index < binary.length; index++) bytes[index] = binary.charCodeAt(index);
+      const file = new File([bytes], filename, { type: 'image/png' });
+      try {
+        const sharePromise = share.call(navigator, { title: `${brew.beanName || '手沖咖啡'}・BrewLab 沖煮紀錄`, text: '我的手沖風味紀錄', files: [file] });
+        await sharePromise;
+        return 'shared';
+      } catch (error) {
+        if (error?.name === 'AbortError') return 'cancelled';
+      }
+    }
+  }
   const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
   if (!blob) throw new Error('無法產生分享圖片');
-  const file = new File([blob], filename, { type: 'image/png' });
-  if (share && canShare?.({ files: [file] })) {
-    await share({ title: `${brew.beanName}・BrewLab 沖煮紀錄`, text: '我的手沖風味紀錄', files: [file] });
-    return 'shared';
-  }
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;

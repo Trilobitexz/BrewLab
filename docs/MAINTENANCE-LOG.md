@@ -19,15 +19,35 @@
 
 ## 變更紀錄
 
+### 2026-12-02｜v0.10.2｜雲端載入診斷與風味卡分享修正
+
+- **變更範圍：** `src/app.js`、`src/features/flavor-share-card.js`、`src/styles.css`、`tests/e2e/brew-workflows.spec.mjs`、`sw.js`、`VERSION`、`README.md`、`CHANGELOG.md`、`docs/RELEASE-POLICY.md` 與本檔。
+- **目的／行為變更：** 登入後明確顯示雲端載入中、完成或失敗；讀取失敗時說明常見的 Rules、API Key referrer／API 限制及網路錯誤方向，並列出失敗資料集合與提供重試按鈕。雲端讀取未完成時，阻止新增／修改／刪除送出，避免讓使用者誤以為已同步。修正原生檔案分享需在點擊手勢期間呼叫的瀏覽器限制，分享取消不再顯示失敗，無法原生分享時仍下載 PNG。Service Worker cache 更新為 `brewlab-shell-v0.10.2`。沒有修改 Firestore 欄位、Rules 或索引。
+- **自我檢查：** `node --check src/app.js`、`node --check src/features/flavor-share-card.js`、`node --check tests/e2e/brew-workflows.spec.mjs`、`node --check sw.js` 與 `git diff --check` 通過。第一次在沙箱執行 `pnpm test` 時，16 項 unit 通過後，Rules Emulator 因本機 loopback port 4400 未啟動而失敗；使用已授權的提升權限重跑完整 `pnpm test`，unit 16 項、Rules Emulator 10 項、桌面 Chromium／iPhone 16 WebKit E2E 22 項通過，2 項依平台略過。新增 E2E 以瀏覽器原生分享 API 模擬，驗證分享方法保留正確 receiver、在點擊手勢仍有效時呼叫，並檢查 PNG 檔名與分享結果；另涵蓋桌面分享卡 PNG 下載、iPhone 16 WebKit 流程與設定頁。Windows WebKit 的 Blob 下載及桌面專屬手機導覽檢查依既有測試條件略過。正式 Firebase 帳號讀取及原生 iPhone 分享未在本機環境實測。嘗試手動瀏覽器畫面檢查時，Computer Use 安全層無法確認目前瀏覽器網址是否允許，故停止 UI 操作，未宣稱完成截圖檢查。
+- **錯誤／警告：** 使用者回報登入後 Firestore 資料載入失敗與風味卡分享失敗。僅從本機程式與 Emulator 尚不能確認其正式帳號的 Firebase 失敗原因；原先介面在資料請求完成前就標示雲端同步，且失敗後無重試與錯誤分類。Rules Emulator 顯示的 `PERMISSION_DENIED` 是拒絕非法資料的預期測試結果；E2E 顯示 `NO_COLOR` 與 `FORCE_COLOR` 環境變數提醒，未影響結果。`git diff --check` 提示維護紀錄檔有 LF／CRLF 轉換提醒，檢查仍通過。
+- **根因與修正：** 讀取失敗的正式根因待依新設定卡上的錯誤訊息確認；現可區分常見 API Key referrer、API 服務限制、Firestore 權限、登入憑證及網路狀況，並可重試。檔案分享原本在非同步產圖後才呼叫原生分享 API，可能失去行動瀏覽器要求的使用者手勢；改為同步產出圖片並立即呼叫分享，且正確處理取消／下載退路。
+- **推送／部署：** 尚未提交或推送；GitHub Actions／Pages 尚未觸發。推送後補記 `origin/main` 與 Actions 結果。
+- **未解事項／回復方式：** 若部署後仍載入失敗，請依設定頁顯示的具體錯誤方向檢查 Firebase Console／Google Cloud API Key；這一批不會更動或覆蓋雲端資料。原生 iPhone Safari 分享仍需實機確認。回復時 revert 此版本程式與文件變更；不需資料遷移。
+
+### 2026-12-01｜v0.10.1｜手機知識引言圖示一致化
+
+- **變更範圍：** `index.html`、`sw.js`、`VERSION`、`README.md`、`CHANGELOG.md`、`docs/RELEASE-POLICY.md` 與本檔。
+- **目的／行為變更：** 將「咖啡沒有唯一標準答案」前的星芒圖示改為與手機底部「知識」導覽相同的線稿書本 SVG，讓圖示線條、大小和造型一致。介面維持繁體中文，不增加語言選項；Service Worker 快取版本更新為 `brewlab-shell-v0.10.1`。
+- **自我檢查：** 用系統 Chrome 於 390 × 844 手機視窗檢視知識頁引言，確認 32 × 32 圖示容器內的書本線稿與標題對齊，手機頁面留白與換行正常。右側瀏覽器連線至本機 HTTP 預覽逾時，改以 Playwright 啟動系統 Chrome 並透過本機 `file:` 頁面檢視靜態 HTML／CSS。`git diff --check` 通過；本次未修改 JavaScript，未執行完整測試套件。
+- **錯誤／警告：** 本機預覽瀏覽器連線逾時，未能以右側瀏覽器檢視；不影響程式或本機 Chrome 畫面檢視。無其他錯誤。
+- **根因與修正：** 星芒圖示造型與手機底部導覽的線稿圖示不一致；改用知識導覽的開書線稿，並以手機尺寸截圖確認呈現。
+- **推送／部署：** 當時依使用者要求暫不單獨推送；該圖示調整隨後併入 v0.10.2 修正批次一併發布。
+- **未解事項／回復方式：** 尚未以實體 iPhone Safari 檢查。若要回復，還原本次 `index.html` 圖示、Service Worker cache 版本與版本文件即可；無資料遷移。
+
 ### 2026-12-01｜v0.10.0｜可切換的地區與單位偏好
 
 - **變更範圍：** `index.html`、`src/app.js`、`src/shared/units.js`、`src/shared/preferences.js`、沖煮表單／歷史／詳情／比較／分享卡模組、`src/styles.css`、`firestore.rules`、Rules／單位／E2E 測試、`sw.js`、README、CHANGELOG、版本與本紀錄。
 - **目的／行為變更：** 時區可切換台北、東京、首爾、新加坡、香港、雪梨、倫敦、巴黎、洛杉磯、紐約及 UTC；重量可切換 g／oz，溫度可切換 °C／°F。偏好套用到沖煮和模板輸入、首頁／歷史／詳情／比較／分享卡、知識個人化提示、日期時間與近七日圖。介面目前仍僅提供繁體中文。切換單位會換算輸入並維持粉水比；豆款、模板、紀錄及同步到 Firestore 的測量值仍以 g／°C 標準化保存。Settings Rules 只放寬本人設定文件允許的時區與單位列舉，不改變 UID 隔離、欄位驗證或索引。
 - **資料相容與回復：** localStorage 原有 `settings` 物件新增偏好值，缺省或不支援的選項會退回台北／g／°C；Firestore 原有 `users/{uid}/settings/preferences` 欄位已存在，現只增加可接受的 enum 值。測量資料維持公克與攝氏，無資料遷移或備份需求。Rules 已部署；回復程式可 revert 本次程式提交，Rules 回復需重新部署前一版 `firestore.rules`。
-- **自我檢查：** 所有修改的 JavaScript 執行 `node --check` 通過；`package.json` JSON 解析和 `git diff --check` 通過。完整 `pnpm test` 通過：單元測試 16 項、Firestore Rules Emulator 10 項、桌面 Chromium／iPhone 16 WebKit E2E 20 項通過、2 項依 Windows／平台條件略過。E2E 覆蓋偏好保存與重載、oz／°F 輸入與粉水比、歷史／詳情／知識提示顯示、模板建立後仍以 g／°C 儲存，以及桌面和 iPhone 版設定操作。Emulator 驗證支援的時區／單位可建立與更新，不支援值會拒絕。Firebase CLI 確認目標專案 `brewlab-trilobitexz-2026` 後，`firebase deploy --only firestore:rules --project brewlab-trilobitexz-2026` 成功，Rules 編譯並釋出完成。無索引修改。
-- **錯誤／警告：** 受限執行環境第一次啟動 Firestore Emulator 時，`127.0.0.1:4400` 無法監聽而逾時；第一次 E2E 暴露溫度選單被清空及數字表單原生驗證阻擋提交，首輪桌面／iPhone 共 6 個案例失敗。Git 顯示 LF／CRLF 轉換提醒；Playwright 顯示 `NO_COLOR` 與 `FORCE_COLOR` 同設提醒。Rules Emulator 的 `PERMISSION_DENIED` 是測試刻意寫入不合法資料時的預期結果。應用程式錯誤已修復，無未解警告。
+- **自我檢查：** 所有修改的 JavaScript 執行 `node --check` 通過；`package.json` JSON 解析和 `git diff --check` 通過。完整 `pnpm test` 通過：單元測試 16 項、Firestore Rules Emulator 10 項、桌面 Chromium／iPhone 16 WebKit E2E 20 項通過、2 項依 Windows／平台條件略過。E2E 覆蓋偏好保存與重載、oz／°F 輸入與粉水比、歷史／詳情／知識提示顯示、模板建立後仍以 g／°C 儲存，以及桌面和 iPhone 版設定操作。GitHub Actions 的單元、Rules Emulator、桌面／iPhone 瀏覽器檢查及 Pages 部署全部成功。Emulator 驗證支援的時區／單位可建立與更新，不支援值會拒絕。Firebase CLI 確認目標專案 `brewlab-trilobitexz-2026` 後，`firebase deploy --only firestore:rules --project brewlab-trilobitexz-2026` 成功，Rules 編譯並釋出完成。正式首頁與 `sw.js` 均回應 HTTP 200，快取版本為 `brewlab-shell-v0.10.0`。無索引修改。
+- **錯誤／警告：** 受限執行環境第一次啟動 Firestore Emulator 時，`127.0.0.1:4400` 無法監聽而逾時；第一次 E2E 暴露溫度選單被清空及數字表單原生驗證阻擋提交，首輪桌面／iPhone 共 6 個案例失敗。GitHub Actions 的 Playwright 系統依賴安裝耗時 12 分 29 秒，之後測試與部署均成功；workflow 沒有回報安裝錯誤。Git 顯示 LF／CRLF 轉換提醒；Playwright 顯示 `NO_COLOR` 與 `FORCE_COLOR` 同設提醒。Rules Emulator 的 `PERMISSION_DENIED` 是測試刻意寫入不合法資料時的預期結果。應用程式錯誤已修復，無未解警告。
 - **根因與修正：** Emulator 需要本機 loopback，改在允許本機測試連線的環境重跑後 10 項通過。溫度單位選單和動態標籤原先共用 HTML `id`，切換單位會清除 select 的 option；為標籤改用獨立 ID 後重驗。重量欄位的 `min=0.01` 與 g／oz 的 `step` 不對齊，瀏覽器因此阻止有效預設值提交；依單位設定有效最小值，桌面與 iPhone 表單重驗通過。LF／CRLF 與色彩環境提醒未影響檢查結果。
-- **推送／部署：** 正式 Firebase Firestore Rules 已部署到 `brewlab-trilobitexz-2026`。應用程式 Git 提交尚待完成，GitHub Actions／Pages 尚未觸發；推送後補記 commit、Actions 與正式 Pages 結果。
+- **推送／部署：** Rules 已部署到 `brewlab-trilobitexz-2026`。應用程式 commit `479c3b1e528fc455ed9fcae7e1fe9708f4968340` 已推送至 `main`，本機 `HEAD` 與 `origin/main` 相同。GitHub Actions [run #46678431638](https://github.com/Trilobitexz/BrewLab/actions/runs/46678431638) 的 `quality` 與 `deploy` 均成功。正式 Pages 首頁及 `sw.js` 回應 HTTP 200，Service Worker cache 為 `brewlab-shell-v0.10.0`。
 - **未解事項／回復方式：** 尚未由實體 iPhone Safari 驗證；本輪用 Playwright iPhone 16 WebKit。兩項平台略過為桌面專屬手機導覽檢查及 Windows iPhone WebKit 的 Blob 下載管理器案例，其他設定流程均通過。若需復原本功能，還原程式／Rules 提交並部署舊 Rules；不需要更動使用者資料。
 
 ### 2026-12-01｜v0.9.2｜設定頁圓角與手機版留白

@@ -224,6 +224,34 @@ test('download a flavor card and JSON/CSV data exports', async ({ page }, testIn
   expect(await readFile(await csvDownload.path(), 'utf8')).toContain('沖煮日期');
 });
 
+test('opens native flavor-card sharing during the active click gesture', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'canShare', {
+      configurable: true,
+      value: function (payload) { return this === navigator && payload?.files?.[0]?.type === 'image/png'; }
+    });
+    Object.defineProperty(navigator, 'share', {
+      configurable: true,
+      value: function (payload) {
+        if (this !== navigator) throw new TypeError('Illegal invocation');
+        if (navigator.userActivation && !navigator.userActivation.isActive) {
+          return Promise.reject(new DOMException('User activation is required', 'NotAllowedError'));
+        }
+        window.__brewlabSharedFlavorCard = { filename: payload.files[0].name, active: navigator.userActivation?.isActive ?? null };
+        return Promise.resolve();
+      }
+    });
+  });
+  await page.reload();
+  await page.locator('[data-page="history"]:visible').click();
+  await page.locator('#history-body tr.history-row').first().click();
+  await page.locator('#modal').getByRole('button', { name: '分享風味卡' }).click();
+  await expect(page.locator('#toast')).toHaveText('風味分享卡已開啟分享');
+  const shared = await page.evaluate(() => window.__brewlabSharedFlavorCard);
+  expect(shared.filename).toMatch(/^brewlab-.*\.png$/);
+  expect(shared.active).not.toBe(false);
+});
+
 test('sourced brewing templates show steps and allow updating source details', async ({ page }) => {
   await page.locator('[data-page="recipes"]:visible').click();
   const sourceChecks = [
