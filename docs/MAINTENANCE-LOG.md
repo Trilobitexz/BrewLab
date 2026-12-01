@@ -26,7 +26,7 @@
 - **自我檢查：** `node --check src/app.js`、`node --check src/features/flavor-share-card.js`、`node --check tests/e2e/brew-workflows.spec.mjs`、`node --check sw.js` 與 `git diff --check` 通過。第一次在沙箱執行 `pnpm test` 時，16 項 unit 通過後，Rules Emulator 因本機 loopback port 4400 未啟動而失敗；使用已授權的提升權限重跑完整 `pnpm test`，unit 16 項、Rules Emulator 10 項、桌面 Chromium／iPhone 16 WebKit E2E 22 項通過，2 項依平台略過。新增 E2E 以瀏覽器原生分享 API 模擬，驗證分享方法保留正確 receiver、在點擊手勢仍有效時呼叫，並檢查 PNG 檔名與分享結果；另涵蓋桌面分享卡 PNG 下載、iPhone 16 WebKit 流程與設定頁。Windows WebKit 的 Blob 下載及桌面專屬手機導覽檢查依既有測試條件略過。正式 Firebase 帳號讀取及原生 iPhone 分享未在本機環境實測。嘗試手動瀏覽器畫面檢查時，Computer Use 安全層無法確認目前瀏覽器網址是否允許，故停止 UI 操作，未宣稱完成截圖檢查。
 - **錯誤／警告：** 使用者回報登入後 Firestore 資料載入失敗與風味卡分享失敗。僅從本機程式與 Emulator 尚不能確認其正式帳號的 Firebase 失敗原因；原先介面在資料請求完成前就標示雲端同步，且失敗後無重試與錯誤分類。Rules Emulator 顯示的 `PERMISSION_DENIED` 是拒絕非法資料的預期測試結果；E2E 顯示 `NO_COLOR` 與 `FORCE_COLOR` 環境變數提醒，未影響結果。`git diff --check` 提示維護紀錄檔有 LF／CRLF 轉換提醒，檢查仍通過。
 - **根因與修正：** 讀取失敗的正式根因待依新設定卡上的錯誤訊息確認；現可區分常見 API Key referrer、API 服務限制、Firestore 權限、登入憑證及網路狀況，並可重試。檔案分享原本在非同步產圖後才呼叫原生分享 API，可能失去行動瀏覽器要求的使用者手勢；改為同步產出圖片並立即呼叫分享，且正確處理取消／下載退路。
-- **推送／部署：** 尚未提交或推送；GitHub Actions／Pages 尚未觸發。推送後補記 `origin/main` 與 Actions 結果。
+- **推送／部署：** commit `a55ca3b4aec8f128d71fe3d12104227d63551081` 已推送至 `main`；確認本機 `HEAD` 與 `origin/main` 一致。GitHub Actions [run #46696840375](https://github.com/Trilobitexz/BrewLab/actions/runs/46696840375) 的 `quality` 與 `deploy` 均成功。正式 Pages 首頁與 `sw.js` 回應 HTTP 200，Service Worker cache 為 `brewlab-shell-v0.10.2`。本筆部署結果在部署完成後補記。
 - **未解事項／回復方式：** 若部署後仍載入失敗，請依設定頁顯示的具體錯誤方向檢查 Firebase Console／Google Cloud API Key；這一批不會更動或覆蓋雲端資料。原生 iPhone Safari 分享仍需實機確認。回復時 revert 此版本程式與文件變更；不需資料遷移。
 
 ### 2026-12-01｜v0.10.1｜手機知識引言圖示一致化
