@@ -19,6 +19,16 @@
 
 ## 變更紀錄
 
+### 2026-12-01｜v0.8.0｜推送與部署結果補記
+
+- **變更範圍：** 僅更新本檔，補記 v0.8.0 應用程式提交完成後的遠端同步、GitHub Actions 和正式 Pages 檢查結果。
+- **目的／行為變更：** 將實際推送和部署狀態補入維護紀錄；此文件更新不改變應用程式行為。
+- **自我檢查：** GitHub API 確認 Actions run 的 `quality`、`deploy` jobs 均成功；本機 HEAD 和 GitHub `origin/main` SHA 相同。正式網站首頁與 `sw.js` 均回應 HTTP 200，Service Worker 回傳 `brewlab-shell-v0.8.0`。本筆完成後執行 `git diff --check`；沒有 JavaScript 或 Firebase schema／Rules 修改。
+- **錯誤／警告：** 無。
+- **根因與修正：** 無。
+- **推送／部署：** 應用程式 commit `0a8f473` 已推送至 `main`。GitHub Actions [run #46564091822](https://github.com/Trilobitexz/BrewLab/actions/runs/46564091822) 的 quality 與 Pages deploy 均成功。此維護紀錄會另以 `[skip ci]` 提交，不改變已部署網站內容。
+- **未解事項／回復方式：** 實體 iPhone Safari 尚未人工檢視；iPhone 16 WebKit 自動化已通過主要流程，Windows 的 Blob 下載管理器案例依前筆記錄略過。若需回復，可 revert 本次文件補記提交；網站程式和資料均不受影響。
+
 ### 2026-12-01｜v0.8.0｜儀表板活動圖與 iPhone 瀏覽器測試
 
 - **變更範圍：** 新增 `src/features/brew-activity-chart.js`、`tests/dashboard.test.mjs`；更新總覽 HTML／render、響應式圖表樣式、手沖模擬 E2E、Playwright iPhone 設定、GitHub Actions 的 Chromium／WebKit 安裝、Service Worker 快取版本及 README、CHANGELOG、VERSION、版本政策與本檔。
