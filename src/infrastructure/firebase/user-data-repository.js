@@ -13,7 +13,7 @@ import {
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 import { getFirebaseServices } from "./client.js";
 
-const USER_COLLECTIONS = new Set(["beans", "recipes", "brews", "settings"]);
+const USER_COLLECTIONS = new Set(["beans", "recipes", "brews", "experiments", "settings"]);
 
 function userCollection(userId, collectionName) {
   if (!userId) throw new Error("需要登入才能存取個人資料。");
@@ -97,6 +97,16 @@ function toCloudRecord(collectionName, values) {
     };
   }
 
+  if (collectionName === "experiments") {
+    return {
+      name: String(values.name ?? ''),
+      variable: String(values.variable ?? 'other'),
+      baselineBrewId: String(values.baselineBrewId ?? ''),
+      brewIds: [...new Set((values.brewIds ?? []).map(String))],
+      notes: String(values.notes ?? '')
+    };
+  }
+
   throw new Error("不支援的個人資料集合。");
 }
 
@@ -113,6 +123,7 @@ function fromCloudRecord(collectionName, id, data) {
     return { id, beanId: data.beanId ?? "", beanName: data.beanNameSnapshot, date: brewedAt, dose: data.doseGrams, water: data.waterGrams, temp: data.temperatureC, grinder: data.grinderName ?? "", grind: data.grindSetting ?? "", dripper: data.dripper, time: data.totalTimeSeconds, rating: data.overallRating, acidity: data.acidityRating, sweetness: data.sweetnessRating, bitterness: data.bitternessRating, body: data.bodyRating, tags: data.flavorTags ?? [], note: data.tastingNotes ?? "" };
   }
   if (collectionName === "settings") return { id, ...data };
+  if (collectionName === "experiments") return { id, name: data.name, variable: data.variable, baselineBrewId: data.baselineBrewId, brewIds: data.brewIds ?? [], notes: data.notes ?? '' };
   throw new Error("不支援的個人資料集合。");
 }
 
@@ -167,7 +178,7 @@ export async function importStarterData(userId, groups) {
 
 export async function importLocalData(userId, plan) {
   const entries = [];
-  for (const collectionName of ['beans', 'recipes', 'brews']) {
+  for (const collectionName of ['beans', 'recipes', 'brews', 'experiments']) {
     for (const record of plan[collectionName] ?? []) {
       if (!record.id || String(record.id).includes('/')) throw new Error('本機資料含有無效識別碼，已停止匯入。');
       entries.push({

@@ -1,7 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { compareBrews } from '../src/features/brew-comparison.js';
-import { buildBackup, buildBrewsCsv } from '../src/features/data-export.js';
+import { buildBackup, buildBrewsCsv, parseBackupText } from '../src/features/data-export.js';
+import { summarizeExperiment, renderExperimentCards } from '../src/features/brew-experiments.js';
+import { analyzeFlavor, renderFlavorAnalysis } from '../src/features/flavor-analysis.js';
+import { parseBrewSteps } from '../src/features/brew-timer.js';
 
 test('brew comparison highlights parameter, rating, and flavor differences', () => {
   const rows = compareBrews({ beanName: 'A', dose: 15, water: 240, temp: 92, time: 150, rating: 4, tags: ['莓果'] }, { beanName: 'A', dose: 15, water: 250, temp: 90, time: 165, rating: 5, tags: ['柑橘'] });
@@ -12,12 +15,62 @@ test('brew comparison highlights parameter, rating, and flavor differences', () 
 });
 
 test('JSON backup packages BrewLab data without adding account identifiers', () => {
-  const data = { beans: [{ id: 'bean1' }], recipes: [], brews: [{ id: 'brew1' }], preferences: { timezone: 'Asia/Taipei' } };
+  const data = { beans: [{ id: 'bean1' }], recipes: [], brews: [{ id: 'brew1' }], experiments: [{ id: 'experiment1' }], preferences: { timezone: 'Asia/Taipei' } };
   const backup = buildBackup(data, '2026-11-30T00:00:00.000Z');
   assert.deepEqual(backup.data, data);
   assert.equal(backup.app, 'BrewLab');
+  assert.equal(backup.schemaVersion, 2);
   assert.equal(backup.exportedAt, '2026-11-30T00:00:00.000Z');
   assert.equal('uid' in backup, false);
+});
+
+test('backup parser accepts schema v1 and v2, validates shape, and includes v1 with no experiments', () => {
+  const legacy = parseBackupText(JSON.stringify({ app: 'BrewLab', schemaVersion: 1, data: { beans: [], recipes: [], brews: [], preferences: {} } }));
+  assert.deepEqual(legacy.data.experiments, []);
+  const current = parseBackupText(JSON.stringify(buildBackup({ beans: [], recipes: [], brews: [], experiments: [], preferences: {} })));
+  assert.equal(current.schemaVersion, 2);
+  assert.throws(() => parseBackupText('{'), /有效的 JSON/);
+  assert.throws(() => parseBackupText(JSON.stringify({ app: 'Other', schemaVersion: 1, data: {} })), /支援的 BrewLab/);
+});
+
+test('experiment compares personal ratings, sensory changes, parameters, and flavor tags to its baseline', () => {
+  const brews = [
+    { id: 'base', beanName: '同款豆', date: '2026-01-01', dose: 15, water: 240, temp: 92, time: 150, rating: 3, acidity: 2, sweetness: 3, bitterness: 3, body: 3, tags: ['可可'] },
+    { id: 'test', beanName: '同款豆', date: '2026-01-02', dose: 15, water: 240, temp: 90, time: 165, rating: 4, acidity: 3, sweetness: 4, bitterness: 2, body: 3, tags: ['莓果'] }
+  ];
+  const result = summarizeExperiment({ baselineBrewId: 'base', brewIds: ['base', 'test'] }, brews);
+  assert.equal(result.baseline.id, 'base');
+  assert.equal(result.outcomes[1].ratingDelta, 1);
+  assert.equal(result.outcomes[1].temperatureDelta, -2);
+  assert.equal(result.outcomes[1].sensoryDeltas.sweetness, 1);
+  assert.deepEqual(result.outcomes[1].addedTags, ['莓果']);
+  assert.match(renderExperimentCards([{ id: 'e', name: '只改水溫', variable: 'temperature', baselineBrewId: 'base', brewIds: ['base', 'test'] }], brews), /不代表因果結論/);
+});
+
+test('flavor analysis counts samples and keeps sensory trend and parameter-rating associations separate', () => {
+  const brews = [
+    { id: '1', beanId: 'a', date: '2026-01-01', rating: 3, acidity: 2, sweetness: 3, bitterness: 4, body: 2, temp: 90, dose: 15, water: 240, time: 150 },
+    { id: '2', beanId: 'a', date: '2026-01-02', rating: 5, acidity: 4, sweetness: 5, bitterness: 2, body: 4, temp: 94, dose: 15, water: 255, time: 180 },
+    { id: '3', beanId: 'b', date: '2026-01-03', rating: 1, temp: 88, dose: 15, water: 225, time: 120 }
+  ];
+  const result = analyzeFlavor(brews, 'a');
+  assert.equal(result.n, 2);
+  assert.deepEqual(result.sensory.find((item) => item.key === 'sweetness').values, [3, 5]);
+  assert.equal(result.parameters.find((item) => item.key === 'temp').n, 2);
+  const markup = renderFlavorAnalysis(brews, [{ id: 'a', name: 'A 豆' }], 'a');
+  assert.match(markup, /樣本 n=2/);
+  assert.match(markup, /不是因果結論/);
+});
+
+test('template timer parses target water and explicit/estimated step times', () => {
+  const steps = parseBrewSteps('00:00｜注水至 40 g。\n00:40｜注水至累計 120 g。\n01:20｜注水至累計 280 g。\n01:50｜開閥放流。', 160);
+  assert.deepEqual(steps.map((step) => step.at), [0, 40, 80, 110]);
+  assert.deepEqual(steps.map((step) => step.water), [40, 120, 280, null]);
+  const estimated = parseBrewSteps('悶蒸｜注水 50 g，等待約 20 秒。\n第二段｜再注水 100 g。\n最後注水至累計 250 g。', 120);
+  assert.equal(estimated[0].water, 50);
+  assert.equal(estimated[1].at, 60);
+  assert.equal(estimated[1].estimated, true);
+  assert.equal(estimated[2].water, 250);
 });
 
 test('CSV export quotes values and neutralizes spreadsheet formulas', () => {

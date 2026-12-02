@@ -113,6 +113,37 @@ service cloud.firestore {
         && data.updatedAt is timestamp;
     }
 
+    function validExperimentBrewId(ids, index) {
+      return ids.size() <= index
+        || (ids[index] is string && ids[index].size() > 0 && ids[index].size() <= 128);
+    }
+
+    function validExperimentBrewIds(ids) {
+      return ids is list && ids.size() >= 2 && ids.size() <= 20
+        && validExperimentBrewId(ids, 0) && validExperimentBrewId(ids, 1)
+        && validExperimentBrewId(ids, 2) && validExperimentBrewId(ids, 3)
+        && validExperimentBrewId(ids, 4) && validExperimentBrewId(ids, 5)
+        && validExperimentBrewId(ids, 6) && validExperimentBrewId(ids, 7)
+        && validExperimentBrewId(ids, 8) && validExperimentBrewId(ids, 9)
+        && validExperimentBrewId(ids, 10) && validExperimentBrewId(ids, 11)
+        && validExperimentBrewId(ids, 12) && validExperimentBrewId(ids, 13)
+        && validExperimentBrewId(ids, 14) && validExperimentBrewId(ids, 15)
+        && validExperimentBrewId(ids, 16) && validExperimentBrewId(ids, 17)
+        && validExperimentBrewId(ids, 18) && validExperimentBrewId(ids, 19);
+    }
+
+    function validExperiment(data) {
+      return data.keys().hasAll(['name', 'variable', 'baselineBrewId', 'brewIds', 'notes', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['name', 'variable', 'baselineBrewId', 'brewIds', 'notes', 'createdAt', 'updatedAt'])
+        && data.name is string && data.name.size() > 0 && data.name.size() <= 120
+        && data.variable in ['temperature', 'ratio', 'time', 'grind', 'pour', 'other']
+        && data.baselineBrewId is string && data.baselineBrewId.size() > 0 && data.baselineBrewId.size() <= 128
+        && validExperimentBrewIds(data.brewIds)
+        && data.brewIds.hasAny([data.baselineBrewId])
+        && data.notes is string && data.notes.size() <= 2000
+        && data.createdAt is timestamp && data.updatedAt is timestamp;
+    }
+
     match /users/{userId}/beans/{beanId} {
       allow read: if owns(userId);
       allow create: if owns(userId) && validBean(request.resource.data);
@@ -146,6 +177,15 @@ service cloud.firestore {
       allow update: if owns(userId)
         && request.resource.data.updatedAt >= resource.data.updatedAt
         && validSettings(request.resource.data);
+      allow delete: if owns(userId);
+    }
+
+    match /users/{userId}/experiments/{experimentId} {
+      allow read: if owns(userId);
+      allow create: if owns(userId) && validExperiment(request.resource.data);
+      allow update: if owns(userId)
+        && request.resource.data.createdAt == resource.data.createdAt
+        && validExperiment(request.resource.data);
       allow delete: if owns(userId);
     }
 

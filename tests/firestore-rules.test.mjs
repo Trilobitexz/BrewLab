@@ -93,6 +93,20 @@ function validSettings(overrides = {}) {
   };
 }
 
+function validExperiment(overrides = {}) {
+  const timestamp = Timestamp.now();
+  return {
+    name: '同一款豆只改水溫',
+    variable: 'temperature',
+    baselineBrewId: 'brew-1',
+    brewIds: ['brew-1', 'brew-2'],
+    notes: '',
+    createdAt: timestamp,
+    updatedAt: timestamp,
+    ...overrides
+  };
+}
+
 test('owner can create, archive, restore, and read a bean', async () => {
   const database = testEnvironment.authenticatedContext('alice').firestore();
   const reference = doc(database, 'users/alice/beans/bean-1');
@@ -185,5 +199,29 @@ test('settings rules reject unsupported locale, time zone, and units', async () 
   ];
   for (const [index, override] of invalid.entries()) {
     await assertFails(setDoc(doc(database, `users/alice/settings/invalid-${index}`), validSettings(override)));
+  }
+});
+
+test('owner can create, update, read, and delete a brew experiment', async () => {
+  const database = testEnvironment.authenticatedContext('alice').firestore();
+  const reference = doc(database, 'users/alice/experiments/experiment-1');
+  await assertSucceeds(setDoc(reference, validExperiment()));
+  await assertSucceeds(updateDoc(reference, { notes: '固定粉量與濾杯，只改變水溫', updatedAt: Timestamp.now() }));
+  await assertSucceeds(getDoc(reference));
+  await assertFails(getDoc(doc(testEnvironment.authenticatedContext('bob').firestore(), 'users/alice/experiments/experiment-1')));
+});
+
+test('experiment rules reject invalid variable, missing baseline, oversized group, and unknown fields', async () => {
+  const database = testEnvironment.authenticatedContext('alice').firestore();
+  const invalid = [
+    { variable: 'bean-origin' },
+    { brewIds: ['brew-2', 'brew-3'] },
+    { brewIds: Array.from({ length: 21 }, (_, index) => `brew-${index}`) },
+    { brewIds: ['brew-1', 42] },
+    { brewIds: ['brew-1', 'x'.repeat(129)] },
+    { unexpected: true }
+  ];
+  for (const [index, override] of invalid.entries()) {
+    await assertFails(setDoc(doc(database, `users/alice/experiments/invalid-${index}`), validExperiment(override)));
   }
 });

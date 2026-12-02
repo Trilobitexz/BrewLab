@@ -12,6 +12,27 @@ test('dashboard shows a seven-day brewing activity chart', async ({ page }) => {
   await expect(chart.getByRole('img', { name: '近 7 天每日沖煮杯數' })).toBeVisible();
   await expect(chart.locator('[data-activity-date]')).toHaveCount(7);
   await expect(chart.locator('.activity-chart-summary strong')).toHaveText(/\d+/);
+  const analysis = page.locator('#flavor-analysis');
+  await expect(analysis.getByRole('heading', { name: '風味與參數分析' })).toBeVisible();
+  await expect(analysis.locator('.analysis-chart')).toHaveCount(3);
+  await expect(analysis).toContainText('不是因果結論');
+});
+
+test('create an experiment from same-bean brews and show baseline deltas', async ({ page }) => {
+  await page.locator('[data-page="history"]:visible').click();
+  await page.getByRole('button', { name: '＋ 建立實驗' }).click();
+  const modal = page.locator('#modal');
+  await modal.locator('[name="name"]').fill('同豆水溫比較');
+  await modal.locator('[name="variable"]').selectOption('temperature');
+  await expect(modal.locator('#experiment-brew-choices input:checked')).toHaveCount(2);
+  await modal.getByRole('button', { name: '建立並查看結果' }).click();
+  const experiment = page.locator('#experiment-list .experiment-card').filter({ hasText: '同豆水溫比較' });
+  await expect(experiment).toBeVisible();
+  await expect(experiment).toContainText('基準杯');
+  await expect(experiment).toContainText('不代表因果結論');
+  page.once('dialog', dialog => dialog.accept());
+  await experiment.getByRole('button', { name: '刪除實驗 同豆水溫比較' }).click();
+  await expect(page.locator('#experiment-list')).toContainText('建立第一組沖煮實驗');
 });
 
 test('brew simulator advances one step without creating a brew', async ({ page }) => {
@@ -85,7 +106,7 @@ test('navigate home, create a brew, edit it, and confirm deletion', async ({ pag
   page.once('dialog', dialog => dialog.accept());
   await modal.getByRole('button', { name: '刪除此紀錄' }).click();
   await expect(rows).toHaveCount(startingCount);
-  await expect(page.locator('#toast')).toHaveText('沖煮紀錄已刪除');
+  await expect(page.locator('#toast')).toContainText('沖煮紀錄已刪除');
 });
 
 test('save and reload minute-and-second preferences', async ({ page }) => {
@@ -189,7 +210,34 @@ test('timer reminds at bloom and fills elapsed time into the brew form', async (
   const recordedSeconds = Number(await modal.locator('input[name="timeSeconds"]').inputValue());
   expect(recordedSeconds).toBeGreaterThanOrEqual(30);
   expect(recordedSeconds).toBeLessThanOrEqual(31);
-  await expect(timer.locator('[data-timer-status]')).toHaveText(new RegExp(`0 分 ${recordedSeconds} 秒`));
+  await expect(timer.locator('[data-timer-status]')).toContainText('填入沖煮紀錄草稿');
+});
+
+test('brew timer reads template stages and provides wake-lock control', async ({ page }) => {
+  await page.locator('[data-page="recipes"]:visible').click();
+  const recipe = page.locator('.recipe-card').filter({ hasText: 'Switch 惡魔手沖 2.0' });
+  await recipe.getByRole('button', { name: '套用模板' }).click();
+  const timer = page.locator('#modal .timer-card');
+  await expect(timer.locator('[data-timer-steps] li')).toHaveCount(4);
+  await expect(timer.locator('[data-timer-steps]')).toContainText('累計 120 g');
+  await expect(timer.locator('[data-wake-lock]')).toContainText(/計時時避免休眠|螢幕保持亮起|不支援防休眠|防休眠不可用/);
+  await page.locator('#modal').getByRole('button', { name: '取消' }).click();
+});
+
+test('restore a JSON backup only adds new local records after preview', async ({ page }) => {
+  const backup = {
+    app: 'BrewLab', schemaVersion: 2, exportedAt: '2026-12-01T00:00:00.000Z',
+    data: { beans: [{ id: 'restore-bean-1', name: '備份匯入測試豆', roaster: '', origin: '', process: '', roastLevel: '', roastDate: '', flavorNotes: '', note: '' }], recipes: [], brews: [], experiments: [], preferences: {} }
+  };
+  await page.locator('[data-page="settings"]:visible').click();
+  await page.locator('#backup-file').setInputFiles({ name: 'brewlab-backup-test.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(backup)) });
+  const preview = page.locator('#backup-import-preview');
+  await expect(preview).toContainText('將新增 1 款豆');
+  await expect(preview).toContainText('現有資料不會被覆寫');
+  await preview.getByRole('button', { name: '確認新增資料' }).click();
+  await expect(page.locator('#toast')).toContainText('安全新增');
+  const restored = await page.evaluate(() => JSON.parse(localStorage.getItem('brewlab-beans')));
+  expect(restored.some(bean => bean.id === 'restore-bean-1')).toBe(true);
 });
 
 test('download a flavor card and JSON/CSV data exports', async ({ page }, testInfo) => {
@@ -215,6 +263,8 @@ test('download a flavor card and JSON/CSV data exports', async ({ page }, testIn
   expect(jsonDownload.suggestedFilename()).toMatch(/^brewlab-backup-.*\.json$/);
   const backup = JSON.parse(await readFile(await jsonDownload.path(), 'utf8'));
   expect(backup.app).toBe('BrewLab');
+  expect(backup.schemaVersion).toBe(2);
+  expect(Array.isArray(backup.data.experiments)).toBe(true);
   expect(backup.data.brews.length).toBeGreaterThan(0);
 
   const csvDownloadPromise = page.waitForEvent('download');

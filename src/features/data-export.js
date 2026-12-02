@@ -1,5 +1,21 @@
-export function buildBackup({ beans = [], recipes = [], brews = [], preferences = {} }, exportedAt = new Date().toISOString()) {
-  return { app: 'BrewLab', schemaVersion: 1, exportedAt, data: { beans, recipes, brews, preferences } };
+export function buildBackup({ beans = [], recipes = [], brews = [], experiments = [], preferences = {} }, exportedAt = new Date().toISOString()) {
+  return { app: 'BrewLab', schemaVersion: 2, exportedAt, data: { beans, recipes, brews, experiments, preferences } };
+}
+
+export function parseBackupText(text) {
+  let backup;
+  try { backup = JSON.parse(String(text)); }
+  catch { throw new Error('檔案不是有效的 JSON。'); }
+  if (!backup || backup.app !== 'BrewLab' || ![1, 2].includes(backup.schemaVersion) || !backup.data || typeof backup.data !== 'object' || Array.isArray(backup.data)) {
+    throw new Error('這不是支援的 BrewLab 備份檔（目前支援 schema v1、v2）。');
+  }
+  const data = backup.data;
+  for (const key of ['beans', 'recipes', 'brews']) {
+    if (!Array.isArray(data[key])) throw new Error(`備份中的「${key}」資料格式不正確。`);
+  }
+  if (data.experiments !== undefined && !Array.isArray(data.experiments)) throw new Error('備份中的實驗資料格式不正確。');
+  if (data.preferences !== undefined && (!data.preferences || typeof data.preferences !== 'object' || Array.isArray(data.preferences))) throw new Error('備份中的偏好設定格式不正確。');
+  return { schemaVersion: backup.schemaVersion, exportedAt: typeof backup.exportedAt === 'string' ? backup.exportedAt : '', data: { beans: data.beans, recipes: data.recipes, brews: data.brews, experiments: data.experiments || [], preferences: data.preferences || null } };
 }
 
 function safeCsvCell(value) {

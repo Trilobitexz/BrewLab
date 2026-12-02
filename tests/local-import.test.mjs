@@ -98,3 +98,48 @@ test('skips records whose IDs cannot be used as Firestore document IDs', () => {
   assert.equal(plan.counts.invalid, 1);
   assert.equal(plan.hasChanges, false);
 });
+
+test('rekeys restored experiments and keeps their baseline and brew references aligned', () => {
+  const plan = buildLocalImportPlan({
+    beans: [{ id: 'bean-a', name: '衣索比亞' }],
+    recipes: [],
+    brews: [
+      { id: 'brew-a', beanId: 'bean-a', beanName: '衣索比亞', rating: 4 },
+      { id: 'brew-b', beanId: 'bean-a', beanName: '衣索比亞', rating: 5 }
+    ],
+    experiments: [{ id: 'experiment-a', name: '水溫測試', variable: 'temperature', baselineBrewId: 'brew-a', brewIds: ['brew-a', 'brew-b'], notes: '' }],
+    preferences: null
+  }, {
+    beans: [{ id: 'bean-a', name: '另一款豆' }],
+    recipes: [],
+    brews: [{ id: 'brew-a', beanId: 'bean-a', beanName: '雲端紀錄' }, { id: 'brew-b', beanId: 'bean-a', beanName: '既有紀錄' }],
+    experiments: [],
+    settings: []
+  }, {}, { createId: deterministicIds() });
+  assert.equal(plan.experiments[0].id, 'experiment-a');
+  assert.notEqual(plan.brews[0].id, 'brew-a');
+  assert.notEqual(plan.brews[1].id, 'brew-b');
+  assert.equal(plan.experiments[0].baselineBrewId, plan.brews[0].id);
+  assert.deepEqual(plan.experiments[0].brewIds, plan.brews.map((brew) => brew.id));
+});
+
+test('retains unchanged demo brews when a user experiment references them for cloud import', () => {
+  const plan = buildLocalImportPlan({
+    beans: [{ id: 'seed-bean', name: '示範豆' }],
+    recipes: [],
+    brews: [
+      { id: 'demo-brew-a', beanId: 'seed-bean', beanName: '示範豆', time: 155, rating: 4 },
+      { id: 'demo-brew-b', beanId: 'seed-bean', beanName: '示範豆', time: 172, rating: 5 }
+    ],
+    experiments: [{ id: 'experiment-a', name: '自己的實驗', baselineBrewId: 'demo-brew-a', brewIds: ['demo-brew-a', 'demo-brew-b'] }],
+    preferences: null
+  }, { beans: [], recipes: [], brews: [], experiments: [], settings: [] }, {
+    beans: [{ id: 'seed-bean', name: '示範豆' }], recipes: [],
+    brews: [
+      { id: 'demo-brew-a', beanId: 'seed-bean', beanName: '示範豆', time: 155, rating: 4 },
+      { id: 'demo-brew-b', beanId: 'seed-bean', beanName: '示範豆', time: 172, rating: 5 }
+    ]
+  }, { createId: deterministicIds() });
+  assert.deepEqual(plan.brews.map((brew) => brew.id), ['demo-brew-a', 'demo-brew-b']);
+  assert.deepEqual(plan.experiments[0].brewIds, ['demo-brew-a', 'demo-brew-b']);
+});

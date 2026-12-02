@@ -19,6 +19,17 @@
 
 ## 變更紀錄
 
+### 2026-12-03｜v0.11.0｜沖煮實驗、風味分析、吧台計時與資料還原
+
+- **變更範圍：** `src/features/brew-experiments.js`、`src/features/flavor-analysis.js`、`src/features/brew-timer.js`、`src/core/local-import.mjs`、`src/features/data-export.js`、`src/infrastructure/firebase/user-data-repository.js`、`src/app.js`、`index.html`、`src/styles.css`、`firestore.rules`、`sw.js`、測試、README、CHANGELOG、版本與本檔。
+- **目的／行為變更：** 同款豆的 2–20 杯可建立實驗組並與基準杯比較個人喜好、四項感官自評、沖煮參數和風味標籤；總覽新增感官趨勢與參數／喜好散佈圖，標出樣本數並說明不代表因果；計時器按模板步驟提示時間及累計水量，結束後把時間填入沖煮草稿，支援瀏覽器可用的震動與 Wake Lock；JSON 備份升級 schema v2 並納入實驗，維持讀取 v1，提供預覽後安全新增、去重及關聯 ID 重映射；設定顯示同步狀態和最後確認寫入時間。
+- **資料相容與回復：** 新增本機 `brewlab-experiments` 集合和 Firestore `users/{uid}/experiments/{experimentId}`，只存實驗中繼資料及既有沖煮 ID，不複製或改寫既有沖煮文件；JSON v1 缺少 experiments 時按空集合讀取，v2 新增 experiments 陣列。Firestore 欄位、唯讀隔離、長度和陣列元素型別由 Rules 驗證；indexes 不變。JSON 還原與雲端匯入都先預覽，只新增資料，既有資料不覆寫。回復程式時 revert v0.11.0；若需回復 Rules，重新部署前一版 `firestore.rules`，無需轉換既有資料。
+- **自我檢查：** 所有變更 JavaScript 檔案 `node --check` 通過；`git diff --check` 通過。`pnpm run test:unit` 22 項通過；Firestore Emulator Rules 12 項通過，含所有者隔離、實驗 CRUD、欄位與 ID 陣列驗證；完整桌面 Chromium／iPhone 16 WebKit E2E 28 項通過、2 項依平台條件略過，覆蓋實驗建立與刪除、儀表板圖表、模板計時提示、草稿回填、備份預覽還原與設定操作。未在實體 iPhone Safari 或已登入正式帳號下操作雲端資料。
+- **錯誤／警告：** 初次單元測試有 1 項測試資料失敗；受限模式下 Rules Emulator 因本機 loopback 連接埠未啟動而逾時，E2E 本機伺服器／瀏覽器檢查也未在受限模式產出結果。重跑時有 PowerShell Git LF／CRLF 提醒、Playwright `NO_COLOR`／`FORCE_COLOR` 環境提示及 Rules 測試刻意拒絕非法資料的 `PERMISSION_DENIED` 輸出，均未造成通過檢查失敗。
+- **根因與修正：** 單元測試的兩杯示範紀錄除 ID 外完全相同，觸發既有指紋去重；補上各杯不同的沖煮時間與評分後，匯入關聯案例通過。受限環境不允許本機 loopback，改用允許本機測試連線的權限執行 Emulator 與 E2E 後，Rules 12 項及 E2E 28 項均通過；未發現剩餘應用程式失敗。
+- **推送／部署：** Firebase CLI 已成功將經 Emulator 驗證的 Firestore Rules 部署至 `brewlab-trilobitexz-2026`，僅新增本人可讀寫的 experiments 路徑，未修改索引或既有資料。v0.11.0 程式尚待本次提交推送；GitHub Pages Actions 尚未由程式提交觸發，待確認後補記實際 run 結果。
+- **未解事項／回復方式：** GitHub Pages 部署結果待推送後查核；尚未用實體 iPhone Safari 或正式登入帳號做手動端對端檢查。雲端離線期間的變更不會排隊上傳，介面會標示狀態。若需回復，revert v0.11.0 程式提交並按需要重新部署前版 Rules；不需修改使用者資料。
+
 ### 2026-12-02｜v0.10.2｜雲端載入診斷與風味卡分享修正
 
 - **變更範圍：** `src/app.js`、`src/features/flavor-share-card.js`、`src/styles.css`、`tests/e2e/brew-workflows.spec.mjs`、`sw.js`、`VERSION`、`README.md`、`CHANGELOG.md`、`docs/RELEASE-POLICY.md` 與本檔。

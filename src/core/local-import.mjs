@@ -50,6 +50,10 @@ function prepareRecords(localRecords, cloudRecords, prefix, transform, createId)
     localIds.add(sourceId);
 
     const prepared = transform({ ...source });
+    if (!prepared || typeof prepared !== 'object' || Array.isArray(prepared)) {
+      invalid += 1;
+      continue;
+    }
     const match = cloudByFingerprint.get(fingerprint(prepared));
     if (match) {
       idMap.set(sourceId, String(match.id));
@@ -81,11 +85,13 @@ export function buildLocalImportPlan(localData, cloudData, demoData, options = {
   const seeds = demoData ?? {};
   const sourceRecipes = localGroups.recipes ?? [];
   const sourceBrews = localGroups.brews ?? [];
+  const sourceExperiments = localGroups.experiments ?? [];
   const referencedBeanIds = new Set([
     ...sourceRecipes.map((record) => String(record?.beanId ?? '')).filter(Boolean),
     ...sourceBrews.map((record) => String(record?.beanId ?? '')).filter(Boolean)
   ]);
   const referencedRecipeIds = new Set(sourceBrews.map((record) => String(record?.recipeId ?? '')).filter(Boolean));
+  const referencedBrewIds = new Set(sourceExperiments.flatMap((record) => Array.isArray(record?.brewIds) ? record.brewIds.map(String) : []));
 
   const beans = prepareRecords(
     removeUnchangedSeeds(localGroups.beans ?? [], seeds.beans ?? [], referencedBeanIds),
@@ -105,7 +111,7 @@ export function buildLocalImportPlan(localData, cloudData, demoData, options = {
     createId
   );
   const brews = prepareRecords(
-    removeUnchangedSeeds(localGroups.brews ?? [], seeds.brews ?? []),
+    removeUnchangedSeeds(localGroups.brews ?? [], seeds.brews ?? [], referencedBrewIds),
     cloudGroups.brews ?? [],
     'brew',
     (record) => ({
@@ -115,18 +121,38 @@ export function buildLocalImportPlan(localData, cloudData, demoData, options = {
     }),
     createId
   );
+  const experiments = prepareRecords(
+    sourceExperiments,
+    cloudGroups.experiments ?? [],
+    'experiment',
+    (record) => {
+      if (!Array.isArray(record.brewIds) || !record.brewIds.every((id) => typeof id === 'string' || typeof id === 'number')) return null;
+      const brewIds = [...new Set(record.brewIds.map((id) => brews.idMap.get(String(id)) ?? String(id)))];
+      const baselineBrewId = brews.idMap.get(String(record.baselineBrewId ?? '')) ?? String(record.baselineBrewId ?? '');
+      const availableIds = new Set([...brews.records, ...(cloudGroups.brews ?? [])].map((brew) => String(brew.id)));
+      const retainedIds = brewIds.filter((id) => availableIds.has(id));
+      if (retainedIds.length < 2 || !retainedIds.includes(baselineBrewId)) return null;
+      return {
+        ...record,
+        baselineBrewId,
+        brewIds: retainedIds
+      };
+    },
+    createId
+  );
 
   const cloudHasSettings = (cloudGroups.settings ?? []).length > 0;
   const preferences = localGroups.preferences && !cloudHasSettings
     ? { ...localGroups.preferences }
     : null;
-  const duplicateCount = beans.duplicates + recipes.duplicates + brews.duplicates;
-  const rekeyedCount = beans.rekeyed + recipes.rekeyed + brews.rekeyed;
-  const invalidCount = beans.invalid + recipes.invalid + brews.invalid;
+  const duplicateCount = beans.duplicates + recipes.duplicates + brews.duplicates + experiments.duplicates;
+  const rekeyedCount = beans.rekeyed + recipes.rekeyed + brews.rekeyed + experiments.rekeyed;
+  const invalidCount = beans.invalid + recipes.invalid + brews.invalid + experiments.invalid;
   const counts = {
     beans: beans.records.length,
     recipes: recipes.records.length,
     brews: brews.records.length,
+    experiments: experiments.records.length,
     settings: preferences ? 1 : 0,
     duplicates: duplicateCount,
     rekeyed: rekeyedCount,
@@ -138,8 +164,9 @@ export function buildLocalImportPlan(localData, cloudData, demoData, options = {
     beans: beans.records,
     recipes: recipes.records,
     brews: brews.records,
+    experiments: experiments.records,
     preferences,
     counts,
-    hasChanges: counts.beans + counts.recipes + counts.brews + counts.settings > 0
+    hasChanges: counts.beans + counts.recipes + counts.brews + counts.experiments + counts.settings > 0
   };
 }
