@@ -4,7 +4,7 @@
 
 - **正式網站：** <https://trilobitexz.github.io/BrewLab/>
 - **GitHub：** <https://github.com/Trilobitexz/BrewLab>
-- **目前版本：** `0.11.0`（版本規則見 [`docs/RELEASE-POLICY.md`](docs/RELEASE-POLICY.md)）
+- **目前版本：** `0.11.1`（版本規則見 [`docs/RELEASE-POLICY.md`](docs/RELEASE-POLICY.md)）
 - **維護與錯誤紀錄：** [`docs/MAINTENANCE-LOG.md`](docs/MAINTENANCE-LOG.md)
 
 ## 功能一覽
@@ -56,7 +56,7 @@
 - 常用濾杯建議包含 V60、Kalita Wave、Origami、April、Melitta／三孔梯形濾杯及 Clever Dripper 聰明濾杯。
 - 可用 Google 帳號登入 Firebase，將咖啡豆、模板、沖煮紀錄和個人設定存到自己的 Firestore 路徑。
 - 未登入時第一次開啟會載入本機範例資料並標示示範模式；登入後不會把範例自動上傳。新帳號的雲端豆款、模板和沖煮紀錄若全為空，總覽提供安全匯入按鈕。
-- 支援將網站加入手機主畫面或桌面；Service Worker 會快取靜態 App Shell，離線可開啟介面，但 Firebase 登入和雲端資料仍需網路。離線時不會排隊保存雲端修改。
+- 支援將網站加入手機主畫面或桌面；Service Worker 對同源 App Shell 採網路優先、離線快取備援，更新時不會優先送出舊版 JavaScript／CSS；不攔截或快取 Firebase Auth／Firestore 請求。離線可開啟介面，但登入和雲端資料仍需網路，離線修改不會排隊上傳。
 - 登入按鈕、雲端資料載入與同步失敗訊息由 Firebase Auth 與 Firestore Repository 提供。
 
 ## 系統架構

@@ -19,16 +19,27 @@
 
 ## 變更紀錄
 
+### 2026-12-03｜v0.11.1｜修正部署後靜態資源快取更新
+
+- **變更範圍：** `sw.js`、`tests/service-worker.test.mjs`、`package.json`、`VERSION`、`README.md`、`CHANGELOG.md`、`docs/RELEASE-POLICY.md` 與本檔。
+- **目的／行為變更：** Service Worker 對同源、列入 App Shell 清單的 JavaScript／CSS／靜態資源改採網路優先，成功後更新快取；離線時回退到快取資源。Firebase Auth／Firestore 使用跨網域請求，不在 App Shell 清單內，仍不攔截、不快取。快取名稱升至 `brewlab-shell-v0.11.1`；版本採 PATCH 升級，沒有變更使用者資料或 Rules。
+- **資料相容與回復：** 不改變 localStorage、備份 schema、Firestore 欄位、Rules 或 indexes。舊快取會在新 Service Worker 啟用時清除並建置新版本快取。回復程式時 revert v0.11.1；不需資料遷移或 Rules 回復。
+- **自我檢查：** `node --check sw.js`、`node --check tests/service-worker.test.mjs` 與 `git diff --check` 通過。Service Worker 單元測試確認線上時先回傳並快取新資源、離線時回退快取、Firebase 請求不被攔截。`pnpm run test:unit` 25 項通過；桌面 Chromium／iPhone 16 WebKit E2E 28 項通過、2 項依平台條件略過。Rules 未因本次修改重跑；v0.11.0 的 Firestore Emulator 12 項已通過且 Rules 已部署。正式網站網路優先行為與實驗表單按鈕將於本次部署後再次檢查。
+- **錯誤／警告：** v0.11.0 正式 Pages 部署後，瀏覽器中「建立實驗」按鈕報 `openExperiment is not defined`；Playwright 顯示 `NO_COLOR`／`FORCE_COLOR` 環境提示，測試未受影響。該次 Actions 另有 Node.js 20 棄用提醒及 `actions/setup-java@v4` 棄用提醒，未阻擋 quality／deploy。
+- **根因與修正：** 正式頁面已取得新 HTML，但頁面中的實驗按鈕函式未初始化；Service Worker 的靜態資源策略先回傳快取版本，再於背景重新驗證，而 Playwright 設定會封鎖 Service Worker，故原 E2E 未涵蓋此路徑。改成網路優先並加入模擬 Service Worker 的單元測試；正式部署後需確認實驗表單正常開啟及資源版本一致。
+- **推送／部署：** 本次修正尚未提交；Pages Actions 尚未觸發。v0.11.0 Firestore Rules 已部署至 `brewlab-trilobitexz-2026`，此版本不再部署 Rules。待 v0.11.1 推送後補記 Actions 與正式頁面結果。
+- **未解事項／回復方式：** 正式網站重驗與 GitHub Actions 部署結果待完成。若部署後仍顯示舊版，可重新載入頁面使新版 Service Worker 接管；回復時 revert v0.11.1 並重新部署，不影響使用者資料。
+
 ### 2026-12-03｜v0.11.0｜沖煮實驗、風味分析、吧台計時與資料還原
 
 - **變更範圍：** `src/features/brew-experiments.js`、`src/features/flavor-analysis.js`、`src/features/brew-timer.js`、`src/core/local-import.mjs`、`src/features/data-export.js`、`src/infrastructure/firebase/user-data-repository.js`、`src/app.js`、`index.html`、`src/styles.css`、`firestore.rules`、`sw.js`、測試、README、CHANGELOG、版本與本檔。
 - **目的／行為變更：** 同款豆的 2–20 杯可建立實驗組並與基準杯比較個人喜好、四項感官自評、沖煮參數和風味標籤；總覽新增感官趨勢與參數／喜好散佈圖，標出樣本數並說明不代表因果；計時器按模板步驟提示時間及累計水量，結束後把時間填入沖煮草稿，支援瀏覽器可用的震動與 Wake Lock；JSON 備份升級 schema v2 並納入實驗，維持讀取 v1，提供預覽後安全新增、去重及關聯 ID 重映射；設定顯示同步狀態和最後確認寫入時間。
 - **資料相容與回復：** 新增本機 `brewlab-experiments` 集合和 Firestore `users/{uid}/experiments/{experimentId}`，只存實驗中繼資料及既有沖煮 ID，不複製或改寫既有沖煮文件；JSON v1 缺少 experiments 時按空集合讀取，v2 新增 experiments 陣列。Firestore 欄位、唯讀隔離、長度和陣列元素型別由 Rules 驗證；indexes 不變。JSON 還原與雲端匯入都先預覽，只新增資料，既有資料不覆寫。回復程式時 revert v0.11.0；若需回復 Rules，重新部署前一版 `firestore.rules`，無需轉換既有資料。
 - **自我檢查：** 所有變更 JavaScript 檔案 `node --check` 通過；`git diff --check` 通過。`pnpm run test:unit` 22 項通過；Firestore Emulator Rules 12 項通過，含所有者隔離、實驗 CRUD、欄位與 ID 陣列驗證；完整桌面 Chromium／iPhone 16 WebKit E2E 28 項通過、2 項依平台條件略過，覆蓋實驗建立與刪除、儀表板圖表、模板計時提示、草稿回填、備份預覽還原與設定操作。未在實體 iPhone Safari 或已登入正式帳號下操作雲端資料。
-- **錯誤／警告：** 初次單元測試有 1 項測試資料失敗；受限模式下 Rules Emulator 因本機 loopback 連接埠未啟動而逾時，E2E 本機伺服器／瀏覽器檢查也未在受限模式產出結果。重跑時有 PowerShell Git LF／CRLF 提醒、Playwright `NO_COLOR`／`FORCE_COLOR` 環境提示及 Rules 測試刻意拒絕非法資料的 `PERMISSION_DENIED` 輸出，均未造成通過檢查失敗。
-- **根因與修正：** 單元測試的兩杯示範紀錄除 ID 外完全相同，觸發既有指紋去重；補上各杯不同的沖煮時間與評分後，匯入關聯案例通過。受限環境不允許本機 loopback，改用允許本機測試連線的權限執行 Emulator 與 E2E 後，Rules 12 項及 E2E 28 項均通過；未發現剩餘應用程式失敗。
-- **推送／部署：** Firebase CLI 已成功將經 Emulator 驗證的 Firestore Rules 部署至 `brewlab-trilobitexz-2026`，僅新增本人可讀寫的 experiments 路徑，未修改索引或既有資料。v0.11.0 程式尚待本次提交推送；GitHub Pages Actions 尚未由程式提交觸發，待確認後補記實際 run 結果。
-- **未解事項／回復方式：** GitHub Pages 部署結果待推送後查核；尚未用實體 iPhone Safari 或正式登入帳號做手動端對端檢查。雲端離線期間的變更不會排隊上傳，介面會標示狀態。若需回復，revert v0.11.0 程式提交並按需要重新部署前版 Rules；不需修改使用者資料。
+- **錯誤／警告：** 初次單元測試有 1 項測試資料失敗；受限模式下 Rules Emulator 因本機 loopback 連接埠未啟動而逾時，E2E 本機伺服器／瀏覽器檢查也未在受限模式產出結果。重跑時有 PowerShell Git LF／CRLF 提醒、Playwright `NO_COLOR`／`FORCE_COLOR` 提示、Rules 測試刻意拒絕非法資料的 `PERMISSION_DENIED` 輸出；Actions 另顯示 Node.js 20 與 `actions/setup-java@v4` 棄用提醒，均未阻擋部署。首次正式 Pages 發佈後另發現實驗入口未初始化，已在 v0.11.1 追蹤修正。
+- **根因與修正：** 單元測試的兩杯示範紀錄除 ID 外完全相同，觸發既有指紋去重；補上各杯不同的沖煮時間與評分後，匯入關聯案例通過。受限環境不允許本機 loopback，改用允許本機測試連線的權限執行 Emulator 與 E2E 後，Rules 12 項及 E2E 28 項均通過。部署後問題與 Service Worker 的靜態資源快取優先策略有關，詳見 v0.11.1 紀錄。
+- **推送／部署：** Firebase CLI 已成功將經 Emulator 驗證的 Firestore Rules 部署至 `brewlab-trilobitexz-2026`，僅新增本人可讀寫的 experiments 路徑，未修改索引或既有資料。commit `d942962ff9a709bb81fd3d459e4bdffa2803c713` 已推送至 `main`，並確認 `origin/main` 指向相同提交；GitHub Actions [run #46929738483](https://github.com/Trilobitexz/BrewLab/actions/runs/46929738483) 的 quality 與 deploy 均成功。正式 Pages 已發布 v0.11.0；Service Worker 快取問題由 v0.11.1 修正。
+- **未解事項／回復方式：** v0.11.0 首次正式頁面的快取問題由 v0.11.1 修正並待部署驗證；尚未用實體 iPhone Safari 或正式登入帳號做手動端對端檢查。雲端離線期間的變更不會排隊上傳。若需回復，revert v0.11.0 程式提交並按需要重新部署前版 Rules；不需修改使用者資料。
 
 ### 2026-12-02｜v0.10.2｜雲端載入診斷與風味卡分享修正
 

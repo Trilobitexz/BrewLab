@@ -8,6 +8,12 @@
 
 - 無。
 
+## [0.11.1] - 2026-12-03
+
+### Fixed
+
+- Service Worker 對同源 App Shell JavaScript／CSS 改採網路優先，避免部署後先載入舊版程式；離線時才回退到已快取資源，Firebase 請求仍不攔截。
+
 ## [0.11.0] - 2026-12-03
 
 ### Added

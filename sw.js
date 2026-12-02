@@ -1,4 +1,4 @@
-const SHELL_CACHE = 'brewlab-shell-v0.11.0';
+const SHELL_CACHE = 'brewlab-shell-v0.11.1';
 const SHELL_FILES = [
   './',
   './index.html',
@@ -79,18 +79,17 @@ self.addEventListener('fetch', (event) => {
   if (!shellPaths.has(url.pathname)) return;
   event.respondWith((async () => {
     const cache = await caches.open(SHELL_CACHE);
-    const cached = await cache.match(request, { ignoreSearch: true });
-    const networkUpdate = fetch(request).then((response) => {
-      if (response.ok) void cache.put(request, response.clone());
+    try {
+      const response = await fetch(request);
+      if (response.ok) await cache.put(request, response.clone());
       return response;
-    });
-    if (cached) {
-      void networkUpdate.catch(() => {});
-      return cached;
+    } catch {
+      const cached = await cache.match(request, { ignoreSearch: true });
+      if (cached) return cached;
+      return new Response('BrewLab 離線資源尚未快取，請連線後重新開啟。', {
+        status: 503,
+        headers: { 'Content-Type': 'text/plain; charset=utf-8' }
+      });
     }
-    return networkUpdate.catch(() => new Response('BrewLab 離線資源尚未快取，請連線後重新開啟。', {
-      status: 503,
-      headers: { 'Content-Type': 'text/plain; charset=utf-8' }
-    }));
   })());
 });
