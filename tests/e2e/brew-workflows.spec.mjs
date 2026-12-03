@@ -26,6 +26,20 @@ test('dashboard routes full flavor analysis into the brew lab', async ({ page })
   await expect(lab.locator('#lab-records')).toBeVisible();
 });
 
+test('dashboard bean and recipe statistics navigate to their pages, including by keyboard', async ({ page }) => {
+  const beansLink = page.locator('#stats button[data-navigate-page="beans"]');
+  await expect(beansLink).toHaveAccessibleName(/豆款收藏.*前往咖啡豆/);
+  await beansLink.focus();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#page-beans h1')).toBeVisible();
+
+  await page.locator('[data-page="home"]:visible').click();
+  const recipesLink = page.locator('#stats button[data-navigate-page="recipes"]');
+  await expect(recipesLink).toHaveAccessibleName(/沖煮模板.*前往模板/);
+  await recipesLink.click();
+  await expect(page.locator('#page-recipes h1')).toBeVisible();
+});
+
 test('create an experiment from same-bean brews and show baseline deltas', async ({ page }) => {
   await page.locator('[data-page="history"]:visible').click();
   await page.getByRole('button', { name: '＋ 建立實驗' }).click();
@@ -140,7 +154,7 @@ test('Bodum Bistro is the default grinder and its rotary dial updates the brew s
   const settings = page.locator('#settings-form');
   const grinder = settings.locator('[name="grinder"]');
   const grind = settings.locator('[name="grind"]');
-  const dial = settings.getByRole('slider', { name: 'Bodum Bistro 10903 研磨刻度' });
+  const dial = settings.getByRole('slider', { name: 'Bodum Bistro 10903 研磨位置參考' });
   await expect(grinder).toHaveValue('Bodum Bistro 10903');
   await expect(grind).toHaveValue('6/12');
   await expect(dial).toHaveAttribute('aria-valuenow', '6');
@@ -160,7 +174,19 @@ test('Bodum Bistro is the default grinder and its rotary dial updates the brew s
   await brewForm.locator('[name="beanId"]').selectOption('__new');
   await expect(brewForm.locator('[name="grinder"]')).toHaveValue('Bodum Bistro 10903');
   await expect(brewForm.locator('[name="grind"]')).toHaveValue('9/12');
-  await expect(brewForm.getByRole('slider', { name: 'Bodum Bistro 10903 研磨刻度' })).toHaveAttribute('aria-valuenow', '9');
+  await expect(brewForm.getByRole('slider', { name: 'Bodum Bistro 10903 研磨位置參考' })).toHaveAttribute('aria-valuenow', '9');
+});
+
+test('a recipe for another grinder starts from the personal grinder preset without scale conversion', async ({ page }) => {
+  await page.locator('[data-page="recipes"]:visible').click();
+  const recipe = page.locator('.recipe-card').filter({ hasText: 'Switch 惡魔手沖 2.0' });
+  await recipe.getByRole('button', { name: '套用模板' }).click();
+  const form = page.locator('#modal form');
+  await expect(form.locator('[name="grinder"]')).toHaveValue('Bodum Bistro 10903');
+  await expect(form.locator('[name="grind"]')).toHaveValue('6/12');
+  await expect(form.locator('#brew-default-hint')).toContainText('K-Ultra · 8.5');
+  await expect(form.locator('#brew-default-hint')).toContainText('不做數值換算');
+  await expect(form.getByRole('slider', { name: 'Bodum Bistro 10903 研磨位置參考' })).toBeVisible();
 });
 
 test('brew timer ring completes a lap each minute and center control pauses and resumes', async ({ page }) => {

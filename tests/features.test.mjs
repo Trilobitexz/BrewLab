@@ -6,6 +6,7 @@ import { summarizeExperiment, renderExperimentCards } from '../src/features/brew
 import { analyzeFlavor, renderFlavorAnalysis } from '../src/features/flavor-analysis.js';
 import { parseBrewSteps } from '../src/features/brew-timer.js';
 import { isBodumGrinder, parseBodumGrindLevel, renderBodumGrinderDial } from '../src/features/bodum-grinder-dial.js';
+import { resolveTemplateGrinder } from '../src/features/grinder-adaptation.js';
 
 test('brew comparison highlights parameter, rating, and flavor differences', () => {
   const rows = compareBrews({ beanName: 'A', dose: 15, water: 240, temp: 92, time: 150, rating: 4, tags: ['莓果'] }, { beanName: 'A', dose: 15, water: 250, temp: 90, time: 165, rating: 5, tags: ['柑橘'] });
@@ -84,6 +85,22 @@ test('Bodum Bistro dial recognizes its 12 settings and exposes an accessible rot
   assert.equal(parseBodumGrindLevel('13/12'), null);
   assert.match(renderBodumGrinderDial(), /role="slider"[^>]+aria-valuemin="1"[^>]+aria-valuemax="12"/);
   assert.match(renderBodumGrinderDial(), /data-dial-tick="12"/);
+  assert.match(renderBodumGrinderDial(), /BrewLab 的個人記錄參考/);
+  assert.match(renderBodumGrinderDial(), /10903 系列說明書/);
+});
+
+test('template grinder adaptation uses personal settings without cross-model scale conversion', () => {
+  const preferences = { grinder: 'Bodum Bistro 10903', grind: '6/12' };
+  const adapted = resolveTemplateGrinder({ grinder: '1Zpresso K-Ultra', grind: '8.5（原廠刻度）' }, preferences);
+  assert.deepEqual({ grinder: adapted.grinder, grind: adapted.grind, adapted: adapted.adapted }, { grinder: preferences.grinder, grind: preferences.grind, adapted: true });
+  assert.match(adapted.notice, /K-Ultra · 8.5/);
+  assert.match(adapted.notice, /不做數值換算/);
+
+  const sameModel = resolveTemplateGrinder({ grinder: 'Bodum Bistro', grind: '8/12' }, preferences);
+  assert.equal(sameModel.adapted, false);
+  const unspecified = resolveTemplateGrinder({ grinder: '', grind: '粗研磨參考' }, preferences);
+  assert.equal(unspecified.grind, preferences.grind);
+  assert.match(unspecified.notice, /未指定磨豆機 · 粗研磨參考/);
 });
 
 test('CSV export quotes values and neutralizes spreadsheet formulas', () => {

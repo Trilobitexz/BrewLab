@@ -19,6 +19,17 @@
 
 ## 變更紀錄
 
+### 2026-12-03｜v0.12.1｜首頁捷徑與磨豆機模板適配
+
+- **變更範圍：** `index.html`、`src/app.js`、`src/features/bodum-grinder-dial.js`、新增 `src/features/grinder-adaptation.js`、沖煮表單與樣式、README、CHANGELOG、VERSION、Service Worker 快取名稱，以及單元／端對端測試。
+- **目的／行為變更：** 首頁「豆款收藏」和「沖煮模板」統計卡支援滑鼠與鍵盤跳轉。模板使用不同或未指定磨豆機時，沖煮草稿套用使用者個人磨豆機與研磨預設，畫面保留模板原始研磨參考並明示不跨機型換算。Bodum Bistro 10903 轉盤改標為 BrewLab 個人記錄位置參考，補充官方資料來源並說明其非原機刻度校準值。
+- **資料相容與回復：** 無資料格式、localStorage、Firestore、Rules 或 indexes 變更。模板原值不會被改寫；沖煮紀錄仍使用既有磨豆機與研磨欄位。回復時 revert 本次程式提交並同步回復版本資訊及 Service Worker 快取名稱。
+- **自我檢查：** 修改 JavaScript 的 `node --check`、`git diff --check` 通過；`pnpm test:unit` 27 項通過；Playwright 桌面 Chromium／iPhone 16 WebKit 完整 E2E 36 項通過、2 項平台條件略過；首頁跳轉與跨磨豆機模板定向 E2E 4 項通過；調整設定文字後 Bodum 轉盤桌面／iPhone 定向 E2E 2 項通過。介面流程覆蓋兩張首頁卡的滑鼠／鍵盤操作、模板卡直接套用及 Bodum 轉盤。Firestore Emulator 未執行，本次沒有 Firebase 資料路徑、Rules 或索引修改；未在實體 iPhone Safari 檢查。
+- **錯誤／警告：** 初次 E2E 發現兩項問題：首頁新卡片沿用導覽列 `data-page` 屬性，造成既有測試定位器同時命中兩個按鈕；模板卡直接開啟沖煮表單時，沒有呼叫模板下拉選單的套用流程，因此未套用個人磨豆機預設。首輪另遇 iPhone 計時器操作時序斷言失敗。Playwright 顯示 `NO_COLOR`／`FORCE_COLOR` 提示，未影響最終測試結果。
+- **根因與修正：** 統計卡改用獨立 `data-navigate-page` 屬性及文件層事件委派；抽出模板磨豆機預設處理，讓卡片直接開啟和表單選擇兩條入口共用。計時器失敗未在最終完整重跑重現。上述 E2E 問題修正後，完整桌面與 iPhone 16 WebKit 套件通過。
+- **推送／部署：** 程式提交與 GitHub Actions／Pages 結果待本次推送後補記。
+- **未解事項／回復方式：** 未在實體 iPhone Safari 檢查；無資料遷移。Actions 尚未由本次推送觸發，完成後更新其結果。
+
 ### 2026-12-03｜v0.12.0｜Bodum 研磨轉盤與環形吧台計時器
 
 - **變更範圍：** `src/features/bodum-grinder-dial.js`、沖煮表單與偏好處理、`src/features/brew-timer.js`、設定頁、樣式、Service Worker 快取、README、CHANGELOG、版本政策與 E2E／單元測試。
@@ -27,8 +38,8 @@
 - **自我檢查：** `git diff --check`、修改 JavaScript 的 `node --check`、`pnpm test:unit`（26 項全通過）通過；Playwright 桌面 Chromium／iPhone 16 WebKit 完整 E2E 32 項通過、2 項平台條件略過。Firestore Rules Emulator 未執行，因本次未修改 Firebase 資料路徑、規則或索引。未在實體 iPhone Safari 檢查。
 - **錯誤／警告：** 初次旋鈕 E2E 發現方向鍵新值被同步程序讀回的舊輸入值覆蓋；完整 E2E 以 10 workers 執行時另有 3 項 iPhone WebKit 時序／點擊逾時。首次測試連接埠 4173 已被占用。Playwright `NO_COLOR`／`FORCE_COLOR` 提示未影響檢查。
 - **根因與修正：** 旋鈕同步先寫入刻度再更新控制狀態，桌面與 iPhone 定向 E2E 通過。範例豆已有歷史研磨值，因此預設驗證改用新豆，符合豆款上次參數優先於個人預設的既有行為。iPhone 失敗流程在單一 worker 定向測試及 2 workers 完整套件均通過，確認為高並行負載造成的 E2E 排程不穩，未發現其他產品錯誤。
-- **推送／部署：** 本機檢查完成；推送後補記 commit、`origin/main` 同步狀態及 GitHub Actions／Pages 結果。
-- **未解事項／回復方式：** 未在實體 iPhone Safari 檢查；iPhone 16 WebKit E2E 已覆蓋旋鈕、計時器及主要頁面操作。無資料遷移，回復方式見上。
+- **推送／部署：** commit `5a0079141abc1a28fd5b9762757b1ef0bf20394b` 已推送至 `main`；`git fetch origin` 後確認 `HEAD` 與 `origin/main` 相同，工作樹在程式提交後乾淨。GitHub Actions [run #33](https://github.com/Trilobitexz/BrewLab/actions/runs/47139751982) 的 `quality`（2 分 31 秒）和 `deploy`（15 秒）均成功，Pages 已部署。以桌面瀏覽器開啟正式網址，確認預設磨豆機與 6/12 刻度、沖煮表單轉盤和環形計時器皆載入。
+- **未解事項／回復方式：** Actions 有 Node.js 20 相容層棄用提示及 `actions/setup-java@v4` 棄用提示，均未阻擋品質檢查或部署；未在實體 iPhone Safari 檢查，iPhone 16 WebKit E2E 已覆蓋旋鈕、計時器及主要頁面操作。無資料遷移，回復方式見上。部署結果已寫入維護紀錄工作樹，依維護規範留待下一次程式提交併入。
 
 ### 2026-12-03｜v0.11.4｜整理沖煮實驗室版面
 

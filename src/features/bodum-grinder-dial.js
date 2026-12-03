@@ -20,7 +20,7 @@ export function renderBodumGrinderDial() {
     const angle = index * 30;
     return `<span class="grinder-dial-tick" data-dial-tick="${level}" style="--tick-angle:${angle}deg;transform:translate(-50%,-50%) rotate(${angle}deg) translateY(-86px) rotate(${-angle}deg)">${level}</span>`;
   }).join('');
-  return `<section class="grinder-dial-panel" aria-label="Bodum Bistro 10903 研磨刻度"><div class="grinder-dial-heading"><div><strong>Bodum Bistro · 12 格研磨盤</strong><p>拖曳或點選刻度調整；6/12 為中位起始值，請依豆子與沖煮結果微調。</p></div><span class="grinder-dial-badge">不鏽鋼錐刀</span></div><button class="grinder-dial" type="button" role="slider" tabindex="0" aria-label="Bodum Bistro 10903 研磨刻度" aria-valuemin="1" aria-valuemax="12" aria-valuenow="6" aria-valuetext="第 6 格，共 12 格" data-grinder-dial><span class="grinder-dial-scale" aria-hidden="true">${ticks}</span><span class="grinder-dial-needle" data-dial-needle></span><span class="grinder-dial-hub" aria-hidden="true"><small>研磨刻度</small><strong data-dial-readout>6</strong><small>/ 12</small></span></button><p class="grinder-dial-note">刻度只記錄機身上的 1–12 段位置；不同豆子可用沖煮結果找到合適設定。</p></section>`;
+  return `<section class="grinder-dial-panel" aria-label="Bodum Bistro 10903 研磨位置參考"><div class="grinder-dial-heading"><div><strong>Bodum Bistro 10903 · 研磨位置參考</strong><p>拖曳或點選調整；6/12 是你的個人起始值，請依豆子與沖煮結果微調。</p></div><span class="grinder-dial-badge">不鏽鋼錐刀</span></div><button class="grinder-dial" type="button" role="slider" tabindex="0" aria-label="Bodum Bistro 10903 研磨位置參考" aria-valuemin="1" aria-valuemax="12" aria-valuenow="6" aria-valuetext="參考位置 6，共 12 格" data-grinder-dial><span class="grinder-dial-scale" aria-hidden="true">${ticks}</span><span class="grinder-dial-needle" data-dial-needle></span><span class="grinder-dial-hub" aria-hidden="true"><small>參考位置</small><strong data-dial-readout>6</strong><small>/ 12 格</small></span></button><p class="grinder-dial-note">Bodum 官方資料列出 12 段調節，說明書以粗／中／細描述研磨範圍。此轉盤數字是 BrewLab 的個人記錄參考，不代表原機上的數字刻度或精確校準位置。</p><div class="grinder-dial-sources"><a href="https://www.bodum.com/us/en/10903-01us-3-bistro" target="_blank" rel="noopener noreferrer">Bodum 產品資料</a><span aria-hidden="true">·</span><a href="https://d9pl0lig74xnv.cloudfront.net/product_manuals/0/5/05-10903_1.pdf" target="_blank" rel="noopener noreferrer">10903 系列說明書</a></div></section>`;
 }
 
 export function mountBodumGrinderDial(host, grinderInput, grindInput) {
@@ -44,7 +44,7 @@ export function mountBodumGrinderDial(host, grinderInput, grindInput) {
     dial.dataset.level = String(level);
     dial.classList.toggle('is-custom', isCustom);
     dial.setAttribute('aria-valuenow', String(level));
-    dial.setAttribute('aria-valuetext', isCustom ? `自訂研磨設定：${grindInput.value}；方向鍵可選擇 1 至 12 格` : `第 ${level} 格，共 12 格`);
+    dial.setAttribute('aria-valuetext', isCustom ? `自訂研磨設定：${grindInput.value}；方向鍵可調整 1 至 12 格的記錄參考` : `參考位置 ${level}，共 12 格`);
     readout.textContent = isCustom ? '自訂' : String(level);
     needle.style.transform = `translateX(-50%) rotate(${angle}deg)`;
     dial.querySelectorAll('[data-dial-tick]').forEach((tick) => {

@@ -38,7 +38,7 @@ export function renderBrewForm({ availableBeans, recipes, defaultBeanId, beanPla
     ${durationFields(parameters?.time ?? preferences.time ?? 165)}
     ${timerMarkup()}
     <div class="field full"><label for="brew-grinder">磨豆機 <span>選填</span></label><input id="brew-grinder" name="grinder" value="${escapeHtml(grinder)}" placeholder="輸入磨豆機型號"></div>
-    <div class="field full"><label for="brew-grind">研磨設定 <span>選填</span></label><input id="brew-grind" name="grind" value="${escapeHtml(grind)}" placeholder="例如 6/12 格、中細"></div>
+    <div class="field full"><label for="brew-grind">研磨設定 <span>選填</span></label><input id="brew-grind" name="grind" value="${escapeHtml(grind)}" placeholder="例如 6/12 參考位置、中細"></div>
     <div class="field full grinder-dial-field" data-grinder-dial-host hidden>${renderBodumGrinderDial()}</div>
     <div class="section-label">品飲結果</div>
     <div class="field"><label>個人喜好評分 <span>1 不喜歡 · 5 很喜歡</span></label><div class="rating-control" id="rating-control">${[1, 2, 3, 4, 5].map(value => `<button type="button" class="${value <= ratingValue ? 'selected' : ''}" onclick="setRating(${value})" aria-label="${value} 分">★</button>`).join('')}</div></div>
