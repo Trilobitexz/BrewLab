@@ -3,6 +3,8 @@ name: Deploy BrewLab to GitHub Pages
 on:
   push:
     branches: [main]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -52,6 +54,7 @@ jobs:
 
   deploy:
     needs: quality
+    if: github.event_name != 'pull_request'
     permissions:
       contents: read
       pages: write

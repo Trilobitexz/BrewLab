@@ -5,6 +5,7 @@ const port = Number(process.env.PLAYWRIGHT_PORT || 4173);
 export default defineConfig({
   testDir: './tests/e2e',
   fullyParallel: true,
+  workers: 2,
   reporter: [['list'], ['html', { outputFolder: 'playwright-report', open: 'never' }]],
   timeout: 30_000,
   expect: { timeout: 5_000 },

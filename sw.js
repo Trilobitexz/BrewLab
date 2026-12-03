@@ -1,4 +1,4 @@
-const SHELL_CACHE = 'brewlab-shell-v0.12.1';
+const SHELL_CACHE = 'brewlab-shell-v0.13.0';
 const SHELL_FILES = [
   './',
   './index.html',
@@ -12,6 +12,7 @@ const SHELL_FILES = [
   './src/shared/preferences.js',
   './src/core/storage.js',
   './src/core/brew-defaults.js',
+  './src/core/cloud-outbox.mjs',
   './src/core/firebase-config.js',
   './src/core/local-import.mjs',
   './src/core/recipe-library.mjs',
@@ -28,6 +29,7 @@ const SHELL_FILES = [
   './src/features/brew-comparison.js',
   './src/features/brew-timer.js',
   './src/features/bodum-grinder-dial.js',
+  './src/features/grinder-adaptation.js',
   './src/features/brew-simulator.js',
   './src/features/data-export.js',
   './src/features/flavor-share-card.js',

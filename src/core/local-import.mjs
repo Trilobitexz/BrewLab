@@ -1,3 +1,5 @@
+const SAFE_IMPORT_ID = /^[A-Za-z0-9_-]{1,128}$/;
+
 function fingerprint(record) {
   const stable = Object.fromEntries(
     Object.entries(record)
@@ -38,7 +40,7 @@ function prepareRecords(localRecords, cloudRecords, prefix, transform, createId)
   }
 
   for (const source of localRecords) {
-    if (!source || typeof source !== 'object' || Array.isArray(source) || !String(source.id ?? '') || String(source.id).includes('/')) {
+    if (!source || typeof source !== 'object' || Array.isArray(source) || !String(source.id ?? '')) {
       invalid += 1;
       continue;
     }
@@ -62,10 +64,10 @@ function prepareRecords(localRecords, cloudRecords, prefix, transform, createId)
     }
 
     let id = sourceId;
-    if (usedIds.has(id)) {
+    if (!SAFE_IMPORT_ID.test(id) || usedIds.has(id)) {
       do {
         id = createId(prefix);
-      } while (usedIds.has(id));
+      } while (usedIds.has(id) || !SAFE_IMPORT_ID.test(String(id)));
       rekeyed += 1;
     }
     const record = { ...prepared, id };

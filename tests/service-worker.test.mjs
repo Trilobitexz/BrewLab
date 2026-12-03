@@ -1,11 +1,34 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
+import { dirname, relative, resolve, sep } from 'node:path';
 import { runInNewContext } from 'node:vm';
 import test from 'node:test';
+import { fileURLToPath } from 'node:url';
 
 const source = await readFile(new URL('../sw.js', import.meta.url), 'utf8');
 const cacheName = source.match(/const SHELL_CACHE = '([^']+)'/)?.[1];
 assert.ok(cacheName, 'Service Worker shell cache name is declared');
+const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const shellDeclaration = source.match(/const SHELL_FILES = \[([\s\S]*?)\];/)?.[1] ?? '';
+const shellFiles = new Set([...shellDeclaration.matchAll(/'\.\/([^']+)'/g)].map((match) => match[1]));
+
+async function appModuleDependencies() {
+  const visited = new Set();
+  const pending = ['src/app.js'];
+  while (pending.length) {
+    const relativePath = pending.pop();
+    if (visited.has(relativePath)) continue;
+    visited.add(relativePath);
+    const content = await readFile(resolve(projectRoot, relativePath), 'utf8');
+    for (const match of content.matchAll(/(?:from\s*|import\s*)['"](\.\.?\/[^'"]+)['"]/g)) {
+      const importedPath = resolve(dirname(resolve(projectRoot, relativePath)), match[1]);
+      const importedRelativePath = relative(projectRoot, importedPath).split(sep).join('/');
+      if (importedRelativePath.startsWith('..')) continue;
+      pending.push(importedRelativePath);
+    }
+  }
+  return visited;
+}
 
 function createServiceWorker({ fetchRequest, cachedResponse = null }) {
   const handlers = {};
@@ -39,6 +62,12 @@ function createServiceWorker({ fetchRequest, cachedResponse = null }) {
 function request(url, mode = 'cors') {
   return { method: 'GET', url, mode };
 }
+
+test('every local module imported by the app is included in the offline shell', async () => {
+  const dependencies = await appModuleDependencies();
+  const missing = [...dependencies].filter((file) => !shellFiles.has(file));
+  assert.deepEqual(missing, []);
+});
 
 async function dispatch(handler, requestValue) {
   let responsePromise;

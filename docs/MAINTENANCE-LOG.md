@@ -19,6 +19,17 @@
 
 ## 變更紀錄
 
+### 2026-12-04｜v0.13.0｜匯入安全與離線同步佇列
+
+- **變更範圍：** 動態記錄操作與 ID 安全、匯入識別碼正規化、新增 `src/core/cloud-outbox.mjs`、登入資料載入與雲端重試、Firestore Rules 欄位驗證、離線快取依賴測試、PR 品質流程、版本文件及相關單元／Rules／E2E 測試。
+- **目的／行為變更：** 避免匯入記錄 ID 被插入 inline JavaScript；登入且雲端資料已載入時，離線變更會依 UID 保存在瀏覽器佇列，連線恢復後依序重試，同一文件的最新操作會合併。Rules 限制新寫入的欄位型別與長度；舊有超限文字可維持或縮短，超過 10 項的舊風味標籤可原樣保留，或整理至 10 項內再依新格式驗證。PR 先跑品質檢查，且 PR 事件不部署 Pages。
+- **資料相容與回復：** 不改 localStorage 主要資料格式、Firestore 集合路徑、既有欄位映射或 indexes；新增 `brewlab-cloud-outbox-v1-{uid}` 本機 key，無需雲端資料遷移。未同步佇列只在目前瀏覽器，重要資料可先用 JSON 備份匯出。回復程式版本不會刪除佇列，但回復版不會讀取它；重新部署含 outbox 的版本後可繼續處理。
+- **自我檢查：** `git diff --check` 與 13 個修改／新增 JavaScript 檔案 `node --check` 通過；最終 `pnpm test` 單元 32 項全過、Firestore Rules Emulator 20 項全過、Playwright 桌面 Chromium／iPhone 16 WebKit 38 項通過、2 項平台條件略過。測試涵蓋惡意 ID 渲染、舊資料匯入重編號、待同步佇列帳號隔離與操作合併、舊超限欄位編輯、欄位限制及 App Shell 模組快取完整性。E2E 固定 2 workers 後完整重跑通過。未在實體 iPhone Safari 檢查；未連正式 Firestore 部署 Rules。
+- **錯誤／警告：** 一般隔離命令首次啟動 Firebase Emulator 因 hub 4400 埠逾時；10 workers 完整 E2E 有一項 iPhone 計時器暫停測試偶發逾時。Rules 預期拒絕的負向案例在 Emulator log 顯示 `PERMISSION_DENIED`；Playwright／Node 顯示 `NO_COLOR` 與 `FORCE_COLOR` 設定提示，均未影響最終結果。中間一次 Rules 邊界測試發現舊超量標籤編輯觸及 Rules 表達式預算上限，已修正並重新驗證。
+- **根因與修正：** Emulator／瀏覽器子程序在一般隔離環境未能正常啟動；以已授權的提升命令執行，並將 `XDG_CONFIG_HOME` 指向忽略的 `node_modules/.cache/firebase-xdg` 後 Emulator 和 E2E 均可啟動。iPhone 測試在單獨 worker 重跑通過，確認高併行造成排程不穩；將 Playwright 固定為 2 workers 後完整 E2E 通過。Rules 相容分支先嘗試逐項檢查舊標籤，合法最大資料碰到 1000 表達式預算；改為舊超量陣列只能原樣保留，或縮減至 10 項內後按新上限驗證，20 項 Rules 測試全部通過。
+- **推送／部署：** 本紀錄更新時尚未推送，GitHub Actions／Pages 尚未由本次變更觸發；推送後會補記實際提交、Actions 結果與正式 Pages 檢查。Firestore Rules 目前只在本機 demo Emulator 驗證，尚未部署至正式 Firebase 專案。
+- **未解事項／回復方式：** 未在實體 iPhone Safari 檢查；Firestore Rules 正式部署尚未執行。可 revert 本次程式提交回復前端與 Rules 來源；部署 Rules 前需確認正式資料可符合欄位限制，既有超限值只允許維持或縮短。
+
 ### 2026-12-03｜v0.12.1｜首頁捷徑與磨豆機模板適配
 
 - **變更範圍：** `index.html`、`src/app.js`、`src/features/bodum-grinder-dial.js`、新增 `src/features/grinder-adaptation.js`、沖煮表單與樣式、README、CHANGELOG、VERSION、Service Worker 快取名稱，以及單元／端對端測試。
@@ -27,8 +38,8 @@
 - **自我檢查：** 修改 JavaScript 的 `node --check`、`git diff --check` 通過；`pnpm test:unit` 27 項通過；Playwright 桌面 Chromium／iPhone 16 WebKit 完整 E2E 36 項通過、2 項平台條件略過；首頁跳轉與跨磨豆機模板定向 E2E 4 項通過；調整設定文字後 Bodum 轉盤桌面／iPhone 定向 E2E 2 項通過。介面流程覆蓋兩張首頁卡的滑鼠／鍵盤操作、模板卡直接套用及 Bodum 轉盤。Firestore Emulator 未執行，本次沒有 Firebase 資料路徑、Rules 或索引修改；未在實體 iPhone Safari 檢查。
 - **錯誤／警告：** 初次 E2E 發現兩項問題：首頁新卡片沿用導覽列 `data-page` 屬性，造成既有測試定位器同時命中兩個按鈕；模板卡直接開啟沖煮表單時，沒有呼叫模板下拉選單的套用流程，因此未套用個人磨豆機預設。首輪另遇 iPhone 計時器操作時序斷言失敗。Playwright 顯示 `NO_COLOR`／`FORCE_COLOR` 提示，未影響最終測試結果。
 - **根因與修正：** 統計卡改用獨立 `data-navigate-page` 屬性及文件層事件委派；抽出模板磨豆機預設處理，讓卡片直接開啟和表單選擇兩條入口共用。計時器失敗未在最終完整重跑重現。上述 E2E 問題修正後，完整桌面與 iPhone 16 WebKit 套件通過。
-- **推送／部署：** 程式提交與 GitHub Actions／Pages 結果待本次推送後補記。
-- **未解事項／回復方式：** 未在實體 iPhone Safari 檢查；無資料遷移。Actions 尚未由本次推送觸發，完成後更新其結果。
+- **推送／部署：** commit `9498115b0ab86b53f9a3c2060470e41be790482e` 已推送至 `main`；`git fetch origin` 後確認 `HEAD` 與 `origin/main` 相同。GitHub Actions [run #34](https://github.com/Trilobitexz/BrewLab/actions/runs/47144591454) 的 `quality` 與 `deploy` 均成功。正式 Pages 首頁 HTTP 200，`sw.js` HTTP 200 且快取名稱為 `brewlab-shell-v0.12.1`。
+- **未解事項／回復方式：** 未在實體 iPhone Safari 檢查；iPhone 16 WebKit E2E 已覆蓋首頁導覽、模板適配和 Bodum 轉盤。無資料遷移；回復時 revert 本次程式提交。Actions 部署結果已補入維護紀錄，依規範將這筆純紀錄變更留待下一次程式提交併入。
 
 ### 2026-12-03｜v0.12.0｜Bodum 研磨轉盤與環形吧台計時器
 

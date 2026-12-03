@@ -331,6 +331,23 @@ test('restore a JSON backup only adds new local records after preview', async ({
   expect(restored.some(bean => bean.id === 'restore-bean-1')).toBe(true);
 });
 
+test('untrusted record IDs stay inert when rendered as template actions', async ({ page }) => {
+  const maliciousId = "x');window.__brewlabXss=true;//";
+  await page.evaluate((id) => {
+    const recipes = JSON.parse(localStorage.getItem('brewlab-recipes') || '[]');
+    recipes.unshift({ id, name: '安全渲染檢查', beanId: '', dose: 15, water: 240, temp: 92, time: 165, dripper: 'Hario V60', grinder: '', grind: '' });
+    localStorage.setItem('brewlab-recipes', JSON.stringify(recipes));
+  }, maliciousId);
+  await page.reload();
+  await page.locator('[data-page="recipes"]:visible').click();
+  const card = page.locator('.recipe-card').filter({ hasText: '安全渲染檢查' });
+  await expect(card).toBeVisible();
+  expect(await card.getByRole('button', { name: '套用模板' }).getAttribute('data-record-id')).toBe(maliciousId);
+  await card.getByRole('button', { name: '套用模板' }).click();
+  expect(await page.evaluate(() => Boolean(window.__brewlabXss))).toBe(false);
+  await expect(page.locator('#modal form')).toBeVisible();
+});
+
 test('download a flavor card and JSON/CSV data exports', async ({ page }, testInfo) => {
   if (testInfo.project.name === 'mobile-iphone-webkit' && process.platform === 'win32') {
     await page.locator('[data-page="settings"]:visible').click();

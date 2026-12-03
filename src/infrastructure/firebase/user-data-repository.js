@@ -14,6 +14,12 @@ import {
 import { getFirebaseServices } from "./client.js";
 
 const USER_COLLECTIONS = new Set(["beans", "recipes", "brews", "experiments", "settings"]);
+const SAFE_DOCUMENT_ID = /^[A-Za-z0-9_-]{1,128}$/;
+
+function validDocumentId(value) {
+  const id = String(value ?? '');
+  return id.length > 0 && id.length <= 1500 && !id.includes('/');
+}
 
 function userCollection(userId, collectionName) {
   if (!userId) throw new Error("需要登入才能存取個人資料。");
@@ -142,8 +148,8 @@ export async function createUserRecord(userId, collectionName, values) {
 }
 
 export async function upsertUserRecord(userId, collectionName, recordId, values) {
-  if (!recordId) throw new Error("缺少資料識別碼。");
-  const recordRef = doc(userCollection(userId, collectionName), recordId);
+  if (!validDocumentId(recordId)) throw new Error("資料識別碼格式不正確。");
+  const recordRef = doc(userCollection(userId, collectionName), String(recordId));
   const existing = await getDoc(recordRef);
   const metadata = { updatedAt: serverTimestamp() };
   if (collectionName !== "settings" && !existing.exists()) metadata.createdAt = serverTimestamp();
@@ -180,7 +186,7 @@ export async function importLocalData(userId, plan) {
   const entries = [];
   for (const collectionName of ['beans', 'recipes', 'brews', 'experiments']) {
     for (const record of plan[collectionName] ?? []) {
-      if (!record.id || String(record.id).includes('/')) throw new Error('本機資料含有無效識別碼，已停止匯入。');
+      if (!SAFE_DOCUMENT_ID.test(String(record.id ?? ''))) throw new Error('本機資料含有無效識別碼，已停止匯入。');
       entries.push({
         reference: doc(userCollection(userId, collectionName), String(record.id)),
         collectionName,
@@ -220,7 +226,7 @@ export async function updateUserRecord(userId, collectionName, recordId, values)
 }
 
 export async function deleteUserRecord(userId, collectionName, recordId) {
-  if (!recordId) throw new Error("缺少資料識別碼。");
+  if (!validDocumentId(recordId)) throw new Error("資料識別碼格式不正確。");
   const records = userCollection(userId, collectionName);
-  return deleteDoc(doc(records, recordId));
+  return deleteDoc(doc(records, String(recordId)));
 }

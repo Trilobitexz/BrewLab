@@ -121,6 +121,29 @@ test('bean archive marker must be a timestamp or null', async () => {
   await assertFails(setDoc(doc(database, 'users/alice/beans/bad-archive'), validBean({ archivedAt: 'yesterday' })));
 });
 
+test('bean optional text and roast date fields are typed and bounded', async () => {
+  const database = testEnvironment.authenticatedContext('alice').firestore();
+  const invalid = [
+    { roaster: 42 },
+    { origin: 'x'.repeat(161) },
+    { flavorNotes: 'x'.repeat(501) },
+    { notes: false },
+    { roastDate: 'yesterday' }
+  ];
+  for (const [index, override] of invalid.entries()) {
+    await assertFails(setDoc(doc(database, `users/alice/beans/invalid-optional-${index}`), validBean(override)));
+  }
+});
+
+test('unchanged legacy bean fields remain editable while invalid changes are rejected', async () => {
+  const reference = doc(testEnvironment.authenticatedContext('alice').firestore(), 'users/alice/beans/legacy-long-text');
+  await testEnvironment.withSecurityRulesDisabled(async context => {
+    await setDoc(doc(context.firestore(), 'users/alice/beans/legacy-long-text'), validBean({ origin: 'x'.repeat(161), roastDate: 'legacy-date' }));
+  });
+  await assertSucceeds(updateDoc(reference, { notes: '補上備註', updatedAt: Timestamp.now() }));
+  await assertFails(updateDoc(reference, { origin: 'y'.repeat(162), updatedAt: Timestamp.now() }));
+});
+
 test('users cannot read another account bean', async () => {
   const database = testEnvironment.authenticatedContext('bob').firestore();
   await assertFails(getDoc(doc(database, 'users/alice/beans/bean-1')));
@@ -154,6 +177,27 @@ test('recipe rules bound source fields and reject unsafe URLs and unknown fields
   }
 });
 
+test('recipe grinder and bean reference fields are typed and bounded', async () => {
+  const database = testEnvironment.authenticatedContext('alice').firestore();
+  const invalid = [
+    { beanId: { id: 'bean-1' } },
+    { grinderName: 'x'.repeat(121) },
+    { grindSetting: 8 }
+  ];
+  for (const [index, override] of invalid.entries()) {
+    await assertFails(setDoc(doc(database, `users/alice/recipes/invalid-optional-${index}`), validRecipe(override)));
+  }
+});
+
+test('unchanged legacy recipe grinder values do not block other edits', async () => {
+  const reference = doc(testEnvironment.authenticatedContext('alice').firestore(), 'users/alice/recipes/legacy-grinder');
+  await testEnvironment.withSecurityRulesDisabled(async context => {
+    await setDoc(doc(context.firestore(), 'users/alice/recipes/legacy-grinder'), validRecipe({ grinderName: 'x'.repeat(121) }));
+  });
+  await assertSucceeds(updateDoc(reference, { name: '更新模板名稱', updatedAt: Timestamp.now() }));
+  await assertFails(updateDoc(reference, { grinderName: 'y'.repeat(122), updatedAt: Timestamp.now() }));
+});
+
 test('recipe updates enforce source validation and keep creation timestamps immutable', async () => {
   const database = testEnvironment.authenticatedContext('alice').firestore();
   const reference = doc(database, 'users/alice/recipes/update-check');
@@ -180,6 +224,56 @@ test('brew sensory ratings reject values outside 1–5 and non-integers', async 
       await assertFails(setDoc(reference, validBrew({ [fieldName]: value })));
     }
   }
+});
+
+test('brew grinder notes and every flavor tag have type and length limits', async () => {
+  const database = testEnvironment.authenticatedContext('alice').firestore();
+  await assertSucceeds(setDoc(doc(database, 'users/alice/brews/max-fields'), validBrew({
+    grinderName: 'g'.repeat(120),
+    tastingNotes: 'n'.repeat(3000),
+    flavorTags: Array.from({ length: 10 }, () => 't'.repeat(80))
+  })));
+  const invalid = [
+    { grinderName: 12 },
+    { tastingNotes: 'x'.repeat(3001) },
+    { flavorTags: ['莓果', 3] },
+    { flavorTags: ['x'.repeat(81)] },
+    { flavorTags: Array.from({ length: 11 }, () => '風味') },
+    { flavorTags: Array.from({ length: 31 }, () => '風味') }
+  ];
+  for (const [index, override] of invalid.entries()) {
+    await assertFails(setDoc(doc(database, `users/alice/brews/invalid-fields-${index}`), validBrew(override)));
+  }
+});
+
+test('unchanged legacy brew text and flavor tags remain editable', async () => {
+  const reference = doc(testEnvironment.authenticatedContext('alice').firestore(), 'users/alice/brews/legacy-long-fields');
+  const legacyTags = ['x'.repeat(81), ...Array.from({ length: 10 }, (_, index) => `舊標籤${index}`)];
+  await testEnvironment.withSecurityRulesDisabled(async context => {
+    await setDoc(doc(context.firestore(), 'users/alice/brews/legacy-long-fields'), validBrew({
+      grinderName: 'x'.repeat(121),
+      tastingNotes: 'x'.repeat(3001),
+      flavorTags: legacyTags
+    }));
+  });
+  await assertSucceeds(updateDoc(reference, { overallRating: 5, updatedAt: Timestamp.now() }));
+  await assertFails(updateDoc(reference, { flavorTags: [{ unsafe: true }, ...legacyTags.slice(1)], updatedAt: Timestamp.now() }));
+  await assertSucceeds(updateDoc(reference, { flavorTags: legacyTags.slice(1), updatedAt: Timestamp.now() }));
+});
+
+test('settings optional grinder fields are typed and bounded', async () => {
+  const database = testEnvironment.authenticatedContext('alice').firestore();
+  await assertFails(setDoc(doc(database, 'users/alice/settings/invalid-grinder'), validSettings({ grinder: 9 })));
+  await assertFails(setDoc(doc(database, 'users/alice/settings/invalid-grind'), validSettings({ grind: 'x'.repeat(121) })));
+});
+
+test('unchanged legacy settings grinder values do not block preference updates', async () => {
+  const reference = doc(testEnvironment.authenticatedContext('alice').firestore(), 'users/alice/settings/preferences');
+  await testEnvironment.withSecurityRulesDisabled(async context => {
+    await setDoc(doc(context.firestore(), 'users/alice/settings/preferences'), validSettings({ grinder: 'x'.repeat(121) }));
+  });
+  await assertSucceeds(updateDoc(reference, { temp: 93, updatedAt: Timestamp.now() }));
+  await assertFails(updateDoc(reference, { grind: 'y'.repeat(121), updatedAt: Timestamp.now() }));
 });
 
 test('settings rules accept supported time zones and display units', async () => {

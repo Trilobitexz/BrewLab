@@ -34,16 +34,16 @@ export function renderBrewForm({ availableBeans, recipes, defaultBeanId, beanPla
     <div class="field"><label>總水量 <span>${weightUnit}</span></label><input name="water" type="number" step="${weightInputStep(weightUnit, 'water')}" min="${weightUnit === 'oz' ? '0.001' : '1'}" value="${toWeightInput(water, weightUnit)}" required oninput="updateRatio()"></div>
     <div class="field"><label>粉水比 <span>自動計算</span></label><div class="ratio-box" id="ratio-value">1 : ${ratio(dose, water)}</div></div>
     <div class="field"><label>水溫 <span>°${temperatureUnit}</span></label><input name="temp" type="number" min="${temperatureBounds.min}" max="${temperatureBounds.max}" step="${temperatureBounds.step}" value="${toTemperatureInput(temperature, temperatureUnit)}" required></div>
-    <div class="field"><label>濾杯</label><input name="dripper" list="dripper-list" value="${escapeHtml(parameters?.dripper || preferences.dripper)}" required><datalist id="dripper-list"><option>Hario V60</option><option>Kalita Wave</option><option>Origami</option><option>April Brewer</option><option>Melitta 梯形濾杯</option><option>三孔梯形濾杯</option><option>Clever Dripper 聰明濾杯</option></datalist></div>
+    <div class="field"><label>濾杯</label><input name="dripper" list="dripper-list" maxlength="80" value="${escapeHtml(parameters?.dripper || preferences.dripper)}" required><datalist id="dripper-list"><option>Hario V60</option><option>Kalita Wave</option><option>Origami</option><option>April Brewer</option><option>Melitta 梯形濾杯</option><option>三孔梯形濾杯</option><option>Clever Dripper 聰明濾杯</option></datalist></div>
     ${durationFields(parameters?.time ?? preferences.time ?? 165)}
     ${timerMarkup()}
-    <div class="field full"><label for="brew-grinder">磨豆機 <span>選填</span></label><input id="brew-grinder" name="grinder" value="${escapeHtml(grinder)}" placeholder="輸入磨豆機型號"></div>
-    <div class="field full"><label for="brew-grind">研磨設定 <span>選填</span></label><input id="brew-grind" name="grind" value="${escapeHtml(grind)}" placeholder="例如 6/12 參考位置、中細"></div>
+    <div class="field full"><label for="brew-grinder">磨豆機 <span>選填</span></label><input id="brew-grinder" name="grinder" maxlength="120" value="${escapeHtml(grinder)}" placeholder="輸入磨豆機型號"></div>
+    <div class="field full"><label for="brew-grind">研磨設定 <span>選填</span></label><input id="brew-grind" name="grind" maxlength="120" value="${escapeHtml(grind)}" placeholder="例如 6/12 參考位置、中細"></div>
     <div class="field full grinder-dial-field" data-grinder-dial-host hidden>${renderBodumGrinderDial()}</div>
     <div class="section-label">品飲結果</div>
     <div class="field"><label>個人喜好評分 <span>1 不喜歡 · 5 很喜歡</span></label><div class="rating-control" id="rating-control">${[1, 2, 3, 4, 5].map(value => `<button type="button" class="${value <= ratingValue ? 'selected' : ''}" onclick="setRating(${value})" aria-label="${value} 分">★</button>`).join('')}</div></div>
     <div class="section-label">感官強度 <span>自評 1（低）到 5（高）</span></div>${sensoryInputs}
-    <div class="field"><label>風味標籤 <span>選填</span></label><input name="tags" placeholder="例如 水蜜桃、茉莉，以逗號分隔"></div>
-    <div class="field full"><label>品飲筆記 <span>選填</span></label><textarea name="note" placeholder="記下這杯的風味、口感或下次想嘗試的調整…"></textarea></div>
+    <div class="field"><label>風味標籤 <span>選填</span></label><input name="tags" maxlength="900" placeholder="最多 10 項，例如 水蜜桃、茉莉"></div>
+    <div class="field full"><label>品飲筆記 <span>選填</span></label><textarea name="note" maxlength="3000" placeholder="記下這杯的風味、口感或下次想嘗試的調整…"></textarea></div>
   </div><div class="modal-actions"><button type="button" class="btn btn-light" onclick="closeModal()">取消</button><button class="btn btn-primary">保存沖煮紀錄　→</button></div></form>`;
 }

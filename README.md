@@ -4,7 +4,7 @@
 
 - **正式網站：** <https://trilobitexz.github.io/BrewLab/>
 - **GitHub：** <https://github.com/Trilobitexz/BrewLab>
-- **目前版本：** `0.12.1`（版本規則見 [`docs/RELEASE-POLICY.md`](docs/RELEASE-POLICY.md)）
+- **目前版本：** `0.13.0`（版本規則見 [`docs/RELEASE-POLICY.md`](docs/RELEASE-POLICY.md)）
 - **維護與錯誤紀錄：** [`docs/MAINTENANCE-LOG.md`](docs/MAINTENANCE-LOG.md)
 
 ## 功能一覽
@@ -52,12 +52,12 @@
 - 首頁「豆款收藏」與「沖煮模板」統計卡可點擊或以鍵盤操作，直接前往對應管理頁面。
 - 可下載包含豆款、模板、沖煮、實驗和偏好的 JSON 完整備份（schema v2，仍可讀取 v1），以及只含沖煮紀錄的 CSV；CSV 文字欄位會跳脫引號並防止試算表公式注入。匯出內容是當前已載入資料快照。
 - 可從設定選擇 JSON 備份檔，先預覽新增數量、重複、ID 衝突和無效項目，再確認匯入本機或目前登入的雲端帳號。還原只新增資料、重複項目略過、識別碼衝突重新編號，並保留豆款、模板與實驗對沖煮紀錄的關聯；既有資料及偏好不會被覆寫。舊 schema v1 備份可還原，沒有實驗欄位時視為空集合。
-- 資料管理卡會區分本機、載入中、雲端已載入、同步中、寫入失敗和離線狀態；顯示最後確認雲端寫入時間。離線修改不會排隊上傳。
+- 資料管理卡會區分本機、載入中、雲端已載入、同步中、待同步、寫入失敗和離線狀態；顯示最後確認雲端寫入時間。登入且雲端資料已載入後，修改會先寫入依 UID 隔離的本機待同步佇列，再依序上傳；同一文件的連續修改會合併成最新狀態。連線恢復時自動重試，也可在設定手動重試。待同步內容只保存在目前瀏覽器，尚未同步前不會出現在其他裝置；清除網站資料或瀏覽器儲存空間故障仍可能移除佇列，重要資料請定期下載備份。
 - 登入後若目前瀏覽器有可匯入的個人資料，可在「設定 → 資料管理與備份」檢視差異並匯入；本機原始資料會保留，重複資料略過，既有雲端資料不會被覆寫。
 - 常用濾杯建議包含 V60、Kalita Wave、Origami、April、Melitta／三孔梯形濾杯及 Clever Dripper 聰明濾杯。
 - 可用 Google 帳號登入 Firebase，將咖啡豆、模板、沖煮紀錄和個人設定存到自己的 Firestore 路徑。
 - 未登入時第一次開啟會載入本機範例資料並標示示範模式；登入後不會把範例自動上傳。新帳號的雲端豆款、模板和沖煮紀錄若全為空，總覽提供安全匯入按鈕。
-- 支援將網站加入手機主畫面或桌面；Service Worker 對同源 App Shell 採網路優先、離線快取備援，更新時不會優先送出舊版 JavaScript／CSS；不攔截或快取 Firebase Auth／Firestore 請求。離線可開啟介面，但登入和雲端資料仍需網路，離線修改不會排隊上傳。
+- 支援將網站加入手機主畫面或桌面；Service Worker 對同源 App Shell 採網路優先、離線快取備援，更新時不會優先送出舊版 JavaScript／CSS；不攔截或快取 Firebase Auth／Firestore 請求。離線可開啟介面；已載入雲端資料的登入工作階段可先把修改保存到此裝置的待同步佇列，登入和雲端同步仍需網路。
 - 登入按鈕、雲端資料載入與同步失敗訊息由 Firebase Auth 與 Firestore Repository 提供。
 
 ## 系統架構
@@ -104,6 +104,7 @@ BrewLab 目前採用**模組化單體前端**，以原生 JavaScript ES Modules 
 │   ├── styles.css                     # 桌面／手機版樣式與知識區塊樣式
 │   ├── core/
 │   │   ├── brew-defaults.js           # 同豆最近一次參數及個人預設值解析
+│   │   ├── cloud-outbox.mjs           # 依帳號隔離的本機待同步佇列及雲端資料覆蓋
 │   │   ├── recipe-library.mjs          # 將新增內建模板合併到舊版本機模板清單
 │   │   ├── firebase-config.js         # Firebase Web App 公開用戶端設定
 │   │   ├── local-import.mjs           # 本機資料匯入預覽、去重及關聯重編號
@@ -134,7 +135,7 @@ BrewLab 目前採用**模組化單體前端**，以原生 JavaScript ES Modules 
 │       ├── format.js                  # 日期、時間、粉水比與 HTML escaping
 │       ├── units.js                   # 公克／盎司、攝氏／華氏換算與輸入限制
 │       └── preferences.js             # 可用時區、單位偏好正規化
-├── .github/workflows/deploy-pages.yml # GitHub Pages 靜態部署
+├── .github/workflows/deploy-pages.yml # PR 品質檢查與 GitHub Pages 靜態部署
 ├── firestore.rules                   # Firestore 使用者隔離和欄位驗證
 ├── firestore.indexes.json            # Firestore 複合索引
 ├── firebase.json                     # Firebase CLI、Firestore 與 Emulator 設定
@@ -143,11 +144,13 @@ BrewLab 目前採用**模組化單體前端**，以原生 JavaScript ES Modules 
 ├── pnpm-lock.yaml                     # 開發測試工具鎖定版本
 ├── playwright.config.mjs              # 桌面 Chromium 與 iPhone 16 WebKit E2E 設定
 ├── tests/
-│   ├── local-import.test.mjs          # 本機資料匯入規劃測試
+│   ├── local-import.test.mjs          # 本機資料匯入規劃與識別碼檢查
+│   ├── cloud-outbox.test.mjs          # 待同步佇列、帳號隔離及離線覆蓋測試
 │   ├── features.test.mjs              # 比較資料、JSON 與 CSV 匯出測試
 │   ├── dashboard.test.mjs             # 近七日活動圖日期分組與空狀態測試
 │   ├── recipe-library.test.mjs         # 內建模板增量補入測試
-│   ├── firestore-rules.test.mjs       # Firestore Rules Emulator 測試
+│   ├── firestore-rules.test.mjs       # Firestore Rules 欄位與隔離測試
+│   ├── service-worker.test.mjs        # 離線快取與模組依賴完整性測試
 │   └── e2e/
 │       ├── brew-workflows.spec.mjs     # 桌面／手機主要使用流程瀏覽器測試
 │       └── server.mjs                  # E2E 使用的本機靜態 HTTP 伺服器
@@ -200,7 +203,7 @@ pnpm exec playwright install chromium webkit
 pnpm test:e2e
 ```
 
-`pnpm test` 依序執行單元測試、Firestore Rules Emulator 測試，以及桌面 Chromium／iPhone 16 WebKit 瀏覽器流程。iPhone 設定模擬 Safari 的 WebKit、螢幕尺寸與觸控能力，不等同實體 iPhone。E2E 涵蓋近七日活動圖、風味分析、實驗建立與刪除、手沖模擬、沖煮紀錄新增／查看／編輯／確認刪除、分秒輸入、雙杯比較、模板分段計時器、JSON 備份預覽還原、分享卡下載、JSON／CSV 匯出、設定保存、首頁導覽和手機底部導覽。瀏覽器安裝只需執行一次；CI 會在部署前安裝 Chromium、WebKit 並執行完整測試。
+`pnpm test` 依序執行單元測試、Firestore Rules Emulator 測試，以及桌面 Chromium／iPhone 16 WebKit 瀏覽器流程。iPhone 設定模擬 Safari 的 WebKit、螢幕尺寸與觸控能力，不等同實體 iPhone。E2E 涵蓋近七日活動圖、風味分析、實驗建立與刪除、手沖模擬、沖煮紀錄新增／查看／編輯／確認刪除、分秒輸入、雙杯比較、模板分段計時器、惡意記錄 ID 的安全渲染、JSON 備份預覽還原、分享卡下載、JSON／CSV 匯出、設定保存、首頁導覽和手機底部導覽。瀏覽器安裝只需執行一次；CI 會在 PR 和部署前執行品質檢查，僅非 PR 工作流程會部署 Pages。
 
 ## Firebase 與安全
 
@@ -215,7 +218,7 @@ pnpm test:e2e
 
 ## 部署
 
-`.github/workflows/deploy-pages.yml` 在推送到 `main` 時先安裝鎖定的測試工具、Chromium 和 WebKit，執行單元測試、Firestore Rules Emulator 測試及桌面／iPhone 瀏覽器測試，通過後才部署。部署工作把 `index.html`、`manifest.json`、`coffee-bean.jpg`、`coffee-bean.svg`、`sw.js` 和 `src/` 放進 Pages artifact。規劃書、維護紀錄、Firebase Rules 和其他根目錄文件不會放入網站 artifact。
+`.github/workflows/deploy-pages.yml` 在 PR 和推送到 `main` 時先安裝鎖定的測試工具、Chromium 和 WebKit，執行單元測試、Firestore Rules Emulator 測試及桌面／iPhone 瀏覽器測試；只有非 PR 工作流程會部署 Pages。部署工作把 `index.html`、`manifest.json`、`coffee-bean.jpg`、`coffee-bean.svg`、`sw.js` 和 `src/` 放進 Pages artifact。規劃書、維護紀錄、Firebase Rules 和其他根目錄文件不會放入網站 artifact。
 
 每次推送後應確認 Actions 的 `Deploy BrewLab to GitHub Pages` 工作成功，並在正式網址檢視頁面。操作規則與故障處理請看 [`docs/RELEASE-POLICY.md`](docs/RELEASE-POLICY.md) 及 [`docs/MAINTENANCE-LOG.md`](docs/MAINTENANCE-LOG.md)。
 

@@ -86,17 +86,19 @@ test('keeps unchanged demo beans and recipes when local brews reference them', (
   assert.equal(plan.brews[0].recipeId, 'seed-recipe');
 });
 
-test('skips records whose IDs cannot be used as Firestore document IDs', () => {
+test('rekeys imported IDs that could break Firestore paths or inline actions', () => {
   const plan = buildLocalImportPlan({
-    beans: [{ id: 'bad/bean', name: '不合法識別碼' }],
+    beans: [{ id: 'bad/bean', name: '斜線識別碼' }, { id: "x');alert(1);//", name: '注入識別碼' }, { id: 'unsafe"id', name: '引號識別碼' }],
     recipes: [],
     brews: [],
     preferences: null
   }, { beans: [], recipes: [], brews: [], settings: [] }, demoData);
 
-  assert.deepEqual(plan.beans, []);
-  assert.equal(plan.counts.invalid, 1);
-  assert.equal(plan.hasChanges, false);
+  assert.equal(plan.beans.length, 3);
+  assert.equal(plan.counts.invalid, 0);
+  assert.equal(plan.counts.rekeyed, 3);
+  assert.ok(plan.beans.every(bean => /^[A-Za-z0-9_-]{1,128}$/.test(bean.id)));
+  assert.equal(plan.hasChanges, true);
 });
 
 test('rekeys restored experiments and keeps their baseline and brew references aligned', () => {
