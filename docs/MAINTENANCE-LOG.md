@@ -24,11 +24,22 @@
 - **變更範圍：** `index.html`、`src/app.js`、`src/styles.css`、`tests/e2e/brew-workflows.spec.mjs`、`tests/service-worker.test.mjs`、`sw.js`、README、CHANGELOG、VERSION、版本政策與本檔。
 - **目的／行為變更：** 將風味與參數分析、雙杯快速比較、實驗追蹤及沖煮清單集中於「沖煮實驗室」。總覽保留近七日活動、最近沖煮和前往實驗室的入口；桌面與手機導覽統一使用「實驗室」。
 - **資料相容與回復：** 沒有修改 localStorage、匯出 schema、Firestore 欄位、Rules 或 indexes，不需資料遷移。回復時 revert v0.11.2 程式提交即可；無使用者資料回復步驟。
-- **自我檢查：** `node --check src/app.js`、`node --check tests/e2e/brew-workflows.spec.mjs`、`node --check tests/service-worker.test.mjs`、`node --check sw.js` 及 `git diff --check` 通過。`pnpm run test:unit` 25 項通過。Playwright 在獨立本機連接埠執行桌面 Chromium／iPhone 16 WebKit E2E，共 28 項通過、2 項桌面平台條件略過；覆蓋首頁入口、實驗室分析與比較區、清單及手機導覽。瀏覽器人工預覽無法連到本機隔離測試伺服器，未另行完成視覺檢查。
-- **錯誤／警告：** 初次 E2E 使用的連接埠 4173 已被其他本機專案佔用，無法啟動測試伺服器；受限環境中的 localhost 連線亦逾時。Playwright 顯示 `NO_COLOR`／`FORCE_COLOR` 環境提示，沒有影響測試。
-- **根因與修正：** 4173 的占用服務不是 BrewLab 預覽，右側瀏覽器檢查確認為另一個專案；受限執行模式不能連回本機隔離伺服器。以本機測試權限及臨時 43817 設定重跑，28 項通過、2 項依平台條件略過。沒有確認到本次應用程式錯誤。
-- **推送／部署：** 程式提交與 Pages Actions 結果待確認；推送後補記 commit、`origin/main` 一致性及 Actions 結果。本次沒有修改 Firebase Rules。
+- **自我檢查：** `node --check src/app.js`、`node --check tests/e2e/brew-workflows.spec.mjs`、`node --check tests/service-worker.test.mjs`、`node --check sw.js` 及 `git diff --check` 通過。`pnpm run test:unit` 25 項通過。初次獨立連接埠 E2E 28 項通過、2 項桌面平台條件略過；GitHub Actions #30 的單元測試 25 項與 Firestore Emulator 12 項通過，E2E 28 項通過、1 項略過，另有桌面新增紀錄案例因總列數斷言失敗。測試斷言修正後，再跑完整桌面 Chromium／iPhone 16 WebKit E2E，28 項通過、2 項桌面平台條件略過。覆蓋首頁入口、實驗室分析／比較／清單、手機導覽及沖煮紀錄流程。瀏覽器人工預覽無法連到本機隔離測試伺服器，未另行完成視覺檢查。
+- **錯誤／警告：** 初次 E2E 使用的連接埠 4173 已被其他本機專案佔用，無法啟動測試伺服器；受限環境中的 localhost 連線亦逾時。GitHub Actions #30 的品質工作因一項桌面 E2E 失敗而未部署。Playwright 顯示 `NO_COLOR`／`FORCE_COLOR` 環境提示，沒有影響測試。
+- **根因與修正：** 4173 的占用服務不是 BrewLab 預覽，右側瀏覽器檢查確認為另一個專案；受限執行模式不能連回本機隔離伺服器。以本機測試權限及臨時 43817 設定重跑。GitHub E2E 原本用總列數判斷新增紀錄；失敗時分析圖樣本數已由 4 增至 5，但表格總列數仍為 4，顯示測試只以易受篩選／清單狀態影響的總數判斷。未確認為應用程式資料遺失；在 v0.11.3 重設表格篩選並以 3:07 唯一顯示時間驗證新增紀錄，兩平台及完整 E2E 重驗通過。
+- **推送／部署：** commit `c9fc008515250e25b06194112d5e069ced2f40a6` 已推送至 `main`，`HEAD` 與 `origin/main` 一致。GitHub Actions [run #30](https://github.com/Trilobitexz/BrewLab/actions/runs/47123459954) 的 `quality` 因桌面 E2E 總列數斷言失敗；`deploy` 被跳過，Pages 未更新。v0.11.3 修正與重跑結果另記如下。本次沒有修改 Firebase Rules。
 - **未解事項／回復方式：** 未能透過右側瀏覽器直接預覽本機畫面；桌面及 iPhone 尺寸的主要操作已由 Playwright E2E 驗證。未在實體 iPhone Safari 實測。回復程式時 revert v0.11.2，不影響使用者資料。
+
+### 2026-12-03｜v0.11.3｜穩定沖煮紀錄 E2E 與部署檢查
+
+- **變更範圍：** `tests/e2e/brew-workflows.spec.mjs`、`sw.js`、VERSION、README、CHANGELOG、版本政策與本檔。
+- **目的／行為變更：** 沖煮紀錄端對端流程先清除搜尋並重設濾杯／時間篩選，再以沖煮時間 `3:07` 確認建立、編輯和刪除目標紀錄，避免總列數受其他表格狀態影響；更新 Service Worker 快取版本至 `brewlab-shell-v0.11.3`。不改變使用者資料或產品流程。
+- **資料相容與回復：** 不修改 localStorage、匯出 schema、Firestore 欄位、Rules 或 indexes。回復時 revert 本次檢查穩定化提交並同步回復 VERSION／Service Worker 快取名稱；無資料遷移。
+- **自我檢查：** 沖煮新增／編輯／刪除測試在桌面 Chromium、iPhone 16 WebKit 均通過；完整 E2E 28 項通過、2 項桌面平台條件略過；`pnpm run test:unit` 25 項通過。GitHub Actions #30 的 Firestore Rules Emulator 12 項通過。修改檔案的語法檢查與 `git diff --check` 通過。人工瀏覽器本機預覽仍受 localhost 隔離限制。
+- **錯誤／警告：** GitHub Actions #30 曾因原總列數斷言失敗；第一次改用筆記文字定位時，歷史列本身不呈現品飲筆記，該定位器也未找到資料。Playwright `NO_COLOR`／`FORCE_COLOR` 提示未影響測試。
+- **根因與修正：** 歷史表格只顯示豆名、時間、參數與評分，不顯示品飲筆記；改用表格可見的唯一沖煮時間 `3:07` 定位，並明確重設三項篩選。桌面與手機定向流程及完整 E2E 重驗通過。
+- **推送／部署：** v0.11.3 修正提交與 Pages Actions 結果待推送後補記。本次沒有修改 Firebase Rules。
+- **未解事項／回復方式：** 需待下一次 GitHub Actions 完成後補記部署結果。無資料遷移；如需回復，revert 本次修正提交。
 
 ### 2026-12-03｜v0.11.1｜修正部署後靜態資源快取更新
 

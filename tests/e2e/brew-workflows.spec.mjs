@@ -73,7 +73,9 @@ test('navigate home, create a brew, edit it, and confirm deletion', async ({ pag
   await historyNav.click();
 
   const rows = page.locator('#history-body tr.history-row');
-  const startingCount = await rows.count();
+  await page.locator('#history-search').fill('');
+  await page.locator('#filter-dripper').selectOption('');
+  await page.locator('#filter-time').selectOption('all');
   await page.locator('#page-history').getByRole('button', { name: /新增沖煮紀錄/ }).click();
 
   const modal = page.locator('#modal');
@@ -96,8 +98,10 @@ test('navigate home, create a brew, edit it, and confirm deletion', async ({ pag
   expect(modalBox.y + modalBox.height).toBeLessThanOrEqual(viewport.height);
 
   await createForm.getByRole('button', { name: /保存沖煮紀錄/ }).click();
-  await expect(rows).toHaveCount(startingCount + 1);
-  await rows.first().click();
+  await expect(page.locator('#toast')).toHaveText('沖煮紀錄已保存');
+  const createdRow = rows.filter({ hasText: '3:07' });
+  await expect(createdRow).toHaveCount(1);
+  await createdRow.click();
   await expect(modal.getByText(/3:07/)).toBeVisible();
   await expect(modal.getByText('E2E workflow note')).toBeVisible();
 
@@ -107,13 +111,14 @@ test('navigate home, create a brew, edit it, and confirm deletion', async ({ pag
   await expect(editForm.locator('input[name="timeSeconds"]')).toHaveValue('7');
   await editForm.locator('textarea[name="note"]').fill('E2E edited note');
   await editForm.getByRole('button', { name: '儲存修改' }).click();
-  await expect(rows).toHaveCount(startingCount + 1);
-  await rows.first().click();
+  const editedRow = rows.filter({ hasText: '3:07' });
+  await expect(editedRow).toHaveCount(1);
+  await editedRow.click();
   await expect(modal.getByText('E2E edited note')).toBeVisible();
 
   page.once('dialog', dialog => dialog.accept());
   await modal.getByRole('button', { name: '刪除此紀錄' }).click();
-  await expect(rows).toHaveCount(startingCount);
+  await expect(editedRow).toHaveCount(0);
   await expect(page.locator('#toast')).toContainText('沖煮紀錄已刪除');
 });
 
