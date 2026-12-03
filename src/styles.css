@@ -135,3 +135,30 @@
 .lab-jump-links{display:flex;flex-wrap:wrap;gap:8px;margin:-4px 0 16px}.lab-jump-links a{padding:8px 12px;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--green2);font-size:11px;font-weight:650;text-decoration:none}.lab-jump-links a:hover{background:var(--sage)}.lab-jump-links a:focus-visible{outline:3px solid #9a754b;outline-offset:3px}.lab-jump-links a,.lab-workbench,.lab-records,#flavor-analysis{scroll-margin-top:88px}
 .lab-workbench{margin:18px 0 24px;padding:18px 20px}.lab-workbench-heading h2{margin:5px 0;font-size:17px}.lab-workbench-heading p,.lab-records-heading p{margin:0;color:var(--muted);font-size:11px;line-height:1.6}.lab-workbench>#brew-compare-slot{margin-top:16px}.lab-workbench .experiments-section{margin:15px 0 0;padding-top:16px;border-top:1px solid var(--line)}.lab-workbench .experiments-heading{margin-bottom:10px}.lab-workbench .experiments-heading h3{margin:5px 0;font-size:14px}.lab-records{margin-top:24px}.lab-records-heading{margin-bottom:12px}.lab-records-heading h2{margin:0 0 4px;font-size:17px}
 @media(max-width:680px){.lab-entry-card .card-head{align-items:stretch;gap:12px}.lab-entry-card .card-head>.btn{width:100%;justify-content:center}.lab-entry-points{gap:6px}.lab-entry-points span{font-size:9px;padding:6px 8px}.lab-jump-links{flex-wrap:nowrap;overflow-x:auto;padding:2px 1px 7px;scrollbar-width:thin}.lab-jump-links a{flex:none}.lab-workbench{padding:13px}.lab-workbench .experiments-section{padding-top:13px}.lab-records{margin-top:20px}}
+
+/* Refined Brew Lab hierarchy and responsive chart proportions. */
+.lab-jump-links{margin:0 0 18px;gap:7px}
+.lab-jump-links a{min-height:36px;display:inline-flex;align-items:center;padding:7px 12px}
+.lab-workbench{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(300px,.85fr);align-items:start;gap:14px;margin:18px 0 26px;padding:0}
+.lab-workbench-heading{grid-column:1/-1;padding:0 2px 1px}
+.lab-workbench-heading h2{margin:4px 0;font-size:16px}
+.lab-workbench-heading p{max-width:64ch;margin:0;color:var(--muted);font-size:11px;line-height:1.6}
+.lab-workbench>#brew-compare-slot{min-width:0;margin:0}
+#brew-compare-slot .brew-compare-panel{height:auto;align-content:start;margin:0;padding:16px;border-color:var(--line);background:#fff;box-shadow:var(--shadow)}
+.lab-workbench .experiments-section{min-width:0;margin:0;padding:16px;border:1px solid var(--line);border-radius:15px;background:#fff;box-shadow:var(--shadow)}
+.lab-workbench .experiments-heading{align-items:flex-start;margin:0 0 11px}
+.lab-workbench .experiments-heading h3{margin:4px 0;font-size:13px}
+.lab-workbench .experiments-heading p{max-width:38ch}
+.lab-workbench .experiments-heading .btn{flex:none;padding:8px 10px;font-size:11px}
+.lab-workbench .experiment-empty{padding:17px 9px;border:1px dashed #e1e4dc;border-radius:11px;background:#fafbf9;font-size:10px;line-height:1.7;text-align:left}
+.analysis-trend{padding:10px 14px;border:0;background:#f8f8f5}
+.analysis-trend>.analysis-svg{max-width:760px;margin-inline:auto}
+.analysis-legend{justify-content:center;gap:7px 17px}
+.analysis-scatter-grid{gap:12px;margin-top:14px}
+.analysis-chart{padding:13px 14px;border:0;background:#f8f8f5}
+.analysis-chart .analysis-svg{margin:4px auto 0}
+.analysis-caption{max-width:42ch}
+.lab-records{margin-top:28px}
+.lab-records-heading{margin-bottom:14px}
+@media(max-width:900px){.lab-workbench{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.analysis-scatter-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:680px){.lab-workbench{grid-template-columns:minmax(0,1fr);gap:11px;margin:16px 0 22px}.lab-workbench-heading{grid-column:auto}.lab-workbench .experiments-section{padding:14px}.lab-workbench .experiments-heading{align-items:flex-start}.lab-workbench .experiments-heading .btn{width:auto}.analysis-trend{padding:8px 9px}.analysis-trend>.analysis-svg{max-width:100%}.analysis-legend{justify-content:flex-start;gap:7px 12px}.analysis-scatter-grid{grid-template-columns:minmax(0,1fr);gap:9px}.analysis-chart{padding:12px}.lab-records{margin-top:22px}}

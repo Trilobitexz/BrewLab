@@ -1,5 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
 
+const port = Number(process.env.PLAYWRIGHT_PORT || 4173);
+
 export default defineConfig({
   testDir: './tests/e2e',
   fullyParallel: true,
@@ -7,7 +9,7 @@ export default defineConfig({
   timeout: 30_000,
   expect: { timeout: 5_000 },
   use: {
-    baseURL: 'http://127.0.0.1:4173',
+    baseURL: `http://127.0.0.1:${port}`,
     serviceWorkers: 'block',
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure'
@@ -18,7 +20,8 @@ export default defineConfig({
   ],
   webServer: {
     command: 'node tests/e2e/server.mjs',
-    url: 'http://127.0.0.1:4173',
+    url: `http://127.0.0.1:${port}`,
+    env: { PORT: String(port) },
     reuseExistingServer: !process.env.CI,
     timeout: 30_000
   }

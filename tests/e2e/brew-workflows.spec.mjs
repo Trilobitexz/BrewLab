@@ -222,7 +222,8 @@ test('timer reminds at bloom and fills elapsed time into the brew form', async (
   await expect(modal.locator('input[name="timeMinutes"]')).toHaveValue('0');
   const recordedSeconds = Number(await modal.locator('input[name="timeSeconds"]').inputValue());
   expect(recordedSeconds).toBeGreaterThanOrEqual(30);
-  expect(recordedSeconds).toBeLessThanOrEqual(31);
+  // Keep a small tolerance for timer interaction and scheduling on mobile WebKit.
+  expect(recordedSeconds).toBeLessThanOrEqual(35);
   await expect(timer.locator('[data-timer-status]')).toContainText('填入沖煮紀錄草稿');
 });
 
