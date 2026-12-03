@@ -128,6 +128,61 @@
 .settings-unit-note{margin:12px 0 0;padding:11px 13px;border:1px solid #e7e9df;border-radius:11px;background:#f8f9f5;color:var(--muted);font-size:10px;line-height:1.7}
 .knowledge-intro-icon svg{display:block;width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 @media(max-width:680px){.settings-static-value{min-height:40px}.settings-unit-note{margin-top:9px;padding:10px 11px;font-size:10px}.knowledge-intro-icon{width:32px;height:32px;border-radius:10px}.knowledge-intro-icon svg{width:18px;height:18px}}
+
+/* Bodum Bistro 12-step rotary control and a one-minute lap brew timer. */
+.grinder-dial-panel{display:grid;justify-items:center;gap:10px;width:100%;padding:16px;border:1px solid var(--line);border-radius:15px;background:linear-gradient(145deg,#fbfcf8,#f2f5ed)}
+.grinder-dial-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;width:100%}
+.grinder-dial-heading strong{color:var(--green);font-size:12px}
+.grinder-dial-heading p,.grinder-dial-note{margin:4px 0 0;color:var(--muted);font-size:10px;line-height:1.6}
+.grinder-dial-badge{flex:none;padding:5px 8px;border:1px solid #dfe6dc;border-radius:999px;background:#fff;color:#5d705b;font-size:9px;font-weight:700}
+.grinder-dial{position:relative;display:block;width:min(100%,224px);aspect-ratio:1;padding:0;border:1px solid #d9ded4;border-radius:50%;background:radial-gradient(circle at 50% 45%,#fff 0 33%,#f4f5ef 34% 58%,#e7eae1 59% 61%,#fbfcf8 62% 100%);box-shadow:0 8px 22px #354b3215,inset 0 2px 4px #fff;touch-action:none;user-select:none;cursor:grab}
+.grinder-dial:active{cursor:grabbing}
+.grinder-dial:focus-visible{outline:3px solid #9a754b;outline-offset:4px}
+.grinder-dial-scale{position:absolute;inset:0}
+.grinder-dial-tick{position:absolute;top:50%;left:50%;display:grid;place-items:center;width:25px;height:25px;border:1px solid transparent;border-radius:50%;color:#71786d;font-size:10px;font-weight:650;transition:background .22s,color .22s,border-color .22s,box-shadow .22s}
+.grinder-dial-tick.is-active{border-color:#cad9c7;background:#e6eee3;color:var(--green);box-shadow:0 0 0 3px #e6eee370;font-weight:800}
+.grinder-dial-needle{position:absolute;top:calc(50% - 71px);left:50%;width:3px;height:71px;border-radius:99px;background:linear-gradient(to top,#3f694b,#9fbb8e);box-shadow:0 1px 4px #355a3a40;transform-origin:50% 100%;transition:transform .32s cubic-bezier(.2,.75,.25,1)}
+.grinder-dial-needle::before{position:absolute;top:-5px;left:50%;width:11px;height:11px;border:2px solid #fff;border-radius:50%;background:#668c6a;box-shadow:0 1px 4px #22351e35;content:"";transform:translateX(-50%)}
+.grinder-dial-hub{position:absolute;top:50%;left:50%;display:grid;place-items:center;align-content:center;width:78px;height:78px;border:1px solid #e4e7df;border-radius:50%;background:#fff;box-shadow:0 3px 12px #33433012;transform:translate(-50%,-50%)}
+.grinder-dial-hub small{color:var(--muted);font-size:9px;line-height:1.4}
+.grinder-dial-hub strong{color:var(--green);font-size:27px;line-height:1.1;font-variant-numeric:tabular-nums}
+.grinder-dial.is-custom .grinder-dial-hub strong{font-size:12px}
+.grinder-dial-note{max-width:54ch;margin:0;text-align:center}
+.timer-card{grid-template-columns:minmax(0,1fr);justify-items:center;gap:12px;padding:17px}
+.timer-copy{width:100%;gap:4px;text-align:center}
+.timer-copy strong{font-size:13px}
+.timer-copy span{font-size:10px}
+.timer-stage{position:relative;width:min(100%,238px);aspect-ratio:1}
+.timer-ring{display:block;width:100%;height:100%;overflow:visible;transform:rotate(-90deg)}
+.timer-ring-track,.timer-ring-progress{fill:none;stroke-width:4}
+.timer-ring-track{stroke:#e5e9e1}
+.timer-ring-progress{stroke:#749778;stroke-linecap:round;filter:drop-shadow(0 2px 4px #68896b35);transition:stroke-dashoffset .19s linear,stroke .2s ease}
+.timer-card.is-running .timer-ring-progress{stroke:#3e704b}
+.timer-core{position:absolute;inset:18%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
+.timer-display{min-width:0;font-size:clamp(31px,7vw,40px);font-weight:760;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-1px}
+.timer-center-action{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-width:126px;min-height:44px;padding:0 16px;border:0;border-radius:999px;background:var(--green);box-shadow:0 5px 13px #294f3427;color:#fff;font:inherit;font-size:11px;font-weight:750;cursor:pointer;transition:transform .18s,background .18s,box-shadow .18s}
+.timer-center-action:hover{background:#315d3d;box-shadow:0 7px 17px #294f3434;transform:translateY(-1px)}
+.timer-center-action:active{transform:scale(.97)}
+.timer-center-action:focus-visible{outline:3px solid #9a754b;outline-offset:3px}
+.timer-action-icon{font-size:11px}
+.timer-lap{color:var(--muted);font-size:9px;font-variant-numeric:tabular-nums}
+.timer-actions{display:flex;justify-content:center;align-items:center;gap:8px;width:100%}
+.timer-actions .btn{min-height:44px}
+.timer-actions [data-timer-stop]{flex:1;max-width:230px}
+.timer-actions [data-timer-reset]{flex:none}
+.timer-actions .timer-wake-indicator{flex-basis:100%;min-height:26px}
+.timer-step-list{width:100%}
+@media(max-width:680px){
+  .grinder-dial-panel{padding:13px;gap:9px}
+  .grinder-dial{width:min(100%,218px)}
+  .timer-card{gap:11px;padding:14px}
+  .timer-stage{width:min(100%,226px)}
+  .timer-actions{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px}
+  .timer-actions [data-timer-stop]{max-width:none}
+  .timer-actions .timer-wake-indicator{grid-column:1/-1}
+  .timer-step-list{max-height:185px;overflow:auto}
+}
+@media(prefers-reduced-motion:reduce){.grinder-dial-needle,.grinder-dial-tick,.timer-ring-progress,.timer-center-action{transition:none}}
 .timer-wake-indicator{display:flex;align-items:center;justify-content:center;min-height:44px;padding:0 8px;color:var(--muted);font-size:9px;line-height:1.4;text-align:center}
 
 /* Keep analytical charts and experiment actions together in one workspace. */

@@ -135,6 +135,57 @@ test('save and reload minute-and-second preferences', async ({ page }) => {
   await expect(settingsForm.locator('input[name="timeSeconds"]')).toHaveValue('9');
 });
 
+test('Bodum Bistro is the default grinder and its rotary dial updates the brew setting', async ({ page }) => {
+  await page.locator('[data-page="settings"]:visible').click();
+  const settings = page.locator('#settings-form');
+  const grinder = settings.locator('[name="grinder"]');
+  const grind = settings.locator('[name="grind"]');
+  const dial = settings.getByRole('slider', { name: 'Bodum Bistro 10903 研磨刻度' });
+  await expect(grinder).toHaveValue('Bodum Bistro 10903');
+  await expect(grind).toHaveValue('6/12');
+  await expect(dial).toHaveAttribute('aria-valuenow', '6');
+
+  await dial.press('ArrowRight');
+  await expect(dial).toHaveAttribute('aria-valuenow', '7');
+  await expect(grind).toHaveValue('7/12');
+  await dial.locator('[data-dial-tick="9"]').click();
+  await expect(dial).toHaveAttribute('aria-valuenow', '9');
+  await expect(grind).toHaveValue('9/12');
+  await settings.getByRole('button', { name: '儲存基本設定' }).click();
+
+  await page.locator('[data-page="history"]:visible').click();
+  await page.locator('#page-history').getByRole('button', { name: /新增沖煮紀錄/ }).click();
+  const brewForm = page.locator('#modal form');
+  page.once('dialog', dialog => dialog.accept('測試用新豆'));
+  await brewForm.locator('[name="beanId"]').selectOption('__new');
+  await expect(brewForm.locator('[name="grinder"]')).toHaveValue('Bodum Bistro 10903');
+  await expect(brewForm.locator('[name="grind"]')).toHaveValue('9/12');
+  await expect(brewForm.getByRole('slider', { name: 'Bodum Bistro 10903 研磨刻度' })).toHaveAttribute('aria-valuenow', '9');
+});
+
+test('brew timer ring completes a lap each minute and center control pauses and resumes', async ({ page }) => {
+  await page.clock.install();
+  await page.locator('[data-page="history"]:visible').click();
+  await page.locator('#page-history').getByRole('button', { name: /新增沖煮紀錄/ }).click();
+  const timer = page.locator('#modal .timer-card');
+  const display = timer.locator('[data-timer-display]');
+  const center = timer.locator('[data-timer-start]');
+  await expect(timer.locator('[data-timer-ring]')).toBeVisible();
+  await expect(center).toHaveAttribute('aria-label', '開始計時');
+  await center.click();
+  await expect(center).toHaveAttribute('aria-label', '暫停計時');
+  await page.clock.fastForward(60_000);
+  await expect(display).toHaveText('1:00');
+  await expect(timer.locator('[data-timer-lap]')).toContainText('第 2 圈');
+  await center.click();
+  await expect(center).toHaveAttribute('aria-label', '繼續計時');
+  await center.click();
+  await expect(center).toHaveAttribute('aria-label', '暫停計時');
+  await timer.locator('[data-timer-reset]').click();
+  await expect(display).toHaveText('0:00');
+  await expect(center).toHaveAttribute('aria-label', '開始計時');
+});
+
 test('settings change units and time zone throughout the brew workflow', async ({ page }) => {
   await page.locator('[data-page="history"]:visible').click();
   const originalClock = await page.locator('#history-body tr.history-row').first().locator('td').nth(1).locator('.brew-meta').textContent();

@@ -5,6 +5,7 @@ import { buildBackup, buildBrewsCsv, parseBackupText } from '../src/features/dat
 import { summarizeExperiment, renderExperimentCards } from '../src/features/brew-experiments.js';
 import { analyzeFlavor, renderFlavorAnalysis } from '../src/features/flavor-analysis.js';
 import { parseBrewSteps } from '../src/features/brew-timer.js';
+import { isBodumGrinder, parseBodumGrindLevel, renderBodumGrinderDial } from '../src/features/bodum-grinder-dial.js';
 
 test('brew comparison highlights parameter, rating, and flavor differences', () => {
   const rows = compareBrews({ beanName: 'A', dose: 15, water: 240, temp: 92, time: 150, rating: 4, tags: ['莓果'] }, { beanName: 'A', dose: 15, water: 250, temp: 90, time: 165, rating: 5, tags: ['柑橘'] });
@@ -71,6 +72,18 @@ test('template timer parses target water and explicit/estimated step times', () 
   assert.equal(estimated[1].at, 60);
   assert.equal(estimated[1].estimated, true);
   assert.equal(estimated[2].water, 250);
+});
+
+test('Bodum Bistro dial recognizes its 12 settings and exposes an accessible rotary control', () => {
+  assert.equal(isBodumGrinder('Bodum Bistro 10903'), true);
+  assert.equal(isBodumGrinder('Bodum Bistro'), true);
+  assert.equal(isBodumGrinder('Comandante C40'), false);
+  assert.equal(parseBodumGrindLevel('6/12'), 6);
+  assert.equal(parseBodumGrindLevel('第 12 格'), 12);
+  assert.equal(parseBodumGrindLevel('24 clicks'), null);
+  assert.equal(parseBodumGrindLevel('13/12'), null);
+  assert.match(renderBodumGrinderDial(), /role="slider"[^>]+aria-valuemin="1"[^>]+aria-valuemax="12"/);
+  assert.match(renderBodumGrinderDial(), /data-dial-tick="12"/);
 });
 
 test('CSV export quotes values and neutralizes spreadsheet formulas', () => {

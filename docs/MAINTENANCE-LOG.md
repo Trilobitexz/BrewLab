@@ -19,6 +19,28 @@
 
 ## 變更紀錄
 
+### 2026-12-03｜v0.12.0｜Bodum 研磨轉盤與環形吧台計時器
+
+- **變更範圍：** `src/features/bodum-grinder-dial.js`、沖煮表單與偏好處理、`src/features/brew-timer.js`、設定頁、樣式、Service Worker 快取、README、CHANGELOG、版本政策與 E2E／單元測試。
+- **目的／行為變更：** 預設磨豆機設為 Bodum Bistro 10903，新增可點選、拖曳、鍵盤調整的 12 格旋鈕；研磨刻度沿用既有 `grind` 欄位。計時器改為中央開始／暫停的環形控制，每 60 秒一圈，保留模板分段提醒、完成回填和螢幕防休眠提示。
+- **資料相容與回復：** 沿用既有偏好、沖煮紀錄的 `grinder`／`grind`／`time` 欄位，未修改 localStorage 資料結構、Firestore 欄位、Rules 或 indexes，無需遷移。回復時 revert 本次程式提交並同步回復 `VERSION`、README、CHANGELOG 和 Service Worker 快取名稱。
+- **自我檢查：** `git diff --check`、修改 JavaScript 的 `node --check`、`pnpm test:unit`（26 項全通過）通過；Playwright 桌面 Chromium／iPhone 16 WebKit 完整 E2E 32 項通過、2 項平台條件略過。Firestore Rules Emulator 未執行，因本次未修改 Firebase 資料路徑、規則或索引。未在實體 iPhone Safari 檢查。
+- **錯誤／警告：** 初次旋鈕 E2E 發現方向鍵新值被同步程序讀回的舊輸入值覆蓋；完整 E2E 以 10 workers 執行時另有 3 項 iPhone WebKit 時序／點擊逾時。首次測試連接埠 4173 已被占用。Playwright `NO_COLOR`／`FORCE_COLOR` 提示未影響檢查。
+- **根因與修正：** 旋鈕同步先寫入刻度再更新控制狀態，桌面與 iPhone 定向 E2E 通過。範例豆已有歷史研磨值，因此預設驗證改用新豆，符合豆款上次參數優先於個人預設的既有行為。iPhone 失敗流程在單一 worker 定向測試及 2 workers 完整套件均通過，確認為高並行負載造成的 E2E 排程不穩，未發現其他產品錯誤。
+- **推送／部署：** 本機檢查完成；推送後補記 commit、`origin/main` 同步狀態及 GitHub Actions／Pages 結果。
+- **未解事項／回復方式：** 未在實體 iPhone Safari 檢查；iPhone 16 WebKit E2E 已覆蓋旋鈕、計時器及主要頁面操作。無資料遷移，回復方式見上。
+
+### 2026-12-03｜v0.11.4｜整理沖煮實驗室版面
+
+- **變更範圍：** `index.html`、`src/styles.css`、`playwright.config.mjs`、`tests/e2e/server.mjs`、`tests/e2e/brew-workflows.spec.mjs`、`sw.js`、VERSION、README、CHANGELOG。
+- **目的／行為變更：** 實驗室分析圖表降低重複框線並控制趨勢圖最大寬度；比較與實驗改為桌面雙欄、手機單欄，空白比較卡按內容收縮；平板分析圖改為雙欄。E2E 測試伺服器改為可指定連接埠，計時測試容許行動 WebKit 排程延遲。
+- **資料相容與回復：** 沒有修改 localStorage、匯出 schema、Firestore 欄位、Rules 或 indexes，不需資料遷移。回復時 revert v0.11.4 程式提交並同步回復 VERSION 與 Service Worker 快取名稱。
+- **自我檢查：** `git diff --check` 通過；`node --check playwright.config.mjs`、`node --check tests/e2e/server.mjs`、`node --check tests/e2e/brew-workflows.spec.mjs` 通過；`pnpm test:unit` 25 項通過。Playwright 桌面 Chromium 與 iPhone 16 WebKit 完整 E2E 28 項通過、2 項平台條件略過。人工於右側瀏覽器本機預覽確認桌面分析圖、雙欄工作區、空白比較卡及歷史清單；未在實體 iPhone Safari 檢查。
+- **錯誤／警告：** E2E 首次使用 4173 啟動失敗（`EADDRINUSE`）；10 個 workers 時 iPhone WebKit 有兩項時間／動畫等待失敗，降低併行後仍有計時秒數 33 超過原本 31 秒上限。Playwright 顯示 `NO_COLOR`／`FORCE_COLOR` 環境提示，未影響測試。GitHub Actions #32 有 Node.js 20 相容層、`actions/setup-java@v4` 棄用警告及 Node `punycode` 模組棄用提示；quality 與 deploy 均成功，警告未阻擋部署。
+- **根因與修正：** 4173 無法綁定，因此加入 `PLAYWRIGHT_PORT`／`PORT` 設定並在 43817 執行測試。計時器正確填入實際經過時間；原 E2E 上限過窄，反覆觀察到 iPhone WebKit 可能因排程延遲多計數秒，將測試容許值調整至 35 秒。降低併行後完整 E2E 通過；無已知產品程式錯誤。
+- **推送／部署：** commit `6b498158546d8fdc868ddabff4a0f439b7b8eca1` 已推送至 `main`；本機 `HEAD` 與 `origin/main` 一致。GitHub Actions [run #32](https://github.com/Trilobitexz/BrewLab/actions/runs/47133406781) 的 `quality`（unit、Firestore Rules Emulator、桌面 Chromium／iPhone 16 WebKit E2E）與 `deploy` 均成功；E2E 30 項中 28 項通過、2 項平台條件略過。GitHub Pages 部署成功。
+- **未解事項／回復方式：** 未用實體 iPhone Safari 檢查；主要手機流程已由 iPhone 16 WebKit E2E 覆蓋。無資料遷移，回復方式為 revert 本次程式提交。
+
 ### 2026-12-03｜v0.11.2｜總覽與沖煮實驗室整併
 
 - **變更範圍：** `index.html`、`src/app.js`、`src/styles.css`、`tests/e2e/brew-workflows.spec.mjs`、`tests/service-worker.test.mjs`、`sw.js`、README、CHANGELOG、VERSION、版本政策與本檔。
@@ -35,11 +57,11 @@
 - **變更範圍：** `tests/e2e/brew-workflows.spec.mjs`、`sw.js`、VERSION、README、CHANGELOG、版本政策與本檔。
 - **目的／行為變更：** 沖煮紀錄端對端流程先清除搜尋並重設濾杯／時間篩選，再以沖煮時間 `3:07` 確認建立、編輯和刪除目標紀錄，避免總列數受其他表格狀態影響；更新 Service Worker 快取版本至 `brewlab-shell-v0.11.3`。不改變使用者資料或產品流程。
 - **資料相容與回復：** 不修改 localStorage、匯出 schema、Firestore 欄位、Rules 或 indexes。回復時 revert 本次檢查穩定化提交並同步回復 VERSION／Service Worker 快取名稱；無資料遷移。
-- **自我檢查：** 沖煮新增／編輯／刪除測試在桌面 Chromium、iPhone 16 WebKit 均通過；完整 E2E 28 項通過、2 項桌面平台條件略過；`pnpm run test:unit` 25 項通過。GitHub Actions #30 的 Firestore Rules Emulator 12 項通過。修改檔案的語法檢查與 `git diff --check` 通過。人工瀏覽器本機預覽仍受 localhost 隔離限制。
-- **錯誤／警告：** GitHub Actions #30 曾因原總列數斷言失敗；第一次改用筆記文字定位時，歷史列本身不呈現品飲筆記，該定位器也未找到資料。Playwright `NO_COLOR`／`FORCE_COLOR` 提示未影響測試。
+- **自我檢查：** 沖煮新增／編輯／刪除測試在桌面 Chromium、iPhone 16 WebKit 均通過；完整 E2E 28 項通過、2 項桌面平台條件略過；`pnpm run test:unit` 25 項通過。GitHub Actions #31 的 quality job（unit、Firestore Rules Emulator、桌面 Chromium／iPhone 16 WebKit E2E）與 deploy job 均成功。修改檔案的語法檢查與 `git diff --check` 通過。人工瀏覽器本機預覽仍受 localhost 隔離限制。
+- **錯誤／警告：** GitHub Actions #30 曾因原總列數斷言失敗；第一次改用筆記文字定位時，歷史列本身不呈現品飲筆記，該定位器也未找到資料。#31 的 Actions 提示 Node.js 20 相容層及 `actions/setup-java@v4` 棄用；未阻擋測試或部署。Playwright `NO_COLOR`／`FORCE_COLOR` 提示未影響測試。
 - **根因與修正：** 歷史表格只顯示豆名、時間、參數與評分，不顯示品飲筆記；改用表格可見的唯一沖煮時間 `3:07` 定位，並明確重設三項篩選。桌面與手機定向流程及完整 E2E 重驗通過。
-- **推送／部署：** v0.11.3 修正提交與 Pages Actions 結果待推送後補記。本次沒有修改 Firebase Rules。
-- **未解事項／回復方式：** 需待下一次 GitHub Actions 完成後補記部署結果。無資料遷移；如需回復，revert 本次修正提交。
+- **推送／部署：** commit `55ece19a82e262fc8ac6ef556ce1c3743a8ec42b` 已推送至 `main`；推送當時 `HEAD` 與 `origin/main` 一致且工作樹乾淨。GitHub Actions [run #31](https://github.com/Trilobitexz/BrewLab/actions/runs/47125591453) 的 `quality` 與 `deploy` 均成功。正式 Pages 首頁回應 HTTP 200；`sw.js` 回應 HTTP 200 並確認 `brewlab-shell-v0.11.3`。本次沒有修改 Firebase Rules。本次部署結果補記僅涉及維護文件，留待下一個程式版本提交。
+- **未解事項／回復方式：** 未能透過右側瀏覽器直接預覽本機畫面，且未在實體 iPhone Safari 實測；E2E 已涵蓋桌面與 iPhone 16 WebKit 流程。無資料遷移；如需回復，revert 本次修正提交。
 
 ### 2026-12-03｜v0.11.1｜修正部署後靜態資源快取更新
 
