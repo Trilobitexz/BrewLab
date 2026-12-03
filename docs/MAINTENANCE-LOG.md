@@ -19,16 +19,27 @@
 
 ## 變更紀錄
 
+### 2026-12-03｜v0.11.2｜總覽與沖煮實驗室整併
+
+- **變更範圍：** `index.html`、`src/app.js`、`src/styles.css`、`tests/e2e/brew-workflows.spec.mjs`、`tests/service-worker.test.mjs`、`sw.js`、README、CHANGELOG、VERSION、版本政策與本檔。
+- **目的／行為變更：** 將風味與參數分析、雙杯快速比較、實驗追蹤及沖煮清單集中於「沖煮實驗室」。總覽保留近七日活動、最近沖煮和前往實驗室的入口；桌面與手機導覽統一使用「實驗室」。
+- **資料相容與回復：** 沒有修改 localStorage、匯出 schema、Firestore 欄位、Rules 或 indexes，不需資料遷移。回復時 revert v0.11.2 程式提交即可；無使用者資料回復步驟。
+- **自我檢查：** `node --check src/app.js`、`node --check tests/e2e/brew-workflows.spec.mjs`、`node --check tests/service-worker.test.mjs`、`node --check sw.js` 及 `git diff --check` 通過。`pnpm run test:unit` 25 項通過。Playwright 在獨立本機連接埠執行桌面 Chromium／iPhone 16 WebKit E2E，共 28 項通過、2 項桌面平台條件略過；覆蓋首頁入口、實驗室分析與比較區、清單及手機導覽。瀏覽器人工預覽無法連到本機隔離測試伺服器，未另行完成視覺檢查。
+- **錯誤／警告：** 初次 E2E 使用的連接埠 4173 已被其他本機專案佔用，無法啟動測試伺服器；受限環境中的 localhost 連線亦逾時。Playwright 顯示 `NO_COLOR`／`FORCE_COLOR` 環境提示，沒有影響測試。
+- **根因與修正：** 4173 的占用服務不是 BrewLab 預覽，右側瀏覽器檢查確認為另一個專案；受限執行模式不能連回本機隔離伺服器。以本機測試權限及臨時 43817 設定重跑，28 項通過、2 項依平台條件略過。沒有確認到本次應用程式錯誤。
+- **推送／部署：** 程式提交與 Pages Actions 結果待確認；推送後補記 commit、`origin/main` 一致性及 Actions 結果。本次沒有修改 Firebase Rules。
+- **未解事項／回復方式：** 未能透過右側瀏覽器直接預覽本機畫面；桌面及 iPhone 尺寸的主要操作已由 Playwright E2E 驗證。未在實體 iPhone Safari 實測。回復程式時 revert v0.11.2，不影響使用者資料。
+
 ### 2026-12-03｜v0.11.1｜修正部署後靜態資源快取更新
 
 - **變更範圍：** `sw.js`、`tests/service-worker.test.mjs`、`package.json`、`VERSION`、`README.md`、`CHANGELOG.md`、`docs/RELEASE-POLICY.md` 與本檔。
 - **目的／行為變更：** Service Worker 對同源、列入 App Shell 清單的 JavaScript／CSS／靜態資源改採網路優先，成功後更新快取；離線時回退到快取資源。Firebase Auth／Firestore 使用跨網域請求，不在 App Shell 清單內，仍不攔截、不快取。快取名稱升至 `brewlab-shell-v0.11.1`；版本採 PATCH 升級，沒有變更使用者資料或 Rules。
 - **資料相容與回復：** 不改變 localStorage、備份 schema、Firestore 欄位、Rules 或 indexes。舊快取會在新 Service Worker 啟用時清除並建置新版本快取。回復程式時 revert v0.11.1；不需資料遷移或 Rules 回復。
-- **自我檢查：** `node --check sw.js`、`node --check tests/service-worker.test.mjs` 與 `git diff --check` 通過。Service Worker 單元測試確認線上時先回傳並快取新資源、離線時回退快取、Firebase 請求不被攔截。`pnpm run test:unit` 25 項通過；桌面 Chromium／iPhone 16 WebKit E2E 28 項通過、2 項依平台條件略過。Rules 未因本次修改重跑；v0.11.0 的 Firestore Emulator 12 項已通過且 Rules 已部署。正式網站網路優先行為與實驗表單按鈕將於本次部署後再次檢查。
-- **錯誤／警告：** v0.11.0 正式 Pages 部署後，瀏覽器中「建立實驗」按鈕報 `openExperiment is not defined`；Playwright 顯示 `NO_COLOR`／`FORCE_COLOR` 環境提示，測試未受影響。該次 Actions 另有 Node.js 20 棄用提醒及 `actions/setup-java@v4` 棄用提醒，未阻擋 quality／deploy。
-- **根因與修正：** 正式頁面已取得新 HTML，但頁面中的實驗按鈕函式未初始化；Service Worker 的靜態資源策略先回傳快取版本，再於背景重新驗證，而 Playwright 設定會封鎖 Service Worker，故原 E2E 未涵蓋此路徑。改成網路優先並加入模擬 Service Worker 的單元測試；正式部署後需確認實驗表單正常開啟及資源版本一致。
-- **推送／部署：** 本次修正尚未提交；Pages Actions 尚未觸發。v0.11.0 Firestore Rules 已部署至 `brewlab-trilobitexz-2026`，此版本不再部署 Rules。待 v0.11.1 推送後補記 Actions 與正式頁面結果。
-- **未解事項／回復方式：** 正式網站重驗與 GitHub Actions 部署結果待完成。若部署後仍顯示舊版，可重新載入頁面使新版 Service Worker 接管；回復時 revert v0.11.1 並重新部署，不影響使用者資料。
+- **自我檢查：** `node --check sw.js`、`node --check tests/service-worker.test.mjs` 與 `git diff --check` 通過。Service Worker 單元測試確認線上時先回傳並快取新資源、離線時回退快取、Firebase 請求不被攔截。`pnpm run test:unit` 25 項通過；桌面 Chromium／iPhone 16 WebKit E2E 28 項通過、2 項依平台條件略過。Rules 未因本次修改重跑；v0.11.0 的 Firestore Emulator 12 項已通過且 Rules 已部署。v0.11.1 部署後以右側瀏覽器檢查正式頁面：版本參數重新載入後「建立實驗」表單正常開啟；總覽顯示感官趨勢和水溫、粉水比、時間散佈圖及樣本數；選擇 4:6 模板後顯示分段累計水量與估算時間；設定頁顯示 JSON 還原／備份和 CSV 匯出入口。未保存實驗、沖煮或還原資料。
+- **錯誤／警告：** 已確認的使用者可見錯誤是舊版 Service Worker 快取中的 App Shell 先載入舊 JavaScript，造成建立實驗按鈕呼叫不到函式；v0.11.1 更新後版本參數重新載入成功，實驗表單可開啟。Playwright 顯示 `NO_COLOR`／`FORCE_COLOR` 環境提示，未影響測試。Actions #29 顯示 Node.js 20 棄用及 `actions/setup-java@v4` 棄用提醒，均未阻擋 quality／deploy。
+- **根因與修正：** v0.11.0 原 Service Worker 對 App Shell 靜態 JavaScript 使用快取優先，部署後已更新的 HTML 可能搭配舊 JavaScript；v0.11.1 對列入清單的同源 App Shell 改用網路優先、離線回退快取，並新增 Service Worker 單元測試。部署後在正式站以新版本查詢參數重新載入，建立實驗表單正常開啟，確認問題已修正。
+- **推送／部署：** commit `da8aa270b37f015e7fed13e63c0db93f562152da` 已推送至 `main`；推送前確認 `HEAD` 與 `origin/main` 相同、工作樹乾淨。GitHub Actions [run #29](https://github.com/Trilobitexz/BrewLab/actions/runs/46931243366) 的 `quality` 與 `deploy` 均成功並產生 `github-pages` artifact。本次沒有改動 Rules；v0.11.0 Firestore Rules 已部署至 `brewlab-trilobitexz-2026`。
+- **未解事項／回復方式：** 尚未用實體 iPhone Safari 或已登入正式 Firebase 帳號操作雲端同步；本次瀏覽器檢視使用未登入範例資料，JSON 還原僅確認設定入口，未選檔或寫入資料。回復時 revert v0.11.1 並重新部署，不影響使用者資料。
 
 ### 2026-12-03｜v0.11.0｜沖煮實驗、風味分析、吧台計時與資料還原
 

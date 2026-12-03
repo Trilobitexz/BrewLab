@@ -4,6 +4,8 @@ import { runInNewContext } from 'node:vm';
 import test from 'node:test';
 
 const source = await readFile(new URL('../sw.js', import.meta.url), 'utf8');
+const cacheName = source.match(/const SHELL_CACHE = '([^']+)'/)?.[1];
+assert.ok(cacheName, 'Service Worker shell cache name is declared');
 
 function createServiceWorker({ fetchRequest, cachedResponse = null }) {
   const handlers = {};
@@ -53,7 +55,7 @@ test('network-first App Shell returns and caches the current response before usi
 
   const response = await dispatch(handler, request('https://example.test/BrewLab/src/app.js'));
   assert.equal(await response.text(), 'current app.js');
-  assert.deepEqual(calls, ['cache.open:brewlab-shell-v0.11.1', 'fetch', 'cache.put']);
+  assert.deepEqual(calls, [`cache.open:${cacheName}`, 'fetch', 'cache.put']);
 });
 
 test('offline App Shell requests fall back to the previously cached response', async () => {
@@ -64,7 +66,7 @@ test('offline App Shell requests fall back to the previously cached response', a
 
   const response = await dispatch(handler, request('https://example.test/BrewLab/src/app.js'));
   assert.equal(await response.text(), 'cached app.js');
-  assert.deepEqual(calls, ['cache.open:brewlab-shell-v0.11.1', 'fetch', 'cache.match']);
+  assert.deepEqual(calls, [`cache.open:${cacheName}`, 'fetch', 'cache.match']);
 });
 
 test('Firebase requests remain outside the service worker App Shell cache', async () => {

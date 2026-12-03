@@ -7,15 +7,23 @@ test.beforeEach(async ({ page }) => {
   await expect(page.locator('#demo-preview-note')).toBeVisible();
 });
 
-test('dashboard shows a seven-day brewing activity chart', async ({ page }) => {
+test('dashboard routes full flavor analysis into the brew lab', async ({ page }) => {
   const chart = page.locator('#brew-activity-card');
   await expect(chart.getByRole('img', { name: '近 7 天每日沖煮杯數' })).toBeVisible();
   await expect(chart.locator('[data-activity-date]')).toHaveCount(7);
   await expect(chart.locator('.activity-chart-summary strong')).toHaveText(/\d+/);
+  const home = page.locator('#page-home');
+  await expect(home.locator('#flavor-analysis')).toHaveCount(0);
+  await home.getByRole('button', { name: /查看實驗室/ }).click();
+  const lab = page.locator('#page-history');
+  await expect(lab.getByRole('heading', { name: '沖煮實驗室' })).toBeVisible();
   const analysis = page.locator('#flavor-analysis');
   await expect(analysis.getByRole('heading', { name: '風味與參數分析' })).toBeVisible();
   await expect(analysis.locator('.analysis-chart')).toHaveCount(3);
   await expect(analysis).toContainText('不是因果結論');
+  await expect(lab.locator('#lab-workbench')).toContainText('雙杯對比');
+  await expect(lab.locator('#lab-workbench')).toContainText('追蹤中的實驗');
+  await expect(lab.locator('#lab-records')).toBeVisible();
 });
 
 test('create an experiment from same-bean brews and show baseline deltas', async ({ page }) => {
@@ -356,6 +364,8 @@ test('mobile bottom navigation is visible and opens the settings page', async ({
   test.skip(!testInfo.project.name.startsWith('mobile-'), 'Mobile-only layout check');
   const mobileNav = page.getByRole('navigation', { name: '手機導覽' });
   await expect(mobileNav).toBeVisible();
+  await mobileNav.locator('[data-page="history"]').click();
+  await expect(page.locator('#page-history h1')).toHaveText('沖煮實驗室');
   await mobileNav.locator('[data-page="settings"]').click();
   await expect(page.locator('#page-settings h1')).toBeVisible();
 });
