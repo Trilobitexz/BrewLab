@@ -4,7 +4,7 @@
 
 - **正式網站：** <https://trilobitexz.github.io/BrewLab/>
 - **GitHub：** <https://github.com/Trilobitexz/BrewLab>
-- **目前版本：** `0.13.0`（版本規則見 [`docs/RELEASE-POLICY.md`](docs/RELEASE-POLICY.md)）
+- **目前版本：** `0.13.1`（版本規則見 [`docs/RELEASE-POLICY.md`](docs/RELEASE-POLICY.md)）
 - **維護與錯誤紀錄：** [`docs/MAINTENANCE-LOG.md`](docs/MAINTENANCE-LOG.md)
 
 ## 功能一覽
@@ -51,8 +51,8 @@
 - 個人預設為繁體中文、台北時區、g、°C、15 g 粉、240 g 水、92°C、165 秒、Hario V60，以及 Bodum Bistro 10903 磨豆機與 6/12 個人起始研磨位置。可在設定或沖煮表單用互動轉盤點選、拖曳或以鍵盤調整 12 格記錄參考，也可輸入其他研磨描述；此轉盤數字不是原機數字刻度或校準值。套用使用其他磨豆機的模板時，系統帶入個人磨豆機與研磨預設，並顯示模板原研磨參考，不會跨機型換算刻度。歷史紀錄仍保存使用者當時選擇的磨豆機名稱與研磨設定。咖啡豆、模板、沖煮紀錄和雲端偏好仍以公克與攝氏保存；目前介面語言只有繁體中文。
 - 首頁「豆款收藏」與「沖煮模板」統計卡可點擊或以鍵盤操作，直接前往對應管理頁面。
 - 可下載包含豆款、模板、沖煮、實驗和偏好的 JSON 完整備份（schema v2，仍可讀取 v1），以及只含沖煮紀錄的 CSV；CSV 文字欄位會跳脫引號並防止試算表公式注入。匯出內容是當前已載入資料快照。
-- 可從設定選擇 JSON 備份檔，先預覽新增數量、重複、ID 衝突和無效項目，再確認匯入本機或目前登入的雲端帳號。還原只新增資料、重複項目略過、識別碼衝突重新編號，並保留豆款、模板與實驗對沖煮紀錄的關聯；既有資料及偏好不會被覆寫。舊 schema v1 備份可還原，沒有實驗欄位時視為空集合。
-- 資料管理卡會區分本機、載入中、雲端已載入、同步中、待同步、寫入失敗和離線狀態；顯示最後確認雲端寫入時間。登入且雲端資料已載入後，修改會先寫入依 UID 隔離的本機待同步佇列，再依序上傳；同一文件的連續修改會合併成最新狀態。連線恢復時自動重試，也可在設定手動重試。待同步內容只保存在目前瀏覽器，尚未同步前不會出現在其他裝置；清除網站資料或瀏覽器儲存空間故障仍可能移除佇列，重要資料請定期下載備份。
+- 可從設定選擇 JSON 備份檔，先預覽新增數量、重複、ID 衝突和無效項目，再確認匯入本機或目前登入的雲端帳號。還原只新增資料、重複項目略過、識別碼衝突重新編號，並保留豆款、模板與實驗對沖煮紀錄的關聯；既有資料及偏好不會被覆寫。匯入前會逐筆驗證欄位、型別、範圍、長度與未知欄位；舊 schema v1 備份可還原，沒有實驗欄位時視為空集合。
+- 資料管理卡會區分本機、載入中、雲端已載入、同步中、待同步、寫入失敗和離線狀態；顯示最後確認雲端寫入時間。登入且雲端資料已載入後，修改會先寫入依 UID 隔離的本機待同步佇列，再依序上傳；同一文件的連續修改會合併成最新狀態。連線恢復時自動重試，也可在設定手動重試。待同步內容只保存在目前瀏覽器，尚未同步前不會出現在其他裝置；若瀏覽器儲存不可用，服務會在目前分頁保留記憶體佇列、標示非持久狀態，並在離開頁面或登出前提醒。清除網站資料或瀏覽器儲存空間故障仍有資料遺失風險，重要資料請定期下載備份。
 - 登入後若目前瀏覽器有可匯入的個人資料，可在「設定 → 資料管理與備份」檢視差異並匯入；本機原始資料會保留，重複資料略過，既有雲端資料不會被覆寫。
 - 常用濾杯建議包含 V60、Kalita Wave、Origami、April、Melitta／三孔梯形濾杯及 Clever Dripper 聰明濾杯。
 - 可用 Google 帳號登入 Firebase，將咖啡豆、模板、沖煮紀錄和個人設定存到自己的 Firestore 路徑。
@@ -71,6 +71,7 @@ flowchart TD
   Core[src/core：本機儲存、Firebase 設定、沖煮預設]
   Data[src/data：示範資料、咖啡知識]
   Shared[src/shared：日期、比例、單位換算、偏好驗證與 HTML escaping]
+  Application[src/application：同步佇列協調與重試]
   Feature[src/features：比較、計時、手沖模擬、活動圖、分享卡、匯出與感官圖表]
   Auth[src/features/auth + infrastructure/firebase]
   Repo[Firestore User Data Repository]
@@ -84,12 +85,15 @@ flowchart TD
   App --> Data
   App --> Shared
   App --> Feature
+  App --> Application
+  Application --> Core
+  Application --> Repo
   App --> Auth --> Repo --> Firebase
   Core --> Local
   Pages --> UI
 ```
 
-BrewLab 目前採用**模組化單體前端**，以原生 JavaScript ES Modules 載入，不使用 bundler、執行階段 npm 套件或伺服端應用程式。pnpm 僅管理開發與測試工具。GitHub Pages 提供靜態網站；Firebase 是登入和雲端資料服務。`src/app.js` 目前仍負責大部分頁面狀態與使用流程，其他模組逐步承接資料、格式化、驗證和基礎設施責任。
+BrewLab 目前採用**模組化單體前端**，以原生 JavaScript ES Modules 載入，不使用 bundler、執行階段 npm 套件或伺服端應用程式。pnpm 僅管理開發與測試工具。GitHub Pages 提供靜態網站；Firebase 是登入和雲端資料服務。同步佇列和重試已由 `src/application/cloud-sync-service.mjs` 協調，Firestore Repository 留在 infrastructure 層；`src/app.js` 仍保留頁面狀態與多數操作流程，尚未完成完整分層拆分。
 
 ### 程式碼目錄
 
@@ -102,6 +106,8 @@ BrewLab 目前採用**模組化單體前端**，以原生 JavaScript ES Modules 
 ├── src/
 │   ├── app.js                         # 啟動、頁面狀態、資料流程與功能模組協調
 │   ├── styles.css                     # 桌面／手機版樣式與知識區塊樣式
+│   ├── application/
+│   │   └── cloud-sync-service.mjs     # 雲端待同步佇列、重試與狀態協調
 │   ├── core/
 │   │   ├── brew-defaults.js           # 同豆最近一次參數及個人預設值解析
 │   │   ├── cloud-outbox.mjs           # 依帳號隔離的本機待同步佇列及雲端資料覆蓋
@@ -146,6 +152,7 @@ BrewLab 目前採用**模組化單體前端**，以原生 JavaScript ES Modules 
 ├── tests/
 │   ├── local-import.test.mjs          # 本機資料匯入規劃與識別碼檢查
 │   ├── cloud-outbox.test.mjs          # 待同步佇列、帳號隔離及離線覆蓋測試
+│   ├── cloud-sync-service.test.mjs    # 同步服務與本機儲存失敗邊界測試
 │   ├── features.test.mjs              # 比較資料、JSON 與 CSV 匯出測試
 │   ├── dashboard.test.mjs             # 近七日活動圖日期分組與空狀態測試
 │   ├── recipe-library.test.mjs         # 內建模板增量補入測試
@@ -161,7 +168,8 @@ BrewLab 目前採用**模組化單體前端**，以原生 JavaScript ES Modules 
 ├── CHANGELOG.md                      # 對使用者可見的版本變更
 └── docs/
     ├── RELEASE-POLICY.md             # 版本號、遷移和發佈規則
-    └── MAINTENANCE-LOG.md            # 每次修改的自我檢核及錯誤紀錄
+    ├── MAINTENANCE-LOG.md            # 每次修改的自我檢核及錯誤紀錄
+    └── FINAL-SYSTEM-SPEC.md          # 目前系統需求、資料模型及驗收規格
 ```
 
 ## 資料儲存與同步
@@ -214,7 +222,7 @@ pnpm test:e2e
 - Emulator 的 Auth、Firestore 和 UI 埠號已列於 `firebase.json`；目前 Web client 尚未連接 Emulator。未接線前，不要把 Emulator 設定誤認為整合測試已在本機執行。
 - AI／Gemini 尚未整合，沒有前端 AI 金鑰或 Cloud Functions 部署流程。
 
-既有詳細資料見 [`架設說明.md`](架設說明.md)、[`系統架構決策.md`](系統架構決策.md)、[`系統規劃書.md`](系統規劃書.md) 和 [`咖啡資料來源研究.md`](咖啡資料來源研究.md)。
+最終規格見 [`docs/FINAL-SYSTEM-SPEC.md`](docs/FINAL-SYSTEM-SPEC.md)。既有詳細資料見 [`架設說明.md`](架設說明.md)、[`系統架構決策.md`](系統架構決策.md)、[`系統規劃書.md`](系統規劃書.md) 和 [`咖啡資料來源研究.md`](咖啡資料來源研究.md)。
 
 ## 部署
 

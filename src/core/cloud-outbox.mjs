@@ -38,7 +38,7 @@ function createToken() {
   return globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`;
 }
 
-export function enqueueCloudOperation(userId, { type, collection, recordId, record }, storage = globalThis.localStorage) {
+export function createCloudOperation({ type, collection, recordId, record }) {
   const operation = {
     type,
     collection,
@@ -47,12 +47,20 @@ export function enqueueCloudOperation(userId, { type, collection, recordId, reco
     ...(type === 'upsert' ? { record: JSON.parse(JSON.stringify(record)) } : {})
   };
   if (!isOperation(operation)) throw new Error('雲端待同步操作格式不正確。');
+  return operation;
+}
+
+export function persistCloudOperation(userId, operation, storage = globalThis.localStorage) {
+  if (!isOperation(operation)) throw new Error('雲端待同步操作格式不正確。');
   const operations = readCloudOutbox(userId, storage);
-  const key = `${collection}/${operation.recordId}`;
-  const next = operations.filter((item) => `${item.collection}/${item.recordId}` !== key);
+  const next = operations.filter((item) => `${item.collection}/${item.recordId}` !== `${operation.collection}/${operation.recordId}`);
   next.push(operation);
   writeCloudOutbox(userId, next, storage);
   return operation;
+}
+
+export function enqueueCloudOperation(userId, values, storage = globalThis.localStorage) {
+  return persistCloudOperation(userId, createCloudOperation(values), storage);
 }
 
 export function completeCloudOperation(userId, operation, storage = globalThis.localStorage) {

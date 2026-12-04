@@ -35,6 +35,20 @@ test('backup parser accepts schema v1 and v2, validates shape, and includes v1 w
   assert.throws(() => parseBackupText(JSON.stringify({ app: 'Other', schemaVersion: 1, data: {} })), /支援的 BrewLab/);
 });
 
+test('backup parser validates every record field and preserves actual demo backup data', async () => {
+  const { initialBeans, initialRecipes, initialBrews } = await import('../src/data/demo-data.js');
+  const backup = buildBackup({ beans: initialBeans, recipes: initialRecipes, brews: initialBrews, experiments: [], preferences: { locale: 'zh-TW', timezone: 'Asia/Taipei', weightUnit: 'g', temperatureUnit: 'C', dose: 15, water: 240, temp: 92, time: 165, dripper: 'Hario V60', grinder: 'Bodum Bistro 10903', grind: '6/12' } });
+  const parsed = parseBackupText(JSON.stringify(backup));
+  assert.equal(parsed.data.recipes.length, initialRecipes.length);
+  assert.equal(parsed.data.brews[0].tags[0], initialBrews[0].tags[0]);
+
+  const malformed = buildBackup({ beans: [{ id: 'bean-1', name: '惡意', note: 42 }], recipes: [], brews: [], preferences: {} });
+  assert.throws(() => parseBackupText(JSON.stringify(malformed)), /note.*格式不正確/);
+  const polluted = buildBackup({ beans: [{ id: 'bean-1', name: '咖啡', executable: '<img src=x onerror=alert(1)>' }], recipes: [], brews: [], preferences: {} });
+  assert.throws(() => parseBackupText(JSON.stringify(polluted)), /不支援的欄位/);
+  assert.throws(() => parseBackupText(JSON.stringify(buildBackup({ beans: [], recipes: [], brews: [], experiments: [{ id: 'e1', name: '錯誤基準', variable: 'temperature', baselineBrewId: 'missing', brewIds: ['b1', 'b2'], notes: '' }], preferences: {} }))), /基準紀錄不在實驗清單/);
+});
+
 test('experiment compares personal ratings, sensory changes, parameters, and flavor tags to its baseline', () => {
   const brews = [
     { id: 'base', beanName: '同款豆', date: '2026-01-01', dose: 15, water: 240, temp: 92, time: 150, rating: 3, acidity: 2, sweetness: 3, bitterness: 3, body: 3, tags: ['可可'] },

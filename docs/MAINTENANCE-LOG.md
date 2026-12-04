@@ -19,6 +19,27 @@
 
 ## 變更紀錄
 
+### 2026-12-04｜v0.13.1｜備份驗證、同步服務分層與正式 Rules 部署
+
+- **變更範圍：** `src/features/data-export.js`、新增 `src/application/cloud-sync-service.mjs`、`src/core/cloud-outbox.mjs`、`src/app.js`、`sw.js`、單元測試、README、最終系統規格、版本與變更紀錄。
+- **目的／行為變更：** JSON v1／v2 備份匯入限制 10 MB 和每集合 10,000 筆，逐筆檢查欄位、型別、範圍、長度、未知欄位及實驗基準關聯。把雲端待同步操作、排序、重試與狀態協調抽到 application 層；本機儲存失敗時使用分頁內記憶體佇列，清楚標記非持久狀態並在登出／離開前提醒。Service Worker 加入此模組並更新至 v0.13.1。逐步分層尚未完成：`app.js` 仍負責頁面狀態與多數操作流程。
+- **資料相容與回復：** Firestore Rules／indexes、localStorage 主資料格式、Firestore 文件欄位和路徑均未變，無資料遷移。舊 schema v1／v2 仍可讀取；超過檔案／筆數上限或含錯誤欄位的備份會拒絕匯入。程式回復可 revert v0.13.1 提交；Rules 回復需重新部署先前受版本控制的規則檔。
+- **自我檢查：** `node --check` 涵蓋 7 個修改／新增 JavaScript 檔案，`git diff --check` 通過；完整 `pnpm test` 通過：單元 37 項、Firestore Rules Emulator 20 項、Playwright 桌面 Chromium／iPhone 16 WebKit 38 項通過，2 項因平台條件略過。測試涵蓋備份 schema、真實示範資料 round-trip、未知欄位拒絕、持久佇列失敗／重試、舊持久操作與新記憶體操作衝突、Service Worker 模組快取、主要桌面與手機流程。未在實體 iPhone Safari 操作。
+- **錯誤／警告：** 沙箱內首次 Rules Emulator 因 127.0.0.1:4400 hub 埠未能啟動；一般權限 E2E 啟動後無測試輸出，取消後以提升權限重跑。Firebase CLI 一般權限下無法讀取登入設定；提升權限的唯讀資料庫查詢成功。正式 Rules 部署編譯成功，但 CLI 對 `firestore.rules` 第 196、205、214、223 行 `previousData` 傳入 `null` 顯示型別警告；沒有阻擋部署。Rules Emulator 預期拒絕案例記錄 `PERMISSION_DENIED`；Playwright／Node 顯示 `NO_COLOR`／`FORCE_COLOR` 提示，未影響結果。
+- **根因與修正：** Emulator 與 Playwright 子程序需要本機埠／程序權限，升級命令執行後完整測試通過。Firebase 登入設定在一般隔離執行中不可用，提升權限後沿用既有登入憑證完成查詢與部署，沒有重新登入或暴露憑證。Rules 型別警告來自建立資料時以 `null` 表示無舊文件；Emulator 建立／更新及負向測試均通過，部署已由 Firebase 確認完成。
+- **推送／部署：** Firestore Rules 已於 2026-12-04 部署至 `brewlab-trilobitexz-2026` 的 `(default)` Standard／`asia-east1` 資料庫；Firebase 回報 `released rules firestore.rules` 及 `Deploy complete`，沒有修改使用者文件或 indexes。v0.13.1 程式提交尚待推送，GitHub Actions／Pages 尚未由本批程式提交觸發；推送後補記 commit、Actions 和正式網站結果。
+- **未解事項／回復方式：** 尚未完全拆分架構；後續可把雲端載入／帳號流程和各頁操作控制器逐步移出 `app.js`。瀏覽器儲存不可用時的記憶體佇列仍會在使用者離開並覆蓋提醒後遺失，應先匯出備份。Rules 編譯型別警告仍可在後續規則整理時消除；未做實體 iPhone Safari 驗證。
+
+### 2026-12-04｜v0.13.0｜最終系統規格書
+
+- **變更範圍：** 新增 docs/FINAL-SYSTEM-SPEC.md，更新 README.md、CHANGELOG.md 與本檔。
+- **目的／行為變更：** 將工作區的 系統規劃書.md 對應為需求定義來源、系統架構決策.md 對應為初版架構規格來源；整理需求／規格落差、Web／Firebase／Google Auth／Firestore／GitHub Pages／GitHub 技術檢核、功能和操作流程、介面、資料路徑及可驗收條件。直接定稿，未進行需求問答。本批純文件更新，不改變應用程式或資料格式；依版本政策維持應用程式版本 0.13.0。
+- **自我檢查：** git diff --check 通過。無 JavaScript 修改；無介面、Firebase schema、Rules 或 indexes 修改，因此未執行 JavaScript 語法檢查、瀏覽器操作或 Rules 測試。檢視最終差異確認維護紀錄、變更紀錄和規格文件皆有納入。
+- **錯誤／警告：** 無。
+- **根因與修正：** 無。
+- **推送／部署：** 未提交或推送；本次是規格文件更新，GitHub Pages workflow 未由本次更新觸發，沒有新的 Actions／Pages 部署結果。工作樹原有未提交的程式、測試和其它紀錄修改均保留，未併入本次文件工作。
+- **未解事項／回復方式：** 無。本規格中的使用者文件名稱對應依工作區現有文件推定；若另外提供不同文件，需以該文件重新核對。
+
 ### 2026-12-04｜v0.13.0｜匯入安全與離線同步佇列
 
 - **變更範圍：** 動態記錄操作與 ID 安全、匯入識別碼正規化、新增 `src/core/cloud-outbox.mjs`、登入資料載入與雲端重試、Firestore Rules 欄位驗證、離線快取依賴測試、PR 品質流程、版本文件及相關單元／Rules／E2E 測試。
@@ -27,8 +48,8 @@
 - **自我檢查：** `git diff --check` 與 13 個修改／新增 JavaScript 檔案 `node --check` 通過；最終 `pnpm test` 單元 32 項全過、Firestore Rules Emulator 20 項全過、Playwright 桌面 Chromium／iPhone 16 WebKit 38 項通過、2 項平台條件略過。測試涵蓋惡意 ID 渲染、舊資料匯入重編號、待同步佇列帳號隔離與操作合併、舊超限欄位編輯、欄位限制及 App Shell 模組快取完整性。E2E 固定 2 workers 後完整重跑通過。未在實體 iPhone Safari 檢查；未連正式 Firestore 部署 Rules。
 - **錯誤／警告：** 一般隔離命令首次啟動 Firebase Emulator 因 hub 4400 埠逾時；10 workers 完整 E2E 有一項 iPhone 計時器暫停測試偶發逾時。Rules 預期拒絕的負向案例在 Emulator log 顯示 `PERMISSION_DENIED`；Playwright／Node 顯示 `NO_COLOR` 與 `FORCE_COLOR` 設定提示，均未影響最終結果。中間一次 Rules 邊界測試發現舊超量標籤編輯觸及 Rules 表達式預算上限，已修正並重新驗證。
 - **根因與修正：** Emulator／瀏覽器子程序在一般隔離環境未能正常啟動；以已授權的提升命令執行，並將 `XDG_CONFIG_HOME` 指向忽略的 `node_modules/.cache/firebase-xdg` 後 Emulator 和 E2E 均可啟動。iPhone 測試在單獨 worker 重跑通過，確認高併行造成排程不穩；將 Playwright 固定為 2 workers 後完整 E2E 通過。Rules 相容分支先嘗試逐項檢查舊標籤，合法最大資料碰到 1000 表達式預算；改為舊超量陣列只能原樣保留，或縮減至 10 項內後按新上限驗證，20 項 Rules 測試全部通過。
-- **推送／部署：** 本紀錄更新時尚未推送，GitHub Actions／Pages 尚未由本次變更觸發；推送後會補記實際提交、Actions 結果與正式 Pages 檢查。Firestore Rules 目前只在本機 demo Emulator 驗證，尚未部署至正式 Firebase 專案。
-- **未解事項／回復方式：** 未在實體 iPhone Safari 檢查；Firestore Rules 正式部署尚未執行。可 revert 本次程式提交回復前端與 Rules 來源；部署 Rules 前需確認正式資料可符合欄位限制，既有超限值只允許維持或縮短。
+- **推送／部署：** 程式提交 `c65a4a20f8f7f5dfa0dec8af9963f4045a98f1ac` 已推送至 `main`，本機 `HEAD` 與 `origin/main` 一致。Actions [run #35](https://github.com/Trilobitexz/BrewLab/actions/runs/47154197902) 的 quality 成功，但 deploy 找不到 `github-pages` artifact；#36 重跑後產生兩個同名 Pages artifacts，deploy 因 artifact 歧義失敗。以全新 workflow dispatch [run #37](https://github.com/Trilobitexz/BrewLab/actions/runs/47157150561) 驗證，quality 2 分 17 秒、deploy 16 秒均成功，只產生一個 Pages artifact。正式網站重新載入後確認 `sw.js` 的快取名稱為 `brewlab-shell-v0.13.0`，版本已上線。#37 有三則不阻擋部署的棄用警告：GitHub Actions 的 Node.js 20 相容層，以及 `actions/setup-java@v4`；建議後續升級 action 版本。Firestore Rules 只在本機 demo Emulator 驗證，尚未部署至正式 Firebase 專案。
+- **未解事項／回復方式：** 未在實體 iPhone Safari 檢查；Firestore Rules 正式部署尚未執行。Pages 部署故障已由乾淨 workflow run 排除，沒有發現需修改部署 workflow 的程式缺陷。可 revert 本次程式提交回復前端與 Rules 來源；部署 Rules 前需確認正式資料可符合欄位限制，既有超限值只允許維持或縮短。
 
 ### 2026-12-03｜v0.12.1｜首頁捷徑與磨豆機模板適配
 
