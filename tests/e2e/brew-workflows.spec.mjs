@@ -40,6 +40,37 @@ test('dashboard bean and recipe statistics navigate to their pages, including by
   await expect(page.locator('#page-recipes h1')).toBeVisible();
 });
 
+test('knowledge library supports category, search, bookmark, glossary, comparison, and brewing advice', async ({ page }) => {
+  await page.locator('[data-page="knowledge"]:visible').click();
+  await page.locator('[data-knowledge-panel="browse"]').click();
+  await page.locator('[data-knowledge-category="烘焙與處理"]').click();
+  await expect(page.locator('#knowledge-grid')).toContainText('水洗處理法');
+  await expect(page.locator('#knowledge-grid')).not.toContainText('手沖濾杯：以注水控制流速');
+
+  await page.locator('#knowledge-search').fill('淺焙');
+  const card = page.locator('#knowledge-grid .knowledge-card').first();
+  await expect(card).toContainText('淺焙、中焙、深焙的差異');
+  await card.locator('summary').click();
+  await card.getByRole('button', { name: /收藏：/ }).click();
+  await page.locator('#knowledge-bookmarks-filter').click();
+  await expect(page.locator('#knowledge-grid .knowledge-card')).toHaveCount(1);
+  await expect(page.locator('#knowledge-grid')).toContainText('★ 已收藏');
+
+  await page.locator('[data-knowledge-panel="learn"]').click();
+  await page.locator('#glossary-search').fill('Channeling');
+  await expect(page.locator('#glossary-grid .glossary-card')).toHaveCount(1);
+  await page.locator('#glossary-grid [data-knowledge-query]').click();
+  await expect(page.locator('[data-knowledge-panel="browse"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#knowledge-search')).toHaveValue(/研磨粗細/);
+
+  await page.locator('[data-knowledge-panel="browse"]').click();
+  await page.locator('#comparison-tabs [data-knowledge-comparison="process"]').click();
+  await expect(page.locator('#comparison-display')).toContainText('常見咖啡處理法');
+  await page.locator('[data-knowledge-panel="quick"]').click();
+  await page.locator('#brew-symptom').selectOption('bitter');
+  await expect(page.locator('#troubleshooter-result')).toContainText('苦味可能來自豆子');
+});
+
 test('renaming a bean updates its linked template while preserving brew history snapshots', async ({ page }) => {
   const oldName = '衣索比亞 谷吉・烏拉嘎';
   const newName = '衣索比亞 谷吉・烏拉嘎（改名驗證）';

@@ -24,6 +24,7 @@ import { renderBrewDetail } from './features/brew-detail-view.js';
 import { renderBrewForm } from './features/brew-form-view.js';
 import { mountBrewSimulation, renderBrewSimulation } from './features/brew-simulator.js';
 import { renderBrewActivityChart } from './features/brew-activity-chart.js';
+import { createKnowledgeController } from './features/knowledge-controller.js';
 
 const hasSavedLocalData=(()=>{try{return ['beans','recipes','brews','experiments'].some(key=>localStorage.getItem(`brewlab-${key}`)!==null)}catch{return true}})();
 function loadRecipes(){
@@ -38,10 +39,29 @@ function loadRecipes(){
   }catch{return Array.isArray(saved)?saved:initialRecipes}
 }
 function readSavedLocalData(){const read=(key,fallback)=>{try{const raw=localStorage.getItem(`brewlab-${key}`);return raw===null?fallback:JSON.parse(raw)}catch{return fallback}};const beans=read('beans',[]),recipes=read('recipes',[]),brews=read('brews',[]),experiments=read('experiments',[]),preferences=read('settings',null);return{beans:Array.isArray(beans)?beans:[],recipes:Array.isArray(recipes)?recipes:[],brews:Array.isArray(brews)?brews:[],experiments:Array.isArray(experiments)?experiments:[],preferences:preferences&&typeof preferences==='object'&&!Array.isArray(preferences)?preferences:null}}
-let beans=loadValue('beans',initialBeans),recipes=loadRecipes(),brews=loadValue('brews',initialBrews),experiments=loadValue('experiments',[]),ratingValue=5,knowledgeCategory='全部',knowledgeBookmarks=loadValue('knowledgeBookmarks',[]),knowledgeProgress=loadValue('knowledgeProgress',[]),knowledgeBookmarksOnly=false,knowledgeComparison='roast',localDemoPreview=!hasSavedLocalData,canImportDemoData=false,backupImportPlan=null;
+let beans=loadValue('beans',initialBeans),recipes=loadRecipes(),brews=loadValue('brews',initialBrews),experiments=loadValue('experiments',[]),ratingValue=5,localDemoPreview=!hasSavedLocalData,canImportDemoData=false,backupImportPlan=null;
 const DEFAULT_PREFERENCES={locale:'zh-TW',timezone:'Asia/Taipei',weightUnit:'g',temperatureUnit:'C',dose:15,water:240,temp:92,time:165,dripper:'Hario V60',grinder:BODUM_GRINDER_NAME,grind:`${DEFAULT_BODUM_GRIND_LEVEL}/12`};
 function normalizeBrewPreferences(values){const normalized=normalizePreferences(values,DEFAULT_PREFERENCES);normalized.grinder=String(normalized.grinder||'').trim()||DEFAULT_PREFERENCES.grinder;if(!String(normalized.grind||'').trim()&&isBodumGrinder(normalized.grinder))normalized.grind=DEFAULT_PREFERENCES.grind;return normalized}
 let preferences=normalizeBrewPreferences(loadValue('settings',DEFAULT_PREFERENCES));
+const knowledgeController=createKnowledgeController({
+  document,
+  articles:coffeeKnowledge,
+  comparisons:coffeeComparisons,
+  glossary:coffeeGlossary,
+  basisByTitle:knowledgeBasisByTitle,
+  categories:knowledgeCategories,
+  learningPath,
+  reviewedDate:knowledgeReviewedDate,
+  sources:knowledgeSources,
+  getBeans:()=>beans,
+  getBrews:()=>brews,
+  getPreferences:()=>preferences,
+  formatWeight,
+  escapeHtml,
+  readValue:loadValue,
+  saveValue
+});
+knowledgeController.bind();
 let currentUser=null,localSnapshot=null,authInitError=false,authInitialized=false,localImportPlan=null,canImportLocalData=false,showArchivedBeans=false,authHydratedUid=null,cloudLoadState='signed-out',cloudLoadError='',cloudWriteError='',cloudPersistenceWarning='',cloudVolatilePendingCount=0,cloudWritePending=0,lastCloudWriteAt='';
 let selectedBrewIds=[],timerCleanup=null,simulationCleanup=null,grinderDialCleanup=null,settingsDialCleanup=null;
 const cloudSyncService=createCloudSyncService({storage:localStorage,onStateChange(userId,state){if(currentUser?.uid!==userId)return;cloudWritePending=state.pendingWrites;cloudPersistenceWarning=state.persistenceWarning;cloudVolatilePendingCount=state.volatileOnlyPendingCount;cloudWriteError=state.error||state.persistenceWarning||(state.pendingCount?`${state.pendingCount} 筆修改尚未同步。`:'');lastCloudWriteAt=state.lastWriteAt||lastCloudWriteAt;updateAuthUI(currentUser)}});
@@ -66,12 +86,9 @@ function beanById(id){return beans.find(b=>b.id===id&&!b.archivedAt)}
 function recipeBeanLabel(recipe){const bean=beans.find(item=>item.id===recipe.beanId);return bean?`${escapeHtml(bean.name)}${bean.archivedAt?'（已封存）':''}`:'通用模板'}
 function updateDemoPrompts(){const preview=document.getElementById('demo-preview-note'),importCard=document.getElementById('demo-import-card'),localImportCard=document.getElementById('local-import-card');if(preview)preview.hidden=Boolean(currentUser)||!localDemoPreview;if(importCard)importCard.hidden=!currentUser||!canImportDemoData;if(localImportCard){localImportCard.hidden=!currentUser||!canImportLocalData;const counts=localImportPlan?.counts;if(counts){const summary=document.getElementById('local-import-summary');if(summary)summary.textContent=`準備新增：${counts.beans} 款豆子、${counts.recipes} 組模板、${counts.brews} 筆沖煮、${counts.experiments||0} 組實驗${counts.settings?'，以及本機偏好設定':''}。${counts.duplicates} 筆重複資料會略過；${counts.rekeyed} 筆 ID 衝突會重新編號並保留資料關聯；${counts.invalid} 筆無效資料會略過。既有雲端資料與偏好不會被覆寫。`}}updateConnectivityStatus()}
 function updateConnectivityStatus(){const banner=document.getElementById('offline-banner');if(!banner)return;const cloudError=Boolean(currentUser&&cloudLoadState==='error'),queued=currentUser?cloudSyncService.pendingCount(currentUser.uid):0,volatile=currentUser?cloudVolatilePendingCount:0;banner.hidden=Boolean(navigator.onLine)&&!cloudError&&!queued;banner.textContent=cloudError?'雖然已登入，但雲端資料尚未載入；目前無法安全保存修改。請前往設定查看原因並重新載入。':volatile?`瀏覽器儲存空間無法使用：${volatile} 筆修改暫存在目前分頁。請保持頁面開啟並立即匯出備份。`:queued&&!navigator.onLine?`目前離線：${queued} 筆修改已保存在此裝置，連線後會自動同步。可先匯出備份。`:queued?`有 ${queued} 筆修改保存在此裝置等待同步；可在設定中重試。` : currentUser?'目前已連線，雲端資料會在確認登入後同步。':'目前離線：本機資料可繼續記錄；Google 登入與雲端同步需要網路。'}
-function navigate(page){document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id==='page-'+page));document.querySelectorAll('[data-page]').forEach(x=>x.classList.toggle('active',x.dataset.page===page));if(page==='history')renderHistory();if(page==='beans')renderBeans();if(page==='recipes')renderRecipes();if(page==='knowledge'){renderKnowledge();renderKnowledgeExperience()}if(page==='settings')renderSettings();window.scrollTo({top:0,behavior:'smooth'})}
+function navigate(page){document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id==='page-'+page));document.querySelectorAll('[data-page]').forEach(x=>x.classList.toggle('active',x.dataset.page===page));if(page==='history')renderHistory();if(page==='beans')renderBeans();if(page==='recipes')renderRecipes();if(page==='knowledge'){knowledgeController.renderLibrary();knowledgeController.renderExperience()}if(page==='settings')renderSettings();window.scrollTo({top:0,behavior:'smooth'})}
 document.addEventListener('click',event=>{const button=event.target.closest('[data-page], [data-navigate-page]');if(button)navigate(button.dataset.page||button.dataset.navigatePage)});
 document.querySelector('.brand')?.addEventListener('click',event=>{event.preventDefault();navigate('home')});
-document.getElementById('knowledge-tabs')?.addEventListener('click',event=>{const button=event.target.closest('[data-knowledge-panel]');if(button)selectKnowledgePanel(button.dataset.knowledgePanel)});
-document.addEventListener('click',event=>{const button=event.target.closest('[data-knowledge-bookmark]');if(button)toggleKnowledgeBookmark(Number(button.dataset.knowledgeBookmark))});
-document.addEventListener('change',event=>{if(event.target.matches('[data-learning-step]'))toggleLearningStep(Number(event.target.dataset.learningStep))});
 window.addEventListener('online',()=>{updateConnectivityStatus();void flushCloudOutbox()});
 window.addEventListener('offline',updateConnectivityStatus);
 document.addEventListener('click',event=>{
@@ -194,83 +211,6 @@ function renderRecipeReferences(recipe){
 }
 function recipeSourceFields(recipe={}){return `<div class="section-label full">步驟與來源（選填）</div><div class="field full"><label>沖煮步驟 <span>每行一段</span></label><textarea name="brewSteps" maxlength="2400" placeholder="例如 00:00｜注水至累計 50 g">${escapeHtml(recipe.brewSteps||'')}</textarea></div><div class="field"><label>主要來源標題</label><input name="sourceTitle" maxlength="160" value="${escapeHtml(recipe.sourceTitle||'')}" placeholder="影片或文章名稱"></div><div class="field"><label>主要來源網址</label><input name="sourceUrl" type="url" pattern="https://.+" maxlength="500" value="${escapeHtml(recipe.sourceUrl||'')}" placeholder="https://…"></div><div class="field"><label>補充來源標題 <span>選填</span></label><input name="relatedSourceTitle" maxlength="160" value="${escapeHtml(recipe.relatedSourceTitle||'')}" placeholder="延伸參考"></div><div class="field"><label>補充來源網址 <span>選填</span></label><input name="relatedSourceUrl" type="url" pattern="https://.+" maxlength="500" value="${escapeHtml(recipe.relatedSourceUrl||'')}" placeholder="https://…"></div><div class="field full"><label>來源依據與參數註記</label><textarea name="sourceNote" maxlength="2000" placeholder="說明原始參數、換算值或尚未核實之處">${escapeHtml(recipe.sourceNote||'')}</textarea></div>`}
 function renderRecipes(){document.getElementById('recipe-grid').innerHTML=recipes.map(r=>{const id=escapeHtml(r.id);return `<article class="card recipe-card"><div class="bean-card-top"><span class="pill">${recipeBeanLabel(r)}</span><button class="btn btn-quiet btn-small" data-brewlab-action="edit-recipe" data-record-id="${id}">•••</button></div><div class="bean-avatar" style="margin-top:14px">◉</div><h3>${escapeHtml(r.name)}</h3><div class="sub">${escapeHtml(r.dripper)}</div><div class="specs"><div>粉量<strong>${formatWeight(r.dose,preferences.weightUnit)}</strong></div><div>水量<strong>${formatWeight(r.water,preferences.weightUnit)}</strong></div><div>水溫<strong>${formatTemperature(r.temp,preferences.temperatureUnit)}</strong></div><div>粉水比<strong>1 : ${ratio(r.dose,r.water)}</strong></div><div>總時間<strong>${formatDuration(r.time)}</strong></div><div>研磨設定<strong>${escapeHtml(r.grind||'未設定')}</strong></div></div>${renderRecipeReferences(r)}<div class="recipe-foot"><button class="btn btn-light btn-small" data-brewlab-action="apply-recipe" data-record-id="${id}">套用模板</button><button class="btn btn-quiet btn-small" data-brewlab-action="simulate-recipe" data-record-id="${id}">手沖模擬</button><button class="btn btn-quiet btn-small" data-brewlab-action="edit-recipe" data-record-id="${id}">編輯</button></div></article>`}).join('')||'<div class="empty">建立你的第一個模板。</div>'}
-function renderKnowledge(){
-  const search=(document.getElementById('knowledge-search')?.value||'').trim().toLocaleLowerCase();
-  const categories=document.getElementById('knowledge-categories');
-  if(categories)categories.innerHTML=knowledgeCategories.map(category=>`<button type="button" class="knowledge-chip ${knowledgeCategory===category?'active':''}" onclick="selectKnowledgeCategory('${category}')" aria-pressed="${knowledgeCategory===category}">${category}</button>`).join('');
-  const articles=coffeeKnowledge.map((article,index)=>({article,index})).filter(({article,index})=>(knowledgeCategory==='全部'||article.category===knowledgeCategory)&&(!knowledgeBookmarksOnly||knowledgeBookmarks.includes(index))&&(!search||`${article.title} ${article.category} ${article.summary} ${article.points.join(' ')} ${article.tags.join(' ')}`.toLocaleLowerCase().includes(search)));
-  const grid=document.getElementById('knowledge-grid');
-  if(grid)grid.innerHTML=articles.map(({article,index})=>`<details class="knowledge-card" id="knowledge-article-${index}"><summary><span class="knowledge-card-top"><span class="pill">${article.category}</span><span class="knowledge-card-tools"><span class="evidence-badge">${knowledgeBasisByTitle[article.title]||'基礎概念整理'}</span><span class="knowledge-toggle" aria-hidden="true">＋</span></span></span><strong>${article.title}</strong><span class="knowledge-summary">${article.summary}</span><span class="knowledge-tags">${article.tags.slice(0,4).map(tag=>`<span class="tag">${tag}</span>`).join('')}</span></summary><button type="button" class="knowledge-bookmark ${knowledgeBookmarks.includes(index)?'saved':''}" data-knowledge-bookmark="${index}" aria-label="${knowledgeBookmarks.includes(index)?'取消收藏':'收藏'}：${article.title}">${knowledgeBookmarks.includes(index)?'★ 已收藏':'☆ 收藏文章'}</button><div class="knowledge-detail"><ul>${article.points.map(point=>`<li>${point}</li>`).join('')}</ul><div class="knowledge-card-sources">來源：${article.sources.map(sourceIndex=>`<a href="${knowledgeSources[sourceIndex].url}" target="_blank" rel="noopener noreferrer">${knowledgeSources[sourceIndex].label}</a>`).join('　·　')}</div></div></details>`).join('')||'<div class="empty knowledge-empty">沒有找到相關內容，試試其他關鍵字或分類。</div>';
-  const note=document.getElementById('knowledge-result-note');if(note)note.textContent=`${articles.length} 篇知識${search?'符合搜尋':''}${knowledgeBookmarksOnly?'（收藏）':''}`;
-  const bookmarkFilter=document.getElementById('knowledge-bookmarks-filter');if(bookmarkFilter){bookmarkFilter.classList.toggle('active',knowledgeBookmarksOnly);bookmarkFilter.textContent=knowledgeBookmarksOnly?'顯示全部文章　←':'只看收藏　☆'}
-  const sources=document.getElementById('knowledge-sources');if(sources)sources.innerHTML=knowledgeSources.map(source=>`<a href="${source.url}" target="_blank" rel="noopener noreferrer">${source.label}<span aria-hidden="true">↗</span></a>`).join('');
-  const sourceUpdate=document.querySelector('.knowledge-sources p');if(sourceUpdate)sourceUpdate.textContent=`研究、官方資料與實務建議會分開標示；整理與查閱日期：${knowledgeReviewedDate}。`
-}
-function selectKnowledgeCategory(category){knowledgeCategory=category;renderKnowledge()}
-function selectKnowledgePanel(name,scroll=true){
-  if(!['quick','browse','learn'].includes(name))return;
-  document.querySelectorAll('[data-knowledge-panel]').forEach(button=>{const active=button.dataset.knowledgePanel===name;button.classList.toggle('active',active);button.setAttribute('aria-pressed',String(active))});
-  document.querySelectorAll('.knowledge-panel').forEach(panel=>{const active=panel.id===`knowledge-panel-${name}`;panel.hidden=!active;panel.classList.toggle('active',active)});
-  if(scroll)document.getElementById('knowledge-tabs')?.scrollIntoView({behavior:'smooth',block:'start'});
-}
-function toggleKnowledgeBookmarkFilter(){knowledgeBookmarksOnly=!knowledgeBookmarksOnly;knowledgeCategory='全部';renderKnowledge()}
-function toggleKnowledgeBookmark(index){knowledgeBookmarks=knowledgeBookmarks.includes(index)?knowledgeBookmarks.filter(item=>item!==index):[...knowledgeBookmarks,index];saveValue('knowledgeBookmarks',knowledgeBookmarks);renderKnowledge()}
-function renderKnowledgeExperience(){renderTroubleshooter();renderKnowledgeRecommendations();renderLearningPath();renderGlossary();renderComparisons()}
-function renderTroubleshooter(){
-  const symptom=document.getElementById('brew-symptom')?.value||'sour';
-  const advice={
-    sour:{title:'先分辨「明亮」還是「尖銳空薄」',reason:'果酸可能是咖啡本身的風味；如果同時覺得空薄、甜感低，才值得測試萃取方向。',trial:'下一杯只把研磨調細一小格，其他參數與注水方式維持不變。',observe:'比較甜感、酸質是否更圓潤，以及粉床流速有沒有明顯變慢。'},
-    bitter:{title:'苦味可能來自豆子、烘焙、濃度或萃取',reason:'苦不必然表示過萃；深焙、較高飲品濃度或長時間保溫也可能讓苦味更明顯。',trial:'若這杯同時流得慢或有乾澀感，下一杯只把研磨調粗一小格。',observe:'看乾燥感和尾韻是否減少；若豆子本身是深焙，也先記下烘焙度作為判讀線索。'},
-    weak:{title:'先確認是「濃度淡」還是風味萃取不足',reason:'水感通常和飲品濃度有關；酸薄或甜感不足則可能還有萃取因素。先不要同時改研磨和粉水比。',trial:'固定粉量，下一杯把沖煮水量減少約 5%，其餘保持相同。',observe:'若風味變得合適，主要是濃度偏淡；若仍尖酸或空薄，再另一次測試研磨。'},
-    strong:{title:'太濃不等於萃取過多',reason:'濃度和萃取率是不同概念；若味道方向喜歡、只是口感太重，可以先調整飲品濃度。',trial:'下一杯維持粉量和萃取方式，將沖煮水量增加約 5%。',observe:'比較整體濃淡是否改善，並留意甜感和風味清晰度。'},
-    fast:{title:'流速快只是線索，先排除操作差異',reason:'研磨、粉量、注水位置、攪動和濾紙貼合都可能影響流速。',trial:'確認其他操作照舊後，下一杯只把研磨調細一小格。',observe:'記錄總時間與入口變化；如果流速變慢但更乾澀，就退回原設定。'},
-    slow:{title:'流速慢可能是研磨或粉床阻力增加',reason:'細粉、研磨太細、攪動較多或濾紙堵塞都可能拖慢流速。',trial:'下一杯只把研磨調粗一小格，並維持原本注水方式。',observe:'比較總時間和乾苦感；不要只追求某個固定秒數。'},
-    uneven:{title:'先讓水流和粉床更一致',reason:'粉床局部結塊、注水集中或攪動不一致，都可能造成每杯或每一口的差異。',trial:'下一杯只固定注水高度與位置，採均勻繞圈，先不改研磨和水溫。',observe:'觀察粉床是否較平整、流速是否穩定，再比較風味是否一致。'}
-  }[symptom];
-  const result=document.getElementById('troubleshooter-result');if(result)result.innerHTML=`<div class="troubleshooter-kicker">可能方向｜不是確診</div><h3>${advice.title}</h3><p>${advice.reason}</p><div class="troubleshooter-trial"><span>這次只試一個變因</span><strong>${advice.trial}</strong></div><div class="troubleshooter-observe"><b>下一杯留意：</b>${advice.observe}</div><a href="${knowledgeSources[1].url}" target="_blank" rel="noopener noreferrer">閱讀 SCA 沖煮調整說明　↗</a>`;
-  const context=document.getElementById('troubleshooter-brew-context');
-  const latest=brews.slice().sort((a,b)=>new Date(b.date)-new Date(a.date))[0];
-  if(context)context.textContent=latest?`${latest.beanName||'咖啡豆'} · ${latest.dripper||'沖煮方式未填'} · ${formatWeight(latest.dose,preferences.weightUnit)} / ${formatWeight(latest.water,preferences.weightUnit)}`:'尚無沖煮紀錄';
-}
-function articleIndex(title){return coffeeKnowledge.findIndex(article=>article.title===title)}
-function renderKnowledgeRecommendations(){
-  const target=document.getElementById('knowledge-recommendations');if(!target)return;
-  const picks=[];const add=(title,reason)=>{const index=articleIndex(title);if(index>=0&&!picks.some(item=>item.index===index))picks.push({index,reason})};
-  const recentBeans=beans.slice(0,3);
-  recentBeans.forEach(bean=>{
-    const process=String(bean.process||'');const roast=String(bean.roastLevel||'');
-    if(/水洗/.test(process))add('水洗處理法',`${bean.name}：依處理法欄位推薦`);
-    if(/日曬|蜜/.test(process))add('日曬與蜜處理',`${bean.name}：依處理法欄位推薦`);
-    if(/厭氧|發酵/.test(process))add('厭氧與特殊發酵處理',`${bean.name}：依處理法欄位推薦`);
-    if(/淺焙|中焙|深焙/.test(roast))add('淺焙、中焙、深焙的差異',`${bean.name}：了解 ${roast} 的沖煮起點`);
-  });
-  const latest=brews.slice().sort((a,b)=>new Date(b.date)-new Date(a.date))[0];
-  if(latest){add('粉水比：咖啡有多濃的起點',`最近沖煮：${formatWeight(latest.dose,preferences.weightUnit)} 粉 / ${formatWeight(latest.water,preferences.weightUnit)} 水`);add('如何有系統地調整一杯咖啡',`從 ${latest.dripper||'最近一次沖煮'} 的紀錄開始比較`)}
-  if(!picks.length){add('咖啡樹的主要物種：阿拉比卡與羅布斯塔','先建立咖啡豆的基本概念');add('手沖濾杯：以注水控制流速','了解沖煮方法')}
-  target.innerHTML=picks.length?picks.slice(0,5).map(item=>{const article=coffeeKnowledge[item.index];return `<button type="button" class="recommendation-card" onclick="openKnowledgeArticle(${item.index})"><span class="pill">${article.category}</span><strong>${article.title}</strong><span>${item.reason}</span><b>閱讀文章　→</b></button>`}).join(''):'<div class="knowledge-empty-note">先新增咖啡豆或沖煮紀錄，這裡就會依照已填資訊推薦相關知識。</div>';
-}
-function renderLearningPath(){
-  const target=document.getElementById('learning-path');if(!target)return;
-  target.innerHTML=learningPath.map((step,index)=>{const articleIndexValue=articleIndex(step.articleTitle);const done=knowledgeProgress.includes(index);return `<article class="learning-step ${done?'done':''}"><label class="learning-check"><input type="checkbox" data-learning-step="${index}" ${done?'checked':''}><span aria-hidden="true">${done?'✓':index+1}</span></label><div class="learning-step-copy"><span>第 ${index+1} 步</span><strong>${step.title}</strong><p>${step.description}</p><button type="button" onclick="openKnowledgeArticle(${articleIndexValue})">開始閱讀　→</button></div></article>`}).join('');
-  const label=document.getElementById('knowledge-progress-label');if(label)label.textContent=`${knowledgeProgress.length} / ${learningPath.length} 完成`;
-}
-function renderGlossary(){
-  const target=document.getElementById('glossary-grid');if(!target)return;
-  const query=(document.getElementById('glossary-search')?.value||'').trim().toLocaleLowerCase();
-  const entries=coffeeGlossary.filter(item=>`${item.term} ${item.definition}`.toLocaleLowerCase().includes(query));
-  target.innerHTML=entries.map(item=>`<article class="glossary-card"><strong>${item.term}</strong><p>${item.definition}</p><button type="button" onclick="searchKnowledgeForTerm('${item.query}')">看相關文章　→</button></article>`).join('')||'<div class="knowledge-empty-note">找不到這個詞，試試縮短關鍵字。</div>';
-}
-function renderComparisons(){
-  const tabs=document.getElementById('comparison-tabs'),display=document.getElementById('comparison-display');if(!tabs||!display)return;
-  tabs.innerHTML=coffeeComparisons.map(item=>`<button type="button" class="knowledge-chip ${knowledgeComparison===item.id?'active':''}" onclick="selectKnowledgeComparison('${item.id}')">${item.label}</button>`).join('');
-  const comparison=coffeeComparisons.find(item=>item.id===knowledgeComparison)||coffeeComparisons[0];
-  const visual=knowledgeComparison==='roast'?'<div class="roast-spectrum" role="img" aria-label="烘焙度從淺到深的連續光譜"><span>淺焙</span><span>中焙</span><span>深焙</span></div>':`<div class="comparison-visual">${comparison.rows.map(row=>`<span><b>${row[0]}</b>${row[1]}</span>`).join('')}</div>`;
-  display.innerHTML=`<h3>${comparison.title}</h3><p>${comparison.note}</p>${visual}<div class="comparison-table-wrap"><table class="comparison-table"><thead><tr>${comparison.headers.map(header=>`<th>${header}</th>`).join('')}</tr></thead><tbody>${comparison.rows.map(row=>`<tr>${row.map((cell,index)=>index===0?`<th scope="row">${cell}</th>`:`<td>${cell}</td>`).join('')}</tr>`).join('')}</tbody></table></div><div class="comparison-sources">參考：${comparison.sourceIndexes.map(index=>`<a href="${knowledgeSources[index].url}" target="_blank" rel="noopener noreferrer">${knowledgeSources[index].label}</a>`).join('　·　')}</div>`;
-}
-function selectKnowledgeComparison(id){knowledgeComparison=id;renderComparisons()}
-function toggleLearningStep(index){knowledgeProgress=knowledgeProgress.includes(index)?knowledgeProgress.filter(item=>item!==index):[...knowledgeProgress,index];saveValue('knowledgeProgress',knowledgeProgress);renderLearningPath()}
-function searchKnowledgeForTerm(query){selectKnowledgePanel('browse',false);const search=document.getElementById('knowledge-search');if(search)search.value=query;knowledgeCategory='全部';knowledgeBookmarksOnly=false;renderKnowledge();document.getElementById('knowledge-library')?.scrollIntoView({behavior:'smooth'});}
-function openKnowledgeArticle(index){if(index<0||index>=coffeeKnowledge.length)return;selectKnowledgePanel('browse',false);knowledgeCategory='全部';knowledgeBookmarksOnly=false;const search=document.getElementById('knowledge-search');if(search)search.value='';renderKnowledge();const card=document.getElementById(`knowledge-article-${index}`);if(card){card.open=true;card.scrollIntoView({behavior:'smooth',block:'center'})}}
 function formatDuration(totalSeconds){const seconds=Math.max(0,Math.floor(Number(totalSeconds)||0));return `${Math.floor(seconds/60)}:${String(seconds%60).padStart(2,'0')}`}
 function durationFields(totalSeconds,prefix='time',label='總沖煮時間'){
   const seconds=Math.max(0,Math.floor(Number(totalSeconds)||0)),minutes=Math.floor(seconds/60),remainder=seconds%60;
@@ -402,9 +342,9 @@ async function confirmRestoreBackup(){
   }catch(error){if(button){button.disabled=false;button.textContent='重試新增資料'}showToast(`備份還原未完成：${error.message||'請重新檢查連線並預覽'}`);console.error('BrewLab backup restore failed',error)}
 }
 function saveSettings(e){e.preventDefault();const data=new FormData(e.target),weightUnit=String(data.get('weightUnit')),temperatureUnit=String(data.get('temperatureUnit'));preferences=normalizeBrewPreferences({locale:'zh-TW',timezone:String(data.get('timezone')),weightUnit,temperatureUnit,dose:fromWeightInput(data.get('dose'),weightUnit),water:fromWeightInput(data.get('water'),weightUnit),temp:fromTemperatureInput(data.get('temp'),temperatureUnit),time:readDuration(e.target),dripper:String(data.get('dripper')).trim(),grinder:String(data.get('grinder')).trim(),grind:String(data.get('grind')).trim()},DEFAULT_PREFERENCES);saveValue('settings',preferences);void syncCloudRecord('settings',{id:'preferences',...preferences});renderAll();renderSettings();showToast('基本設定已儲存')}
-let toastTimer;function showToast(msg){let t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2400)}function renderAll(){renderHome();renderHistory();renderBeans();renderRecipes();renderKnowledge();renderKnowledgeExperience();document.getElementById('today-label').textContent=new Intl.DateTimeFormat('en-US',{weekday:'long',month:'long',day:'numeric',timeZone:preferences.timezone}).format(new Date())}renderAll();
+let toastTimer;function showToast(msg){let t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2400)}function renderAll(){renderHome();renderHistory();renderBeans();renderRecipes();knowledgeController.renderLibrary();knowledgeController.renderExperience();document.getElementById('today-label').textContent=new Intl.DateTimeFormat('en-US',{weekday:'long',month:'long',day:'numeric',timeZone:preferences.timezone}).format(new Date())}renderAll();
 // The HTML prototype uses declarative handlers; expose only those handlers through one named bridge.
-window.BrewLab=Object.freeze({navigate,renderHistory,renderBeans,renderRecipes,renderKnowledge,renderTroubleshooter,renderGlossary,selectKnowledgePanel,selectKnowledgeCategory,selectKnowledgeComparison,toggleKnowledgeBookmarkFilter,searchKnowledgeForTerm,openKnowledgeArticle,openBrew,openBrewSimulation,openBrewDetails,openBean,openRecipe,openExperiment,renderExperimentBrewChoices,updateExperimentBaseline,saveExperiment,deleteExperiment,saveSettings,updateSettingsUnits,backdropClose,showToast,closeModal,applyRecipe,updateRatio,setRating,saveBrew,editBrew,deleteBrew,saveBean,editBean,deleteBean,archiveBean:deleteBean,restoreBean,toggleArchivedBeans,saveRecipe,editRecipe,deleteRecipe,toggleAuth,importDemoData,importLocalData,exportBackup,exportRecordsCsv,previewBackup,confirmRestoreBackup,cancelBackupPreview});
+window.BrewLab=Object.freeze({navigate,renderHistory,renderBeans,renderRecipes,renderKnowledge:knowledgeController.renderLibrary,renderTroubleshooter:knowledgeController.renderTroubleshooter,renderGlossary:knowledgeController.renderGlossary,selectKnowledgePanel:knowledgeController.selectPanel,selectKnowledgeCategory:knowledgeController.selectCategory,selectKnowledgeComparison:knowledgeController.selectComparison,toggleKnowledgeBookmarkFilter:knowledgeController.toggleBookmarkFilter,searchKnowledgeForTerm:knowledgeController.searchForTerm,openKnowledgeArticle:knowledgeController.openArticle,openBrew,openBrewSimulation,openBrewDetails,openBean,openRecipe,openExperiment,renderExperimentBrewChoices,updateExperimentBaseline,saveExperiment,deleteExperiment,saveSettings,updateSettingsUnits,backdropClose,showToast,closeModal,applyRecipe,updateRatio,setRating,saveBrew,editBrew,deleteBrew,saveBean,editBean,deleteBean,archiveBean:deleteBean,restoreBean,toggleArchivedBeans,saveRecipe,editRecipe,deleteRecipe,toggleAuth,importDemoData,importLocalData,exportBackup,exportRecordsCsv,previewBackup,confirmRestoreBackup,cancelBackupPreview});
 for(const [name,handler] of Object.entries(window.BrewLab))window[name]=handler;
 
 function cloneLocalSnapshot(){return JSON.parse(JSON.stringify({beans,recipes,brews,experiments,preferences,localDemoPreview,localImportData:readSavedLocalData()}))}

@@ -4,7 +4,7 @@
 
 - **正式網站：** <https://trilobitexz.github.io/BrewLab/>
 - **GitHub：** <https://github.com/Trilobitexz/BrewLab>
-- **目前版本：** `0.13.3`（版本規則見 [`docs/RELEASE-POLICY.md`](docs/RELEASE-POLICY.md)）
+- **目前版本：** `0.13.4`（版本規則見 [`docs/RELEASE-POLICY.md`](docs/RELEASE-POLICY.md)）
 - **維護與錯誤紀錄：** [`docs/MAINTENANCE-LOG.md`](docs/MAINTENANCE-LOG.md)
 
 ## 功能一覽
@@ -95,7 +95,7 @@ flowchart TD
   Pages --> UI
 ```
 
-BrewLab 採用**模組化單體前端**，以原生 JavaScript ES Modules 載入，不使用 bundler、執行階段 npm 套件或伺服端應用程式。pnpm 僅管理開發與測試工具。GitHub Pages 提供靜態網站；Firebase 是登入和雲端資料服務。帳號生命週期、雲端載入、匯入協調、同步佇列呼叫及豆款更新由 `src/application/` 的服務與用例處理；Firebase SDK 與 Firestore 欄位映射留在 infrastructure。`src/app.js` 現在是組裝入口和頁面控制器，仍包含多個頁面互動與畫面狀態，分層重構會按功能逐步進行。
+BrewLab 採用**模組化單體前端**，以原生 JavaScript ES Modules 載入，不使用 bundler、執行階段 npm 套件或伺服端應用程式。pnpm 僅管理開發與測試工具。GitHub Pages 提供靜態網站；Firebase 是登入和雲端資料服務。帳號生命週期、雲端載入、匯入協調、同步佇列呼叫及豆款更新由 `src/application/` 的服務與用例處理；Firebase SDK 與 Firestore 欄位映射留在 infrastructure。咖啡知識頁的瀏覽、收藏、疑難排解和學習互動已由 `src/features/knowledge-controller.js` 負責，資料和儲存透過注入介面取得。`src/app.js` 仍組裝全站並控制其他頁面互動，分層重構會按功能逐步進行。
 
 ### 程式碼目錄
 
@@ -136,6 +136,7 @@ BrewLab 採用**模組化單體前端**，以原生 JavaScript ES Modules 載入
 │   │   ├── flavor-analysis.js         # 感官趨勢、樣本標示與參數／喜好散佈圖
 │   │   ├── brew-experiments.js        # 同豆實驗分組及基準杯變化呈現
 │   │   ├── flavor-share-card.js       # Canvas 風味分享 PNG 及原生分享
+│   │   ├── knowledge-controller.js   # 咖啡知識瀏覽、收藏、推薦和學習互動
 │   │   ├── data-export.js             # JSON 備份、CSV 產生及下載
 │   │   ├── accessibility.js           # 對話框焦點、Esc/Tab、導覽語意與背景 inert
 │   │   └── auth/auth-controller.js    # Firebase Auth 的 UI 控制介面
@@ -161,6 +162,7 @@ BrewLab 採用**模組化單體前端**，以原生 JavaScript ES Modules 載入
 │   ├── cloud-sync-service.test.mjs    # 同步服務與本機儲存失敗邊界測試
 │   ├── account-session-service.test.mjs # 帳號生命週期、競態、匯入及重試測試
 │   ├── architecture.test.mjs          # application 與 Firebase／DOM 邊界測試
+│   ├── knowledge-controller.test.mjs  # 知識控制器互動與安全呈現測試
 │   ├── features.test.mjs              # 比較資料、JSON 與 CSV 匯出測試
 │   ├── dashboard.test.mjs             # 近七日活動圖日期分組與空狀態測試
 │   ├── recipe-library.test.mjs         # 內建模板增量補入測試

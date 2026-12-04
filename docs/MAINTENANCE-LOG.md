@@ -19,14 +19,25 @@
 
 ## 變更紀錄
 
+### 2026-12-04｜v0.13.4｜抽離咖啡知識頁控制器
+
+- **變更範圍：** 新增 `src/features/knowledge-controller.js`，將知識頁狀態、事件委派、文章／比較／術語呈現、收藏、疑難排解與推薦從 `src/app.js` 移出；更新 `index.html`、Service Worker、單元／架構／E2E 測試、README、專案導覽、CHANGELOG、VERSION 與版本政策。
+- **目的／行為變更：** `app.js` 建立控制器並注入咖啡知識資料、即時豆款／沖煮狀態、格式化及本機儲存介面；控制器管理知識頁互動，不直接依賴 Firebase 或全域儲存。文章收藏與進度仍存目前瀏覽器，資料格式未變。知識頁動態文字跳脫，互動使用事件委派與 `data-*` 標記。
+- **資料相容與回復：** 沒有新增或轉換 localStorage 欄位；原 `knowledgeBookmarks`、`knowledgeProgress` key 和整數索引格式維持相容，讀取時略過越界或錯誤索引。沒有更動 Firestore 路徑、欄位、Rules 或 indexes。回復可 revert 本次程式提交，無需資料遷移。
+- **自我檢查：** 6 個修改／新增 JavaScript 檔案 `node --check` 通過；`pnpm test` 通過：53 項單元／架構測試、20 項 Firestore Rules Emulator 測試、桌面 Chromium／iPhone 16 WebKit E2E 42 項通過、2 項平台條件略過。新增流程涵蓋分類、搜尋、收藏、術語查找、比較切換及沖煮建議；Service Worker 模組依賴完整性檢查及 `git diff --check` 均通過。
+- **錯誤／警告：** 初次 E2E 測試在收藏按鈕和比較面板操作停住；Playwright／Node 顯示 `NO_COLOR` 與 `FORCE_COLOR` 設定警告，Rules Emulator 負向案例印出預期 `PERMISSION_DENIED`。
+- **根因與修正：** 測試先前未展開文章、使用了被 `aria-label` 覆蓋的錯誤可存取名稱，並在學習分頁尋找實際位於主題瀏覽分頁的比較表。修正測試操作順序與選擇器後，知識頁桌面和 iPhone 16 WebKit 兩項定向流程通過，完整 `pnpm test` 亦通過。色彩提示及預期 Rules 拒絕不影響結果；未發現應用程式錯誤。
+- **推送／部署：** 尚未提交或推送；GitHub Actions／Pages 尚未觸發。推送後補記 commit、遠端 SHA 與實際部署結果。
+- **未解事項／回復方式：** 架構仍為逐步分層的模組化單體；`app.js` 尚負責其他頁面的狀態、互動與組裝。此批未更改資料模型。若需回復，revert 本次程式提交即可。
+
 ### 2026-12-04｜v0.13.2｜規劃文件與專案路徑整理
 
 - **變更範圍：** 將規劃、架構、研究、架設和最終系統規格文件集中至 docs/planning/；新增 docs/README.md 專案地圖；更新 README.md、CHANGELOG.md、docs/planning/README.md、架設說明中的路徑，以及版本政策中的目前版本號。
 - **目的／行為變更：** 保留各文件用途，不把需求、架構、研究和驗收規格合併成單一長檔。盤點確認 src/application、src/core、src/data、src/features、src/infrastructure、src/shared 和 tests 已依用途分類。GitHub Pages 入口、Firebase／套件設定和根目錄素材維持原路徑，因其受部署流程、Service Worker scope 或瀏覽器相對路徑引用。未改變應用程式行為或資料格式。
 - **自我檢查：** git diff --check 通過；12 份 Markdown 文件的本機相對連結均存在；確認 coffee-bean.jpg 已恢復。沒有 JavaScript、UI、Firestore 欄位、Rules 或 indexes 修改，未執行程式測試或瀏覽器操作。
-- **錯誤／警告：** 無。
-- **根因與修正：** 無。
-- **推送／部署：** 變更已完成檢視，準備推送至 main；推送後補記 commit、Actions 和 Pages 結果。
+- **錯誤／警告：** 推送後查詢 Actions 最終狀態及正式 Pages 首頁、`sw.js` 時均因無法解析主機名稱而失敗；未影響已完成的 Git 推送，但部署結果尚未確認。
+- **根因與修正：** 執行環境 DNS／網路連線無法解析 GitHub API 與 Pages 網域；本地端沒有可用的網路驗證替代方式，故如實記為未確認，沒有推定部署成功。
+- **推送／部署：** commit `1a6e8e8e85b51a020093f4f69c4aa61087c0d4db` 已推送至 `main`；本機 `HEAD` 與 `origin/main` 相同。GitHub Actions [run #47272138096](https://github.com/Trilobitexz/BrewLab/actions/runs/47272138096) 在推送後第一次查詢時仍為執行中。後續以 GitHub REST API 查詢及對正式 Pages 首頁、`sw.js` 發送 HEAD 請求時，執行環境皆回報無法解析主機名稱，因此最終 Actions 結果及線上 Pages 回應未能確認；沒有可據以宣稱部署成功的結果。
 - **未解事項／回復方式：** 無資料遷移。若需還原整理，可將 docs/planning/ 中的文件移回原位並還原 README 連結；docs/README.md 專案地圖可單獨移除。
 
 ### 2026-12-04｜v0.13.2｜專案資料分類導覽

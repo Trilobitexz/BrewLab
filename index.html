@@ -64,7 +64,7 @@
       <div class="knowledge-panel active" id="knowledge-panel-quick">
         <section class="knowledge-section" id="knowledge-troubleshooter">
           <div class="knowledge-section-heading"><div><div class="eyebrow">BREW TROUBLESHOOTER</div><h2>這杯喝起來怎麼了？</h2><p>選一個最明顯的感受，先測試一項調整，再用下一筆紀錄比較。</p></div><span class="knowledge-section-icon">⌕</span></div>
-          <div class="troubleshooter-layout"><div class="field"><label for="brew-symptom">我遇到的狀況</label><select id="brew-symptom" class="control" onchange="renderTroubleshooter()"><option value="sour">酸得尖銳、喝起來空</option><option value="bitter">苦澀或乾燥感明顯</option><option value="weak">味道太淡、像水</option><option value="strong">太濃、厚重或不平衡</option><option value="fast">手沖流得太快</option><option value="slow">手沖流得太慢</option><option value="uneven">每一口差異大、不穩定</option></select><small class="field-hint">最近沖煮：<span id="troubleshooter-brew-context">尚無沖煮紀錄</span></small></div><div class="troubleshooter-result" id="troubleshooter-result" aria-live="polite"></div></div>
+          <div class="troubleshooter-layout"><div class="field"><label for="brew-symptom">我遇到的狀況</label><select id="brew-symptom" class="control"><option value="sour">酸得尖銳、喝起來空</option><option value="bitter">苦澀或乾燥感明顯</option><option value="weak">味道太淡、像水</option><option value="strong">太濃、厚重或不平衡</option><option value="fast">手沖流得太快</option><option value="slow">手沖流得太慢</option><option value="uneven">每一口差異大、不穩定</option></select><small class="field-hint">最近沖煮：<span id="troubleshooter-brew-context">尚無沖煮紀錄</span></small></div><div class="troubleshooter-result" id="troubleshooter-result" aria-live="polite"></div></div>
           <p class="knowledge-caveat">感官描述不是萃取診斷儀器。豆子烘焙、品種、水質與個人味覺都會影響判斷；若原本的明亮酸甜正合你意，不必為了符合標準而改配方。</p>
         </section>
         <section class="knowledge-section" id="knowledge-personal">
@@ -74,8 +74,8 @@
       </div>
       <div class="knowledge-panel" id="knowledge-panel-browse" hidden>
         <section class="knowledge-section" id="knowledge-library">
-          <div class="knowledge-section-heading"><div><div class="eyebrow">KNOWLEDGE LIBRARY</div><h2>找一個主題開始</h2><p>搜尋關鍵字，或選擇分類縮小範圍。</p></div><button class="knowledge-chip" id="knowledge-bookmarks-filter" type="button" onclick="toggleKnowledgeBookmarkFilter()">只看收藏 ☆</button></div>
-          <div class="knowledge-tools"><label class="knowledge-search-wrap"><span aria-hidden="true">⌕</span><input class="control knowledge-search" id="knowledge-search" type="search" placeholder="搜尋沖煮方法、品種、風味…" oninput="renderKnowledge()"></label><div class="knowledge-categories" id="knowledge-categories" aria-label="咖啡知識分類"></div></div>
+          <div class="knowledge-section-heading"><div><div class="eyebrow">KNOWLEDGE LIBRARY</div><h2>找一個主題開始</h2><p>搜尋關鍵字，或選擇分類縮小範圍。</p></div><button class="knowledge-chip" id="knowledge-bookmarks-filter" data-knowledge-bookmarks-filter type="button" aria-pressed="false">只看收藏 ☆</button></div>
+          <div class="knowledge-tools"><label class="knowledge-search-wrap"><span aria-hidden="true">⌕</span><input class="control knowledge-search" id="knowledge-search" type="search" placeholder="搜尋沖煮方法、品種、風味…"></label><div class="knowledge-categories" id="knowledge-categories" aria-label="咖啡知識分類"></div></div>
           <div class="knowledge-result-note" id="knowledge-result-note" aria-live="polite"></div>
           <div class="grid knowledge-grid" id="knowledge-grid"></div>
         </section>
@@ -89,7 +89,7 @@
         <section class="knowledge-section" id="knowledge-learning">
           <div class="knowledge-section-heading"><div><div class="eyebrow">LEARNING PATH</div><h2>新手學習路徑</h2><p>按順序建立概念，也可以依興趣跳著讀。進度會保存在目前的瀏覽器。</p></div><span class="knowledge-progress" id="knowledge-progress-label">0 / 6 完成</span></div>
           <div class="learning-path" id="learning-path"></div>
-          <div class="glossary-heading"><div><h3>咖啡術語小字典</h3><p>沖煮和品飲時常遇到的詞，一句話看懂。</p></div><label class="glossary-search"><span aria-hidden="true">⌕</span><input id="glossary-search" type="search" placeholder="搜尋術語…" oninput="renderGlossary()"></label></div>
+          <div class="glossary-heading"><div><h3>咖啡術語小字典</h3><p>沖煮和品飲時常遇到的詞，一句話看懂。</p></div><label class="glossary-search"><span aria-hidden="true">⌕</span><input id="glossary-search" type="search" placeholder="搜尋術語…"></label></div>
           <div class="glossary-grid" id="glossary-grid"></div>
         </section>
       </div>

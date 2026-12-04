@@ -10,7 +10,7 @@
 | src/application/ | 跨模組的應用用例，例如帳號生命週期與匯入協調、雲端同步、豆款更新。此層透過注入的 Repository 與服務執行，不直接依賴 Firebase SDK 或瀏覽器 DOM。 |
 | src/core/ | 本機儲存、Firebase client 設定、預設值、匯入規劃、待同步佇列等核心規則。 |
 | src/data/ | 隨網站發佈的靜態內容：咖啡知識、比較資料、示範豆款／模板／沖煮。這些是產品內容與體驗資料，不是使用者的私人紀錄。 |
-| src/features/ | 使用者可操作的功能和畫面模組，例如沖煮表單、計時、比較、匯出、圖表、驗證和無障礙控制。 |
+| src/features/ | 使用者可操作的功能和畫面模組，例如沖煮表單、計時、比較、匯出、圖表、咖啡知識控制器、驗證和無障礙控制。 |
 | src/infrastructure/firebase/ | Firebase 初始化、Google Authentication 和 Firestore Repository 欄位映射。 |
 | src/shared/ | 日期、單位、偏好正規化等跨功能共用工具。 |
 | tests/ | 單元測試、Firestore Rules 測試及 Playwright 端對端流程；測試資料留在測試檔或測試專用輔助檔。 |
