@@ -4,7 +4,7 @@
 
 - **正式網站：** <https://trilobitexz.github.io/BrewLab/>
 - **GitHub：** <https://github.com/Trilobitexz/BrewLab>
-- **目前版本：** `0.13.1`（版本規則見 [`docs/RELEASE-POLICY.md`](docs/RELEASE-POLICY.md)）
+- **目前版本：** `0.13.2`（版本規則見 [`docs/RELEASE-POLICY.md`](docs/RELEASE-POLICY.md)）
 - **維護與錯誤紀錄：** [`docs/MAINTENANCE-LOG.md`](docs/MAINTENANCE-LOG.md)
 
 ## 功能一覽
@@ -24,7 +24,7 @@
 
 ### 咖啡豆與沖煮模板
 
-- 咖啡豆資料和單次沖煮分開儲存；豆名必填，產區、處理法、烘焙度等資料可之後補上。豆卡會依烘焙日標示養豆、賞味期或優先品飲提示；天數是一般參考，實際風味變化受烘焙度、保存與包裝影響。
+- 咖啡豆資料和單次沖煮分開儲存；豆名必填，產區、處理法、烘焙度等資料可之後補上。更改豆名會更新豆款資料及依 `beanId` 關聯的模板顯示；既有沖煮紀錄保留當時的名稱、參數和品飲結果，不會被回寫。豆卡會依烘焙日標示養豆、賞味期或優先品飲提示；天數是一般參考，實際風味變化受烘焙度、保存與包裝影響。
 - 豆款可封存或恢復；封存豆不出現在新沖煮選單，既有歷史和相關模板仍保留，套用封存豆款模板時會提示改選目前使用的豆子。
 - 模板可保存常用的粉水量、溫度、時間、濾杯和研磨設定，並可編輯、刪除或直接套用；可記錄分段注水步驟、來源連結及參數註記。
 - 模板可開啟互動式手沖模擬，逐段或自動預演注水；依模板辨識閥控浸泡、平底濾杯、4:6 比例或一般分段手沖，調整濾杯造型、水柱型態、注水節奏、濾杯暫存水位和分享壺液面。注水壺會隨注水傾斜，水面、注水量和分享壺液面逐幀平滑變化，並以水面漣漪和滴濾動畫補充細節；尊重系統減少動態設定。沒有步驟的模板以明確標示的三段示意注水播放。此視覺模擬不代表實際萃取或風味預測，也不寫入沖煮紀錄。
@@ -71,7 +71,7 @@ flowchart TD
   Core[src/core：本機儲存、Firebase 設定、沖煮預設]
   Data[src/data：示範資料、咖啡知識]
   Shared[src/shared：日期、比例、單位換算、偏好驗證與 HTML escaping]
-  Application[src/application：同步佇列協調與重試]
+  Application[src/application：豆款更新用例、同步佇列協調與重試]
   Feature[src/features：比較、計時、手沖模擬、活動圖、分享卡、匯出與感官圖表]
   Auth[src/features/auth + infrastructure/firebase]
   Repo[Firestore User Data Repository]
@@ -93,7 +93,7 @@ flowchart TD
   Pages --> UI
 ```
 
-BrewLab 目前採用**模組化單體前端**，以原生 JavaScript ES Modules 載入，不使用 bundler、執行階段 npm 套件或伺服端應用程式。pnpm 僅管理開發與測試工具。GitHub Pages 提供靜態網站；Firebase 是登入和雲端資料服務。同步佇列和重試已由 `src/application/cloud-sync-service.mjs` 協調，Firestore Repository 留在 infrastructure 層；`src/app.js` 仍保留頁面狀態與多數操作流程，尚未完成完整分層拆分。
+BrewLab 目前採用**模組化單體前端**，以原生 JavaScript ES Modules 載入，不使用 bundler、執行階段 npm 套件或伺服端應用程式。pnpm 僅管理開發與測試工具。GitHub Pages 提供靜態網站；Firebase 是登入和雲端資料服務。豆款修改規則與雲端同步佇列已由 `src/application/` 用例協調，Firestore Repository 留在 infrastructure 層；`src/app.js` 仍負責頁面狀態及呼叫各用例，尚未完成完整分層拆分。
 
 ### 程式碼目錄
 
@@ -107,7 +107,8 @@ BrewLab 目前採用**模組化單體前端**，以原生 JavaScript ES Modules 
 │   ├── app.js                         # 啟動、頁面狀態、資料流程與功能模組協調
 │   ├── styles.css                     # 桌面／手機版樣式與知識區塊樣式
 │   ├── application/
-│   │   └── cloud-sync-service.mjs     # 雲端待同步佇列、重試與狀態協調
+│   │   ├── cloud-sync-service.mjs     # 雲端待同步佇列、重試與狀態協調
+│   │   └── update-bean.mjs            # 豆款更新用例；保留既有沖煮名稱快照
 │   ├── core/
 │   │   ├── brew-defaults.js           # 同豆最近一次參數及個人預設值解析
 │   │   ├── cloud-outbox.mjs           # 依帳號隔離的本機待同步佇列及雲端資料覆蓋

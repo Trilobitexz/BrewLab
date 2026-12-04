@@ -40,6 +40,32 @@ test('dashboard bean and recipe statistics navigate to their pages, including by
   await expect(page.locator('#page-recipes h1')).toBeVisible();
 });
 
+test('renaming a bean updates its linked template while preserving brew history snapshots', async ({ page }) => {
+  const oldName = '衣索比亞 谷吉・烏拉嘎';
+  const newName = '衣索比亞 谷吉・烏拉嘎（改名驗證）';
+
+  await page.locator('[data-page="beans"]:visible').click();
+  const beanCard = page.locator('.bean-card').filter({ hasText: oldName });
+  await expect(beanCard).toBeVisible();
+  await beanCard.getByRole('button', { name: `編輯 ${oldName}` }).click();
+  const form = page.locator('#modal form[data-edit-bean-id="b1"]');
+  await expect(page.locator('#modal')).toContainText('既有沖煮紀錄保留當時名稱');
+  await form.locator('[name="name"]').fill(newName);
+  await form.getByRole('button', { name: '儲存資料' }).click();
+  await expect(page.locator('#toast')).toContainText('既有沖煮紀錄保留當時名稱');
+  await expect(page.locator('.bean-card').filter({ hasText: newName })).toBeVisible();
+
+  await page.locator('[data-page="recipes"]:visible').click();
+  await expect(page.locator('.recipe-card').filter({ hasText: '清透明亮・V60' })).toContainText(newName);
+
+  await page.locator('[data-page="history"]:visible').click();
+  const historicRows = page.locator('#history-body tr.history-row').filter({ hasText: oldName });
+  await expect(historicRows).toHaveCount(2);
+  await expect(page.locator('#history-body tr.history-row').filter({ hasText: newName })).toHaveCount(0);
+  await historicRows.first().click();
+  await expect(page.locator('#modal .brew-detail-title h3')).toHaveText(oldName);
+});
+
 test('create an experiment from same-bean brews and show baseline deltas', async ({ page }) => {
   await page.locator('[data-page="history"]:visible').click();
   await page.getByRole('button', { name: '＋ 建立實驗' }).click();

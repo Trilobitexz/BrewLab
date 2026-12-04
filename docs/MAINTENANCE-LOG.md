@@ -380,6 +380,17 @@
 - **推送／部署：** commit `8314e1d` 已推送至 `main`；GitHub Actions deploy job 成功，約 15 秒。檢查時 `HEAD` 與 `origin/main` 一致，工作目錄乾淨。
 - **後續事項：** 評估相容的 GitHub Actions 版本以消除 Node.js 20 deprecation warning；升級前確認 GitHub Pages 支援與相容性。
 
+### 2026-12-04｜v0.13.2｜豆款改名用例與歷史快照
+
+- **變更範圍：** 新增 `src/application/update-bean.mjs`、串接豆款編輯流程、豆款改名提示、Service Worker 離線清單與版本、README、CHANGELOG、VERSION、單元及桌面／iPhone 16 WebKit 端對端測試。
+- **目的／行為變更：** 豆款名稱更新只寫入豆款主資料。使用 `beanId` 關聯的模板立即顯示新名稱；沖煮歷史仍顯示 `beanName`／Firestore `beanNameSnapshot`，並保留當次參數及品飲內容。豆款更新驗證與資料轉換由 application 用例負責，`app.js` 保留頁面流程和同步呼叫。
+- **資料相容與回復：** 沿用 localStorage 豆款欄位及 Firestore `beans/{beanId}` 文件；沖煮紀錄快照和 Firestore 欄位映射不變，不需備份、遷移、Rules 或索引更新。回復程式可 revert 本批提交；不需轉換既有資料。
+- **自我檢查：** `node --check` 涵蓋 `src/app.js`、新增 application 用例、單元測試、E2E 測試和 `sw.js`；`pnpm run test:unit` 40 項全通過，含 Service Worker 依賴完整性；`git diff --check` 通過。定向 Playwright 改名流程在桌面 Chromium 與 iPhone 16 WebKit 各 1 項通過，驗證豆款／模板顯示新名、歷史列表與詳情保留舊快照。未執行 Firestore Rules Emulator，因資料路徑、欄位、Rules 和 indexes 均未改。
+- **錯誤／警告：** 初次一般權限啟動 Playwright 本機測試伺服器時，本機通訊端權限拒絕綁定，無測試結果；Node／Playwright 輸出 `NO_COLOR` 與 `FORCE_COLOR` 設定提示。
+- **根因與修正：** Playwright webServer 需要監聽 `127.0.0.1:4173`，沙箱一般權限禁止建立本機監聽；以允許本機測試伺服器的提升命令重跑後，桌面與 iPhone 16 WebKit 案例均通過。色彩環境變數提示沒有影響測試。
+- **推送／部署：** 尚未提交或推送；程式提交後再確認 `main`、GitHub Actions 與 Pages 結果並補記。Firestore Rules 不需部署。
+- **未解事項／回復方式：** 架構仍是漸進式分層，`src/app.js` 仍組裝頁面並協調其它功能；本次只建立豆款更新 application 邊界。未做實體 iPhone Safari 驗證。
+
 ## 待追加範例
 
 新增功能、錯誤修正、依賴或部署調整，請複製上方紀錄格式並放在本節之前。失敗的檢查也要保留記錄，待修正後追加重驗結果，不要覆寫失敗歷史。

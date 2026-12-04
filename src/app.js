@@ -6,6 +6,7 @@ import { normalizePreferences } from './shared/preferences.js';
 import { brewParameters, latestBrewForBean, resolveBrewDefaults } from './core/brew-defaults.js';
 import { buildLocalImportPlan } from './core/local-import.mjs';
 import { createCloudSyncService } from './application/cloud-sync-service.mjs';
+import { updateBean } from './application/update-bean.mjs';
 import { mergeCuratedRecipes } from './core/recipe-library.mjs';
 import { isFirebaseConfigured } from './core/firebase-config.js';
 import { coffeeKnowledge, coffeeComparisons, coffeeGlossary, knowledgeBasisByTitle, knowledgeCategories, learningPath, knowledgeReviewedDate, knowledgeSources } from './data/coffee-knowledge.js';
@@ -518,7 +519,7 @@ function editBeanDetails(id){
   if(!bean)return;
   const levels=['淺焙','淺中焙','中焙','中深焙','深焙'];
   const levelOptions='<option value="">尚未設定</option>'+levels.map(level=>'<option value="'+escapeHtml(level)+'" '+(bean.roastLevel===level?'selected':'')+'>'+escapeHtml(level)+'</option>').join('');
-  openModal('<div class="modal-head"><div><h2>編輯咖啡豆</h2><p>可先填已知資料，其餘欄位之後再補。</p></div><button class="close" onclick="BrewLab.closeModal()">×</button></div>'+
+  openModal('<div class="modal-head"><div><h2>編輯咖啡豆</h2><p>可先填已知資料，其餘欄位之後再補。</p><p class="form-hint">更改豆名會更新豆款與關聯模板顯示；既有沖煮紀錄保留當時名稱。</p></div><button class="close" onclick="BrewLab.closeModal()">×</button></div>'+
     '<form class="form" data-edit-bean-id="'+escapeHtml(id)+'"><div class="form-grid">'+
     '<div class="field full"><label>咖啡豆名稱 <span>必填</span></label><input name="name" maxlength="120" required value="'+escapeHtml(bean.name||'')+'"></div>'+
     '<div class="field"><label>烘豆商 <span>選填</span></label><input name="roaster" maxlength="120" value="'+escapeHtml(bean.roaster||'')+'"></div>'+
@@ -535,8 +536,12 @@ function saveBeanEdits(event,id){
   const bean=beanById(id);
   if(!bean)return;
   const data=new FormData(event.target);
-  Object.assign(bean,{name:String(data.get('name')).trim(),roaster:String(data.get('roaster')||'').trim(),origin:String(data.get('origin')||'').trim(),process:String(data.get('process')||'').trim(),roastLevel:String(data.get('roastLevel')||''),roastDate:String(data.get('roastDate')||''),flavorNotes:String(data.get('flavorNotes')||'').trim(),note:String(data.get('note')||'').trim()});
-  persist();void syncCloudRecord('beans',bean);closeModal();renderAll();showToast('咖啡豆資料已更新');
+  let result;
+  try{
+    result=updateBean({beans,beanId:id,changes:{name:data.get('name'),roaster:data.get('roaster'),origin:data.get('origin'),process:data.get('process'),roastLevel:data.get('roastLevel'),roastDate:data.get('roastDate'),flavorNotes:data.get('flavorNotes'),note:data.get('note')}});
+  }catch(error){showToast(error.message||'咖啡豆資料無法更新');return}
+  beans=result.beans;
+  persist();void syncCloudRecord('beans',result.bean);closeModal();renderAll();showToast(result.renamed?'豆款已改名；既有沖煮紀錄保留當時名稱':'咖啡豆資料已更新');
 }
 function editRecipeDetails(id){
   const recipe=recipes.find(item=>item.id===id);
