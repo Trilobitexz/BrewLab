@@ -19,6 +19,36 @@
 
 ## 變更紀錄
 
+### 2026-12-04｜v0.13.2｜規劃文件與專案路徑整理
+
+- **變更範圍：** 將規劃、架構、研究、架設和最終系統規格文件集中至 docs/planning/；新增 docs/README.md 專案地圖；更新 README.md、CHANGELOG.md、docs/planning/README.md、架設說明中的路徑，以及版本政策中的目前版本號。
+- **目的／行為變更：** 保留各文件用途，不把需求、架構、研究和驗收規格合併成單一長檔。盤點確認 src/application、src/core、src/data、src/features、src/infrastructure、src/shared 和 tests 已依用途分類。GitHub Pages 入口、Firebase／套件設定和根目錄素材維持原路徑，因其受部署流程、Service Worker scope 或瀏覽器相對路徑引用。未改變應用程式行為或資料格式。
+- **自我檢查：** git diff --check 通過；12 份 Markdown 文件的本機相對連結均存在；確認 coffee-bean.jpg 已恢復。沒有 JavaScript、UI、Firestore 欄位、Rules 或 indexes 修改，未執行程式測試或瀏覽器操作。
+- **錯誤／警告：** 無。
+- **根因與修正：** 無。
+- **推送／部署：** 變更已完成檢視，準備推送至 main；推送後補記 commit、Actions 和 Pages 結果。
+- **未解事項／回復方式：** 無資料遷移。若需還原整理，可將 docs/planning/ 中的文件移回原位並還原 README 連結；docs/README.md 專案地圖可單獨移除。
+
+### 2026-12-04｜v0.13.2｜專案資料分類導覽
+
+- **變更範圍：** 新增 docs/README.md 專案資料導覽；更新 README.md、docs/planning/README.md、CHANGELOG.md 與本檔。
+- **目的／行為變更：** 彙整根目錄網站入口／部署設定、src 應用與靜態資料模組、測試、Firebase 設定及文件各自用途，並說明網站相對路徑限制。原始碼、使用者資料格式與部署設定未移動或變更；沒有應用程式行為或資料 schema 變更。
+- **自我檢查：** git diff --check 通過；9 份相關 Markdown 文件的本機相對連結均解析成功。未修改 JavaScript、UI、Firebase 欄位／Rules／indexes，因此未執行程式測試、瀏覽器操作或 Firebase 驗證。
+- **錯誤／警告：** 工作樹原有 coffee-bean.jpg 刪除，但 index.html、sw.js 和 Pages workflow 仍引用該檔；這可能使 Service Worker 安裝與 Pages 打包失敗。
+- **根因與修正：** 該刪除在本次整理前已存在，非本次造成；依保留既有使用者修改原則未還原圖片或改寫其執行路徑。需在圖片移除或替換的相關變更中同步處理引用並驗證。
+- **推送／部署：** 未推送；目前工作樹包含上述既有圖片刪除及先前未提交的文件整理，避免把這些修改併入不相關推送。本次未觸發 GitHub Actions／Pages 部署。
+- **未解事項／回復方式：** coffee-bean.jpg 的現存引用待與該資產變更一併修正。文件導覽可單獨移除或還原，不影響應用程式資料。
+
+### 2026-12-04｜v0.13.1｜規劃文件集中整理
+
+- **變更範圍：** 將系統規劃書、系統架構決策、咖啡資料來源研究、架設說明及最終系統規格書移至 docs/planning/；新增該資料夾 README 索引，更新根目錄 README、架設說明內的文件連結與資料路徑，以及 CHANGELOG。
+- **目的／行為變更：** 把開發前規劃與參考資料集中在一處，同時保留文件分工：最終系統規格書作為目前開發／驗收依據，其他文件保留需求來源、架構決策、資料研究和架設脈絡。不合併成單一長文件，避免重複內容難以維護。沒有改變應用程式、Firestore schema 或安全規則；應用程式版本維持 0.13.1。
+- **自我檢查：** git diff --check 通過；7 份相關 Markdown 文件的相對連結均解析成功，無行尾空白。未修改 JavaScript、UI、Firestore 欄位、Rules 或 indexes；未執行程式測試、瀏覽器操作或 Firebase 驗證。
+- **錯誤／警告：** 初次補充的 Markdown 格式掃描發現 3 處行尾空格；已修正並重驗，沒有程式錯誤。
+- **根因與修正：** 補充的 Markdown 格式掃描初次發現架構決策與資料研究文件的 3 處行尾空格，用於標題資訊換行；改成項目清單後重新掃描通過。Git 的 diff whitespace 檢查前後均通過。
+- **推送／部署：** 未推送；開始本次整理前工作樹已有未提交的維護紀錄修改，為避免混入該既有變更，本次整理先留在工作樹。規劃文件不在 GitHub Pages artifact 中，因此沒有由本次整理觸發的 Actions／Pages 部署。
+- **未解事項／回復方式：** 無。若要回復，將文件移回專案根目錄和 docs/，並還原本次修改的連結即可；未轉換或刪除任何資料。
+
 ### 2026-12-04｜v0.13.1｜備份驗證、同步服務分層與正式 Rules 部署
 
 - **變更範圍：** `src/features/data-export.js`、新增 `src/application/cloud-sync-service.mjs`、`src/core/cloud-outbox.mjs`、`src/app.js`、`sw.js`、單元測試、README、最終系統規格、版本與變更紀錄。
@@ -27,7 +57,7 @@
 - **自我檢查：** `node --check` 涵蓋 7 個修改／新增 JavaScript 檔案，`git diff --check` 通過；完整 `pnpm test` 通過：單元 37 項、Firestore Rules Emulator 20 項、Playwright 桌面 Chromium／iPhone 16 WebKit 38 項通過，2 項因平台條件略過。測試涵蓋備份 schema、真實示範資料 round-trip、未知欄位拒絕、持久佇列失敗／重試、舊持久操作與新記憶體操作衝突、Service Worker 模組快取、主要桌面與手機流程。未在實體 iPhone Safari 操作。
 - **錯誤／警告：** 沙箱內首次 Rules Emulator 因 127.0.0.1:4400 hub 埠未能啟動；一般權限 E2E 啟動後無測試輸出，取消後以提升權限重跑。Firebase CLI 一般權限下無法讀取登入設定；提升權限的唯讀資料庫查詢成功。正式 Rules 部署編譯成功，但 CLI 對 `firestore.rules` 第 196、205、214、223 行 `previousData` 傳入 `null` 顯示型別警告；沒有阻擋部署。Rules Emulator 預期拒絕案例記錄 `PERMISSION_DENIED`；Playwright／Node 顯示 `NO_COLOR`／`FORCE_COLOR` 提示，未影響結果。
 - **根因與修正：** Emulator 與 Playwright 子程序需要本機埠／程序權限，升級命令執行後完整測試通過。Firebase 登入設定在一般隔離執行中不可用，提升權限後沿用既有登入憑證完成查詢與部署，沒有重新登入或暴露憑證。Rules 型別警告來自建立資料時以 `null` 表示無舊文件；Emulator 建立／更新及負向測試均通過，部署已由 Firebase 確認完成。
-- **推送／部署：** Firestore Rules 已於 2026-12-04 部署至 `brewlab-trilobitexz-2026` 的 `(default)` Standard／`asia-east1` 資料庫；Firebase 回報 `released rules firestore.rules` 及 `Deploy complete`，沒有修改使用者文件或 indexes。v0.13.1 程式提交尚待推送，GitHub Actions／Pages 尚未由本批程式提交觸發；推送後補記 commit、Actions 和正式網站結果。
+- **推送／部署：** 程式提交 `3892af3a76343ccdf165b819b09689e58d891e9b` 已推送至 `main`，本機 `HEAD` 與 `origin/main` 相同。GitHub Actions [run #38](https://github.com/Trilobitexz/BrewLab/actions/runs/47260442666) 的 quality、deploy 均成功。正式 GitHub Pages 首頁、`sw.js` 和 `src/app.js` 均回應 HTTP 200；Service Worker 快取名稱確認為 `brewlab-shell-v0.13.1`，app.js 已載入 application sync service。Firestore Rules 已於 2026-12-04 部署至 `brewlab-trilobitexz-2026` 的 `(default)` Standard／`asia-east1` 資料庫；Firebase 回報 `released rules firestore.rules` 及 `Deploy complete`，沒有修改使用者文件或 indexes。本次維護紀錄為純文字部署結果補記，留待下一批程式提交，不另行推送。
 - **未解事項／回復方式：** 尚未完全拆分架構；後續可把雲端載入／帳號流程和各頁操作控制器逐步移出 `app.js`。瀏覽器儲存不可用時的記憶體佇列仍會在使用者離開並覆蓋提醒後遺失，應先匯出備份。Rules 編譯型別警告仍可在後續規則整理時消除；未做實體 iPhone Safari 驗證。
 
 ### 2026-12-04｜v0.13.0｜最終系統規格書
@@ -388,7 +418,7 @@
 - **自我檢查：** `node --check` 涵蓋 `src/app.js`、新增 application 用例、單元測試、E2E 測試和 `sw.js`；`pnpm run test:unit` 40 項全通過，含 Service Worker 依賴完整性；`git diff --check` 通過。定向 Playwright 改名流程在桌面 Chromium 與 iPhone 16 WebKit 各 1 項通過，驗證豆款／模板顯示新名、歷史列表與詳情保留舊快照。未執行 Firestore Rules Emulator，因資料路徑、欄位、Rules 和 indexes 均未改。
 - **錯誤／警告：** 初次一般權限啟動 Playwright 本機測試伺服器時，本機通訊端權限拒絕綁定，無測試結果；Node／Playwright 輸出 `NO_COLOR` 與 `FORCE_COLOR` 設定提示。
 - **根因與修正：** Playwright webServer 需要監聽 `127.0.0.1:4173`，沙箱一般權限禁止建立本機監聽；以允許本機測試伺服器的提升命令重跑後，桌面與 iPhone 16 WebKit 案例均通過。色彩環境變數提示沒有影響測試。
-- **推送／部署：** 尚未提交或推送；程式提交後再確認 `main`、GitHub Actions 與 Pages 結果並補記。Firestore Rules 不需部署。
+- **推送／部署：** commit `c3b7de4` 已推送到 `main`，本機 `HEAD` 與 `origin/main` 一致。GitHub Actions [run #47270791433](https://github.com/Trilobitexz/BrewLab/actions/runs/47270791433) 的 `quality`、`deploy` 均成功。正式 Pages 首頁、`sw.js`、`src/application/update-bean.mjs` 均回應 HTTP 200；Service Worker 快取名稱為 `brewlab-shell-v0.13.2`。沒有 Firestore Rules 部署，因規則未更改。此筆部署結果補記留在工作樹，和既有規劃文件整理一併等待後續提交。
 - **未解事項／回復方式：** 架構仍是漸進式分層，`src/app.js` 仍組裝頁面並協調其它功能；本次只建立豆款更新 application 邊界。未做實體 iPhone Safari 驗證。
 
 ## 待追加範例

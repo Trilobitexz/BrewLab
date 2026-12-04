@@ -97,6 +97,8 @@ BrewLab 目前採用**模組化單體前端**，以原生 JavaScript ES Modules 
 
 ### 程式碼目錄
 
+專案各類程式、靜態內容、測試與文件的用途見 [docs/README.md](docs/README.md)。
+
 ```text
 .
 ├── index.html                         # SPA 畫面骨架、主要導覽與區塊
@@ -162,15 +164,19 @@ BrewLab 目前採用**模組化單體前端**，以原生 JavaScript ES Modules 
 │   └── e2e/
 │       ├── brew-workflows.spec.mjs     # 桌面／手機主要使用流程瀏覽器測試
 │       └── server.mjs                  # E2E 使用的本機靜態 HTTP 伺服器
-├── 系統架構決策.md                    # 架構決策及後續方向
-├── 系統規劃書.md                      # 產品需求與系統規劃
-├── 咖啡資料來源研究.md                # 外部咖啡資料來源研究
 ├── VERSION                           # 版本號來源
 ├── CHANGELOG.md                      # 對使用者可見的版本變更
 └── docs/
+    ├── README.md                    # 專案程式、資料及文件分類導覽
+    ├── planning/
+    │   ├── README.md                 # 規劃文件索引與閱讀順序
+    │   ├── FINAL-SYSTEM-SPEC.md      # 目前系統需求、資料模型及驗收規格
+    │   ├── 系統規劃書.md
+    │   ├── 系統架構決策.md
+    │   ├── 咖啡資料來源研究.md
+    │   └── 架設說明.md
     ├── RELEASE-POLICY.md             # 版本號、遷移和發佈規則
-    ├── MAINTENANCE-LOG.md            # 每次修改的自我檢核及錯誤紀錄
-    └── FINAL-SYSTEM-SPEC.md          # 目前系統需求、資料模型及驗收規格
+    └── MAINTENANCE-LOG.md            # 每次修改的自我檢核及錯誤紀錄
 ```
 
 ## 資料儲存與同步
@@ -223,7 +229,7 @@ pnpm test:e2e
 - Emulator 的 Auth、Firestore 和 UI 埠號已列於 `firebase.json`；目前 Web client 尚未連接 Emulator。未接線前，不要把 Emulator 設定誤認為整合測試已在本機執行。
 - AI／Gemini 尚未整合，沒有前端 AI 金鑰或 Cloud Functions 部署流程。
 
-最終規格見 [`docs/FINAL-SYSTEM-SPEC.md`](docs/FINAL-SYSTEM-SPEC.md)。既有詳細資料見 [`架設說明.md`](架設說明.md)、[`系統架構決策.md`](系統架構決策.md)、[`系統規劃書.md`](系統規劃書.md) 和 [`咖啡資料來源研究.md`](咖啡資料來源研究.md)。
+規劃與設計文件集中於 [`docs/planning/`](docs/planning/README.md)，閱讀順序和文件權責見該資料夾索引。
 
 ## 部署
 
