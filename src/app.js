@@ -5,10 +5,10 @@ import { formatTemperature, formatWeight, fromTemperatureInput, fromWeightInput,
 import { normalizePreferences } from './shared/preferences.js';
 import { brewParameters, latestBrewForBean, resolveBrewDefaults } from './core/brew-defaults.js';
 import { buildLocalImportPlan } from './core/local-import.mjs';
+import { createAccountSessionService } from './application/account-session-service.mjs';
 import { createCloudSyncService } from './application/cloud-sync-service.mjs';
 import { updateBean } from './application/update-bean.mjs';
 import { mergeCuratedRecipes } from './core/recipe-library.mjs';
-import { isFirebaseConfigured } from './core/firebase-config.js';
 import { coffeeKnowledge, coffeeComparisons, coffeeGlossary, knowledgeBasisByTitle, knowledgeCategories, learningPath, knowledgeReviewedDate, knowledgeSources } from './data/coffee-knowledge.js';
 import { brewRadarSvg, hasSensoryRatings, roastAge, sensoryDimensions } from './features/brew-insights.js';
 import { renderBrewComparison } from './features/brew-comparison.js';
@@ -42,9 +42,19 @@ let beans=loadValue('beans',initialBeans),recipes=loadRecipes(),brews=loadValue(
 const DEFAULT_PREFERENCES={locale:'zh-TW',timezone:'Asia/Taipei',weightUnit:'g',temperatureUnit:'C',dose:15,water:240,temp:92,time:165,dripper:'Hario V60',grinder:BODUM_GRINDER_NAME,grind:`${DEFAULT_BODUM_GRIND_LEVEL}/12`};
 function normalizeBrewPreferences(values){const normalized=normalizePreferences(values,DEFAULT_PREFERENCES);normalized.grinder=String(normalized.grinder||'').trim()||DEFAULT_PREFERENCES.grinder;if(!String(normalized.grind||'').trim()&&isBodumGrinder(normalized.grinder))normalized.grind=DEFAULT_PREFERENCES.grind;return normalized}
 let preferences=normalizeBrewPreferences(loadValue('settings',DEFAULT_PREFERENCES));
-let currentUser=null,authController=null,cloudRepository=null,localSnapshot=null,authInitError=false,localImportPlan=null,canImportLocalData=false,showArchivedBeans=false,authHydratedUid=null,cloudLoadState='signed-out',cloudLoadError='',cloudLoadAttempt=0,cloudWriteError='',cloudPersistenceWarning='',cloudVolatilePendingCount=0,cloudWritePending=0,lastCloudWriteAt='';
+let currentUser=null,localSnapshot=null,authInitError=false,authInitialized=false,localImportPlan=null,canImportLocalData=false,showArchivedBeans=false,authHydratedUid=null,cloudLoadState='signed-out',cloudLoadError='',cloudWriteError='',cloudPersistenceWarning='',cloudVolatilePendingCount=0,cloudWritePending=0,lastCloudWriteAt='';
 let selectedBrewIds=[],timerCleanup=null,simulationCleanup=null,grinderDialCleanup=null,settingsDialCleanup=null;
 const cloudSyncService=createCloudSyncService({storage:localStorage,onStateChange(userId,state){if(currentUser?.uid!==userId)return;cloudWritePending=state.pendingWrites;cloudPersistenceWarning=state.persistenceWarning;cloudVolatilePendingCount=state.volatileOnlyPendingCount;cloudWriteError=state.error||state.persistenceWarning||(state.pendingCount?`${state.pendingCount} 筆修改尚未同步。`:'');lastCloudWriteAt=state.lastWriteAt||lastCloudWriteAt;updateAuthUI(currentUser)}});
+const accountSessionService=createAccountSessionService({
+  loadRepository:()=>import('./infrastructure/firebase/user-data-repository.js'),
+  loadAuthController:()=>import('./features/auth/auth-controller.js'),
+  syncService:cloudSyncService,
+  buildImportPlan:buildLocalImportPlan,
+  captureLocalSnapshot(){if(!localSnapshot)localSnapshot=cloneLocalSnapshot()},
+  getLocalImportData:()=>localSnapshot?.localImportData??readSavedLocalData(),
+  getInitialData:()=>({beans:initialBeans,recipes:initialRecipes,brews:initialBrews}),
+  onStateChange:applyAccountSessionState
+});
 window.addEventListener('beforeunload',event=>{if(cloudSyncService.hasEphemeralPending()){event.preventDefault();event.returnValue=''}});
 const seedIds={beans:new Set(initialBeans.map(x=>x.id)),recipes:new Set(initialRecipes.map(x=>x.id)),brews:new Set(initialBrews.map(x=>x.id))};
 function persist(){if(currentUser)return;saveValue('beans',beans);saveValue('recipes',recipes);saveValue('brews',brews);saveValue('experiments',experiments);localDemoPreview=false;updateDemoPrompts()}
@@ -365,8 +375,7 @@ async function previewBackup(event){
     let existing;
     if(currentUser){
       if(authHydratedUid!==currentUser.uid||cloudLoadState!=='ready')throw new Error('雲端資料尚未完成載入，請載入完成後再還原備份。');
-      const names=['beans','recipes','brews','experiments','settings'],values=await Promise.all(names.map(name=>cloudRepository.listUserRecords(currentUser.uid,name)));
-      existing=Object.fromEntries(names.map((name,index)=>[name,values[index]]));
+      existing=await accountSessionService.listCloudRecords();
     }else{
       existing={beans,recipes,brews,experiments,settings:localStorage.getItem('brewlab-settings')?[preferences]:[]};
     }
@@ -383,9 +392,7 @@ async function confirmRestoreBackup(){
   try{
     if(mode==='cloud'){
       if(!currentUser||authHydratedUid!==currentUser.uid)throw new Error('帳號狀態已變更，請重新載入資料並預覽備份。');
-      await cloudRepository.importLocalData(currentUser.uid,plan);
-      const names=['beans','recipes','brews','experiments','settings'],values=await Promise.all(names.map(name=>cloudRepository.listUserRecords(currentUser.uid,name)));
-      [beans,recipes,brews,experiments]=values.slice(0,4);recipes=[...recipes,...initialRecipes.filter(starter=>!recipes.some(record=>record.id===starter.id))];preferences=normalizeBrewPreferences(values[4][0],DEFAULT_PREFERENCES);
+      await accountSessionService.importLocalData(plan);
     }else{
       beans=[...beans,...plan.beans];recipes=[...recipes,...plan.recipes];brews=[...brews,...plan.brews];experiments=[...experiments,...plan.experiments];
       if(plan.preferences)preferences=normalizeBrewPreferences(plan.preferences,DEFAULT_PREFERENCES);
@@ -422,54 +429,45 @@ function updateAuthUI(user){
   const queued=user?cloudSyncService.pendingCount(user.uid):0;
   let retryButton=document.querySelector('[data-retry-cloud]');
   if(!retryButton){const card=document.querySelector('.data-mode-card');if(card){retryButton=document.createElement('button');retryButton.type='button';retryButton.className='btn btn-light sync-retry-button';retryButton.dataset.retryCloud='';retryButton.textContent='重新載入雲端資料';retryButton.hidden=true;card.append(retryButton)}}
-  if(button){button.disabled=authInitError||!isFirebaseConfigured();button.textContent=user?'登出同步':'使用 Google 登入'}
+  if(button){button.disabled=authInitError;button.textContent=user?'登出同步':'使用 Google 登入'}
   if(avatar){const name=user?.displayName?.trim()||'';avatar.textContent=name?name[0].toUpperCase():'B';avatar.title=user?.email||'本機資料'}
   if(title)title.textContent=!user?'本機儲存':cloudLoadState==='loading'?'正在載入雲端資料…':cloudLoadState==='error'?'雲端資料載入失敗':cloudWriteError?'同步待處理':queued?'有修改等待同步':cloudWritePending?'正在同步修改…':'Firebase 雲端同步';
   if(description){description.setAttribute('aria-live','polite');description.textContent=!user?'目前保存在這個瀏覽器；登入 Google 帳號後才能跨裝置同步。':cloudLoadState==='loading'?'已登入，正在安全載入帳號資料。':cloudLoadState==='error'?cloudLoadError:cloudWriteError?`${cloudWriteError}${cloudVolatilePendingCount?'資料僅暫存在目前分頁；請保持頁面開啟並立即匯出備份。':cloudPersistenceWarning?'雲端寫入已確認，請重試清理本機佇列。':'待同步資料已保存在此裝置的帳號專屬佇列，可稍後重試。'}`:queued?`${queued} 筆修改已保存在此裝置，待同步至目前登入帳號。恢復網路後會自動重試。`:cloudWritePending?'修改送出中，請稍候再離開。':`已載入此帳號的豆款、模板、沖煮紀錄、實驗與偏好。${lastCloudWriteAt?`最後確認寫入 ${fmtDate(lastCloudWriteAt,preferences.timezone)} ${fmtTime(lastCloudWriteAt,preferences.timezone)}。`:'尚無本工作階段的寫入。'}`}
   if(retryButton){retryButton.hidden=!user||(cloudLoadState!=='error'&&!queued);retryButton.disabled=cloudLoadState==='loading'||Boolean(cloudWritePending);retryButton.textContent=cloudLoadState==='loading'?'正在載入…':cloudLoadState==='error'?'重新載入雲端資料':queued?`重試同步（${queued}）`:'重新同步'}
   updateConnectivityStatus();
 }
-async function handleFirebaseUser(user,{force=false,notify=true}={}){
-  if(!user){cloudLoadAttempt++;authHydratedUid=null;cloudLoadState='signed-out';cloudLoadError='';const hadUser=Boolean(currentUser);currentUser=null;cloudWriteError='';cloudPersistenceWarning='';cloudVolatilePendingCount=0;cloudWritePending=0;lastCloudWriteAt='';updateAuthUI(null);if(hadUser)restoreLocalSnapshot();return}
-  if(currentUser?.uid===user.uid&&authHydratedUid===user.uid&&!force){updateAuthUI(user);return}
-  if(!localSnapshot)localSnapshot=cloneLocalSnapshot();
-  localDemoPreview=false;canImportDemoData=false;
-  const syncState=cloudSyncService.getState(user.uid);cloudWritePending=syncState.pendingWrites;cloudPersistenceWarning=syncState.persistenceWarning;cloudVolatilePendingCount=syncState.volatileOnlyPendingCount;cloudWriteError=syncState.error||syncState.persistenceWarning||(syncState.pendingCount?`${syncState.pendingCount} 筆修改尚未同步。`:'');lastCloudWriteAt=syncState.lastWriteAt;
-  currentUser=user;cloudLoadState='loading';cloudLoadError='';authHydratedUid=null;const attempt=++cloudLoadAttempt;updateAuthUI(user);
-  try{
-    cloudRepository=await import('./infrastructure/firebase/user-data-repository.js');
-    const names=['beans','recipes','brews','experiments','settings'];
-    const results=await Promise.allSettled(names.map(name=>cloudRepository.listUserRecords(user.uid,name)));
-    if(attempt!==cloudLoadAttempt||currentUser?.uid!==user.uid)return;
-    const failed=results.flatMap((result,index)=>result.status==='rejected'?[names[index]]:[]);
-    if(failed.length){const cause=results[results.findIndex(result=>result.status==='rejected')].reason;const error=new Error(cause?.message||'Firebase 讀取失敗',{cause});error.code=cause?.code;error.failedCollections=failed;throw error}
-    const [cloudBeans,cloudRecipes,cloudBrews,cloudExperiments,cloudSettings]=results.map(result=>result.value);
-    const visibleData=cloudSyncService.applyPending(user.uid,{beans:cloudBeans,recipes:cloudRecipes,brews:cloudBrews,experiments:cloudExperiments,settings:cloudSettings});
-    localImportPlan=buildLocalImportPlan(localSnapshot?.localImportData,visibleData,{beans:initialBeans,recipes:initialRecipes,brews:initialBrews});
-    canImportLocalData=localImportPlan.hasChanges;
-    canImportDemoData=visibleData.beans.length===0&&visibleData.recipes.length===0&&visibleData.brews.length===0&&!canImportLocalData;
-    beans=visibleData.beans;
-    recipes=[...visibleData.recipes,...initialRecipes.filter(starter=>!visibleData.recipes.some(record=>record.id===starter.id))];
-    brews=visibleData.brews;
-    experiments=visibleData.experiments;
-    preferences=normalizeBrewPreferences(visibleData.settings[0],DEFAULT_PREFERENCES);
-    authHydratedUid=user.uid;cloudLoadState='ready';renderAll();renderSettings();updateAuthUI(user);void flushCloudOutbox();if(notify)showToast('已連接 Firebase，雲端資料載入完成');
-  }catch(error){if(attempt!==cloudLoadAttempt||currentUser?.uid!==user.uid)return;cloudLoadState='error';cloudLoadError=describeCloudLoadError(error);updateAuthUI(user);renderSettings();showToast('已登入，但雲端資料載入失敗；請到設定查看原因並重試');console.error('BrewLab Firebase sync failed',error)}
+function applyAccountSessionState(state,event){
+  currentUser=state.user;authHydratedUid=state.hydratedUid;cloudLoadState=state.status;cloudLoadError=state.error?describeCloudLoadError(state.error):'';localImportPlan=state.localImportPlan;canImportLocalData=state.canImportLocalData;canImportDemoData=state.canImportDemoData;
+  if(event.type==='loading'){
+    localDemoPreview=false;canImportDemoData=false;
+    if(event.accountChanged){beans=[];recipes=[];brews=[];experiments=[];preferences=normalizeBrewPreferences(null,DEFAULT_PREFERENCES);renderAll();renderSettings()}
+    const syncState=cloudSyncService.getState(state.user.uid);cloudWritePending=syncState.pendingWrites;cloudPersistenceWarning=syncState.persistenceWarning;cloudVolatilePendingCount=syncState.volatileOnlyPendingCount;cloudWriteError=syncState.error||syncState.persistenceWarning||(syncState.pendingCount?`${syncState.pendingCount} 筆修改尚未同步。`:'');lastCloudWriteAt=syncState.lastWriteAt;
+  }
+  if(['ready','local-imported','demo-imported','import-reconciled'].includes(event.type)){
+    beans=state.data.beans;recipes=state.data.recipes;brews=state.data.brews;experiments=state.data.experiments;preferences=normalizeBrewPreferences(state.data.settings[0],DEFAULT_PREFERENCES);
+    renderAll();renderSettings();updateDemoPrompts();if(event.type==='ready')void flushCloudOutbox();
+  }
+  if(event.type==='signed-out'){
+    cloudWriteError='';cloudPersistenceWarning='';cloudVolatilePendingCount=0;cloudWritePending=0;lastCloudWriteAt='';
+    if(event.hadUser)restoreLocalSnapshot();
+  }
+  updateAuthUI(currentUser);
+  if(event.type==='error'){renderSettings();showToast('已登入，但雲端資料載入失敗；請到設定查看原因並重試');console.error('BrewLab Firebase sync failed',state.error)}
 }
-async function retryCloudLoad(button){if(!currentUser||cloudLoadState==='loading')return;if(button)button.disabled=true;try{await handleFirebaseUser(currentUser,{force:true,notify:false})}finally{if(button&&button.isConnected)button.disabled=cloudLoadState==='loading'}}
+async function handleFirebaseUser(user,{force=false,notify=true}={}){const state=await accountSessionService.handleUser(user,{force});if(user&&state.status==='ready'&&notify)showToast('已連接 Firebase，雲端資料載入完成')}
+async function retryCloudLoad(button){if(!currentUser||cloudLoadState==='loading')return;if(button)button.disabled=true;try{await accountSessionService.retry()}finally{if(button&&button.isConnected)button.disabled=cloudLoadState==='loading'}}
 async function initializeFirebaseAuth(){
-  if(authController||authInitError)return;
-  if(!isFirebaseConfigured()){authInitError=true;updateAuthUI(null);return}
-  try{const {createAuthController}=await import('./features/auth/auth-controller.js');authController=await createAuthController(handleFirebaseUser);authInitError=!authController.configured;updateAuthUI(currentUser)}
-  catch(error){authInitError=true;updateAuthUI(null);showToast('Firebase 登入服務暫時無法載入');console.error('BrewLab Firebase Auth failed',error)}
+  if(authInitialized||authInitError)return;
+  try{authInitError=!await accountSessionService.initializeAuth(handleFirebaseUser);authInitialized=true;updateAuthUI(currentUser)}
+  catch(error){authInitError=true;authInitialized=true;updateAuthUI(null);showToast('Firebase 登入服務暫時無法載入');console.error('BrewLab Firebase Auth failed',error)}
 }
 async function toggleAuth(){
-  if(!authController&&!authInitError)await initializeFirebaseAuth();
-  if(!authController?.configured){showToast('Firebase 登入服務尚未就緒');return}
-  try{if(currentUser){const volatile=cloudSyncService.getState(currentUser.uid).volatileOnlyPendingCount;if(volatile&&!window.confirm(`${volatile} 筆修改尚未安全寫入瀏覽器儲存空間。若雲端同步失敗，登出後仍需重新登入同一帳號才能重試；建議先保持登入並稍後重試。仍要登出嗎？`))return;await authController.signOut()}else await authController.signIn()}
+  if(!authInitialized&&!authInitError)await initializeFirebaseAuth();
+  if(authInitError){showToast('Firebase 登入服務尚未就緒');return}
+  try{if(currentUser){const volatile=cloudSyncService.getState(currentUser.uid).volatileOnlyPendingCount;if(volatile&&!window.confirm(`${volatile} 筆修改尚未安全寫入瀏覽器儲存空間。若雲端同步失敗，登出後仍需重新登入同一帳號才能重試；建議先保持登入並稍後重試。仍要登出嗎？`))return;await accountSessionService.signOut()}else await accountSessionService.signIn()}
   catch(error){showToast(error?.code==='auth/unauthorized-domain'?'請先將 BrewLab 網站網域加入 Firebase 授權網域':'Google 登入失敗，請稍後再試');console.error('BrewLab sign-in failed',error)}
 }
-async function importDemoData(){if(!currentUser||!canImportDemoData||authHydratedUid!==currentUser.uid)return;const button=document.querySelector('#demo-import-card button');if(button){button.disabled=true;button.textContent='正在匯入…'};try{await cloudRepository.importStarterData(currentUser.uid,{beans:initialBeans,recipes:initialRecipes,brews:initialBrews});beans=JSON.parse(JSON.stringify(initialBeans));recipes=JSON.parse(JSON.stringify(initialRecipes));brews=JSON.parse(JSON.stringify(initialBrews));canImportDemoData=false;localDemoPreview=false;renderAll();showToast('範例豆單與沖煮紀錄已匯入雲端')}catch(error){try{const [cloudBeans,cloudRecipes,cloudBrews]=await Promise.all(['beans','recipes','brews'].map(name=>cloudRepository.listUserRecords(currentUser.uid,name)));beans=cloudBeans;recipes=[...cloudRecipes,...initialRecipes.filter(starter=>!cloudRecipes.some(record=>record.id===starter.id))];brews=cloudBrews;canImportDemoData=cloudBeans.length===0&&cloudRecipes.length===0&&cloudBrews.length===0;renderAll()}catch{}showToast('範例匯入未完成；已重新載入雲端資料，請確認後重試');console.error('BrewLab demo import failed',error)}finally{if(button){button.disabled=false;button.textContent='一鍵匯入範例資料'}updateDemoPrompts()}}
+async function importDemoData(){if(!currentUser||!canImportDemoData||authHydratedUid!==currentUser.uid)return;const button=document.querySelector('#demo-import-card button');if(button){button.disabled=true;button.textContent='正在匯入…'};try{await accountSessionService.importStarterData({beans:initialBeans,recipes:initialRecipes,brews:initialBrews});localDemoPreview=false;showToast('範例豆單與沖煮紀錄已匯入雲端')}catch(error){showToast('範例匯入未完成；已重新載入雲端資料，請確認後重試');console.error('BrewLab demo import failed',error)}finally{if(button){button.disabled=false;button.textContent='一鍵匯入範例資料'}updateDemoPrompts()}}
 async function importLocalData(){
   if(!currentUser||!canImportLocalData||authHydratedUid!==currentUser.uid||!localImportPlan)return;
   const counts=localImportPlan.counts;
@@ -478,40 +476,26 @@ async function importLocalData(){
   const button=document.querySelector('#local-import-card button');
   if(button){button.disabled=true;button.textContent='正在安全匯入…'}
   try{
-    await cloudRepository.importLocalData(currentUser.uid,localImportPlan);
-     const [cloudBeans,cloudRecipes,cloudBrews,cloudExperiments,cloudSettings]=await Promise.all(['beans','recipes','brews','experiments','settings'].map(name=>cloudRepository.listUserRecords(currentUser.uid,name)));
-     beans=cloudBeans;recipes=[...cloudRecipes,...initialRecipes.filter(starter=>!cloudRecipes.some(record=>record.id===starter.id))];brews=cloudBrews;experiments=cloudExperiments;preferences=normalizeBrewPreferences(cloudSettings[0],DEFAULT_PREFERENCES);
-     localImportPlan=buildLocalImportPlan(localSnapshot?.localImportData,{beans:cloudBeans,recipes:cloudRecipes,brews:cloudBrews,experiments:cloudExperiments,settings:cloudSettings},{beans:initialBeans,recipes:initialRecipes,brews:initialBrews});
-     canImportLocalData=localImportPlan.hasChanges;canImportDemoData=cloudBeans.length===0&&cloudRecipes.length===0&&cloudBrews.length===0&&cloudExperiments.length===0&&!canImportLocalData;
-    renderAll();renderSettings();updateDemoPrompts();showToast('本機資料已新增至雲端；本機備份仍保留');
+    await accountSessionService.importLocalData(localImportPlan);
+    showToast('本機資料已新增至雲端；本機備份仍保留');
   }catch(error){
-    try{
-       const [cloudBeans,cloudRecipes,cloudBrews,cloudExperiments,cloudSettings]=await Promise.all(['beans','recipes','brews','experiments','settings'].map(name=>cloudRepository.listUserRecords(currentUser.uid,name)));
-       localImportPlan=buildLocalImportPlan(localSnapshot?.localImportData,{beans:cloudBeans,recipes:cloudRecipes,brews:cloudBrews,experiments:cloudExperiments,settings:cloudSettings},{beans:initialBeans,recipes:initialRecipes,brews:initialBrews});canImportLocalData=localImportPlan.hasChanges;
-       beans=cloudBeans;recipes=[...cloudRecipes,...initialRecipes.filter(starter=>!cloudRecipes.some(record=>record.id===starter.id))];brews=cloudBrews;experiments=cloudExperiments;preferences=normalizeBrewPreferences(cloudSettings[0],DEFAULT_PREFERENCES);renderAll();renderSettings();
-    }catch{}
-    showToast('本機資料匯入未完成；已更新預覽，確認雲端資料後可重試');console.error('BrewLab local data import failed',error);
+    showToast(`本機資料匯入未完成；${error.message||'已保留預覽，確認雲端資料後可重試'}`);console.error('BrewLab local data import failed',error);
   }finally{if(button){button.disabled=false;button.textContent='檢視並匯入'}updateDemoPrompts()}
 }
 async function flushCloudOutbox(){
-  const userId=currentUser?.uid;
-  if(!userId||!cloudRepository||authHydratedUid!==userId)return;
-  return cloudSyncService.flush(userId,cloudRepository,()=>currentUser?.uid===userId&&authHydratedUid===userId);
+  return accountSessionService.flush();
 }
 async function syncCloudRecord(collectionName,record){
-  if(!currentUser||!cloudRepository||authHydratedUid!==currentUser.uid)return;
-  const userId=currentUser.uid,recordId=collectionName==='settings'?'preferences':String(record.id);
-  const queued=cloudSyncService.enqueue(userId,{type:'upsert',collection:collectionName,recordId,record});
+  if(!currentUser||authHydratedUid!==currentUser.uid)return;
+  const {queued,state}=await accountSessionService.enqueueUpsert(collectionName,record);
   updateAuthUI(currentUser);
-  const state=await flushCloudOutbox();
   if(state?.error)showToast(queued.durable?'雲端同步暫時失敗；修改已保存在此裝置，可稍後重試':'儲存空間不可用；資料暫存在此分頁，請保持頁面並匯出備份');
 }
 async function deleteCloudRecord(collectionName,recordId){
-  if(!currentUser||!cloudRepository||authHydratedUid!==currentUser.uid)return;
-  const userId=currentUser.uid;
-  cloudSyncService.enqueue(userId,{type:'delete',collection:collectionName,recordId:String(recordId)});
+  if(!currentUser||authHydratedUid!==currentUser.uid)return;
+  await accountSessionService.enqueueDelete(collectionName,recordId);
   updateAuthUI(currentUser);
-  const state=await flushCloudOutbox();
+  const state=cloudSyncService.getState(currentUser.uid);
   if(state?.error)showToast(state.volatilePendingCount?'刪除暫存在此分頁；請保持頁面並匯出備份':'刪除已保存在此裝置，雲端稍後重試');
 }
 function editBeanDetails(id){

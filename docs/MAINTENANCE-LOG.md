@@ -39,6 +39,17 @@
 - **推送／部署：** 未推送；目前工作樹包含上述既有圖片刪除及先前未提交的文件整理，避免把這些修改併入不相關推送。本次未觸發 GitHub Actions／Pages 部署。
 - **未解事項／回復方式：** coffee-bean.jpg 的現存引用待與該資產變更一併修正。文件導覽可單獨移除或還原，不影響應用程式資料。
 
+### 2026-12-04｜v0.13.3｜帳號工作階段應用層拆分
+
+- **變更範圍：** 新增 `src/application/account-session-service.mjs`；將登入／登出控制、帳號資料載入與切換、雲端重試、本機／範例／備份匯入刷新及雲端待同步寫入協調移入 application service；更新 `src/app.js` 組裝與畫面狀態轉接、Service Worker 快取、單元／架構測試、README、專案導覽、CHANGELOG 與 `VERSION`。
+- **目的／行為變更：** 帳號切換時在雲端載入期間清除前一帳號畫面資料；以 generation token 忽略較早帳號的延遲回應；匯入發生部分寫入錯誤時重新讀取雲端狀態。頁面保留確認、提示與 DOM 畫面更新，Firebase Auth／Firestore 呼叫集中由 application service 透過注入的介面協調。
+- **資料相容與回復：** localStorage 格式、Firestore 路徑／欄位、Rules 與 indexes 均未改，無遷移或使用者資料寫入。程式可回復本次程式提交；Service Worker 會依 v0.13.3 快取名稱重新安裝 App Shell。
+- **自我檢查：** 修改 JavaScript 檔案的 `node --check` 與 `git diff --check` 通過。`pnpm test` 完整通過：48 項單元／架構測試、20 項 Firestore Rules Emulator 測試、桌面 Chromium／iPhone 16 WebKit E2E 40 項通過、2 項平台條件略過。測試涵蓋帳號切換競態、讀取錯誤重試、部分匯入後刷新、同步寫入、應用層依賴邊界及 Service Worker 模組快取。未連接正式 Firebase 帳號做登入操作；未做實體 iPhone Safari 檢查。
+- **錯誤／警告：** 一般沙箱下首次啟動 Playwright 時無測試輸出，手動中止後以允許本機測試伺服器的提升命令重跑並通過。Node／Playwright 顯示 `NO_COLOR` 與 `FORCE_COLOR` 設定警告；Rules Emulator 對拒絕案例輸出 `PERMISSION_DENIED`，均未造成檢查失敗。
+- **根因與修正：** Playwright webServer 需要在 `127.0.0.1:4173` 建立本機監聽；一般隔離執行無法完成該步驟，提升執行後桌面與 iPhone 模擬器測試通過。色彩變數提示與 Rules 預期拒絕訊息不影響結果。沒有發現應用程式錯誤。
+- **推送／部署：** 尚未推送；GitHub Actions／Pages 部署未觸發，待程式提交後查核並補記實際結果。
+- **未解事項／回復方式：** `src/app.js` 仍包含頁面控制、表單事件與多個功能狀態，尚未拆完頁面控制器與 Domain 規則；本批未改資料契約。若需回復，revert 本批程式提交即可，既有資料不需復原。
+
 ### 2026-12-04｜v0.13.1｜規劃文件集中整理
 
 - **變更範圍：** 將系統規劃書、系統架構決策、咖啡資料來源研究、架設說明及最終系統規格書移至 docs/planning/；新增該資料夾 README 索引，更新根目錄 README、架設說明內的文件連結與資料路徑，以及 CHANGELOG。

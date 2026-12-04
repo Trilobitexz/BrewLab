@@ -7,7 +7,7 @@
 | 位置 | 放置內容 |
 |---|---|
 | 專案根目錄 | 網站入口 index.html、PWA manifest.json、Service Worker sw.js、VERSION、README／變更紀錄，以及部署和套件設定。這些檔案被 GitHub Pages workflow、相對網址或 Service Worker scope 直接引用。 |
-| src/application/ | 跨模組的應用用例，例如雲端同步協調、豆款更新流程。 |
+| src/application/ | 跨模組的應用用例，例如帳號生命週期與匯入協調、雲端同步、豆款更新。此層透過注入的 Repository 與服務執行，不直接依賴 Firebase SDK 或瀏覽器 DOM。 |
 | src/core/ | 本機儲存、Firebase client 設定、預設值、匯入規劃、待同步佇列等核心規則。 |
 | src/data/ | 隨網站發佈的靜態內容：咖啡知識、比較資料、示範豆款／模板／沖煮。這些是產品內容與體驗資料，不是使用者的私人紀錄。 |
 | src/features/ | 使用者可操作的功能和畫面模組，例如沖煮表單、計時、比較、匯出、圖表、驗證和無障礙控制。 |

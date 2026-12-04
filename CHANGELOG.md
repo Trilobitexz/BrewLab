@@ -2,6 +2,18 @@
 
 此檔案記錄使用者可感知的功能、修正、安全與相容性變更。版本規則與發佈流程見 [`docs/RELEASE-POLICY.md`](docs/RELEASE-POLICY.md)。修改、檢查和錯誤細節另記於 [`docs/MAINTENANCE-LOG.md`](docs/MAINTENANCE-LOG.md)。
 
+## [0.13.3] - 2026-12-04
+
+### Improved
+
+- 將 Firebase 帳號生命週期與資料流程移入 application service，集中處理登入狀態競態、雲端載入、匯入後刷新、同步佇列呼叫與錯誤回復；頁面層保留確認、提示及畫面更新。
+- 新增帳號切換、雲端載入失敗／重試、資料匯入與同步操作的單元測試，以及 application 與 Firebase／DOM 的架構邊界檢查。
+
+### Documentation
+
+- 將最終系統規格、原始規劃、架構決策、咖啡資料研究與架設筆記集中至 docs/planning/，新增文件索引及閱讀順序。
+- 新增專案資料導覽，說明程式、靜態內容、測試、Firebase 設定和文件的分類位置。
+
 ## [Unreleased]
 
 ### Documentation

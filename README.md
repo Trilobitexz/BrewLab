@@ -4,7 +4,7 @@
 
 - **正式網站：** <https://trilobitexz.github.io/BrewLab/>
 - **GitHub：** <https://github.com/Trilobitexz/BrewLab>
-- **目前版本：** `0.13.2`（版本規則見 [`docs/RELEASE-POLICY.md`](docs/RELEASE-POLICY.md)）
+- **目前版本：** `0.13.3`（版本規則見 [`docs/RELEASE-POLICY.md`](docs/RELEASE-POLICY.md)）
 - **維護與錯誤紀錄：** [`docs/MAINTENANCE-LOG.md`](docs/MAINTENANCE-LOG.md)
 
 ## 功能一覽
@@ -58,7 +58,7 @@
 - 可用 Google 帳號登入 Firebase，將咖啡豆、模板、沖煮紀錄和個人設定存到自己的 Firestore 路徑。
 - 未登入時第一次開啟會載入本機範例資料並標示示範模式；登入後不會把範例自動上傳。新帳號的雲端豆款、模板和沖煮紀錄若全為空，總覽提供安全匯入按鈕。
 - 支援將網站加入手機主畫面或桌面；Service Worker 對同源 App Shell 採網路優先、離線快取備援，更新時不會優先送出舊版 JavaScript／CSS；不攔截或快取 Firebase Auth／Firestore 請求。離線可開啟介面；已載入雲端資料的登入工作階段可先把修改保存到此裝置的待同步佇列，登入和雲端同步仍需網路。
-- 登入按鈕、雲端資料載入與同步失敗訊息由 Firebase Auth 與 Firestore Repository 提供。
+- 登入後，帳號工作階段服務負責載入目前帳號資料、處理帳號切換、匯入與同步；切換帳號時先清除前一帳號的畫面資料，避免載入期間顯示舊內容。
 
 ## 系統架構
 
@@ -71,9 +71,9 @@ flowchart TD
   Core[src/core：本機儲存、Firebase 設定、沖煮預設]
   Data[src/data：示範資料、咖啡知識]
   Shared[src/shared：日期、比例、單位換算、偏好驗證與 HTML escaping]
-  Application[src/application：豆款更新用例、同步佇列協調與重試]
+  Application[src/application：帳號工作階段、匯入、豆款更新與同步用例]
   Feature[src/features：比較、計時、手沖模擬、活動圖、分享卡、匯出與感官圖表]
-  Auth[src/features/auth + infrastructure/firebase]
+  Auth[src/features/auth + infrastructure/firebase/auth-service]
   Repo[Firestore User Data Repository]
   Local[(localStorage)]
   Firebase[Firebase Authentication + Cloud Firestore]
@@ -88,12 +88,14 @@ flowchart TD
   App --> Application
   Application --> Core
   Application --> Repo
-  App --> Auth --> Repo --> Firebase
+  Application --> Auth
+  Auth --> Firebase
+  Repo --> Firebase
   Core --> Local
   Pages --> UI
 ```
 
-BrewLab 目前採用**模組化單體前端**，以原生 JavaScript ES Modules 載入，不使用 bundler、執行階段 npm 套件或伺服端應用程式。pnpm 僅管理開發與測試工具。GitHub Pages 提供靜態網站；Firebase 是登入和雲端資料服務。豆款修改規則與雲端同步佇列已由 `src/application/` 用例協調，Firestore Repository 留在 infrastructure 層；`src/app.js` 仍負責頁面狀態及呼叫各用例，尚未完成完整分層拆分。
+BrewLab 採用**模組化單體前端**，以原生 JavaScript ES Modules 載入，不使用 bundler、執行階段 npm 套件或伺服端應用程式。pnpm 僅管理開發與測試工具。GitHub Pages 提供靜態網站；Firebase 是登入和雲端資料服務。帳號生命週期、雲端載入、匯入協調、同步佇列呼叫及豆款更新由 `src/application/` 的服務與用例處理；Firebase SDK 與 Firestore 欄位映射留在 infrastructure。`src/app.js` 現在是組裝入口和頁面控制器，仍包含多個頁面互動與畫面狀態，分層重構會按功能逐步進行。
 
 ### 程式碼目錄
 
@@ -106,9 +108,10 @@ BrewLab 目前採用**模組化單體前端**，以原生 JavaScript ES Modules 
 ├── coffee-bean.svg                    # 網站圖示與 PWA 圖示
 ├── manifest.json                      # PWA 名稱、圖示和安裝啟動設定
 ├── src/
-│   ├── app.js                         # 啟動、頁面狀態、資料流程與功能模組協調
+│   ├── app.js                         # 組裝依賴、頁面狀態、事件與畫面更新
 │   ├── styles.css                     # 桌面／手機版樣式與知識區塊樣式
 │   ├── application/
+│   │   ├── account-session-service.mjs # 登入狀態、雲端載入、匯入及同步用例協調
 │   │   ├── cloud-sync-service.mjs     # 雲端待同步佇列、重試與狀態協調
 │   │   └── update-bean.mjs            # 豆款更新用例；保留既有沖煮名稱快照
 │   ├── core/
@@ -156,6 +159,8 @@ BrewLab 目前採用**模組化單體前端**，以原生 JavaScript ES Modules 
 │   ├── local-import.test.mjs          # 本機資料匯入規劃與識別碼檢查
 │   ├── cloud-outbox.test.mjs          # 待同步佇列、帳號隔離及離線覆蓋測試
 │   ├── cloud-sync-service.test.mjs    # 同步服務與本機儲存失敗邊界測試
+│   ├── account-session-service.test.mjs # 帳號生命週期、競態、匯入及重試測試
+│   ├── architecture.test.mjs          # application 與 Firebase／DOM 邊界測試
 │   ├── features.test.mjs              # 比較資料、JSON 與 CSV 匯出測試
 │   ├── dashboard.test.mjs             # 近七日活動圖日期分組與空狀態測試
 │   ├── recipe-library.test.mjs         # 內建模板增量補入測試
