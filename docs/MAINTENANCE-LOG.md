@@ -19,6 +19,17 @@
 
 ## 變更紀錄
 
+### 2026-12-05｜v0.13.15｜磨豆機面板與吧台計時器介面優化
+
+- **變更範圍：** `src/features/bodum-grinder-dial.js`、`src/features/brew-form-view.js`、`src/features/brew-timer.js`、`src/styles.css`、磨豆機與沖煮流程測試、README、CHANGELOG、VERSION、版本政策與 Service Worker 快取版本。
+- **目的／行為變更：** 磨豆機介面採紅色機身、中心個人研磨位置和外圈 12 格指針；依使用者回饋省略透明豆槽和前方秒數旋鈕。保留拖曳、點選與鍵盤調整，並清楚標示 12 格是個人記錄參考，不是實機校準刻度。計時器提升標題、狀態、經過時間、圓環圈數與模板步驟的辨識度。
+- **資料相容與回復：** 沖煮資料欄位、localStorage、Firestore 路徑與欄位、Rules 和 indexes 均未更改，無資料遷移。Service Worker 快取版本更新至 `brewlab-shell-v0.13.15`；回復可 revert 本次程式提交。
+- **自我檢查：** 修改的 JavaScript 檔案 `node --check` 通過；`pnpm run test:unit` 104 項全通過；完整 `pnpm run test:e2e` 在桌面 Chromium 與 iPhone 16 WebKit 共 50 項通過、2 項依平台略過。新增 E2E 邊界檢查，確認中央顯示與 12 個刻度完整位於機身內；以 iPhone 16 WebKit 本機預覽擷取並目視檢查磨豆機與計時器畫面。`git diff --check` 通過。未執行 Firestore Rules Emulator，因資料路徑、欄位及規則未更改；未用實體 iPhone Safari 驗證。
+- **錯誤／警告：** 早期視覺草稿的前置旋鈕曾超出機身底部 3 px；第一次磨豆機單元檢查仍期待舊版文案。一般沙盒啟動 Playwright 本機伺服器時沒有回報進度，該次未取得測試結果。Node／Playwright 持續顯示 `NO_COLOR` 與 `FORCE_COLOR` 設定提示。
+- **根因與修正：** 3 px 裁切問題由 iPhone 邊界檢查定位；依使用者最後確認簡化面板，移除豆槽和秒數旋鈕，重新調整中心顯示與外圈位置，完整 E2E 複驗通過。單元檢查失敗是文案斷言未隨介面文案更新，更新斷言後 104 項全通過。一般沙盒未能啟動本機 Playwright 服務，改用允許本機連線的執行方式後完整 E2E 通過。色彩變數提示不影響檢查結果。
+- **推送／部署：** 等待本次提交推送後查核 GitHub Actions 與 Pages 部署結果；目前未部署 Firestore Rules。
+- **未解事項／回復方式：** 無資料遷移；若需回復介面與快取版本，revert 本次程式提交即可。未做實體 iPhone Safari 測試。
+
 ### 2026-12-05｜v0.13.14｜帳號與同步狀態單一來源
 
 - **變更範圍：** `src/application/account-session-service.mjs`、`src/app.js`、帳號 session 與架構測試、Service Worker 版本，以及 README、CHANGELOG、VERSION 和版本政策。
@@ -27,7 +38,7 @@
 - **自我檢查：** 修改 JavaScript 的 `node --check` 與 `git diff --check` 通過；`pnpm run test:unit` 104 項通過；隔離 demo 專案 Firestore Emulator Rules 20 項通過；Playwright 桌面 Chromium／iPhone 16 WebKit E2E 50 項通過、2 項平台條件略過。無正式 Firebase 帳號資料操作，未部署 Rules。GitHub Pages Actions 結果待推送後查核。
 - **錯誤／警告：** 一般沙盒第一次執行完整 `pnpm test` 時，Rules Emulator 無法啟動本機 port 4400；Emulator 負向案例列印預期 `PERMISSION_DENIED`，Playwright／Node 顯示 `NO_COLOR` 與 `FORCE_COLOR` 提示。
 - **根因與修正：** 首次失敗來自本機 loopback 執行限制，不是 Rules 或應用程式錯誤；改以允許本機服務的執行方式分別重跑 Rules 與 E2E，全部通過。剩餘色彩提示及測試預期拒絕訊息不影響結果。
-- **推送／部署：** 待提交、推送與 GitHub Actions 查核後補記；本批未部署 Firestore Rules。
+- **推送／部署：** commit `8b1e87ee052cb621b3a661b62f7ad690b5b7246d` 已推送到 `main`，`HEAD` 與 `origin/main` 一致。GitHub Actions [run #47533211095](https://github.com/Trilobitexz/BrewLab/actions/runs/47533211095) 的 `quality` 與 `deploy` 均成功；正式 Pages 首頁及 `sw.js` 回應 HTTP 200，線上快取名稱確認為 `brewlab-shell-v0.13.14`。未部署 Firestore Rules，因資料路徑、欄位與規則均未改。
 - **未解事項／回復方式：** 未用正式帳號驗證 Firebase 登入切換，因本批只更動狀態接線且沒有使用者資料需求。無資料遷移；revert 本批程式提交即可回復。
 
 ### 2026-12-05｜v0.13.13｜Firebase 載入中的首頁狀態

@@ -129,67 +129,91 @@
 .knowledge-intro-icon svg{display:block;width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 @media(max-width:680px){.settings-static-value{min-height:40px}.settings-unit-note{margin-top:9px;padding:10px 11px;font-size:10px}.knowledge-intro-icon{width:32px;height:32px;border-radius:10px}.knowledge-intro-icon svg{width:18px;height:18px}}
 
-/* Bodum Bistro 12-step rotary control and a one-minute lap brew timer. */
-.grinder-dial-panel{display:grid;justify-items:center;gap:10px;width:100%;padding:16px;border:1px solid var(--line);border-radius:15px;background:linear-gradient(145deg,#fbfcf8,#f2f5ed)}
+/* Simplified Bodum Bistro inspired grinder panel and legible brew timer. */
+.grinder-dial-panel{display:grid;justify-items:center;gap:12px;width:100%;padding:17px;border:1px solid var(--line);border-radius:17px;background:linear-gradient(150deg,#fffdf9,#f5f3ed)}
 .grinder-dial-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;width:100%}
-.grinder-dial-heading strong{color:var(--green);font-size:12px}
-.grinder-dial-heading p,.grinder-dial-note{margin:4px 0 0;color:var(--muted);font-size:10px;line-height:1.6}
-.grinder-dial-badge{flex:none;padding:5px 8px;border:1px solid #dfe6dc;border-radius:999px;background:#fff;color:#5d705b;font-size:9px;font-weight:700}
-.grinder-dial{position:relative;display:block;width:min(100%,224px);aspect-ratio:1;padding:0;border:1px solid #d9ded4;border-radius:50%;background:radial-gradient(circle at 50% 45%,#fff 0 33%,#f4f5ef 34% 58%,#e7eae1 59% 61%,#fbfcf8 62% 100%);box-shadow:0 8px 22px #354b3215,inset 0 2px 4px #fff;touch-action:none;user-select:none;cursor:grab}
+.grinder-dial-heading strong{color:#3f4b3e;font-size:14px}
+.grinder-dial-heading p,.grinder-dial-note{margin:5px 0 0;color:var(--muted);font-size:11px;line-height:1.65}
+.grinder-dial-badge{flex:none;padding:6px 9px;border:1px solid #e9d6ca;border-radius:999px;background:#fff8f3;color:#8a4838;font-size:10px;font-weight:750}
+.grinder-dial{position:relative;display:block;width:min(100%,300px);height:352px;padding:0;border:0;border-radius:44px;background:transparent;color:inherit;touch-action:none;user-select:none;cursor:grab}
 .grinder-dial:active{cursor:grabbing}
-.grinder-dial:focus-visible{outline:3px solid #9a754b;outline-offset:4px}
-.grinder-dial-scale{position:absolute;inset:0}
-.grinder-dial-tick{position:absolute;top:50%;left:50%;display:grid;place-items:center;width:25px;height:25px;border:1px solid transparent;border-radius:50%;color:#71786d;font-size:10px;font-weight:650;transition:background .22s,color .22s,border-color .22s,box-shadow .22s}
-.grinder-dial-tick.is-active{border-color:#cad9c7;background:#e6eee3;color:var(--green);box-shadow:0 0 0 3px #e6eee370;font-weight:800}
-.grinder-dial-needle{position:absolute;top:calc(50% - 71px);left:50%;width:3px;height:71px;border-radius:99px;background:linear-gradient(to top,#3f694b,#9fbb8e);box-shadow:0 1px 4px #355a3a40;transform-origin:50% 100%;transition:transform .32s cubic-bezier(.2,.75,.25,1)}
-.grinder-dial-needle::before{position:absolute;top:-5px;left:50%;width:11px;height:11px;border:2px solid #fff;border-radius:50%;background:#668c6a;box-shadow:0 1px 4px #22351e35;content:"";transform:translateX(-50%)}
-.grinder-dial-hub{position:absolute;top:50%;left:50%;display:grid;place-items:center;align-content:center;width:78px;height:78px;border:1px solid #e4e7df;border-radius:50%;background:#fff;box-shadow:0 3px 12px #33433012;transform:translate(-50%,-50%)}
-.grinder-dial-hub small{color:var(--muted);font-size:9px;line-height:1.4}
-.grinder-dial-hub strong{color:var(--green);font-size:27px;line-height:1.1;font-variant-numeric:tabular-nums}
-.grinder-dial.is-custom .grinder-dial-hub strong{font-size:12px}
-.grinder-dial-note{max-width:54ch;margin:0;text-align:center}
-.grinder-dial-sources{display:flex;gap:7px;align-items:center;justify-content:center;color:var(--muted);font-size:10px}
+.grinder-dial:focus-visible{outline:3px solid #315e42;outline-offset:5px}
+.grinder-machine-body{position:absolute;inset:12px 12px 4px;display:block;overflow:hidden;border:1px solid #b92e36;border-radius:38px 38px 54px 54px;background:linear-gradient(108deg,#ec4a50 0%,#e63d45 48%,#d9323b 100%);box-shadow:inset 8px 0 13px #ff9b8d35,inset -9px -8px 18px #a925302c,0 15px 25px #512a231b}
+.grinder-dial-scale{position:absolute;top:50%;left:50%;z-index:3;width:220px;height:220px;transform:translate(-50%,-50%)}
+.grinder-dial-tick{position:absolute;top:50%;left:50%;display:block;width:9px;height:9px;border:1px solid #292322;border-radius:50%;background:#181719;box-shadow:0 1px 2px #2b1717a3;transition:background .2s,box-shadow .2s,transform .2s}
+.grinder-dial-tick.is-active{width:12px;height:12px;border:2px solid #f8e7d6;background:#242022;box-shadow:0 0 0 4px #fff5e33d,0 2px 5px #42171c80}
+.grinder-dial-needle{position:absolute;top:50%;left:50%;z-index:4;width:18px;height:18px;border:3px solid #fff5e8;border-radius:50%;background:#315c3e;box-shadow:0 0 0 2px #5221278c,0 2px 5px #42171c80;transform-origin:center;transition:transform .32s cubic-bezier(.2,.75,.25,1)}
+.grinder-dial-center{position:absolute;top:50%;left:50%;z-index:2;display:grid;align-content:center;justify-items:center;gap:5px;width:104px;height:104px;border:1px solid #ffffff54;border-radius:50%;background:linear-gradient(145deg,#cb3840,#a82b34);box-shadow:inset 0 2px 8px #ffffff20,inset 0 -5px 9px #771d2635,0 5px 12px #77242c36;color:#fff8f1;pointer-events:none;transform:translate(-50%,-50%)}
+.grinder-dial-center small{font-size:9px;font-weight:750;line-height:1.2}
+.grinder-dial-center strong{font-size:27px;font-variant-numeric:tabular-nums;line-height:1}
+.grinder-dial.is-custom .grinder-dial-center strong{font-size:13px}
+.grinder-dial-note{max-width:58ch;margin:0;text-align:center}
+.grinder-dial-sources{display:flex;gap:9px;align-items:center;justify-content:center;color:var(--muted);font-size:11px}
 .grinder-dial-sources a{color:var(--green);text-decoration:underline;text-underline-offset:2px}
 .stat-link{width:100%;font:inherit;color:inherit;text-align:left;cursor:pointer;transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease}
 .stat-link:hover{transform:translateY(-2px);border-color:#c7d3c5;box-shadow:0 8px 20px #344b3c12}
 .stat-link:focus-visible{outline:3px solid #9a754b;outline-offset:3px}
 .stat-link .stat-top,.stat-link .stat-value,.stat-link .stat-note{display:flex}
 .stat-link .stat-value{display:block}
-.timer-card{grid-template-columns:minmax(0,1fr);justify-items:center;gap:12px;padding:17px}
-.timer-copy{width:100%;gap:4px;text-align:center}
-.timer-copy strong{font-size:13px}
-.timer-copy span{font-size:10px}
-.timer-stage{position:relative;width:min(100%,238px);aspect-ratio:1}
+.timer-card{position:relative;grid-template-columns:minmax(0,1fr);justify-items:center;gap:14px;padding:18px;border:1px solid #e1e6dc;border-radius:19px;background:radial-gradient(ellipse at 50% 48%,#f8faf5 0%,#f3f6ef 58%,#fbfbf8 100%);box-shadow:0 8px 24px #354b320d}
+.timer-header{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%}
+.timer-heading{display:flex;align-items:center;gap:11px;min-width:0}
+.timer-heading-icon{display:grid;place-items:center;flex:none;width:42px;height:42px;border:1px solid #dce6d8;border-radius:14px;background:#eaf0e6;color:#426447;font-size:27px;line-height:1}
+.timer-heading-copy{display:grid;gap:2px;min-width:0}
+.timer-heading-copy small{color:#72806f;font-size:9px;font-weight:800;letter-spacing:.14em}
+.timer-heading-copy strong{color:#273f2c;font-size:15px;line-height:1.25}
+.timer-heading-copy>span{color:var(--muted);font-size:11px;line-height:1.4}
+.timer-state{flex:none;padding:7px 10px;border:1px solid #dce6d8;border-radius:99px;background:#fff;color:#576b55;font-size:10px;font-weight:800}
+.timer-card.is-running .timer-state{border-color:#e7c8ad;background:#fff5eb;color:#8d4e31}
+.timer-status{width:100%;margin:0;padding:10px 12px;border:1px solid #e5e9e1;border-radius:11px;background:#fff;color:#586257;font-size:12px;line-height:1.55;text-align:left}
+.timer-stage{position:relative;width:min(100%,260px);aspect-ratio:1}
 .timer-ring{display:block;width:100%;height:100%;overflow:visible;transform:rotate(-90deg)}
-.timer-ring-track,.timer-ring-progress{fill:none;stroke-width:4}
-.timer-ring-track{stroke:#e5e9e1}
-.timer-ring-progress{stroke:#749778;stroke-linecap:round;filter:drop-shadow(0 2px 4px #68896b35);transition:stroke-dashoffset .19s linear,stroke .2s ease}
+.timer-ring-track,.timer-ring-progress{fill:none;stroke-width:5}
+.timer-ring-track{stroke:#dce5d8}
+.timer-ring-progress{stroke:#a96745;stroke-linecap:round;filter:drop-shadow(0 2px 4px #a9674533);transition:stroke-dashoffset .19s linear,stroke .2s ease}
 .timer-card.is-running .timer-ring-progress{stroke:#3e704b}
-.timer-core{position:absolute;inset:18%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
-.timer-display{min-width:0;font-size:clamp(31px,7vw,40px);font-weight:760;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-1px}
-.timer-center-action{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-width:126px;min-height:44px;padding:0 16px;border:0;border-radius:999px;background:var(--green);box-shadow:0 5px 13px #294f3427;color:#fff;font:inherit;font-size:11px;font-weight:750;cursor:pointer;transition:transform .18s,background .18s,box-shadow .18s}
-.timer-center-action:hover{background:#315d3d;box-shadow:0 7px 17px #294f3434;transform:translateY(-1px)}
+.timer-core{position:absolute;inset:17%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
+.timer-elapsed-label{color:#788477;font-size:10px;font-weight:700;letter-spacing:.04em}
+.timer-display{min-width:0;color:#203c29;font-size:clamp(42px,9vw,54px);font-weight:780;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-1.8px}
+.timer-center-action{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:154px;min-height:48px;padding:0 18px;border:0;border-radius:999px;background:linear-gradient(135deg,#426e4d,#315c3e);box-shadow:0 5px 13px #294f3427;color:#fff;font:inherit;font-size:12px;font-weight:780;cursor:pointer;transition:transform .18s,background .18s,box-shadow .18s}
+.timer-center-action:hover{background:linear-gradient(135deg,#365f41,#284c34);box-shadow:0 7px 17px #294f3434;transform:translateY(-1px)}
 .timer-center-action:active{transform:scale(.97)}
 .timer-center-action:focus-visible{outline:3px solid #9a754b;outline-offset:3px}
-.timer-action-icon{font-size:11px}
-.timer-lap{color:var(--muted);font-size:9px;font-variant-numeric:tabular-nums}
+.timer-action-icon{font-size:12px}
+.timer-lap{color:#6a7769;font-size:11px;font-weight:700;font-variant-numeric:tabular-nums}
 .timer-actions{display:flex;justify-content:center;align-items:center;gap:8px;width:100%}
 .timer-actions .btn{min-height:44px}
 .timer-actions [data-timer-stop]{flex:1;max-width:230px}
 .timer-actions [data-timer-reset]{flex:none}
 .timer-actions .timer-wake-indicator{flex-basis:100%;min-height:26px}
-.timer-step-list{width:100%}
+.timer-step-list{display:grid;gap:7px;width:100%;margin:0;padding:0;list-style:none}
+.timer-step-list li{display:grid;grid-template-columns:62px minmax(0,1fr);align-items:center;gap:10px;padding:10px 12px;border:1px solid #e5e9e1;border-radius:11px;background:#fff;color:#596257;font-size:12px;line-height:1.5;transition:border-color .18s,background .18s,box-shadow .18s}
+.timer-step-list li>span:first-child{display:grid;place-items:center;min-height:28px;border-radius:8px;background:#f1f3ee;color:#445344;font-size:11px;font-weight:800;font-variant-numeric:tabular-nums}
+.timer-step-list li.is-current{border-color:#ddbd9d;background:#fff8f0;box-shadow:0 0 0 2px #ead7c52c}
+.timer-step-list li.is-current>span:first-child{background:#f1dfcf;color:#814e32}
+.timer-step-list li.is-done{border-color:#dce7d9;background:#f6faf4;color:#6c796b}
+.timer-step-list li.is-done>span:first-child{background:#e6eee3;color:#3f694b}
 @media(max-width:680px){
-  .grinder-dial-panel{padding:13px;gap:9px}
-  .grinder-dial{width:min(100%,218px)}
-  .timer-card{gap:11px;padding:14px}
-  .timer-stage{width:min(100%,226px)}
+  .grinder-dial-panel{padding:13px;gap:10px}
+  .grinder-dial-heading{align-items:flex-start}
+  .grinder-dial-badge{max-width:92px;white-space:normal;text-align:center}
+  .grinder-dial{width:min(100%,290px);height:352px}
+  .grinder-machine-body{inset:12px 12px 4px}
+  .grinder-dial-scale{width:220px;height:220px}
+  .grinder-dial-tick{transform-origin:center}
+  .timer-card{gap:12px;padding:14px}
+  .timer-heading-icon{width:40px;height:40px}
+  .timer-heading-copy strong{font-size:14px}
+  .timer-heading-copy>span{font-size:10px}
+  .timer-stage{width:min(100%,250px)}
+  .timer-core{inset:16%}
   .timer-actions{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px}
   .timer-actions [data-timer-stop]{max-width:none}
   .timer-actions .timer-wake-indicator{grid-column:1/-1}
-  .timer-step-list{max-height:185px;overflow:auto}
+  .timer-step-list{max-height:210px;overflow:auto}
+  .timer-step-list li{grid-template-columns:58px minmax(0,1fr);gap:8px;padding:9px 10px;font-size:11px}
 }
-@media(prefers-reduced-motion:reduce){.grinder-dial-needle,.grinder-dial-tick,.timer-ring-progress,.timer-center-action{transition:none}}
+@media(prefers-reduced-motion:reduce){.grinder-dial-needle,.grinder-dial-tick,.timer-ring-progress,.timer-center-action,.timer-step-list li{transition:none}}
 .timer-wake-indicator{display:flex;align-items:center;justify-content:center;min-height:44px;padding:0 8px;color:var(--muted);font-size:9px;line-height:1.4;text-align:center}
 
 /* Keep analytical charts and experiment actions together in one workspace. */

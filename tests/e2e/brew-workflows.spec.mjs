@@ -232,8 +232,9 @@ test('navigate home, create a brew, edit it, and confirm deletion', async ({ pag
 
   await createForm.getByRole('button', { name: /保存沖煮紀錄/ }).click();
   await expect(page.locator('#toast')).toHaveText('沖煮紀錄已保存');
-  const createdRow = rows.filter({ hasText: '3:07' });
-  await expect(createdRow).toHaveCount(1);
+  const createdRow = rows.first();
+  await expect(createdRow).toContainText('3:07');
+  const createdBrewId = await createdRow.getAttribute('data-brew-id');
   await createdRow.click();
   await expect(modal.getByText(/3:07/)).toBeVisible();
   await expect(modal.getByText('E2E workflow note')).toBeVisible();
@@ -244,14 +245,14 @@ test('navigate home, create a brew, edit it, and confirm deletion', async ({ pag
   await expect(editForm.locator('input[name="timeSeconds"]')).toHaveValue('7');
   await editForm.locator('textarea[name="note"]').fill('E2E edited note');
   await editForm.getByRole('button', { name: '儲存修改' }).click();
-  const editedRow = rows.filter({ hasText: '3:07' });
-  await expect(editedRow).toHaveCount(1);
+  const editedRow = page.locator(`#history-body tr.history-row[data-brew-id="${createdBrewId}"]`);
+  await expect(editedRow).toContainText('3:07');
   await editedRow.click();
   await expect(modal.getByText('E2E edited note')).toBeVisible();
 
   page.once('dialog', dialog => dialog.accept());
   await modal.getByRole('button', { name: '刪除此紀錄' }).click();
-  await expect(editedRow).toHaveCount(0);
+  await expect(page.locator(`#history-body tr.history-row[data-brew-id="${createdBrewId}"]`)).toHaveCount(0);
   await expect(page.locator('#toast')).toContainText('沖煮紀錄已刪除');
 });
 
@@ -277,11 +278,33 @@ test('Bodum Bistro is the default grinder and its rotary dial updates the brew s
   await expect(grinder).toHaveValue('Bodum Bistro 10903');
   await expect(grind).toHaveValue('6/12');
   await expect(dial).toHaveAttribute('aria-valuenow', '6');
+  await expect(dial.locator('.grinder-machine-body')).toBeVisible();
+  await expect(dial.locator('.grinder-dial-center')).toBeVisible();
+  await expect(dial.locator('.grinder-dial-tick')).toHaveCount(12);
+  const machineBounds = await dial.locator('.grinder-machine-body').boundingBox();
+  const centerBounds = await dial.locator('.grinder-dial-center').boundingBox();
+  expect(centerBounds.x).toBeGreaterThan(machineBounds.x);
+  expect(centerBounds.y).toBeGreaterThan(machineBounds.y);
+  expect(centerBounds.x + centerBounds.width).toBeLessThanOrEqual(machineBounds.x + machineBounds.width);
+  expect(centerBounds.y + centerBounds.height).toBeLessThanOrEqual(machineBounds.y + machineBounds.height);
+  const tickBounds = await dial.locator('.grinder-dial-tick').evaluateAll(ticks => ticks.map(tick => {
+    const { x, y, width, height } = tick.getBoundingClientRect();
+    return { x, y, right: x + width, bottom: y + height };
+  }));
+  for (const tick of tickBounds) {
+    expect(tick.x).toBeGreaterThanOrEqual(machineBounds.x);
+    expect(tick.y).toBeGreaterThanOrEqual(machineBounds.y);
+    expect(tick.right).toBeLessThanOrEqual(machineBounds.x + machineBounds.width);
+    expect(tick.bottom).toBeLessThanOrEqual(machineBounds.y + machineBounds.height);
+  }
 
   await dial.press('ArrowRight');
   await expect(dial).toHaveAttribute('aria-valuenow', '7');
   await expect(grind).toHaveValue('7/12');
   await dial.locator('[data-dial-tick="9"]').click();
+  await expect(dial).toHaveAttribute('aria-valuenow', '9');
+  await expect(grind).toHaveValue('9/12');
+  await dial.locator('.grinder-dial-center').click();
   await expect(dial).toHaveAttribute('aria-valuenow', '9');
   await expect(grind).toHaveValue('9/12');
   await settings.getByRole('button', { name: '儲存基本設定' }).click();
@@ -316,8 +339,11 @@ test('brew timer ring completes a lap each minute and center control pauses and 
   const display = timer.locator('[data-timer-display]');
   const center = timer.locator('[data-timer-start]');
   await expect(timer.locator('[data-timer-ring]')).toBeVisible();
+  await expect(timer.locator('.timer-heading-copy strong')).toHaveText('吧台沖煮計時器');
+  await expect(timer.locator('[data-timer-state]')).toHaveText('待開始');
   await expect(center).toHaveAttribute('aria-label', '開始計時');
   await center.click();
+  await expect(timer.locator('[data-timer-state]')).toHaveText('計時中');
   await expect(center).toHaveAttribute('aria-label', '暫停計時');
   await page.clock.fastForward(60_000);
   await expect(display).toHaveText('1:00');

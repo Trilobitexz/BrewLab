@@ -121,7 +121,12 @@ test('Bodum Bistro dial recognizes its 12 settings and exposes an accessible rot
   assert.equal(parseBodumGrindLevel('13/12'), null);
   assert.match(renderBodumGrinderDial(), /role="slider"[^>]+aria-valuemin="1"[^>]+aria-valuemax="12"/);
   assert.match(renderBodumGrinderDial(), /data-dial-tick="12"/);
-  assert.match(renderBodumGrinderDial(), /BrewLab 的個人記錄參考/);
+  assert.match(renderBodumGrinderDial(), /class="grinder-dial-center"/);
+  assert.match(renderBodumGrinderDial(), /class="grinder-machine-body"/);
+  assert.match(renderBodumGrinderDial(), /data-dial-scale/);
+  assert.equal((renderBodumGrinderDial().match(/class="grinder-dial-tick"/g) || []).length, 12);
+  assert.doesNotMatch(renderBodumGrinderDial(), /grinder-hopper|grinder-timer-dial/);
+  assert.match(renderBodumGrinderDial(), /12 格只用來記錄個人研磨設定/);
   assert.match(renderBodumGrinderDial(), /10903 系列說明書/);
 });
 

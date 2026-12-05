@@ -61,9 +61,10 @@ export function mountBrewTimer(root, form, recipe = null, recipeLibrary = []) {
   const lapDisplay = root.querySelector('[data-timer-lap]');
   const actionLabel = root.querySelector('[data-timer-action-label]');
   const actionIcon = root.querySelector('[data-timer-icon]');
+  const timerState = root.querySelector('[data-timer-state]');
   const ringCircumference = 2 * Math.PI * 48;
   let steps = parseBrewSteps(recipe?.brewSteps || '', recipe?.time);
-  let startedAt = 0, elapsedBeforePause = 0, intervalId = 0, running = false, wakeLock = null, lastStep = -1;
+  let startedAt = 0, elapsedBeforePause = 0, intervalId = 0, running = false, finished = false, wakeLock = null, lastStep = -1;
   if (stepsList && recipe?.brewSteps) {
     stepsList.innerHTML = steps.map((step, index) => `<li data-timer-step="${index}"><span>${formatTimer(step.at)}${step.estimated ? ' 約' : ''}</span><span>${step.water == null ? '依步驟' : `累計 ${step.water} g`} · ${escapeHtml(step.label)}</span></li>`).join('');
     stepsList.hidden = false;
@@ -88,9 +89,10 @@ export function mountBrewTimer(root, form, recipe = null, recipeLibrary = []) {
     const seconds = elapsedSeconds();
     display.textContent = formatTimer(seconds);
     if (ring) ring.style.strokeDashoffset = String(ringCircumference * (1 - (seconds % 60) / 60));
-    if (lapDisplay) lapDisplay.textContent = `第 ${Math.floor(seconds / 60) + 1} 圈 · 每 60 秒一圈`;
+    if (lapDisplay) lapDisplay.textContent = `第 ${Math.floor(seconds / 60) + 1} 圈 · 60 秒／圈`;
     if (actionLabel) actionLabel.textContent = running ? '暫停計時' : seconds > 0 ? '繼續計時' : '開始計時';
     if (actionIcon) actionIcon.textContent = running ? 'Ⅱ' : '▶';
+    if (timerState) timerState.textContent = running ? '計時中' : finished ? '已完成' : seconds > 0 ? '已暫停' : '待開始';
     startButton.setAttribute('aria-label', running ? '暫停計時' : seconds > 0 ? '繼續計時' : '開始計時');
     startButton.setAttribute('aria-pressed', String(running));
     root.classList.toggle('is-running', running);
@@ -117,7 +119,7 @@ export function mountBrewTimer(root, form, recipe = null, recipeLibrary = []) {
       running = false;
       clearInterval(intervalId); intervalId = 0; releaseScreenLock();
     } else {
-      startedAt = performance.now(); running = true; stopButton.disabled = false;
+      startedAt = performance.now(); running = true; finished = false; stopButton.disabled = false;
       intervalId = window.setInterval(paint, 200);
       void holdScreenAwake();
     }
@@ -125,7 +127,7 @@ export function mountBrewTimer(root, form, recipe = null, recipeLibrary = []) {
   };
   const stop = () => {
     const seconds = elapsedSeconds();
-    clearInterval(intervalId); intervalId = 0; running = false; releaseScreenLock(); stopButton.disabled = true;
+    clearInterval(intervalId); intervalId = 0; running = false; finished = true; releaseScreenLock(); stopButton.disabled = true;
     const minutes = form.elements.timeMinutes, remainder = form.elements.timeSeconds;
     if (minutes && remainder) {
       minutes.value = Math.floor(seconds / 60); remainder.value = seconds % 60;
@@ -136,7 +138,7 @@ export function mountBrewTimer(root, form, recipe = null, recipeLibrary = []) {
     form.dispatchEvent(new CustomEvent('brew-timer-finish', { bubbles: true, detail: { seconds } }));
   };
   const reset = () => {
-    clearInterval(intervalId); intervalId = 0; running = false; releaseScreenLock(); elapsedBeforePause = 0; lastStep = -1;
+    clearInterval(intervalId); intervalId = 0; running = false; finished = false; releaseScreenLock(); elapsedBeforePause = 0; lastStep = -1;
     stopButton.disabled = true; paint();
   };
   const recipeSelect = form.querySelector('#brew-recipe');
