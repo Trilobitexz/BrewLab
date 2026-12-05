@@ -137,10 +137,10 @@
 .grinder-dial-heading strong{color:#3f4b3e;font-size:14px}
 .grinder-dial-heading p,.grinder-dial-note{margin:5px 0 0;color:var(--muted);font-size:11px;line-height:1.65}
 .grinder-dial-badge{flex:none;padding:6px 9px;border:1px solid #e9d6ca;border-radius:999px;background:#fff8f3;color:#8a4838;font-size:10px;font-weight:750}
-.grinder-dial{position:relative;display:block;width:min(100%,300px);height:352px;padding:0;border:0;border-radius:44px;background:transparent;color:inherit;touch-action:none;user-select:none;cursor:grab}
+.grinder-dial{position:relative;display:block;width:min(100%,300px);height:auto;aspect-ratio:1;padding:0;border:0;border-radius:34px;background:transparent;color:inherit;touch-action:none;user-select:none;cursor:grab}
 .grinder-dial:active{cursor:grabbing}
 .grinder-dial:focus-visible{outline:3px solid #315e42;outline-offset:5px}
-.grinder-machine-body{position:absolute;inset:12px 12px 4px;display:block;overflow:hidden;border:1px solid #b92e36;border-radius:38px 38px 54px 54px;background:linear-gradient(108deg,#ec4a50 0%,#e63d45 48%,#d9323b 100%);box-shadow:inset 8px 0 13px #ff9b8d35,inset -9px -8px 18px #a925302c,0 15px 25px #512a231b}
+.grinder-machine-body{position:absolute;inset:12px;display:block;overflow:hidden;border:1px solid #b92e36;border-radius:30px;background:linear-gradient(145deg,#e94a50 0%,#d83a42 58%,#bd3039 100%);box-shadow:inset 8px 0 13px #ff9b8d35,inset -9px -8px 18px #a925302c,0 12px 22px #512a2328}
 .grinder-dial-scale{position:absolute;top:50%;left:50%;z-index:3;width:220px;height:220px;transform:translate(-50%,-50%)}
 .grinder-dial-tick{position:absolute;top:50%;left:50%;display:block;width:9px;height:9px;border:1px solid #292322;border-radius:50%;background:#181719;box-shadow:0 1px 2px #2b1717a3;transition:background .2s,box-shadow .2s,transform .2s}
 .grinder-dial-tick.is-active{width:12px;height:12px;border:2px solid #f8e7d6;background:#242022;box-shadow:0 0 0 4px #fff5e33d,0 2px 5px #42171c80}
@@ -174,14 +174,14 @@
 .timer-ring-track{stroke:#dce5d8}
 .timer-ring-progress{stroke:#a96745;stroke-linecap:round;filter:drop-shadow(0 2px 4px #a9674533);transition:stroke-dashoffset .19s linear,stroke .2s ease}
 .timer-card.is-running .timer-ring-progress{stroke:#3e704b}
-.timer-core{position:absolute;inset:17%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
+.timer-core{position:absolute;inset:17%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
 .timer-elapsed-label{color:#788477;font-size:10px;font-weight:700;letter-spacing:.04em}
 .timer-display{min-width:0;color:#203c29;font-size:clamp(42px,9vw,54px);font-weight:780;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-1.8px}
-.timer-center-action{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:154px;min-height:48px;padding:0 18px;border:0;border-radius:999px;background:linear-gradient(135deg,#426e4d,#315c3e);box-shadow:0 5px 13px #294f3427;color:#fff;font:inherit;font-size:12px;font-weight:780;cursor:pointer;transition:transform .18s,background .18s,box-shadow .18s}
-.timer-center-action:hover{background:linear-gradient(135deg,#365f41,#284c34);box-shadow:0 7px 17px #294f3434;transform:translateY(-1px)}
-.timer-center-action:active{transform:scale(.97)}
+.timer-center-action{display:inline-flex;flex:none;flex-direction:column;align-items:center;justify-content:center;gap:3px;width:76px;height:76px;min-width:76px;min-height:76px;padding:7px 3px;border:1px solid color-mix(in srgb,var(--action-text) 40%,transparent);border-radius:50%;background:radial-gradient(circle at 32% 24%,color-mix(in srgb,var(--action-bg) 72%,#91ad82),var(--action-bg) 66%,color-mix(in srgb,var(--action-bg) 72%,#161914));box-shadow:0 6px 16px color-mix(in srgb,var(--action-bg) 32%,transparent),inset 0 1px 0 color-mix(in srgb,var(--action-text) 24%,transparent);color:var(--action-text);font:inherit;font-size:10px;line-height:1;font-weight:780;cursor:pointer;transition:transform .18s,filter .18s,box-shadow .18s}
+.timer-center-action:hover{filter:brightness(1.08);box-shadow:0 8px 20px color-mix(in srgb,var(--action-bg) 38%,transparent),inset 0 1px 0 color-mix(in srgb,var(--action-text) 30%,transparent);transform:translateY(-1px)}
+.timer-center-action:active{transform:scale(.95)}
 .timer-center-action:focus-visible{outline:3px solid #9a754b;outline-offset:3px}
-.timer-action-icon{font-size:12px}
+.timer-action-icon{font-size:17px;line-height:1}
 .timer-lap{color:#6a7769;font-size:11px;font-weight:700;font-variant-numeric:tabular-nums}
 .timer-actions{display:flex;justify-content:center;align-items:center;gap:8px;width:100%}
 .timer-actions .btn{min-height:44px}
@@ -199,8 +199,8 @@
   .grinder-dial-panel{padding:13px;gap:10px}
   .grinder-dial-heading{align-items:flex-start}
   .grinder-dial-badge{max-width:92px;white-space:normal;text-align:center}
-  .grinder-dial{width:min(100%,290px);height:352px}
-  .grinder-machine-body{inset:12px 12px 4px}
+  .grinder-dial{width:min(100%,290px);height:auto}
+  .grinder-machine-body{inset:12px}
   .grinder-dial-scale{width:220px;height:220px}
   .grinder-dial-tick{transform-origin:center}
   .timer-card{gap:12px;padding:14px}

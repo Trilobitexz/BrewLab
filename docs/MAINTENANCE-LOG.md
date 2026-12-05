@@ -19,6 +19,17 @@
 
 ## 變更紀錄
 
+### 2026-12-06｜v0.14.2｜深色可讀性與吧台控制介面
+
+- **變更範圍：** `src/styles.css`、`src/theme.css`、`tests/e2e/brew-workflows.spec.mjs`、`README.md`、`CHANGELOG.md`、`VERSION`、`docs/RELEASE-POLICY.md`、`sw.js`。
+- **目的／行為變更：** 深色模式的實驗室跳轉連結改用深色表面與亮字；沖煮紀錄懸停列改用深色高亮底。Bodum Bistro 紅色研磨機外觀改為方形機身比例，中央計時控制改為 76px 圓形按鈕並強化計時中狀態提示。
+- **相容與資料：** 不修改資料模型、瀏覽器資料、Firestore 欄位／規則／索引；無資料遷移。Service Worker 殼層快取版本更新為 `brewlab-shell-v0.14.2`。回復方式為 revert 本次程式提交。
+- **自我檢查：** `pnpm run test:unit` 108/108 通過；`pnpm run test:e2e` 54 項中 52 通過、2 項依平台條件略過，桌面 Chromium 與 iPhone 16 WebKit 均通過相關磨豆機、計時器及深色對比流程；`node --check`（`sw.js`、E2E 規格檔）與 `git diff --check` 通過。未用實體 iPhone Safari 驗證。
+- **錯誤／警告：** 一般沙盒的首輪 E2E 執行沒有產生測試結果，等待後中止；Node/Playwright 顯示 `NO_COLOR` 與 `FORCE_COLOR` 同時設定的警告，不影響測試。
+- **根因與修正：** 首輪未產生足以確認根因的錯誤輸出；改用允許本機 E2E 預覽伺服器的執行方式後完整測試完成。色彩環境警告不影響測試結果。
+- **推送／部署：** 程式變更尚未提交；推送後查核 `main`、GitHub Actions 與 Pages，並更新此紀錄。
+- **未解事項：** 無資料遷移；實體 iPhone Safari 尚未驗證。
+
 ### 2026-12-06｜v0.14.1｜深色圖表與設定版面優化
 
 - **變更範圍：** `src/theme.css`、`src/styles.css`、`src/features/flavor-analysis.js`、主題／圖表／設定版面測試、README、CHANGELOG、VERSION、版本政策與 Service Worker 快取版本。
@@ -27,7 +38,7 @@
 - **自我檢查：** 修改的 JavaScript 檔案 `node --check` 通過；`pnpm run test:unit` 108 項全通過；完整 Playwright E2E 在桌面 Chromium 與 iPhone 16 WebKit 共 54 項，52 項通過、2 項依平台略過。新增版面斷言確認桌面設定標題／卡片置中、手機主題選項單欄、表單控件文字對比和無水平溢位；色彩單元檢查確認四組趨勢線在圖表底色上至少達 3:1。`git diff --check` 通過。未用實體 iPhone Safari 驗證。
 - **錯誤／警告：** 無功能或測試錯誤；Node／Playwright 提示環境同時設定 `NO_COLOR` 與 `FORCE_COLOR`，不影響結果。
 - **根因與修正：** 無待修根因；色彩環境提示屬執行器設定，不影響測試結果。
-- **推送／部署：** 待提交與推送後查核 `main`、GitHub Actions 與正式 Pages。
+- **推送／部署：** commit `3bc27be35d666a964501f3f0cff0aab9b9409653` 已推送至 `main`，本機 `HEAD` 與 `origin/main` 一致。GitHub Actions [run #47540657860](https://github.com/Trilobitexz/BrewLab/actions/runs/47540657860) 的 `quality`、`deploy` 均成功；正式 Pages 首頁、`sw.js`、`src/theme.css`、`src/styles.css` 與 `src/features/flavor-analysis.js` 回應 HTTP 200，線上快取名稱為 `brewlab-shell-v0.14.1`。未部署 Firestore Rules，因本批沒有資料路徑、欄位或規則變更。
 - **未解事項／回復方式：** 無資料遷移；尚未以實體 iPhone Safari 驗證。若需回復樣式和圖表主題變更，revert 本次程式提交即可。
 
 ### 2026-12-05｜v0.14.0｜淺色與深色外觀主題

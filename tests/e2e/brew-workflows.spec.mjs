@@ -283,6 +283,7 @@ test('Bodum Bistro is the default grinder and its rotary dial updates the brew s
   await expect(dial.locator('.grinder-dial-tick')).toHaveCount(12);
   const machineBounds = await dial.locator('.grinder-machine-body').boundingBox();
   const centerBounds = await dial.locator('.grinder-dial-center').boundingBox();
+  expect(Math.abs(machineBounds.width - machineBounds.height)).toBeLessThanOrEqual(1);
   expect(centerBounds.x).toBeGreaterThan(machineBounds.x);
   expect(centerBounds.y).toBeGreaterThan(machineBounds.y);
   expect(centerBounds.x + centerBounds.width).toBeLessThanOrEqual(machineBounds.x + machineBounds.width);
@@ -341,6 +342,10 @@ test('brew timer ring completes a lap each minute and center control pauses and 
   await expect(timer.locator('[data-timer-ring]')).toBeVisible();
   await expect(timer.locator('.timer-heading-copy strong')).toHaveText('吧台沖煮計時器');
   await expect(timer.locator('[data-timer-state]')).toHaveText('待開始');
+  const centerBounds = await center.boundingBox();
+  expect(Math.abs(centerBounds.width - centerBounds.height)).toBeLessThanOrEqual(1);
+  expect(centerBounds.width).toBeGreaterThanOrEqual(70);
+  await expect(center).toHaveCSS('border-radius', '50%');
   await expect(center).toHaveAttribute('aria-label', '開始計時');
   await center.click();
   await expect(timer.locator('[data-timer-state]')).toHaveText('計時中');
@@ -698,6 +703,30 @@ test('appearance follows the device, remembers manual themes, and meets AA text 
   expect(contrast.layout.stackWidth).toBeLessThanOrEqual(900);
   expect(contrast.layout.columns).toBe(contrast.layout.viewport <= 680 ? 1 : 3);
   expect(contrast.layout.noOverflow).toBe(true);
+
+  await page.locator('[data-page="history"]:visible').click();
+  const firstRecord = page.locator('#history-body tr.history-row').first();
+  await firstRecord.hover();
+  const darkInteractionContrast = await page.evaluate(() => {
+    const luminance = color => {
+      const values = color.match(/[\d.]+/g).slice(0, 3).map(Number).map(value => value / 255)
+        .map(value => value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4);
+      return 0.2126 * values[0] + 0.7152 * values[1] + 0.0722 * values[2];
+    };
+    const ratio = (foreground, background) => {
+      const values = [luminance(foreground), luminance(background)].sort((a, b) => b - a);
+      return (values[0] + 0.05) / (values[1] + 0.05);
+    };
+    const link = getComputedStyle(document.querySelector('.lab-jump-links a'));
+    const cell = getComputedStyle(document.querySelector('#history-body tr.history-row td:nth-child(2)'));
+    return {
+      jumpLink: ratio(link.color, link.backgroundColor),
+      hoveredRecord: ratio(cell.color, cell.backgroundColor)
+    };
+  });
+  expect(darkInteractionContrast.jumpLink).toBeGreaterThanOrEqual(4.5);
+  expect(darkInteractionContrast.hoveredRecord).toBeGreaterThanOrEqual(4.5);
+  await page.locator('[data-page="settings"]:visible').click();
 
   await lightChoice.check();
   await expect(root).toHaveAttribute('data-theme', 'light');
