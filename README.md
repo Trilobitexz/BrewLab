@@ -4,7 +4,7 @@
 
 - **正式網站：** <https://trilobitexz.github.io/BrewLab/>
 - **GitHub：** <https://github.com/Trilobitexz/BrewLab>
-- **目前版本：** `0.13.5`（版本規則見 [`docs/RELEASE-POLICY.md`](docs/RELEASE-POLICY.md)）
+- **目前版本：** `0.13.6`（版本規則見 [`docs/RELEASE-POLICY.md`](docs/RELEASE-POLICY.md)）
 - **維護與錯誤紀錄：** [`docs/MAINTENANCE-LOG.md`](docs/MAINTENANCE-LOG.md)
 
 ## 功能一覽
@@ -95,7 +95,7 @@ flowchart TD
   Pages --> UI
 ```
 
-BrewLab 採用**模組化單體前端**，以原生 JavaScript ES Modules 載入，不使用 bundler、執行階段 npm 套件或伺服端應用程式。pnpm 僅管理開發與測試工具。GitHub Pages 提供靜態網站；Firebase 是登入和雲端資料服務。帳號生命週期、雲端載入、匯入協調、同步佇列呼叫、豆款更新與沖煮紀錄集合轉換由 `src/application/` 的服務與用例處理；Firebase SDK 與 Firestore 欄位映射留在 infrastructure。咖啡知識互動由 `src/features/knowledge-controller.js` 管理，沖煮實驗室的搜尋、篩選、比較選取、分析與實驗清單由 `src/features/brew-history-controller.js` 管理，狀態與資料操作透過注入介面取得。`src/app.js` 負責全站組裝和尚未拆分的頁面互動，分層重構仍按功能逐步進行。
+BrewLab 採用**模組化單體前端**，以原生 JavaScript ES Modules 載入，不使用 bundler、執行階段 npm 套件或伺服端應用程式。pnpm 僅管理開發與測試工具。GitHub Pages 提供靜態網站；Firebase 是登入和雲端資料服務。帳號生命週期、雲端載入、匯入協調、同步佇列呼叫、豆款更新，以及沖煮紀錄驗證、本機保存與雲端寫入安排由 `src/application/` 的服務與用例處理；Firebase SDK 與 Firestore 欄位映射留在 infrastructure。咖啡知識互動由 `src/features/knowledge-controller.js` 管理，沖煮實驗室的搜尋、篩選、比較選取、分析與實驗清單由 `src/features/brew-history-controller.js` 管理。`src/app.js` 組裝服務並把表單資料轉成應用命令，仍負責尚未拆分的其他頁面互動；分層重構按功能逐步進行。
 
 ### 程式碼目錄
 
@@ -113,7 +113,7 @@ BrewLab 採用**模組化單體前端**，以原生 JavaScript ES Modules 載入
 │   ├── application/
 │   │   ├── account-session-service.mjs # 登入狀態、雲端載入、匯入及同步用例協調
 │   │   ├── cloud-sync-service.mjs     # 雲端待同步佇列、重試與狀態協調
-│   │   ├── brew-record-service.mjs    # 沖煮新增／更新及刪除後實驗關聯調整
+│   │   ├── brew-record-service.mjs    # 紀錄驗證、集合更新、本機保存與雲端操作協調
 │   │   └── update-bean.mjs            # 豆款更新用例；保留既有沖煮名稱快照
 │   ├── core/
 │   │   ├── brew-defaults.js           # 同豆最近一次參數及個人預設值解析

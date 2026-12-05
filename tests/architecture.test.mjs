@@ -36,8 +36,23 @@ test('brew record application use cases stay independent from Firebase and brows
   const source = await readFile(new URL('../src/application/brew-record-service.mjs', import.meta.url), 'utf8');
   assert.match(source, /export function upsertBrewRecord/);
   assert.match(source, /export function removeBrewRecord/);
+  assert.match(source, /export function validateBrewRecord/);
+  assert.match(source, /export function createBrewRecordService/);
   assert.doesNotMatch(source, /from\s+['"][^'"]*(?:firebase|\.\.\/app\.js)['"]/i);
   assert.doesNotMatch(source, /\b(?:document|window|HTMLElement|localStorage|navigator)\b/);
+});
+
+test('brew record submission and persistence coordination live in the application service', async () => {
+  const source = await readFile(new URL('../src/app.js', import.meta.url), 'utf8');
+  assert.match(source, /createBrewRecordService/);
+  assert.match(source, /brewRecordService\.save\(/);
+  assert.match(source, /brewRecordService\.remove\(/);
+  const saveBody = source.match(/function\s+saveBrew\([\s\S]*?(?=\nfunction\s+editBrew\()/)?.[0] || '';
+  const deleteBody = source.match(/function\s+deleteBrew\([\s\S]*?(?=\nfunction\s+openBean\()/)?.[0] || '';
+  assert.ok(saveBody, 'saveBrew should remain the form adapter');
+  assert.ok(deleteBody, 'deleteBrew should remain the confirmation and view adapter');
+  assert.doesNotMatch(saveBody, /\bpersist\s*\(|syncCloudRecord|deleteCloudRecord/);
+  assert.doesNotMatch(deleteBody, /\bpersist\s*\(|syncCloudRecord|deleteCloudRecord/);
 });
 
 test('brew history controller owns history interactions and receives state through ports', async () => {
@@ -50,8 +65,8 @@ test('brew history controller owns history interactions and receives state throu
 
   const app = await readFile(new URL('../src/app.js', import.meta.url), 'utf8');
   assert.match(app, /createBrewHistoryController/);
-  assert.match(app, /upsertBrewRecord/);
-  assert.match(app, /removeBrewRecord/);
+  assert.match(app, /brewRecordService\.save/);
+  assert.match(app, /brewRecordService\.remove/);
   assert.doesNotMatch(app, /function\s+renderHistory\s*\(\)\s*\{\s*selectedBrewIds/);
 });
 
