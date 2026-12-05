@@ -43,11 +43,17 @@ export function createAccountSessionService({
     canImportDemoData: false
   };
 
-  const snapshot = () => ({
-    ...state,
-    data: clone(state.data),
-    localImportPlan: state.localImportPlan ? clone(state.localImportPlan) : null
+  const getSessionContext = () => ({
+    user: state.user,
+    status: state.status,
+    hydratedUid: state.hydratedUid,
+    error: state.error,
+    localImportPlan: state.localImportPlan ? clone(state.localImportPlan) : null,
+    canImportLocalData: state.canImportLocalData,
+    canImportDemoData: state.canImportDemoData
   });
+
+  const snapshot = () => ({ ...getSessionContext(), data: clone(state.data) });
 
   function publish(type, details = {}) {
     onStateChange(snapshot(), { type, ...details });
@@ -257,6 +263,7 @@ export function createAccountSessionService({
     enqueueUpsert: (collectionName, record) => enqueue('upsert', collectionName, record.id, record),
     enqueueDelete: (collectionName, recordId) => enqueue('delete', collectionName, recordId),
     retry,
-    getState: snapshot
+    getState: snapshot,
+    getSessionContext
   });
 }

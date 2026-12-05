@@ -4,6 +4,11 @@
 
 ## [Unreleased]
 
+### Improved
+
+- 帳號 session 與雲端同步狀態改由 application services 提供即時唯讀狀態；`app.js` 不再保留重複的登入／載入／同步狀態副本。
+- 新增架構檢查，確保組裝層不重新引入帳號和同步狀態鏡像。
+
 ## [0.13.13] - 2026-12-05
 
 ### Fixed

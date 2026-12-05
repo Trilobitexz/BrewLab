@@ -67,6 +67,21 @@ test('loads a complete account snapshot, overlays curated recipes, and exposes a
   assert.deepEqual(events.map(({ type }) => type), ['loading', 'ready']);
 });
 
+test('session context exposes account metadata without copying the data collections', async () => {
+  const repository = makeRepository({ beans: [{ id: 'bean-1' }], recipes: [], brews: [], experiments: [], settings: [] });
+  const { service } = makeService({ repository });
+  await service.handleUser({ uid: 'alice' });
+
+  const context = service.getSessionContext();
+
+  assert.equal(context.user.uid, 'alice');
+  assert.equal(context.status, 'ready');
+  assert.equal(context.hydratedUid, 'alice');
+  assert.equal(context.canImportLocalData, false);
+  assert.equal(Object.hasOwn(context, 'data'), false);
+  assert.deepEqual(service.getState().data.beans, [{ id: 'bean-1' }]);
+});
+
 test('ignores an older account load after an account switch', async () => {
   const pendingByUser = new Map();
   const repository = {

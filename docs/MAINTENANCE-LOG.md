@@ -19,6 +19,17 @@
 
 ## 變更紀錄
 
+### 2026-12-05｜v0.13.14｜帳號與同步狀態單一來源
+
+- **變更範圍：** `src/application/account-session-service.mjs`、`src/app.js`、帳號 session 與架構測試、Service Worker 版本，以及 README、CHANGELOG、VERSION 和版本政策。
+- **目的／行為變更：** 新增不複製資料集合的 session context，讓 `app.js` 的登入者、雲端載入、匯入資格與雲端同步狀態都即時讀取 application services；移除組裝層重複狀態鏡像。咖啡資料集合仍由 `app.js` 組裝，未宣稱完成全面分層。
+- **資料相容與回復：** 未變更 localStorage schema、Firestore 路徑／欄位、Rules 或 indexes，無資料遷移。新快取版本為 `brewlab-shell-v0.13.14`；回復可 revert 本批程式提交。
+- **自我檢查：** 修改 JavaScript 的 `node --check` 與 `git diff --check` 通過；`pnpm run test:unit` 104 項通過；隔離 demo 專案 Firestore Emulator Rules 20 項通過；Playwright 桌面 Chromium／iPhone 16 WebKit E2E 50 項通過、2 項平台條件略過。無正式 Firebase 帳號資料操作，未部署 Rules。GitHub Pages Actions 結果待推送後查核。
+- **錯誤／警告：** 一般沙盒第一次執行完整 `pnpm test` 時，Rules Emulator 無法啟動本機 port 4400；Emulator 負向案例列印預期 `PERMISSION_DENIED`，Playwright／Node 顯示 `NO_COLOR` 與 `FORCE_COLOR` 提示。
+- **根因與修正：** 首次失敗來自本機 loopback 執行限制，不是 Rules 或應用程式錯誤；改以允許本機服務的執行方式分別重跑 Rules 與 E2E，全部通過。剩餘色彩提示及測試預期拒絕訊息不影響結果。
+- **推送／部署：** 待提交、推送與 GitHub Actions 查核後補記；本批未部署 Firestore Rules。
+- **未解事項／回復方式：** 未用正式帳號驗證 Firebase 登入切換，因本批只更動狀態接線且沒有使用者資料需求。無資料遷移；revert 本批程式提交即可回復。
+
 ### 2026-12-05｜v0.13.13｜Firebase 載入中的首頁狀態
 
 - **變更範圍：** 更新 `src/features/dashboard-controller.js`、`src/features/account-status-controller.js`、`src/app.js`、樣式與單元測試；更新 Service Worker 快取版號、README、CHANGELOG 和 VERSION。
@@ -27,7 +38,7 @@
 - **自我檢查：** 修改的 JavaScript 檔案 `node --check` 通過；`pnpm run test:unit` 102 項全通過；`pnpm run test:e2e` 桌面 Chromium 與 iPhone 16 WebKit 共 50 項通過、2 項平台條件略過；`git diff --check` 通過。正式 Firebase 帳號手動驗證登入、雲端載入、偏好寫入、改回原公克設定並重新載入確認持久化；沒有建立、編輯或刪除豆款／沖煮資料。iPhone 尺寸 393×852 的右側瀏覽器檢查設定、總覽和沖煮表單開關；不是實體 iPhone Safari 測試。未執行 Firestore Rules Emulator，因資料結構與規則未改。
 - **錯誤／警告：** 預設沙盒中的 Playwright E2E 啟動後沒有回報進度，手動停止該次執行；Node／Playwright 顯示 `NO_COLOR` 與 `FORCE_COLOR` 環境提示。
 - **根因與修正：** 首次 E2E 受本機測試伺服器執行限制影響；改用允許 localhost 測試伺服器的執行方式重跑後，50 項通過、2 項略過。正式頁面重新載入時曾在雲端 hydration 完成前約數秒顯示空統計，根因是首頁把載入中的空集合當成真正空資料；新增明確的載入佔位和同步橫幅，單元測試涵蓋載入期間不顯示零筆。色彩環境提示不影響測試。
-- **推送／部署：** 程式提交、GitHub Actions 和 Pages 結果待完成後補記；本批未部署 Firestore Rules。
+- **推送／部署：** commit `63bbf41271c3d17d0918cb3b45ca8c625253df1b` 已推送到 `main`，本機 `HEAD` 與 `origin/main` 一致，工作目錄乾淨。GitHub Actions [run #47531477043](https://github.com/Trilobitexz/BrewLab/actions/runs/47531477043) 的 `quality` 與 `deploy` jobs 均成功。正式 Pages 首頁與 `sw.js` 回應 HTTP 200，線上快取名稱為 `brewlab-shell-v0.13.13`。未部署 Firestore Rules，因本批沒有更動資料結構或規則。
 - **未解事項／回復方式：** 未操作實體 iPhone Safari；正式帳號的偏好寫入與持久化已確認。無資料遷移；revert 本批程式提交可回復。
 
 ### 2026-12-05｜v0.13.12｜帳號、沖煮與實驗流程控制器分層

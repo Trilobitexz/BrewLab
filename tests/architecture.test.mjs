@@ -17,6 +17,14 @@ test('page composition delegates Firebase record access to the application servi
   assert.doesNotMatch(source, /\.deleteUserRecord\s*\(/);
 });
 
+test('page composition derives account and cloud sync metadata from application services', async () => {
+  const source = await readFile(new URL('../src/app.js', import.meta.url), 'utf8');
+  assert.match(source, /function getAccountContext\(\)\{return accountSessionService\.getSessionContext\(\)\}/);
+  assert.match(source, /cloudSyncService\.getState\(session\.user\.uid\)/);
+  assert.doesNotMatch(source, /\blet\s+currentUser\b|\bcurrentUser\s*=|\bauthHydratedUid\s*=|\bcloudLoadError\s*=|\bcloudWriteError\s*=|\bcloudPersistenceWarning\s*=/);
+  assert.doesNotMatch(source, /setSessionState\s*:|applyCloudSyncState\s*:|resetCloudSyncState\s*:/);
+});
+
 test('knowledge feature controller receives current state and storage through injected ports', async () => {
   const source = await readFile(new URL('../src/features/knowledge-controller.js', import.meta.url), 'utf8');
   assert.match(source, /export function createKnowledgeController/);
