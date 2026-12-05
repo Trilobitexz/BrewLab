@@ -5,11 +5,14 @@ export function createAccountStatusController({ document, getState, retryCloudLo
     const banner = document.getElementById('offline-banner');
     if (!banner) return;
     const cloudError = Boolean(state.user && state.cloudLoadState === 'error');
+    const cloudLoading = Boolean(state.user && state.cloudLoadState === 'loading');
     const queued = state.pendingCount || 0;
     const volatile = state.volatilePendingCount || 0;
-    banner.hidden = Boolean(state.online) && !cloudError && !queued;
+    banner.hidden = Boolean(state.online) && !cloudError && !cloudLoading && !queued;
     banner.textContent = cloudError
       ? '雖然已登入，但雲端資料尚未載入；目前無法安全保存修改。請前往設定查看原因並重新載入。'
+      : cloudLoading
+        ? '已登入，正在安全載入帳號資料；載入完成前，總覽與清單可能尚未顯示。'
       : volatile
         ? `瀏覽器儲存空間無法使用：${volatile} 筆修改暫存在目前分頁。請保持頁面開啟並立即匯出備份。`
         : queued && !state.online

@@ -136,6 +136,7 @@ const dashboardController=createDashboardController({
   formatDuration,
   formatDate:fmtDate,
   openBrewDetails:(...args)=>brewRecordController.openDetails(...args),
+  isCloudLoading:()=>Boolean(currentUser&&cloudLoadState==='loading'),
   afterRender:updateDemoPrompts
 });
 dashboardController.bind();

@@ -88,3 +88,33 @@ test('dashboard controller renders current metrics, recent brews, and recipe sho
   elements.get('recent-list').listeners.keydown(event);
   assert.deepEqual(opened, ['newer', 'newer']);
 });
+
+test('dashboard shows cloud-loading placeholders instead of empty account totals', () => {
+  const elements = new Map(['brew-activity-chart', 'stats', 'recent-list', 'mini-recipes'].map(id => [id, {
+    innerHTML: '',
+    listeners: {},
+    addEventListener(type, handler) { this.listeners[type] = handler; }
+  }]));
+  const controller = createDashboardController({
+    document: { getElementById: id => elements.get(id) },
+    getBrews: () => [],
+    getBeans: () => [],
+    getRecipes: () => [],
+    getPreferences: () => ({ timezone: 'Asia/Taipei', weightUnit: 'g', temperatureUnit: 'C' }),
+    formatWeight: value => String(value),
+    formatTemperature: value => String(value),
+    formatDuration: value => String(value),
+    formatDate: value => String(value),
+    openBrewDetails: () => {},
+    isCloudLoading: () => true,
+    renderActivityChart: () => assert.fail('chart should not render as an empty-data chart during loading')
+  });
+
+  controller.render();
+
+  assert.match(elements.get('stats').innerHTML, /正在安全載入帳號資料/);
+  assert.doesNotMatch(elements.get('stats').innerHTML, /0<small[^>]*> 杯/);
+  assert.match(elements.get('brew-activity-chart').innerHTML, /正在載入雲端沖煮紀錄/);
+  assert.match(elements.get('recent-list').innerHTML, /正在載入沖煮紀錄/);
+  assert.match(elements.get('mini-recipes').innerHTML, /正在載入沖煮模板/);
+});

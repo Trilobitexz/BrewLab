@@ -7,6 +7,7 @@ import { analyzeFlavor, renderFlavorAnalysis } from '../src/features/flavor-anal
 import { parseBrewSteps } from '../src/features/brew-timer.js';
 import { isBodumGrinder, parseBodumGrindLevel, renderBodumGrinderDial } from '../src/features/bodum-grinder-dial.js';
 import { resolveTemplateGrinder } from '../src/features/grinder-adaptation.js';
+import { createAccountStatusController } from '../src/features/account-status-controller.js';
 
 test('brew comparison highlights parameter, rating, and flavor differences', () => {
   const rows = compareBrews({ beanName: 'A', dose: 15, water: 240, temp: 92, time: 150, rating: 4, tags: ['莓果'] }, { beanName: 'A', dose: 15, water: 250, temp: 90, time: 165, rating: 5, tags: ['柑橘'] });
@@ -14,6 +15,27 @@ test('brew comparison highlights parameter, rating, and flavor differences', () 
   assert.equal(rows.find(row => row.key === 'water').different, true);
   assert.equal(rows.find(row => row.key === 'time').left, '2:30');
   assert.equal(rows.find(row => row.key === 'tags').right, '柑橘');
+});
+
+test('account status announces cloud hydration instead of hiding the status banner', () => {
+  const banner = { hidden: true, textContent: '' };
+  const controller = createAccountStatusController({
+    document: {
+      getElementById: id => id === 'offline-banner' ? banner : null,
+      querySelector: () => null,
+      addEventListener: () => {}
+    },
+    getState: () => ({ user: { uid: 'test-user' }, cloudLoadState: 'loading', online: true }),
+    retryCloudLoad: async () => {},
+    flushCloudOutbox: async () => {},
+    formatDate: () => '',
+    formatTime: () => ''
+  });
+
+  controller.renderConnectivity();
+
+  assert.equal(banner.hidden, false);
+  assert.match(banner.textContent, /正在安全載入帳號資料/);
 });
 
 test('JSON backup packages BrewLab data without adding account identifiers', () => {

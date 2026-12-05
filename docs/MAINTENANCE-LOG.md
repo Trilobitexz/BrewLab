@@ -19,6 +19,17 @@
 
 ## 變更紀錄
 
+### 2026-12-05｜v0.13.13｜Firebase 載入中的首頁狀態
+
+- **變更範圍：** 更新 `src/features/dashboard-controller.js`、`src/features/account-status-controller.js`、`src/app.js`、樣式與單元測試；更新 Service Worker 快取版號、README、CHANGELOG 和 VERSION。
+- **目的／行為變更：** Firebase 帳號資料載入期間，首頁統計、近況、模板和活動圖改顯示載入提示，不再把尚未載入完成的空集合呈現成「0 筆」；同步橫幅也會說明資料正在載入。
+- **資料相容與回復：** 沒有變更 localStorage、Firestore 欄位／路徑、Rules 或 indexes，不需資料遷移。可 revert 本批程式提交回復。
+- **自我檢查：** 修改的 JavaScript 檔案 `node --check` 通過；`pnpm run test:unit` 102 項全通過；`pnpm run test:e2e` 桌面 Chromium 與 iPhone 16 WebKit 共 50 項通過、2 項平台條件略過；`git diff --check` 通過。正式 Firebase 帳號手動驗證登入、雲端載入、偏好寫入、改回原公克設定並重新載入確認持久化；沒有建立、編輯或刪除豆款／沖煮資料。iPhone 尺寸 393×852 的右側瀏覽器檢查設定、總覽和沖煮表單開關；不是實體 iPhone Safari 測試。未執行 Firestore Rules Emulator，因資料結構與規則未改。
+- **錯誤／警告：** 預設沙盒中的 Playwright E2E 啟動後沒有回報進度，手動停止該次執行；Node／Playwright 顯示 `NO_COLOR` 與 `FORCE_COLOR` 環境提示。
+- **根因與修正：** 首次 E2E 受本機測試伺服器執行限制影響；改用允許 localhost 測試伺服器的執行方式重跑後，50 項通過、2 項略過。正式頁面重新載入時曾在雲端 hydration 完成前約數秒顯示空統計，根因是首頁把載入中的空集合當成真正空資料；新增明確的載入佔位和同步橫幅，單元測試涵蓋載入期間不顯示零筆。色彩環境提示不影響測試。
+- **推送／部署：** 程式提交、GitHub Actions 和 Pages 結果待完成後補記；本批未部署 Firestore Rules。
+- **未解事項／回復方式：** 未操作實體 iPhone Safari；正式帳號的偏好寫入與持久化已確認。無資料遷移；revert 本批程式提交可回復。
+
 ### 2026-12-05｜v0.13.12｜帳號、沖煮與實驗流程控制器分層
 
 - **變更範圍：** 新增帳號工作階段控制器、沖煮紀錄控制器、沖煮實驗控制器及實驗 application service；更新 `src/app.js`、沖煮表單／詳情／實驗呈現、歷史控制器、Service Worker、架構測試、專案文件與版本資料。
@@ -27,8 +38,8 @@
 - **自我檢查：** 所有 13 個修改的 JavaScript 檔案 `node --check` 通過；`git diff --check` 通過。完整 `pnpm test`：100 項單元／架構測試通過、20 項 Firestore Emulator Rules 測試通過、桌面 Chromium／iPhone 16 WebKit E2E 50 項通過、2 項平台條件略過。E2E 覆蓋實驗建立、沖煮新增／編輯／刪除、儀表板詳情、計時器、匯入／匯出與手機導覽；Service Worker 測試確認所有 app 匯入模組均在離線快取清單。Emulator 使用隔離 demo 專案，未連正式 Firestore；未部署 Rules。未做實體 iPhone Safari 或正式 Firebase 登入操作。
 - **錯誤／警告：** 一般執行權限下 Playwright 啟動後沒有回報進度，手動停止該次檢查；切換允許 localhost 測試伺服器後重跑通過。新增基準杯驗證後，第一輪實驗 service 測試因刪除用例的測試資料缺少基準杯而失敗。Firebase Emulator 負向測試輸出預期 `PERMISSION_DENIED`；Node／Playwright 顯示 `NO_COLOR` 與 `FORCE_COLOR` 提示。
 - **根因與修正：** 一般權限的 E2E 本機服務執行受限，允許 localhost 測試伺服器的執行方式完成全套測試。實驗測試用例補上必要的基準杯資料後，100 項單元／架構測試全部通過。Emulator 預期拒絕訊息及環境色彩提示未造成產品錯誤；未發現剩餘程式錯誤。
-- **推送／部署：** 本紀錄更新時程式尚未提交／推送；完成推送後補記 commit、`origin/main` 一致性、GitHub Actions 與 Pages 結果。因資料路徑、欄位、Rules 和 indexes 未改，不部署 Firestore Rules。
-- **未解事項／回復方式：** 尚待推送後查核 GitHub Pages Actions 和線上模組 HTTP 狀態；正式 Firebase Google 登入未做手動操作驗證。無資料遷移；revert 本批程式提交可回復。
+- **推送／部署：** commit `91b6b15` 已推送到 `main`；本機 `HEAD` 與 `origin/main` 均為 `91b6b15945988c0549e8e134afcc62daefc73a0c`。GitHub Actions [run #47529282840](https://github.com/Trilobitexz/BrewLab/actions/runs/47529282840) 的 `quality` 與 `deploy` jobs 均成功。正式 Pages 首頁、`sw.js`、`src/application/brew-experiment-service.mjs` 和三個新控制器均回應 HTTP 200；線上 Service Worker 快取版本為 `brewlab-shell-v0.13.12`。未部署 Firestore Rules，因資料路徑、欄位、Rules 和 indexes 未改。
+- **未解事項／回復方式：** 正式 Firebase Google 登入未做手動操作驗證；未做實體 iPhone Safari 檢查。無資料遷移；revert 本批程式提交可回復。
 
 ### 2026-12-05｜v0.13.11｜帳號狀態與資料管理控制器分層
 
