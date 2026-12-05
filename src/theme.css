@@ -14,8 +14,13 @@
   --action-bg: #344d3b;
   --action-text: #fffdfa;
   --control-border: #817b70;
+  --control-bg: #fffdf8;
   --surface-hover: #f3efe7;
   --surface-muted: #ece7dd;
+  --chart-series-1: #355642;
+  --chart-series-2: #9a6327;
+  --chart-series-3: #657d70;
+  --chart-series-4: #80634d;
   --shadow: 0 12px 32px #26291e0b;
 }
 
@@ -34,27 +39,32 @@
   --action-bg: #4d7053;
   --action-text: #fffdf8;
   --control-border: #aaa294;
+  --control-bg: #34312b;
   --surface-hover: #39352e;
   --surface-muted: #34312b;
+  --chart-series-1: #a8d5a3;
+  --chart-series-2: #f0c27b;
+  --chart-series-3: #8fc9d0;
+  --chart-series-4: #d7acd1;
   --shadow: 0 12px 32px #0005;
 }
 
 /* Theme selection in Settings */
 .appearance-panel { padding: 20px; }
 .theme-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 17px 0 0; padding: 0; border: 0; }
-.theme-options legend { grid-column: 1 / -1; margin-bottom: 8px; color: var(--ink); font-size: 12px; font-weight: 700; }
-.theme-option { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) 34px; align-items: center; gap: 9px; min-height: 66px; padding: 10px; border: 1px solid var(--control-border); border-radius: 12px; background: var(--white); color: var(--ink); cursor: pointer; }
+.theme-options legend { grid-column: 1 / -1; margin-bottom: 8px; color: var(--ink); font-size: 13px; font-weight: 700; }
+.theme-option { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) 34px; align-items: center; gap: 10px; min-height: 72px; padding: 12px; border: 1px solid var(--control-border); border-radius: 12px; background: var(--white); color: var(--ink); cursor: pointer; }
 .theme-option:has(input:checked) { border-color: var(--green2); background: var(--sage); box-shadow: 0 0 0 2px color-mix(in srgb, var(--green2) 22%, transparent); }
 .theme-option input { width: 18px; height: 18px; margin: 0; accent-color: var(--action-bg); }
 .theme-option input:focus-visible { outline: 3px solid var(--amber); outline-offset: 3px; }
 .theme-option>span:nth-of-type(1) { display: grid; gap: 3px; }
-.theme-option strong { color: var(--ink); font-size: 11px; }
-.theme-option small { color: var(--muted); font-size: 9px; line-height: 1.4; }
+.theme-option strong { color: var(--ink); font-size: 12px; }
+.theme-option small { color: var(--muted); font-size: 11px; line-height: 1.4; }
 .theme-preview { width: 31px; height: 31px; border: 1px solid var(--control-border); border-radius: 9px; box-shadow: inset 0 0 0 5px var(--white); }
 .theme-preview-system { background: linear-gradient(135deg, #f7f4ed 0 50%, #292722 50%); }
 .theme-preview-light { background: #f7f4ed; }
 .theme-preview-dark { background: #201e1a; box-shadow: inset 0 0 0 5px #2b2924; }
-.theme-mode-status { margin: 10px 0 0; color: var(--muted); font-size: 10px; }
+.theme-mode-status { margin: 11px 0 0; color: var(--muted); font-size: 11px; }
 
 html[data-theme="dark"] body { background: var(--paper); color: var(--ink); }
 html[data-theme="dark"] .topbar,
@@ -70,6 +80,14 @@ html[data-theme="dark"] .knowledge-chip:hover,
 html[data-theme="dark"] .knowledge-chip.active,
 html[data-theme="dark"] .knowledge-tab.active { background: var(--action-bg); color: var(--action-text); }
 html[data-theme="dark"] .btn-primary:hover { background: #5b805f; }
+html[data-theme="dark"] .field input,
+html[data-theme="dark"] .field select,
+html[data-theme="dark"] .field textarea,
+html[data-theme="dark"] .control,
+html[data-theme="dark"] .settings-static-value,
+html[data-theme="dark"] input:not([type="radio"]):not([type="checkbox"]),
+html[data-theme="dark"] select,
+html[data-theme="dark"] textarea { background-color: var(--control-bg); }
 html[data-theme="dark"] .btn-light,
 html[data-theme="dark"] .icon-btn,
 html[data-theme="dark"] .field input,
@@ -242,6 +260,27 @@ html[data-theme="dark"] .grinder-dial-heading strong { color: var(--ink); }
 html[data-theme="dark"] .grinder-dial-badge { border-color: #84624d; background: #40332a; color: #f0c7a7; }
 html[data-theme="dark"] .grinder-dial-note,
 html[data-theme="dark"] .grinder-dial-heading p { color: var(--muted); }
+html[data-theme="dark"] .radar-grid,
+html[data-theme="dark"] .radar-axis { stroke: #716b60; }
+html[data-theme="dark"] .radar-previous { fill: #d99d5126; stroke: #efc27b; }
+html[data-theme="dark"] .radar-current { fill: #8fb98e35; stroke: #a8d5a3; }
+html[data-theme="dark"] .radar-dot { fill: #a8d5a3; stroke: var(--paper); }
+html[data-theme="dark"] .flavor-radar text,
+html[data-theme="dark"] .radar-legend { fill: var(--muted); color: var(--muted); }
+html[data-theme="dark"] .radar-key { background: #8fb98e55; border-color: #a8d5a3; }
+html[data-theme="dark"] .radar-key.previous { background: #d99d5130; border-color: #efc27b; }
+.analysis-svg polyline.analysis-series-0 { stroke: var(--chart-series-1); }
+.analysis-svg circle.analysis-series-0 { fill: var(--chart-series-1); }
+.analysis-svg polyline.analysis-series-1 { stroke: var(--chart-series-2); }
+.analysis-svg circle.analysis-series-1 { fill: var(--chart-series-2); }
+.analysis-svg polyline.analysis-series-2 { stroke: var(--chart-series-3); }
+.analysis-svg circle.analysis-series-2 { fill: var(--chart-series-3); }
+.analysis-svg polyline.analysis-series-3 { stroke: var(--chart-series-4); }
+.analysis-svg circle.analysis-series-3 { fill: var(--chart-series-4); }
+.analysis-legend .analysis-series-0 i { background: var(--chart-series-1); }
+.analysis-legend .analysis-series-1 i { background: var(--chart-series-2); }
+.analysis-legend .analysis-series-2 i { background: var(--chart-series-3); }
+.analysis-legend .analysis-series-3 i { background: var(--chart-series-4); }
 html[data-theme="dark"] .analysis-trend,
 html[data-theme="dark"] .analysis-chart,
 html[data-theme="dark"] .data-export,
@@ -270,5 +309,5 @@ html[data-theme="dark"] :focus-visible { outline-color: #e2bb82; }
 @media (max-width: 680px) {
   .appearance-panel { padding: 15px; }
   .theme-options { grid-template-columns: 1fr; gap: 7px; margin-top: 13px; }
-  .theme-option { min-height: 58px; }
+  .theme-option { min-height: 62px; }
 }

@@ -19,15 +19,26 @@
 
 ## 變更紀錄
 
+### 2026-12-06｜v0.14.1｜深色圖表與設定版面優化
+
+- **變更範圍：** `src/theme.css`、`src/styles.css`、`src/features/flavor-analysis.js`、主題／圖表／設定版面測試、README、CHANGELOG、VERSION、版本政策與 Service Worker 快取版本。
+- **目的／行為變更：** 設定卡片和頁首改為置中欄寬，卡片文字保持左對齊；主題選項字級和觸控區稍加放大。深色模式為表單控件建立明確的浮起表面，調整感官雷達圖與趨勢折線配色，讓圖例、線和點跟著主題 token 切換。
+- **資料相容與回復：** 沒有更動偏好 schema、咖啡資料 localStorage、Firestore 路徑／欄位、Rules 或 indexes，無資料遷移。Service Worker 快取版本更新至 `brewlab-shell-v0.14.1`；可 revert 本次程式提交回復。
+- **自我檢查：** 修改的 JavaScript 檔案 `node --check` 通過；`pnpm run test:unit` 108 項全通過；完整 Playwright E2E 在桌面 Chromium 與 iPhone 16 WebKit 共 54 項，52 項通過、2 項依平台略過。新增版面斷言確認桌面設定標題／卡片置中、手機主題選項單欄、表單控件文字對比和無水平溢位；色彩單元檢查確認四組趨勢線在圖表底色上至少達 3:1。`git diff --check` 通過。未用實體 iPhone Safari 驗證。
+- **錯誤／警告：** 無功能或測試錯誤；Node／Playwright 提示環境同時設定 `NO_COLOR` 與 `FORCE_COLOR`，不影響結果。
+- **根因與修正：** 無待修根因；色彩環境提示屬執行器設定，不影響測試結果。
+- **推送／部署：** 待提交與推送後查核 `main`、GitHub Actions 與正式 Pages。
+- **未解事項／回復方式：** 無資料遷移；尚未以實體 iPhone Safari 驗證。若需回復樣式和圖表主題變更，revert 本次程式提交即可。
+
 ### 2026-12-05｜v0.14.0｜淺色與深色外觀主題
 
 - **變更範圍：** `index.html`、`src/theme.css`、`src/features/theme-controller.js`、Service Worker、主題／離線／E2E 測試、README、CHANGELOG、VERSION 與版本政策。
 - **目的／行為變更：** 新增「溫潤紙張」淺色、「深焙炭黑」深色與跟隨裝置三種外觀模式；首次載入避免亮色閃屏，手動選擇存於此瀏覽器，並同步更新同一瀏覽器其他分頁與瀏覽器主題色。色彩 token 獨立管理並檢查一般文字及主要操作色的 WCAG 2.1 AA 對比。
 - **資料相容與回復：** 新增瀏覽器本機偏好鍵 `brewlab-theme`，值為 `system`、`light` 或 `dark`；不寫入 localStorage 咖啡資料集合，也不同步至 Firebase。無 Firestore schema／Rules／indexes 變更與資料遷移。Service Worker 快取版本更新至 `brewlab-shell-v0.14.0`；回復可 revert 本次提交。
-- **自我檢查：** 修改的 JavaScript 檔案 `node --check` 通過；`pnpm run test:unit` 108 項全通過；完整 Playwright E2E 在桌面 Chromium 與 iPhone 16 WebKit 共 54 項，52 項通過、2 項依平台略過；包含跟隨系統、手動切換、重新載入後保留設定、介面主題狀態和 WCAG 2.1 AA 文字／主要操作對比檢查。`git diff --check` 通過。未執行 Firestore Rules Emulator，因本批未更動資料路徑、欄位或規則；未用實體 iPhone Safari 驗證。部署結果待推送後查核。
+- **自我檢查：** 修改的 JavaScript 檔案 `node --check` 通過；`pnpm run test:unit` 108 項全通過；完整 Playwright E2E 在桌面 Chromium 與 iPhone 16 WebKit 共 54 項，52 項通過、2 項依平台略過；包含跟隨系統、手動切換、重新載入後保留設定、介面主題狀態和 WCAG 2.1 AA 文字／主要操作對比檢查。`git diff --check` 通過。本機未另外執行 Firestore Rules Emulator；GitHub Actions `quality` 檢查已執行 unit、Rules Emulator 與 browser tests 並成功。未用實體 iPhone Safari 驗證。
 - **錯誤／警告：** 首次一般沙盒 E2E 無法存取 `127.0.0.1:4173`，測試伺服器啟動流程未能完成；Node／Playwright 顯示 `NO_COLOR` 與 `FORCE_COLOR` 設定提示。
 - **根因與修正：** 首次 E2E 受一般沙盒 loopback 權限限制；改用允許本機預覽伺服器的執行方式後，桌面及 iPhone 16 WebKit 完整 54 項測試完成，52 項通過、2 項按平台條件略過。色彩環境提示不影響測試結果。
-- **推送／部署：** 待提交與推送後查核 `main`、GitHub Actions 與正式 Pages。
+- **推送／部署：** commit `c4700d230f76aeaaa957145a7869a01fe3277d76` 已推送至 `main`，本機 `HEAD` 與 `origin/main` 一致。GitHub Actions [run #47538557573](https://github.com/Trilobitexz/BrewLab/actions/runs/47538557573) 的 `quality`、`deploy` 均成功；正式 Pages 首頁、`sw.js`、`src/theme.css` 與 `src/features/theme-controller.js` 回應 HTTP 200，線上快取名稱為 `brewlab-shell-v0.14.0`。未部署 Firestore Rules，因本批沒有資料路徑、欄位或規則變更。
 - **未解事項／回復方式：** 無資料遷移；未做實體 iPhone Safari 驗證。若需回復主題和離線快取變更，revert 本次程式提交即可。
 
 ### 2026-12-05｜v0.13.15｜磨豆機面板與吧台計時器介面優化

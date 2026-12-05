@@ -27,13 +27,13 @@ function renderSensoryTrend(items) {
   const x = (index) => left + (count <= 1 ? (width - left - right) / 2 : index * (width - left - right) / (count - 1));
   const y = (value) => top + (5 - value) * (height - top - bottom) / 4;
   const lines = series.map((item, seriesIndex) => {
-    const color = ['#355642', '#b9854f', '#73877b', '#8c715b'][seriesIndex % 4];
+    const seriesClass = `analysis-series-${seriesIndex % 4}`;
     const points = item.values.map((value, index) => `${x(index)},${y(value)}`).join(' ');
-    const dots = item.values.map((value, index) => `<circle cx="${x(index)}" cy="${y(value)}" r="3.5" fill="${color}"><title>${item.label} ${value}/5，第 ${index + 1} 筆</title></circle>`).join('');
-    return `<polyline points="${points}" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>${dots}`;
+    const dots = item.values.map((value, index) => `<circle class="${seriesClass}" cx="${x(index)}" cy="${y(value)}" r="3.5"><title>${item.label} ${value}/5，第 ${index + 1} 筆</title></circle>`).join('');
+    return `<polyline class="${seriesClass}" points="${points}" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>${dots}`;
   }).join('');
   const grid = [1, 2, 3, 4, 5].map((value) => `<line x1="${left}" y1="${y(value)}" x2="${width - right}" y2="${y(value)}" class="analysis-gridline"/><text x="${left - 8}" y="${y(value) + 3}" class="analysis-axis-label">${value}</text>`).join('');
-  return `<svg class="analysis-svg" viewBox="0 0 ${width} ${height}" role="img" aria-label="感官評分趨勢折線圖，依沖煮順序展示酸甜苦醇厚自評">${grid}${lines}<text x="${left}" y="${height - 8}" class="analysis-axis-label">較早</text><text x="${width - right}" y="${height - 8}" text-anchor="end" class="analysis-axis-label">較新</text></svg><div class="analysis-legend">${series.map((item, index) => `<span><i style="--legend-color:${['#355642', '#b9854f', '#73877b', '#8c715b'][index % 4]}"></i>${item.label}（n=${item.n}）${item.average == null ? '' : `· 平均 ${item.average.toFixed(1)}`} </span>`).join('')}</div>`;
+  return `<svg class="analysis-svg" viewBox="0 0 ${width} ${height}" role="img" aria-label="感官評分趨勢折線圖，依沖煮順序展示酸甜苦醇厚自評">${grid}${lines}<text x="${left}" y="${height - 8}" class="analysis-axis-label">較早</text><text x="${width - right}" y="${height - 8}" text-anchor="end" class="analysis-axis-label">較新</text></svg><div class="analysis-legend">${series.map((item, index) => `<span class="analysis-series-${index % 4}"><i></i>${item.label}（n=${item.n}）${item.average == null ? '' : `· 平均 ${item.average.toFixed(1)}`} </span>`).join('')}</div>`;
 }
 
 function renderScatter(parameter) {

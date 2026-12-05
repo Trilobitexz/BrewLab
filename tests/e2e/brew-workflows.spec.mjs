@@ -667,12 +667,37 @@ test('appearance follows the device, remembers manual themes, and meets AA text 
     return {
       body: ratio(bodyText, pageBackground),
       muted: ratio(mutedText, pageBackground),
-      action: ratio(action.color, action.backgroundColor)
+      action: ratio(action.color, action.backgroundColor),
+      control: (() => {
+        const field = getComputedStyle(document.querySelector('#settings-form input[type="number"]'));
+        return ratio(field.color, field.backgroundColor);
+      })(),
+      layout: (() => {
+        const main = document.querySelector('.main').getBoundingClientRect();
+        const heading = document.querySelector('#page-settings > .heading-row').getBoundingClientRect();
+        const stack = document.querySelector('#page-settings > .settings-stack').getBoundingClientRect();
+        const columns = getComputedStyle(document.querySelector('.theme-options')).gridTemplateColumns.split(' ').length;
+        const center = rect => rect.left + rect.width / 2;
+        return {
+          headingCentered: Math.abs(center(main) - center(heading)) < 1,
+          cardsCentered: Math.abs(center(main) - center(stack)) < 1,
+          stackWidth: stack.width,
+          columns,
+          viewport: window.innerWidth,
+          noOverflow: document.documentElement.scrollWidth === document.documentElement.clientWidth
+        };
+      })()
     };
   });
   expect(contrast.body).toBeGreaterThanOrEqual(4.5);
   expect(contrast.muted).toBeGreaterThanOrEqual(4.5);
   expect(contrast.action).toBeGreaterThanOrEqual(4.5);
+  expect(contrast.control).toBeGreaterThanOrEqual(4.5);
+  expect(contrast.layout.headingCentered).toBe(true);
+  expect(contrast.layout.cardsCentered).toBe(true);
+  expect(contrast.layout.stackWidth).toBeLessThanOrEqual(900);
+  expect(contrast.layout.columns).toBe(contrast.layout.viewport <= 680 ? 1 : 3);
+  expect(contrast.layout.noOverflow).toBe(true);
 
   await lightChoice.check();
   await expect(root).toHaveAttribute('data-theme', 'light');

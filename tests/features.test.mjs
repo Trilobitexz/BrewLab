@@ -98,6 +98,9 @@ test('flavor analysis counts samples and keeps sensory trend and parameter-ratin
   const markup = renderFlavorAnalysis(brews, [{ id: 'a', name: 'A 豆' }], 'a');
   assert.match(markup, /樣本 n=2/);
   assert.match(markup, /不是因果結論/);
+  assert.match(markup, /<polyline class="analysis-series-0"/);
+  assert.match(markup, /<circle class="analysis-series-0"/);
+  assert.match(markup, /<span class="analysis-series-0"><i><\/i>/);
 });
 
 test('template timer parses target water and explicit/estimated step times', () => {

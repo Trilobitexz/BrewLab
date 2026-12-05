@@ -117,5 +117,14 @@ test('light and dark theme text/action tokens meet WCAG 2.1 AA contrast for norm
       const ratio = contrastRatio(palette[foreground], palette[background]);
       assert.ok(ratio >= 4.5, `${mode} ${foreground} on ${background} has ${ratio.toFixed(2)}:1 contrast`);
     }
+    for (let index = 1; index <= 4; index += 1) {
+      const ratio = contrastRatio(palette[`chart-series-${index}`], palette.white);
+      assert.ok(ratio >= 3, `${mode} chart series ${index} on chart surface has ${ratio.toFixed(2)}:1 contrast`);
+    }
+  }
+  for (let index = 0; index < 4; index += 1) {
+    assert.ok(css.includes(`.analysis-svg polyline.analysis-series-${index}`));
+    assert.ok(css.includes(`.analysis-svg circle.analysis-series-${index}`));
+    assert.ok(css.includes(`.analysis-legend .analysis-series-${index} i`));
   }
 });
