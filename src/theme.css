@@ -1,0 +1,274 @@
+/* Appearance tokens. Text and action pairs are checked to WCAG 2.1 AA. */
+:root[data-theme="light"] {
+  color-scheme: light;
+  --ink: #292722;
+  --muted: #625c53;
+  --line: #dfd8cc;
+  --paper: #f7f4ed;
+  --white: #fffdf8;
+  --green: #314a39;
+  --green2: #405c47;
+  --sage: #e6ebe1;
+  --amber: #8a581d;
+  --cream: #f1eadc;
+  --action-bg: #344d3b;
+  --action-text: #fffdfa;
+  --control-border: #817b70;
+  --surface-hover: #f3efe7;
+  --surface-muted: #ece7dd;
+  --shadow: 0 12px 32px #26291e0b;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --ink: #f2ede4;
+  --muted: #c4bbad;
+  --line: #625d53;
+  --paper: #201e1a;
+  --white: #2b2924;
+  --green: #c6d9c2;
+  --green2: #cbd9c7;
+  --sage: #39443a;
+  --amber: #edc27c;
+  --cream: #393229;
+  --action-bg: #4d7053;
+  --action-text: #fffdf8;
+  --control-border: #aaa294;
+  --surface-hover: #39352e;
+  --surface-muted: #34312b;
+  --shadow: 0 12px 32px #0005;
+}
+
+/* Theme selection in Settings */
+.appearance-panel { padding: 20px; }
+.theme-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 17px 0 0; padding: 0; border: 0; }
+.theme-options legend { grid-column: 1 / -1; margin-bottom: 8px; color: var(--ink); font-size: 12px; font-weight: 700; }
+.theme-option { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) 34px; align-items: center; gap: 9px; min-height: 66px; padding: 10px; border: 1px solid var(--control-border); border-radius: 12px; background: var(--white); color: var(--ink); cursor: pointer; }
+.theme-option:has(input:checked) { border-color: var(--green2); background: var(--sage); box-shadow: 0 0 0 2px color-mix(in srgb, var(--green2) 22%, transparent); }
+.theme-option input { width: 18px; height: 18px; margin: 0; accent-color: var(--action-bg); }
+.theme-option input:focus-visible { outline: 3px solid var(--amber); outline-offset: 3px; }
+.theme-option>span:nth-of-type(1) { display: grid; gap: 3px; }
+.theme-option strong { color: var(--ink); font-size: 11px; }
+.theme-option small { color: var(--muted); font-size: 9px; line-height: 1.4; }
+.theme-preview { width: 31px; height: 31px; border: 1px solid var(--control-border); border-radius: 9px; box-shadow: inset 0 0 0 5px var(--white); }
+.theme-preview-system { background: linear-gradient(135deg, #f7f4ed 0 50%, #292722 50%); }
+.theme-preview-light { background: #f7f4ed; }
+.theme-preview-dark { background: #201e1a; box-shadow: inset 0 0 0 5px #2b2924; }
+.theme-mode-status { margin: 10px 0 0; color: var(--muted); font-size: 10px; }
+
+html[data-theme="dark"] body { background: var(--paper); color: var(--ink); }
+html[data-theme="dark"] .topbar,
+html[data-theme="dark"] .mobile-nav { border-color: var(--line); background: #2b2924f2; }
+html[data-theme="dark"] .nav button,
+html[data-theme="dark"] .mobile-nav button { color: #d0c9bd; }
+html[data-theme="dark"] .nav button.active,
+html[data-theme="dark"] .mobile-nav button.active { background: var(--sage); color: var(--green); }
+html[data-theme="dark"] .brand-mark,
+html[data-theme="dark"] .btn-primary,
+html[data-theme="dark"] .feature-card,
+html[data-theme="dark"] .knowledge-chip:hover,
+html[data-theme="dark"] .knowledge-chip.active,
+html[data-theme="dark"] .knowledge-tab.active { background: var(--action-bg); color: var(--action-text); }
+html[data-theme="dark"] .btn-primary:hover { background: #5b805f; }
+html[data-theme="dark"] .btn-light,
+html[data-theme="dark"] .icon-btn,
+html[data-theme="dark"] .field input,
+html[data-theme="dark"] .field select,
+html[data-theme="dark"] .field textarea,
+html[data-theme="dark"] .control,
+html[data-theme="dark"] .duration-inputs>label,
+html[data-theme="dark"] .knowledge-search-wrap,
+html[data-theme="dark"] .knowledge-chip,
+html[data-theme="dark"] .knowledge-card,
+html[data-theme="dark"] .knowledge-section,
+html[data-theme="dark"] .knowledge-intro-icon,
+html[data-theme="dark"] .troubleshooter-result,
+html[data-theme="dark"] .troubleshooter-trial,
+html[data-theme="dark"] .recommendation-card,
+html[data-theme="dark"] .learning-step,
+html[data-theme="dark"] .learning-check span,
+html[data-theme="dark"] .comparison-table,
+html[data-theme="dark"] .comparison-table-wrap,
+html[data-theme="dark"] .knowledge-bookmark,
+html[data-theme="dark"] .knowledge-evidence-legend,
+html[data-theme="dark"] .sim-params span,
+html[data-theme="dark"] .sim-stage-status,
+html[data-theme="dark"] .sim-step-panel,
+html[data-theme="dark"] .sim-step-list li,
+html[data-theme="dark"] .compare-table-wrap,
+html[data-theme="dark"] .data-export,
+html[data-theme="dark"] .analysis-trend,
+html[data-theme="dark"] .analysis-chart,
+html[data-theme="dark"] .experiment-choice,
+html[data-theme="dark"] .timer-status,
+html[data-theme="dark"] .timer-step-list li,
+html[data-theme="dark"] .settings-static-value,
+html[data-theme="dark"] .theme-option { border-color: var(--control-border); background: var(--white); color: var(--ink); }
+html[data-theme="dark"] input:not([type="radio"]):not([type="checkbox"]),
+html[data-theme="dark"] select,
+html[data-theme="dark"] textarea { border-color: var(--control-border); background-color: var(--white); color: var(--ink); }
+html[data-theme="dark"] input::placeholder,
+html[data-theme="dark"] textarea::placeholder { color: var(--muted); opacity: 1; }
+html[data-theme="dark"] .history-table th,
+html[data-theme="dark"] .knowledge-toggle,
+html[data-theme="dark"] .knowledge-sources,
+html[data-theme="dark"] .comparison-display,
+html[data-theme="dark"] .comparison-table thead th,
+html[data-theme="dark"] .comparison-table tbody th,
+html[data-theme="dark"] .evidence-badge,
+html[data-theme="dark"] .knowledge-tabs,
+html[data-theme="dark"] .sim-meter-track,
+html[data-theme="dark"] .sim-step-number,
+html[data-theme="dark"] .sim-params span:first-child,
+html[data-theme="dark"] .brew-compare-panel,
+html[data-theme="dark"] .compare-count,
+html[data-theme="dark"] .brew-compare-table thead th,
+html[data-theme="dark"] .backup-import-preview,
+html[data-theme="dark"] .settings-unit-note,
+html[data-theme="dark"] .data-mode-card,
+html[data-theme="dark"] .lab-entry-points span { background: var(--surface-muted); color: var(--ink); }
+html[data-theme="dark"] .knowledge-intro,
+html[data-theme="dark"] .comparison-visual span,
+html[data-theme="dark"] .learning-step.done,
+html[data-theme="dark"] .sim-valve-status:not([hidden]),
+html[data-theme="dark"] .timer-step-list li.is-current,
+html[data-theme="dark"] .local-import-card,
+html[data-theme="dark"] .demo-import-card,
+html[data-theme="dark"] .lab-entry-card { border-color: var(--line); background: var(--sage); color: var(--ink); }
+html[data-theme="dark"] .brew-item:hover,
+html[data-theme="dark"] .recommendation-card:hover,
+html[data-theme="dark"] .glossary-card,
+html[data-theme="dark"] .sim-step-list li,
+html[data-theme="dark"] .sim-step-list li.is-done,
+html[data-theme="dark"] .lab-workbench .experiment-empty { border-color: var(--line); background: var(--surface-hover); }
+html[data-theme="dark"] .field label,
+html[data-theme="dark"] .field label span,
+html[data-theme="dark"] .tag,
+html[data-theme="dark"] .knowledge-intro p,
+html[data-theme="dark"] .knowledge-chip,
+html[data-theme="dark"] .knowledge-detail ul,
+html[data-theme="dark"] .troubleshooter-result p,
+html[data-theme="dark"] .troubleshooter-observe,
+html[data-theme="dark"] .glossary-card p,
+html[data-theme="dark"] .comparison-table th,
+html[data-theme="dark"] .comparison-table td,
+html[data-theme="dark"] .comparison-visual span,
+html[data-theme="dark"] .sim-params span,
+html[data-theme="dark"] .sim-stage-status,
+html[data-theme="dark"] .sim-step-list li,
+html[data-theme="dark"] .sim-step-number,
+html[data-theme="dark"] .demo-preview-note,
+html[data-theme="dark"] .offline-banner,
+html[data-theme="dark"] .local-import-note,
+html[data-theme="dark"] .brew-detail-specs,
+html[data-theme="dark"] .sensory-values>div,
+html[data-theme="dark"] .brew-note,
+html[data-theme="dark"] .experiment-caveat,
+html[data-theme="dark"] .brew-compare-table thead th,
+html[data-theme="dark"] .brew-compare-table tr.is-different td,
+html[data-theme="dark"] .timer-copy strong,
+html[data-theme="dark"] .timer-heading-copy strong,
+html[data-theme="dark"] .timer-display,
+html[data-theme="dark"] .timer-status,
+html[data-theme="dark"] .timer-lap,
+html[data-theme="dark"] .timer-step-list li,
+html[data-theme="dark"] .settings-panel-heading p,
+html[data-theme="dark"] .theme-option strong,
+html[data-theme="dark"] .theme-option small { color: var(--ink); }
+html[data-theme="dark"] .field-hint,
+html[data-theme="dark"] .footer-note,
+html[data-theme="dark"] .bean-card-archived .bean-foot,
+html[data-theme="dark"] .radar-legend,
+html[data-theme="dark"] .analysis-axis-label,
+html[data-theme="dark"] .analysis-legend span,
+html[data-theme="dark"] .analysis-caption,
+html[data-theme="dark"] .analysis-disclaimer,
+html[data-theme="dark"] .experiment-caveat,
+html[data-theme="dark"] .theme-mode-status,
+html[data-theme="dark"] .timer-elapsed-label,
+html[data-theme="dark"] .timer-heading-copy>span,
+html[data-theme="dark"] .timer-wake-indicator { color: var(--muted); }
+html[data-theme="dark"] .knowledge-intro strong,
+html[data-theme="dark"] .knowledge-section-icon,
+html[data-theme="dark"] .knowledge-progress,
+html[data-theme="dark"] .learning-check span,
+html[data-theme="dark"] .glossary-card strong,
+html[data-theme="dark"] .comparison-visual b,
+html[data-theme="dark"] .comparison-table thead th,
+html[data-theme="dark"] .comparison-table tbody th,
+html[data-theme="dark"] .roast-status,
+html[data-theme="dark"] .brew-compare-panel strong,
+html[data-theme="dark"] .compare-count,
+html[data-theme="dark"] .timer-state { color: var(--green); }
+html[data-theme="dark"] .feature-card { color: #fffdf8; }
+html[data-theme="dark"] .feature-card .eyebrow,
+html[data-theme="dark"] .feature-card p { color: #e6eee2; }
+html[data-theme="dark"] .feature-card .btn { background: #f2ede2; color: #28372b; }
+html[data-theme="dark"] .knowledge-tab.active { color: var(--action-text); }
+html[data-theme="dark"] .knowledge-chip:hover,
+html[data-theme="dark"] .knowledge-chip.active { border-color: var(--action-bg); }
+html[data-theme="dark"] .knowledge-card-tools .evidence-badge,
+html[data-theme="dark"] .evidence-badge { background: #453d30; color: #f0dfbf; }
+html[data-theme="dark"] .knowledge-bookmark.saved,
+html[data-theme="dark"] .rating-control button.selected,
+html[data-theme="dark"] .brew-compare-table tr.is-different td { border-color: #886c42; background: #453a29; color: #f3d79d; }
+html[data-theme="dark"] .roast-status.rest,
+html[data-theme="dark"] .roast-status.priority { background: #483a29; color: #f2d39d; }
+html[data-theme="dark"] .roast-status.fresh { background: #30412f; color: #cce2c5; }
+html[data-theme="dark"] .roast-status.aged { background: #3b3731; color: #d4cabb; }
+html[data-theme="dark"] .roast-status.unknown,
+html[data-theme="dark"] .roast-status.future { background: #393832; color: #dedbd1; }
+html[data-theme="dark"] .demo-preview-note,
+html[data-theme="dark"] .offline-banner { border-color: #766143; background: #3a3327; color: #f0dfbf; }
+html[data-theme="dark"] .demo-preview-note strong { color: #fff0ce; }
+html[data-theme="dark"] .btn-danger { border-color: #775249; background: #3e2e2a; color: #f2bbb0; }
+html[data-theme="dark"] .btn-danger:hover { border-color: #a36e61; background: #4b342f; }
+html[data-theme="dark"] .backup-error { color: #ffb8ae !important; }
+html[data-theme="dark"] .knowledge-tabs { background: #201e1aeF; }
+html[data-theme="dark"] .knowledge-tab.active>span { color: #e0ebdc; }
+html[data-theme="dark"] .timer-card { border-color: var(--line); background: radial-gradient(ellipse at 50% 48%, #302e27 0%, #292720 58%, #24221e 100%); }
+html[data-theme="dark"] .timer-heading-icon { border-color: var(--line); background: var(--sage); color: var(--green); }
+html[data-theme="dark"] .timer-state { border-color: var(--control-border); background: var(--white); }
+html[data-theme="dark"] .timer-card.is-running .timer-state { border-color: #a47754; background: #45352a; color: #f0c59e; }
+html[data-theme="dark"] .timer-ring-track { stroke: #4b5147; }
+html[data-theme="dark"] .timer-ring-progress { stroke: #d39b70; }
+html[data-theme="dark"] .timer-card.is-running .timer-ring-progress { stroke: #8db28b; }
+html[data-theme="dark"] .timer-step-list li.is-current { border-color: #9b7859; background: #42372b; }
+html[data-theme="dark"] .timer-step-list li.is-current>span:first-child { background: #594631; color: #f0d6ad; }
+html[data-theme="dark"] .timer-step-list li.is-done { border-color: #4e5e4d; background: #2d382e; color: #cbd8c5; }
+html[data-theme="dark"] .timer-step-list li.is-done>span:first-child { background: #394a39; color: #d5e3d0; }
+html[data-theme="dark"] .grinder-dial-panel { border-color: var(--line); background: linear-gradient(150deg, #302e28, #26241f); }
+html[data-theme="dark"] .grinder-dial-heading strong { color: var(--ink); }
+html[data-theme="dark"] .grinder-dial-badge { border-color: #84624d; background: #40332a; color: #f0c7a7; }
+html[data-theme="dark"] .grinder-dial-note,
+html[data-theme="dark"] .grinder-dial-heading p { color: var(--muted); }
+html[data-theme="dark"] .analysis-trend,
+html[data-theme="dark"] .analysis-chart,
+html[data-theme="dark"] .data-export,
+html[data-theme="dark"] .compare-table-wrap,
+html[data-theme="dark"] .comparison-table { border-color: var(--line); }
+html[data-theme="dark"] .comparison-table th,
+html[data-theme="dark"] .comparison-table td,
+html[data-theme="dark"] .knowledge-evidence-legend,
+html[data-theme="dark"] .history-table th { border-color: var(--line); }
+html[data-theme="dark"] .roast-spectrum span:nth-child(1) { background: #76552f; color: #fff6e7; }
+html[data-theme="dark"] .roast-spectrum span:nth-child(2) { background: #614831; color: #fff6e7; }
+html[data-theme="dark"] .roast-spectrum span:nth-child(3) { background: #44372d; color: #fff6e7; }
+html[data-theme="dark"] .sim-visual { border-color: var(--line); background: radial-gradient(ellipse at 50% 72%, #30382f 0, #292923 66%); }
+html[data-theme="dark"] .sim-dripper,
+html[data-theme="dark"] .sim-server { fill: #d3c8b3; stroke: #a69d8d; }
+html[data-theme="dark"] .sim-label { fill: #eee6d8; }
+html[data-theme="dark"] .sim-valve-status:not([hidden]) { background: #354333; color: #dce9d5; }
+html[data-theme="dark"] .sim-visual[data-sim-valve-state="closed"] .sim-valve-status { background: #45382e; color: #f0d4b0; }
+html[data-theme="dark"] .sim-step-list li.is-current { border-color: #75896f; background: #333d31; }
+html[data-theme="dark"] .sim-step-list li.is-done { border-color: #4b5749; background: #2d332b; }
+html[data-theme="dark"] .knowledge-empty-note,
+html[data-theme="dark"] .experiment-choice,
+html[data-theme="dark"] .experiment-card { border-color: var(--line); }
+html[data-theme="dark"] :focus-visible { outline-color: #e2bb82; }
+
+@media (max-width: 680px) {
+  .appearance-panel { padding: 15px; }
+  .theme-options { grid-template-columns: 1fr; gap: 7px; margin-top: 13px; }
+  .theme-option { min-height: 58px; }
+}

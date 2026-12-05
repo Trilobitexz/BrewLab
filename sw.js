@@ -1,4 +1,4 @@
-const SHELL_CACHE = 'brewlab-shell-v0.13.15';
+const SHELL_CACHE = 'brewlab-shell-v0.14.0';
 const SHELL_FILES = [
   './',
   './index.html',
@@ -6,6 +6,8 @@ const SHELL_FILES = [
   './coffee-bean.svg',
   './coffee-bean.jpg',
   './src/styles.css',
+  './src/theme.css',
+  './src/features/theme-controller.js',
   './src/app.js',
   './src/application/cloud-sync-service.mjs',
   './src/application/account-session-service.mjs',

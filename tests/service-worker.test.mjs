@@ -6,6 +6,7 @@ import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 const source = await readFile(new URL('../sw.js', import.meta.url), 'utf8');
+const htmlSource = await readFile(new URL('../index.html', import.meta.url), 'utf8');
 const cacheName = source.match(/const SHELL_CACHE = '([^']+)'/)?.[1];
 assert.ok(cacheName, 'Service Worker shell cache name is declared');
 const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -67,6 +68,13 @@ test('every local module imported by the app is included in the offline shell', 
   const dependencies = await appModuleDependencies();
   const missing = [...dependencies].filter((file) => !shellFiles.has(file));
   assert.deepEqual(missing, []);
+});
+
+test('theme controller and theme stylesheet are loaded from the offline shell', () => {
+  assert.match(htmlSource, /src="\.\/src\/features\/theme-controller\.js"/);
+  assert.match(htmlSource, /href="\.\/src\/theme\.css"/);
+  assert.ok(shellFiles.has('src/features/theme-controller.js'));
+  assert.ok(shellFiles.has('src/theme.css'));
 });
 
 async function dispatch(handler, requestValue) {

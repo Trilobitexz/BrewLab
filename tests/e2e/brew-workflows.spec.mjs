@@ -637,3 +637,53 @@ test('mobile bottom navigation is visible and opens the settings page', async ({
   await mobileNav.locator('[data-page="settings"]').click();
   await expect(page.locator('#page-settings h1')).toBeVisible();
 });
+
+test('appearance follows the device, remembers manual themes, and meets AA text contrast', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.reload();
+  const root = page.locator('html');
+  await expect(root).toHaveAttribute('data-theme', 'dark');
+  await page.locator('[data-page="settings"]:visible').click();
+  const systemChoice = page.locator('input[name="theme-mode"][value="system"]');
+  const lightChoice = page.locator('input[name="theme-mode"][value="light"]');
+  const darkChoice = page.locator('input[name="theme-mode"][value="dark"]');
+  await expect(systemChoice).toBeChecked();
+  await expect(page.locator('#theme-mode-status')).toContainText('跟隨裝置（深色）');
+
+  const contrast = await page.evaluate(() => {
+    const luminance = (color) => {
+      const values = color.match(/[\d.]+/g).slice(0, 3).map(Number).map(value => value / 255)
+        .map(value => value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4);
+      return 0.2126 * values[0] + 0.7152 * values[1] + 0.0722 * values[2];
+    };
+    const ratio = (foreground, background) => {
+      const values = [luminance(foreground), luminance(background)].sort((a, b) => b - a);
+      return (values[0] + 0.05) / (values[1] + 0.05);
+    };
+    const pageBackground = getComputedStyle(document.body).backgroundColor;
+    const bodyText = getComputedStyle(document.body).color;
+    const mutedText = getComputedStyle(document.querySelector('.sub')).color;
+    const action = getComputedStyle(document.querySelector('#settings-form .btn-primary'));
+    return {
+      body: ratio(bodyText, pageBackground),
+      muted: ratio(mutedText, pageBackground),
+      action: ratio(action.color, action.backgroundColor)
+    };
+  });
+  expect(contrast.body).toBeGreaterThanOrEqual(4.5);
+  expect(contrast.muted).toBeGreaterThanOrEqual(4.5);
+  expect(contrast.action).toBeGreaterThanOrEqual(4.5);
+
+  await lightChoice.check();
+  await expect(root).toHaveAttribute('data-theme', 'light');
+  await expect(page.locator('#theme-mode-status')).toHaveText('目前外觀：溫潤紙張');
+  await expect.poll(() => page.evaluate(() => localStorage.getItem('brewlab-theme'))).toBe('light');
+  await page.reload();
+  await expect(root).toHaveAttribute('data-theme', 'light');
+  await page.locator('[data-page="settings"]:visible').click();
+  await darkChoice.check();
+  await expect(root).toHaveAttribute('data-theme', 'dark');
+  await systemChoice.check();
+  await expect(root).toHaveAttribute('data-theme', 'dark');
+  await expect(systemChoice).toBeChecked();
+});

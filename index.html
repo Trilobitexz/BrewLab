@@ -3,13 +3,26 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f7f5f0">
+  <meta name="theme-color" content="#f7f4ed">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <title>BrewLab｜手沖紀錄實驗室</title>
   <link rel="icon" type="image/svg+xml" href="./coffee-bean.svg">
   <link rel="manifest" href="./manifest.json">
+  <script>
+    (() => {
+      let preference = 'system';
+      try {
+        const saved = localStorage.getItem('brewlab-theme');
+        if (saved === 'light' || saved === 'dark') preference = saved;
+      } catch {}
+      const dark = window.matchMedia?.('(prefers-color-scheme: dark)').matches ?? false;
+      document.documentElement.dataset.theme = preference === 'system' ? (dark ? 'dark' : 'light') : preference;
+    })();
+  </script>
   <link rel="stylesheet" href="./src/styles.css">
+  <link rel="stylesheet" href="./src/theme.css">
+  <script type="module" src="./src/features/theme-controller.js"></script>
 </head>
 <body>
 <div class="app">
@@ -97,6 +110,7 @@
     <section id="page-settings" class="page">
       <div class="heading-row"><div><div class="eyebrow">PREFERENCES</div><h1>設定</h1><p class="sub">管理沖煮預設、資料匯入與備份。</p></div></div>
       <div class="settings-stack">
+      <section class="card appearance-panel" aria-labelledby="appearance-title"><div class="settings-panel-heading"><div class="eyebrow">APPEARANCE</div><h2 id="appearance-title">外觀主題</h2><p>調整畫面明暗，閱讀對比依 WCAG 2.1 AA 設計。</p></div><fieldset class="theme-options"><legend>選擇介面主題</legend><label class="theme-option"><input type="radio" name="theme-mode" value="system"><span><strong>跟隨裝置</strong><small>使用手機或電腦的外觀設定</small></span><span class="theme-preview theme-preview-system" aria-hidden="true"></span></label><label class="theme-option"><input type="radio" name="theme-mode" value="light"><span><strong>溫潤紙張</strong><small>暖白底色與咖啡色文字</small></span><span class="theme-preview theme-preview-light" aria-hidden="true"></span></label><label class="theme-option"><input type="radio" name="theme-mode" value="dark"><span><strong>深焙炭黑</strong><small>炭黑底色與暖白文字</small></span><span class="theme-preview theme-preview-dark" aria-hidden="true"></span></label></fieldset><p class="theme-mode-status" id="theme-mode-status" role="status" aria-live="polite">目前外觀：跟隨裝置</p></section>
       <section class="card settings-panel" aria-labelledby="settings-preferences-title"><div class="settings-panel-heading"><div class="eyebrow">BREW PREFERENCES</div><h2 id="settings-preferences-title">地區與沖煮預設</h2><p>設定常用單位和預設參數，記錄時會自動帶入。</p></div><form id="settings-form"><div class="form-grid">
         <div class="section-label">地區與單位</div>
         <div class="field"><label>介面語言</label><div class="settings-static-value">繁體中文</div><small class="field-hint">目前介面提供繁體中文，其他語言尚未完成翻譯。</small><input name="locale" type="hidden" value="zh-TW"></div>

@@ -19,6 +19,17 @@
 
 ## 變更紀錄
 
+### 2026-12-05｜v0.14.0｜淺色與深色外觀主題
+
+- **變更範圍：** `index.html`、`src/theme.css`、`src/features/theme-controller.js`、Service Worker、主題／離線／E2E 測試、README、CHANGELOG、VERSION 與版本政策。
+- **目的／行為變更：** 新增「溫潤紙張」淺色、「深焙炭黑」深色與跟隨裝置三種外觀模式；首次載入避免亮色閃屏，手動選擇存於此瀏覽器，並同步更新同一瀏覽器其他分頁與瀏覽器主題色。色彩 token 獨立管理並檢查一般文字及主要操作色的 WCAG 2.1 AA 對比。
+- **資料相容與回復：** 新增瀏覽器本機偏好鍵 `brewlab-theme`，值為 `system`、`light` 或 `dark`；不寫入 localStorage 咖啡資料集合，也不同步至 Firebase。無 Firestore schema／Rules／indexes 變更與資料遷移。Service Worker 快取版本更新至 `brewlab-shell-v0.14.0`；回復可 revert 本次提交。
+- **自我檢查：** 修改的 JavaScript 檔案 `node --check` 通過；`pnpm run test:unit` 108 項全通過；完整 Playwright E2E 在桌面 Chromium 與 iPhone 16 WebKit 共 54 項，52 項通過、2 項依平台略過；包含跟隨系統、手動切換、重新載入後保留設定、介面主題狀態和 WCAG 2.1 AA 文字／主要操作對比檢查。`git diff --check` 通過。未執行 Firestore Rules Emulator，因本批未更動資料路徑、欄位或規則；未用實體 iPhone Safari 驗證。部署結果待推送後查核。
+- **錯誤／警告：** 首次一般沙盒 E2E 無法存取 `127.0.0.1:4173`，測試伺服器啟動流程未能完成；Node／Playwright 顯示 `NO_COLOR` 與 `FORCE_COLOR` 設定提示。
+- **根因與修正：** 首次 E2E 受一般沙盒 loopback 權限限制；改用允許本機預覽伺服器的執行方式後，桌面及 iPhone 16 WebKit 完整 54 項測試完成，52 項通過、2 項按平台條件略過。色彩環境提示不影響測試結果。
+- **推送／部署：** 待提交與推送後查核 `main`、GitHub Actions 與正式 Pages。
+- **未解事項／回復方式：** 無資料遷移；未做實體 iPhone Safari 驗證。若需回復主題和離線快取變更，revert 本次程式提交即可。
+
 ### 2026-12-05｜v0.13.15｜磨豆機面板與吧台計時器介面優化
 
 - **變更範圍：** `src/features/bodum-grinder-dial.js`、`src/features/brew-form-view.js`、`src/features/brew-timer.js`、`src/styles.css`、磨豆機與沖煮流程測試、README、CHANGELOG、VERSION、版本政策與 Service Worker 快取版本。
@@ -27,7 +38,7 @@
 - **自我檢查：** 修改的 JavaScript 檔案 `node --check` 通過；`pnpm run test:unit` 104 項全通過；完整 `pnpm run test:e2e` 在桌面 Chromium 與 iPhone 16 WebKit 共 50 項通過、2 項依平台略過。新增 E2E 邊界檢查，確認中央顯示與 12 個刻度完整位於機身內；以 iPhone 16 WebKit 本機預覽擷取並目視檢查磨豆機與計時器畫面。`git diff --check` 通過。未執行 Firestore Rules Emulator，因資料路徑、欄位及規則未更改；未用實體 iPhone Safari 驗證。
 - **錯誤／警告：** 早期視覺草稿的前置旋鈕曾超出機身底部 3 px；第一次磨豆機單元檢查仍期待舊版文案。一般沙盒啟動 Playwright 本機伺服器時沒有回報進度，該次未取得測試結果。Node／Playwright 持續顯示 `NO_COLOR` 與 `FORCE_COLOR` 設定提示。
 - **根因與修正：** 3 px 裁切問題由 iPhone 邊界檢查定位；依使用者最後確認簡化面板，移除豆槽和秒數旋鈕，重新調整中心顯示與外圈位置，完整 E2E 複驗通過。單元檢查失敗是文案斷言未隨介面文案更新，更新斷言後 104 項全通過。一般沙盒未能啟動本機 Playwright 服務，改用允許本機連線的執行方式後完整 E2E 通過。色彩變數提示不影響檢查結果。
-- **推送／部署：** 等待本次提交推送後查核 GitHub Actions 與 Pages 部署結果；目前未部署 Firestore Rules。
+- **推送／部署：** commit `17c6a0ea0f7f57f1a0fa9c1bbef52930b083624d` 已推送到 `main`，本機 `HEAD` 與 `origin/main` 一致。GitHub Actions [run #47536580732](https://github.com/Trilobitexz/BrewLab/actions/runs/47536580732) 的 `quality` 與 `deploy` 均成功；正式 Pages 首頁、`sw.js`、磨豆機模組及樣式均回應 HTTP 200，線上快取名稱為 `brewlab-shell-v0.13.15`。未部署 Firestore Rules，因本批未修改資料路徑、欄位或規則。部署結果補記僅改維護紀錄，依規範留待下次功能提交。
 - **未解事項／回復方式：** 無資料遷移；若需回復介面與快取版本，revert 本次程式提交即可。未做實體 iPhone Safari 測試。
 
 ### 2026-12-05｜v0.13.14｜帳號與同步狀態單一來源
