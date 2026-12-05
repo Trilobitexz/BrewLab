@@ -48,7 +48,7 @@ test('brew record submission and persistence coordination live in the applicatio
   assert.match(source, /brewRecordService\.save\(/);
   assert.match(source, /brewRecordService\.remove\(/);
   const saveBody = source.match(/function\s+saveBrew\([\s\S]*?(?=\nfunction\s+editBrew\()/)?.[0] || '';
-  const deleteBody = source.match(/function\s+deleteBrew\([\s\S]*?(?=\nfunction\s+exportBackup\()/)?.[0] || '';
+  const deleteBody = source.match(/function\s+deleteBrew\([\s\S]*?(?=\nlet toastTimer)/)?.[0] || '';
   assert.ok(saveBody, 'saveBrew should remain the form adapter');
   assert.ok(deleteBody, 'deleteBrew should remain the confirmation and view adapter');
   assert.doesNotMatch(saveBody, /\bpersist\s*\(|syncCloudRecord|deleteCloudRecord/);
@@ -165,4 +165,49 @@ test('settings controller owns preference form rendering, unit changes, and subm
     assert.ok(control, `expected #${id} to exist`);
     assert.doesNotMatch(control, /\bonchange\s*=/i);
   }
+});
+
+test('account status controller owns sign-in and cloud status presentation', async () => {
+  const controller = await readFile(new URL('../src/features/account-status-controller.js', import.meta.url), 'utf8');
+  assert.match(controller, /export function createAccountStatusController/);
+  assert.match(controller, /renderConnectivity/);
+  assert.match(controller, /retryCloudLoad/);
+  assert.match(controller, /flushCloudOutbox/);
+  assert.doesNotMatch(controller, /from\s+['"][^'"]*(?:firebase|\.\.\/app\.js)['"]/i);
+  assert.doesNotMatch(controller, /\b(?:window|localStorage|navigator)\b/);
+
+  const app = await readFile(new URL('../src/app.js', import.meta.url), 'utf8');
+  assert.match(app, /createAccountStatusController/);
+  assert.match(app, /accountStatusController\.bind\(\)/);
+  assert.match(app, /function updateAuthUI\(\)\{accountStatusController\.render\(\)\}/);
+  assert.doesNotMatch(app, /function\s+updateConnectivityStatus\s*\(/);
+});
+
+test('data management controller owns backup and local import interactions', async () => {
+  const controller = await readFile(new URL('../src/features/data-management-controller.js', import.meta.url), 'utf8');
+  assert.match(controller, /export function createDataManagementController/);
+  assert.match(controller, /previewBackup/);
+  assert.match(controller, /confirmRestoreBackup/);
+  assert.match(controller, /importLocalData/);
+  assert.match(controller, /buildImportPlan/);
+  assert.doesNotMatch(controller, /from\s+['"][^'"]*(?:firebase|\.\.\/app\.js)['"]/i);
+  assert.doesNotMatch(controller, /\b(?:window|localStorage|navigator)\b/);
+
+  const app = await readFile(new URL('../src/app.js', import.meta.url), 'utf8');
+  assert.match(app, /createDataManagementController/);
+  assert.match(app, /dataManagementController\.bind\(\)/);
+  assert.match(app, /restoreBackup:async/);
+  for (const handler of ['exportBackup', 'exportRecordsCsv', 'previewBackup', 'confirmRestoreBackup', 'cancelBackupPreview', 'importLocalData']) {
+    assert.doesNotMatch(app, new RegExp(`function\\s+${handler}\\s*\\(`));
+  }
+
+  const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+  for (const id of ['data-export-json', 'backup-file-select', 'data-export-csv', 'backup-file']) {
+    const control = html.match(new RegExp(`<[^>]+\\bid="${id}"[^>]*>`))?.[0] || '';
+    assert.ok(control, `expected #${id} to exist`);
+    assert.doesNotMatch(control, /\bon(?:input|change|click)\s*=/i, `#${id} should use controller-bound events`);
+  }
+  const localImport = html.match(/<button[^>]*\bdata-local-import[^>]*>/)?.[0] || '';
+  assert.ok(localImport, 'expected local import action to be controller-bound');
+  assert.doesNotMatch(localImport, /\bonclick\s*=/i);
 });

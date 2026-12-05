@@ -16,7 +16,6 @@ import { brewRadarSvg, hasSensoryRatings, sensoryDimensions } from './features/b
 import { mountBrewTimer } from './features/brew-timer.js';
 import { BODUM_GRINDER_NAME, DEFAULT_BODUM_GRIND_LEVEL, isBodumGrinder, mountBodumGrinderDial, renderBodumGrinderDial } from './features/bodum-grinder-dial.js';
 import { resolveTemplateGrinder } from './features/grinder-adaptation.js';
-import { exportBrewsCsv, exportJsonBackup, parseBackupText } from './features/data-export.js';
 import { EXPERIMENT_VARIABLES, normalizeExperiment } from './features/brew-experiments.js';
 import { shareBrewCard } from './features/flavor-share-card.js';
 import { renderBrewDetail } from './features/brew-detail-view.js';
@@ -26,6 +25,8 @@ import { mountBrewSimulation, renderBrewSimulation } from './features/brew-simul
 import { createDashboardController } from './features/dashboard-controller.js';
 import { createSettingsController } from './features/settings-controller.js';
 import { createKnowledgeController } from './features/knowledge-controller.js';
+import { createAccountStatusController } from './features/account-status-controller.js';
+import { createDataManagementController } from './features/data-management-controller.js';
 
 const hasSavedLocalData=(()=>{try{return ['beans','recipes','brews','experiments'].some(key=>localStorage.getItem(`brewlab-${key}`)!==null)}catch{return true}})();
 function loadRecipes(){
@@ -40,7 +41,7 @@ function loadRecipes(){
   }catch{return Array.isArray(saved)?saved:initialRecipes}
 }
 function readSavedLocalData(){const read=(key,fallback)=>{try{const raw=localStorage.getItem(`brewlab-${key}`);return raw===null?fallback:JSON.parse(raw)}catch{return fallback}};const beans=read('beans',[]),recipes=read('recipes',[]),brews=read('brews',[]),experiments=read('experiments',[]),preferences=read('settings',null);return{beans:Array.isArray(beans)?beans:[],recipes:Array.isArray(recipes)?recipes:[],brews:Array.isArray(brews)?brews:[],experiments:Array.isArray(experiments)?experiments:[],preferences:preferences&&typeof preferences==='object'&&!Array.isArray(preferences)?preferences:null}}
-let beans=loadValue('beans',initialBeans),recipes=loadRecipes(),brews=loadValue('brews',initialBrews),experiments=loadValue('experiments',[]),ratingValue=5,localDemoPreview=!hasSavedLocalData,canImportDemoData=false,backupImportPlan=null;
+let beans=loadValue('beans',initialBeans),recipes=loadRecipes(),brews=loadValue('brews',initialBrews),experiments=loadValue('experiments',[]),ratingValue=5,localDemoPreview=!hasSavedLocalData,canImportDemoData=false;
 const DEFAULT_PREFERENCES={locale:'zh-TW',timezone:'Asia/Taipei',weightUnit:'g',temperatureUnit:'C',dose:15,water:240,temp:92,time:165,dripper:'Hario V60',grinder:BODUM_GRINDER_NAME,grind:`${DEFAULT_BODUM_GRIND_LEVEL}/12`};
 function normalizeBrewPreferences(values){const normalized=normalizePreferences(values,DEFAULT_PREFERENCES);normalized.grinder=String(normalized.grinder||'').trim()||DEFAULT_PREFERENCES.grinder;if(!String(normalized.grind||'').trim()&&isBodumGrinder(normalized.grinder))normalized.grind=DEFAULT_PREFERENCES.grind;return normalized}
 let preferences=normalizeBrewPreferences(loadValue('settings',DEFAULT_PREFERENCES));
@@ -148,6 +149,64 @@ const settingsController=createSettingsController({
   showToast
 });
 settingsController.bind();
+const accountStatusController=createAccountStatusController({
+  document,
+  getState:()=>({
+    user:currentUser,
+    authInitError,
+    online:navigator.onLine,
+    cloudLoadState,
+    cloudLoadError,
+    cloudWriteError,
+    cloudPersistenceWarning,
+    cloudWritePending,
+    volatilePendingCount:cloudVolatilePendingCount,
+    pendingCount:currentUser?cloudSyncService.pendingCount(currentUser.uid):0,
+    lastCloudWriteAt,
+    timezone:preferences.timezone
+  }),
+  retryCloudLoad,
+  flushCloudOutbox,
+  formatDate:fmtDate,
+  formatTime:fmtTime
+});
+accountStatusController.bind();
+const dataManagementController=createDataManagementController({
+  document,
+  getData:()=>({beans,recipes,brews,experiments,preferences}),
+  getImportOptions:()=>({
+    user:currentUser,
+    hydratedUid:authHydratedUid,
+    cloudLoadState,
+    localDemoPreview,
+    canImportDemoData,
+    canImportLocalData,
+    localImportPlan
+  }),
+  getLocalRecords:()=>{
+    const localData=readSavedLocalData();
+    return {...localData,settings:localStorage.getItem('brewlab-settings')?[preferences]:[]};
+  },
+  listCloudRecords:()=>accountSessionService.listCloudRecords(),
+  buildImportPlan:(data,existing)=>buildLocalImportPlan(data,existing,{}),
+  restoreBackup:async({plan,mode})=>{
+    if(mode==='cloud'){
+      if(!currentUser||authHydratedUid!==currentUser.uid)throw new Error('帳號狀態已變更，請重新載入資料並預覽備份。');
+      await accountSessionService.importLocalData(plan);
+      return;
+    }
+    beans=[...beans,...plan.beans];recipes=[...recipes,...plan.recipes];brews=[...brews,...plan.brews];experiments=[...experiments,...plan.experiments];
+    if(plan.preferences)preferences=normalizeBrewPreferences(plan.preferences,DEFAULT_PREFERENCES);
+    persist();if(plan.preferences)saveValue('settings',preferences);
+  },
+  importLocalRecords:plan=>accountSessionService.importLocalData(plan),
+  confirmDialog:message=>window.confirm(message),
+  formatBackupDate:fmtLong,
+  toast:showToast,
+  afterRestore:()=>{renderAll();settingsController.render()},
+  logError:(message,error)=>console.error(message,error)
+});
+dataManagementController.bind();
 function blockEditsUntilCloudIsReady(event){if(!currentUser||authHydratedUid===currentUser.uid)return false;event.preventDefault();event.stopImmediatePropagation();showToast('雲端資料尚未載入，這項修改不會保存；請先到設定重新載入資料。');return true}
 document.addEventListener('submit',event=>blockEditsUntilCloudIsReady(event),true);
 document.addEventListener('click',event=>{const button=event.target.closest('button[onclick], [data-brewlab-action]');if(button&&(/(deleteBrew|deleteBean|deleteRecipe|deleteExperiment|archiveBean|restoreBean)/.test(button.getAttribute('onclick')||'')||['delete-brew','delete-recipe','archive-bean','restore-bean'].includes(button.dataset.brewlabAction)))blockEditsUntilCloudIsReady(event)},true);
@@ -165,13 +224,12 @@ brewHistoryController.bind();
 function renderHistory(){brewHistoryController.render()}
 function activeBeans(){return beans.filter(bean=>!bean.archivedAt)}
 function beanById(id){return beans.find(b=>b.id===id&&!b.archivedAt)}
-function updateDemoPrompts(){const preview=document.getElementById('demo-preview-note'),importCard=document.getElementById('demo-import-card'),localImportCard=document.getElementById('local-import-card');if(preview)preview.hidden=Boolean(currentUser)||!localDemoPreview;if(importCard)importCard.hidden=!currentUser||!canImportDemoData;if(localImportCard){localImportCard.hidden=!currentUser||!canImportLocalData;const counts=localImportPlan?.counts;if(counts){const summary=document.getElementById('local-import-summary');if(summary)summary.textContent=`準備新增：${counts.beans} 款豆子、${counts.recipes} 組模板、${counts.brews} 筆沖煮、${counts.experiments||0} 組實驗${counts.settings?'，以及本機偏好設定':''}。${counts.duplicates} 筆重複資料會略過；${counts.rekeyed} 筆 ID 衝突會重新編號並保留資料關聯；${counts.invalid} 筆無效資料會略過。既有雲端資料與偏好不會被覆寫。`}}updateConnectivityStatus()}
-function updateConnectivityStatus(){const banner=document.getElementById('offline-banner');if(!banner)return;const cloudError=Boolean(currentUser&&cloudLoadState==='error'),queued=currentUser?cloudSyncService.pendingCount(currentUser.uid):0,volatile=currentUser?cloudVolatilePendingCount:0;banner.hidden=Boolean(navigator.onLine)&&!cloudError&&!queued;banner.textContent=cloudError?'雖然已登入，但雲端資料尚未載入；目前無法安全保存修改。請前往設定查看原因並重新載入。':volatile?`瀏覽器儲存空間無法使用：${volatile} 筆修改暫存在目前分頁。請保持頁面開啟並立即匯出備份。`:queued&&!navigator.onLine?`目前離線：${queued} 筆修改已保存在此裝置，連線後會自動同步。可先匯出備份。`:queued?`有 ${queued} 筆修改保存在此裝置等待同步；可在設定中重試。` : currentUser?'目前已連線，雲端資料會在確認登入後同步。':'目前離線：本機資料可繼續記錄；Google 登入與雲端同步需要網路。'}
+function updateDemoPrompts(){dataManagementController.renderImportOptions()}
 function navigate(page){document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id==='page-'+page));document.querySelectorAll('[data-page]').forEach(x=>x.classList.toggle('active',x.dataset.page===page));if(page==='history')renderHistory();if(page==='beans')catalogController.renderBeans();if(page==='recipes')catalogController.renderRecipes();if(page==='knowledge'){knowledgeController.renderLibrary();knowledgeController.renderExperience()}if(page==='settings')settingsController.render();window.scrollTo({top:0,behavior:'smooth'})}
 document.addEventListener('click',event=>{const button=event.target.closest('[data-page], [data-navigate-page]');if(button)navigate(button.dataset.page||button.dataset.navigatePage)});
 document.querySelector('.brand')?.addEventListener('click',event=>{event.preventDefault();navigate('home')});
-window.addEventListener('online',()=>{updateConnectivityStatus();void flushCloudOutbox()});
-window.addEventListener('offline',updateConnectivityStatus);
+window.addEventListener('online',()=>{accountStatusController.render();void flushCloudOutbox()});
+window.addEventListener('offline',()=>accountStatusController.render());
 document.addEventListener('click',event=>{
   const button=event.target.closest('[data-brewlab-action]');
   if(!button)return;
@@ -183,7 +241,7 @@ document.addEventListener('submit',event=>{
   const form=event.target;
   if(form.matches('[data-edit-brew-id]'))saveBrew(event,form.dataset.editBrewId);
 });
-document.addEventListener('click',event=>{const retryButton=event.target.closest('[data-retry-cloud]');if(retryButton){if(cloudLoadState==='error')void retryCloudLoad(retryButton);else void flushCloudOutbox();return}const button=event.target.closest('[data-share-brew]');if(!button)return;const brew=brews.find(item=>String(item.id)===button.dataset.shareBrew);if(!brew)return;button.disabled=true;void shareBrewCard(brew,{weightUnit:preferences.weightUnit,temperatureUnit:preferences.temperatureUnit}).then(result=>{if(result==='shared')showToast('風味分享卡已開啟分享');else if(result==='downloaded')showToast('風味分享卡 PNG 已下載')}).catch(error=>{console.error('BrewLab flavor card failed',error);showToast('分享卡產生失敗；請確認瀏覽器支援圖片分享或下載')}).finally(()=>{button.disabled=false})});
+document.addEventListener('click',event=>{const button=event.target.closest('[data-share-brew]');if(!button)return;const brew=brews.find(item=>String(item.id)===button.dataset.shareBrew);if(!brew)return;button.disabled=true;void shareBrewCard(brew,{weightUnit:preferences.weightUnit,temperatureUnit:preferences.temperatureUnit}).then(result=>{if(result==='shared')showToast('風味分享卡已開啟分享');else if(result==='downloaded')showToast('風味分享卡 PNG 已下載')}).catch(error=>{console.error('BrewLab flavor card failed',error);showToast('分享卡產生失敗；請確認瀏覽器支援圖片分享或下載')}).finally(()=>{button.disabled=false})});
 document.addEventListener('focusin',event=>{if(event.target instanceof HTMLInputElement&&event.target.type==='number'){requestAnimationFrame(()=>event.target.select())}});
 function renderExperimentBrewChoices(beanId){
   const list=document.getElementById('experiment-brew-choices'),baseline=document.getElementById('experiment-baseline');
@@ -299,46 +357,9 @@ function deleteBrew(id){
   const result=brewRecordService.remove(id);if(!result.ok)return;
   result.syncPromises.forEach(promise=>void promise);closeModal();renderAll();showToast('沖煮紀錄已刪除；相關實驗已同步調整');
 }
-function exportBackup(){exportJsonBackup({beans,recipes,brews,experiments,preferences});showToast('JSON 備份已下載')}
-function exportRecordsCsv(){exportBrewsCsv(brews);showToast('沖煮紀錄 CSV 已下載')}
-async function previewBackup(event){
-  const input=event.target,file=input.files?.[0],preview=document.getElementById('backup-import-preview');if(!file||!preview)return;
-  backupImportPlan=null;preview.hidden=false;preview.textContent='正在檢查備份檔…';
-  try{
-    if(file.size>10_000_000)throw new Error('備份檔案大小超過 10 MB，無法安全讀取。');
-    const backup=parseBackupText(await file.text());
-    let existing;
-    if(currentUser){
-      if(authHydratedUid!==currentUser.uid||cloudLoadState!=='ready')throw new Error('雲端資料尚未完成載入，請載入完成後再還原備份。');
-      existing=await accountSessionService.listCloudRecords();
-    }else{
-      existing={beans,recipes,brews,experiments,settings:localStorage.getItem('brewlab-settings')?[preferences]:[]};
-    }
-    const plan=buildLocalImportPlan(backup.data,existing,{});
-    backupImportPlan={plan,mode:currentUser?'cloud':'local',fileName:file.name,exportedAt:backup.exportedAt};
-    const counts=plan.counts,total=counts.beans+counts.recipes+counts.brews+(counts.experiments||0)+counts.settings;
-    preview.innerHTML=`<div><strong>備份檢查完成 · ${escapeHtml(file.name)}</strong><p>${backup.exportedAt?`備份時間 ${escapeHtml(fmtLong(backup.exportedAt,preferences.timezone))} · `:''}將新增 ${counts.beans} 款豆、${counts.recipes} 組模板、${counts.brews} 筆沖煮、${counts.experiments||0} 組實驗${counts.settings?'與偏好設定':''}。${counts.duplicates} 筆重複項目略過，${counts.rekeyed} 個識別碼衝突會重新編號，${counts.invalid} 筆無效項目略過。</p><p class="local-import-note">匯入模式：${currentUser?'目前登入帳號的 Firestore':'此瀏覽器本機資料'}。只新增可匯入內容；現有資料不會被覆寫。已匯入的部分若遇到網路中斷，再次預覽會略過相同項目。</p><div class="backup-preview-actions"><button type="button" class="btn btn-primary" onclick="confirmRestoreBackup()" ${total?'':'disabled'}>${total?'確認新增資料':'沒有可新增項目'}</button><button type="button" class="btn btn-light" onclick="cancelBackupPreview()">取消</button></div></div>`;
-  }catch(error){backupImportPlan=null;preview.innerHTML=`<p class="backup-error">${escapeHtml(error.message||'備份檢查失敗。')}</p><button type="button" class="btn btn-light btn-small" onclick="cancelBackupPreview()">關閉</button>`;}
-}
-function cancelBackupPreview(){backupImportPlan=null;const preview=document.getElementById('backup-import-preview'),input=document.getElementById('backup-file');if(preview){preview.hidden=true;preview.replaceChildren()}if(input)input.value=''}
-async function confirmRestoreBackup(){
-  if(!backupImportPlan)return;
-  const {plan,mode}=backupImportPlan,button=document.querySelector('#backup-import-preview [onclick="confirmRestoreBackup()"]');if(button){button.disabled=true;button.textContent='正在安全新增…'}
-  try{
-    if(mode==='cloud'){
-      if(!currentUser||authHydratedUid!==currentUser.uid)throw new Error('帳號狀態已變更，請重新載入資料並預覽備份。');
-      await accountSessionService.importLocalData(plan);
-    }else{
-      beans=[...beans,...plan.beans];recipes=[...recipes,...plan.recipes];brews=[...brews,...plan.brews];experiments=[...experiments,...plan.experiments];
-      if(plan.preferences)preferences=normalizeBrewPreferences(plan.preferences,DEFAULT_PREFERENCES);
-      persist();if(plan.preferences)saveValue('settings',preferences);
-    }
-    cancelBackupPreview();renderAll();settingsController.render();showToast('備份資料已安全新增；既有紀錄沒有被覆寫');
-  }catch(error){if(button){button.disabled=false;button.textContent='重試新增資料'}showToast(`備份還原未完成：${error.message||'請重新檢查連線並預覽'}`);console.error('BrewLab backup restore failed',error)}
-}
 let toastTimer;function showToast(msg){let t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2400)}function renderAll(){dashboardController.render();renderHistory();catalogController.renderBeans();catalogController.renderRecipes();knowledgeController.renderLibrary();knowledgeController.renderExperience();document.getElementById('today-label').textContent=new Intl.DateTimeFormat('en-US',{weekday:'long',month:'long',day:'numeric',timeZone:preferences.timezone}).format(new Date())}renderAll();
 // The HTML prototype uses declarative handlers; expose only those handlers through one named bridge.
-window.BrewLab=Object.freeze({navigate,renderHistory,renderBeans:catalogController.renderBeans,renderRecipes:catalogController.renderRecipes,renderKnowledge:knowledgeController.renderLibrary,renderTroubleshooter:knowledgeController.renderTroubleshooter,renderGlossary:knowledgeController.renderGlossary,selectKnowledgePanel:knowledgeController.selectPanel,selectKnowledgeCategory:knowledgeController.selectCategory,selectKnowledgeComparison:knowledgeController.selectComparison,toggleKnowledgeBookmarkFilter:knowledgeController.toggleBookmarkFilter,searchKnowledgeForTerm:knowledgeController.searchForTerm,openKnowledgeArticle:knowledgeController.openArticle,openBrew,openBrewSimulation,openBrewDetails,openBean:catalogController.openBean,openRecipe:catalogController.openRecipe,openExperiment,renderExperimentBrewChoices,updateExperimentBaseline,saveExperiment,deleteExperiment,saveSettings:settingsController.save,updateSettingsUnits:settingsController.updateUnits,backdropClose,showToast,closeModal,applyRecipe,updateRatio,setRating,saveBrew,editBrew,deleteBrew,editBean:catalogController.editBean,editRecipe:catalogController.editRecipe,deleteRecipe:catalogController.deleteRecipe,archiveBean:catalogController.archiveBean,restoreBean:catalogController.restoreBean,toggleArchivedBeans:catalogController.toggleArchivedBeans,toggleAuth,importDemoData,importLocalData,exportBackup,exportRecordsCsv,previewBackup,confirmRestoreBackup,cancelBackupPreview});
+window.BrewLab=Object.freeze({navigate,renderHistory,renderBeans:catalogController.renderBeans,renderRecipes:catalogController.renderRecipes,renderKnowledge:knowledgeController.renderLibrary,renderTroubleshooter:knowledgeController.renderTroubleshooter,renderGlossary:knowledgeController.renderGlossary,selectKnowledgePanel:knowledgeController.selectPanel,selectKnowledgeCategory:knowledgeController.selectCategory,selectKnowledgeComparison:knowledgeController.selectComparison,toggleKnowledgeBookmarkFilter:knowledgeController.toggleBookmarkFilter,searchKnowledgeForTerm:knowledgeController.searchForTerm,openKnowledgeArticle:knowledgeController.openArticle,openBrew,openBrewSimulation,openBrewDetails,openBean:catalogController.openBean,openRecipe:catalogController.openRecipe,openExperiment,renderExperimentBrewChoices,updateExperimentBaseline,saveExperiment,deleteExperiment,saveSettings:settingsController.save,updateSettingsUnits:settingsController.updateUnits,backdropClose,showToast,closeModal,applyRecipe,updateRatio,setRating,saveBrew,editBrew,deleteBrew,editBean:catalogController.editBean,editRecipe:catalogController.editRecipe,deleteRecipe:catalogController.deleteRecipe,archiveBean:catalogController.archiveBean,restoreBean:catalogController.restoreBean,toggleArchivedBeans:catalogController.toggleArchivedBeans,toggleAuth,importDemoData,importLocalData:dataManagementController.importLocalData,exportBackup:dataManagementController.exportBackup,exportRecordsCsv:dataManagementController.exportRecordsCsv,previewBackup:dataManagementController.previewBackup,confirmRestoreBackup:dataManagementController.confirmRestoreBackup,cancelBackupPreview:dataManagementController.cancelBackupPreview});
 for(const [name,handler] of Object.entries(window.BrewLab))window[name]=handler;
 
 function cloneLocalSnapshot(){return JSON.parse(JSON.stringify({beans,recipes,brews,experiments,preferences,localDemoPreview,localImportData:readSavedLocalData()}))}
@@ -357,19 +378,7 @@ function describeCloudLoadError(error){
   if(code==='failed-precondition')return 'Firestore 前置條件未滿足。請確認 Firebase 專案與資料庫設定。';
   return `Firebase 讀取${collections}失敗${code?`（${code}）`:''}。請重試；若仍失敗，提供這個錯誤代碼即可協助定位。`;
 }
-function updateAuthUI(user){
-  const button=document.getElementById('auth-button'),avatar=document.getElementById('auth-avatar');
-  const title=document.getElementById('data-mode-title'),description=document.getElementById('data-mode-description');
-  const queued=user?cloudSyncService.pendingCount(user.uid):0;
-  let retryButton=document.querySelector('[data-retry-cloud]');
-  if(!retryButton){const card=document.querySelector('.data-mode-card');if(card){retryButton=document.createElement('button');retryButton.type='button';retryButton.className='btn btn-light sync-retry-button';retryButton.dataset.retryCloud='';retryButton.textContent='重新載入雲端資料';retryButton.hidden=true;card.append(retryButton)}}
-  if(button){button.disabled=authInitError;button.textContent=user?'登出同步':'使用 Google 登入'}
-  if(avatar){const name=user?.displayName?.trim()||'';avatar.textContent=name?name[0].toUpperCase():'B';avatar.title=user?.email||'本機資料'}
-  if(title)title.textContent=!user?'本機儲存':cloudLoadState==='loading'?'正在載入雲端資料…':cloudLoadState==='error'?'雲端資料載入失敗':cloudWriteError?'同步待處理':queued?'有修改等待同步':cloudWritePending?'正在同步修改…':'Firebase 雲端同步';
-  if(description){description.setAttribute('aria-live','polite');description.textContent=!user?'目前保存在這個瀏覽器；登入 Google 帳號後才能跨裝置同步。':cloudLoadState==='loading'?'已登入，正在安全載入帳號資料。':cloudLoadState==='error'?cloudLoadError:cloudWriteError?`${cloudWriteError}${cloudVolatilePendingCount?'資料僅暫存在目前分頁；請保持頁面開啟並立即匯出備份。':cloudPersistenceWarning?'雲端寫入已確認，請重試清理本機佇列。':'待同步資料已保存在此裝置的帳號專屬佇列，可稍後重試。'}`:queued?`${queued} 筆修改已保存在此裝置，待同步至目前登入帳號。恢復網路後會自動重試。`:cloudWritePending?'修改送出中，請稍候再離開。':`已載入此帳號的豆款、模板、沖煮紀錄、實驗與偏好。${lastCloudWriteAt?`最後確認寫入 ${fmtDate(lastCloudWriteAt,preferences.timezone)} ${fmtTime(lastCloudWriteAt,preferences.timezone)}。`:'尚無本工作階段的寫入。'}`}
-  if(retryButton){retryButton.hidden=!user||(cloudLoadState!=='error'&&!queued);retryButton.disabled=cloudLoadState==='loading'||Boolean(cloudWritePending);retryButton.textContent=cloudLoadState==='loading'?'正在載入…':cloudLoadState==='error'?'重新載入雲端資料':queued?`重試同步（${queued}）`:'重新同步'}
-  updateConnectivityStatus();
-}
+function updateAuthUI(){accountStatusController.render()}
 function applyAccountSessionState(state,event){
   currentUser=state.user;authHydratedUid=state.hydratedUid;cloudLoadState=state.status;cloudLoadError=state.error?describeCloudLoadError(state.error):'';localImportPlan=state.localImportPlan;canImportLocalData=state.canImportLocalData;canImportDemoData=state.canImportDemoData;
   if(event.type==='loading'){
@@ -402,20 +411,6 @@ async function toggleAuth(){
   catch(error){showToast(error?.code==='auth/unauthorized-domain'?'請先將 BrewLab 網站網域加入 Firebase 授權網域':'Google 登入失敗，請稍後再試');console.error('BrewLab sign-in failed',error)}
 }
 async function importDemoData(){if(!currentUser||!canImportDemoData||authHydratedUid!==currentUser.uid)return;const button=document.querySelector('#demo-import-card button');if(button){button.disabled=true;button.textContent='正在匯入…'};try{await accountSessionService.importStarterData({beans:initialBeans,recipes:initialRecipes,brews:initialBrews});localDemoPreview=false;showToast('範例豆單與沖煮紀錄已匯入雲端')}catch(error){showToast('範例匯入未完成；已重新載入雲端資料，請確認後重試');console.error('BrewLab demo import failed',error)}finally{if(button){button.disabled=false;button.textContent='一鍵匯入範例資料'}updateDemoPrompts()}}
-async function importLocalData(){
-  if(!currentUser||!canImportLocalData||authHydratedUid!==currentUser.uid||!localImportPlan)return;
-  const counts=localImportPlan.counts;
-   const total=counts.beans+counts.recipes+counts.brews+(counts.experiments||0)+counts.settings;
-  if(!window.confirm(`將新增 ${total} 筆資料至目前登入的 Firebase 帳號。${counts.duplicates} 筆重複資料會略過，${counts.rekeyed} 個衝突 ID 會重新編號。雲端偏好和已存在資料不會被覆寫；本機資料會保留。確定繼續？`))return;
-  const button=document.querySelector('#local-import-card button');
-  if(button){button.disabled=true;button.textContent='正在安全匯入…'}
-  try{
-    await accountSessionService.importLocalData(localImportPlan);
-    showToast('本機資料已新增至雲端；本機備份仍保留');
-  }catch(error){
-    showToast(`本機資料匯入未完成；${error.message||'已保留預覽，確認雲端資料後可重試'}`);console.error('BrewLab local data import failed',error);
-  }finally{if(button){button.disabled=false;button.textContent='檢視並匯入'}updateDemoPrompts()}
-}
 async function flushCloudOutbox(){
   return accountSessionService.flush();
 }
@@ -439,5 +434,6 @@ function registerServiceWorker(){
   navigator.serviceWorker.register(scriptUrl,{scope:scopeUrl.pathname}).catch(error=>console.warn('BrewLab offline shell could not be registered',error));
 }
 registerServiceWorker();
-updateConnectivityStatus();
+accountStatusController.render();
+dataManagementController.renderImportOptions();
 initializeFirebaseAuth();

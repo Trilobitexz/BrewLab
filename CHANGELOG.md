@@ -4,6 +4,14 @@
 
 ## [Unreleased]
 
+## [0.13.11] - 2026-12-05
+
+### Improved
+
+- 將帳號登入顯示、同步狀態、離線提示與重試操作移至 account status controller，由組裝層注入帳號與同步狀態。
+- 將 JSON／CSV 匯出、備份預覽與還原、本機資料匯入和示範資料提示移至 data management controller；設定頁資料操作改由模組綁定事件。
+- 保留原有備份 schema、匯入規則與 Firestore 帳號資料路徑，並將兩個新模組加入 Service Worker 快取。
+
 ## [0.13.10] - 2026-12-05
 
 ### Improved

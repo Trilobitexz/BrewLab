@@ -19,6 +19,17 @@
 
 ## 變更紀錄
 
+### 2026-12-05｜v0.13.11｜帳號狀態與資料管理控制器分層
+
+- **變更範圍：** 新增 `src/features/account-status-controller.js`、`src/features/data-management-controller.js`；更新 `src/app.js`、`index.html`、`sw.js`、架構測試、README、專案導覽、VERSION 與 CHANGELOG。
+- **目的／行為變更：** 帳號狀態控制器管理登入標示、同步／離線狀態、重試按鈕和連線提示；資料管理控制器管理範例資料提示、本機資料匯入、JSON／CSV 匯出及備份檢視／還原。`app.js` 注入目前資料、帳號狀態及 application service 操作；相關設定頁按鈕移除 inline handler。
+- **資料相容與回復：** 備份 schema v1／v2、localStorage key、Firestore 集合路徑與欄位、Rules 和 indexes 均未變，無資料遷移。新增模組列入 Service Worker 清單，快取版本更新為 `brewlab-shell-v0.13.11`。可 revert 本批程式提交回復。
+- **自我檢查：** 5 個修改的 JavaScript 檔案 `node --check` 通過；`git diff --check` 通過。`pnpm run test:unit` 88 項全通過；Firestore Rules Emulator 20 項全通過，使用隔離 demo project，未連正式 Firestore；`pnpm test:e2e` 桌面 Chromium／iPhone 16 WebKit 50 項通過、2 項平台條件略過。E2E 涵蓋資料備份預覽與還原、JSON／CSV 匯出，以及手機版設定導覽。Service Worker 依賴測試確認主程式本機模組皆在快取清單。未做實體 iPhone Safari／登入正式 Firebase 帳號的手動驗證；未部署 Rules，因資料路徑、欄位和規則未改。
+- **錯誤／警告：** 首次未提升權限執行完整 `pnpm test` 時，88 項單元測試中有一項舊架構測試因程式抽離後仍以 `exportBackup()` 作為 `deleteBrew()` 區段終點而失敗；同一次流程隨後因 Emulator hub port 4400 無法啟動而中止。另有 Node／Playwright `NO_COLOR` 與 `FORCE_COLOR` 提示，以及 Rules 負向測試的預期 `PERMISSION_DENIED` 訊息。
+- **根因與修正：** 更新架構測試區段邊界至目前的 `deleteBrew()` 後續程式標記，重跑後 unit 88 項通過。一般執行權限禁止 Emulator 綁定 localhost 測試埠；在允許本機 socket 的執行方式重跑 Rules 20 項通過。E2E 在同一允許本機服務執行方式通過 50 項、略過 2 項。色彩提示和 Rules 預期拒絕未造成產品錯誤。
+- **推送／部署：** 本紀錄完成時尚未推送；推送後查核本機與 `origin/main`，並補記 GitHub Actions 與正式 Pages 結果。
+- **未解事項／回復方式：** 登入後同步狀態仍未用正式 Firebase 帳號手動驗證；E2E 未操作外部登入。其餘無已知執行風險；回復時 revert 本批程式提交。
+
 ### 2026-12-05｜v0.13.10｜設定偏好控制器分層
 
 - **變更範圍：** 新增 `src/features/settings-controller.js` 與其單元測試；更新 `src/app.js`、`index.html`、`sw.js`、package test script、架構測試、README、專案導覽、版本政策、VERSION 與 CHANGELOG。
@@ -27,7 +38,7 @@
 - **自我檢查：** 定向設定／架構測試通過 17 項；`pnpm run test:unit` 通過 86 項；Firestore Rules Emulator 通過 20 項；桌面 Chromium／iPhone 16 WebKit E2E 50 項通過、2 項平台條件略過。Emulator 使用隔離 demo project，未連正式 Firestore。修改的 5 個 JavaScript 檔案 `node --check` 通過；`git diff --check` 通過。E2E 驗證設定單位即時換算與時區／偏好保存，並涵蓋磨豆機轉盤在桌面和 iPhone WebKit 的操作；未做實體 iPhone Safari 檢查。
 - **錯誤／警告：** 一般權限的完整測試因 Firestore Emulator hub port 4400 未能啟動而中止；首次定向測試有 3 項測試／架構檢查失敗，未涉及應用程式執行流程；Node／Playwright 顯示 `NO_COLOR` 與 `FORCE_COLOR` 衝突提示，Rules 負向案例輸出預期 `PERMISSION_DENIED`。
 - **根因與修正：** 一般執行環境未允許 Emulator 綁定 localhost port；在允許本機 socket 的環境重跑後 Rules 20 項全通過。抽離後舊架構測試仍以 `updateSettingsUnits` 作為沖煮刪除函式的邊界，另有 HTML selector 與測試 fixture 尚未綁定事件；修正測試邊界與 fixture 後定向 17 項、完整測試均通過。未發現產品流程缺陷。色彩提示及 Rules 預期拒絕不影響結果。
-- **推送／部署：** 待本批提交推送後查核 GitHub Actions、Pages 與線上 Service Worker 快取版本。
+- **推送／部署：** commit `4ebac70872687f9acdd33971b5e00d675ba97de9` 已推送至 `main`；本機 `HEAD` 與 `origin/main` 相同。GitHub Actions [run #47524813160](https://github.com/Trilobitexz/BrewLab/actions/runs/47524813160) 的 `quality`、`deploy` 均成功。正式 Pages 首頁、`sw.js` 與 `src/features/settings-controller.js` 均回應 HTTP 200；線上 Service Worker 快取名稱為 `brewlab-shell-v0.13.10`。未部署 Firestore Rules，因本批未修改規則或索引。
 - **未解事項／回復方式：** 架構仍為逐步分層的模組化單體；`src/app.js` 仍負責帳號／資料管理及其他未拆分頁面流程。未做實體 iPhone Safari 檢查。若需回復，revert 本批程式提交即可。
 
 ### 2026-12-05｜v0.13.9｜儀表板控制器分層
