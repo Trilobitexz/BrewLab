@@ -79,7 +79,7 @@ test('renaming a bean updates its linked template while preserving brew history 
   const beanCard = page.locator('.bean-card').filter({ hasText: oldName });
   await expect(beanCard).toBeVisible();
   await beanCard.getByRole('button', { name: `編輯 ${oldName}` }).click();
-  const form = page.locator('#modal form[data-edit-bean-id="b1"]');
+  const form = page.locator('#modal form[data-catalog-form="edit-bean"][data-record-id="b1"]');
   await expect(page.locator('#modal')).toContainText('既有沖煮紀錄保留當時名稱');
   await form.locator('[name="name"]').fill(newName);
   await form.getByRole('button', { name: '儲存資料' }).click();

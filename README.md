@@ -4,7 +4,7 @@
 
 - **正式網站：** <https://trilobitexz.github.io/BrewLab/>
 - **GitHub：** <https://github.com/Trilobitexz/BrewLab>
-- **目前版本：** `0.13.7`（版本規則見 [`docs/RELEASE-POLICY.md`](docs/RELEASE-POLICY.md)）
+- **目前版本：** `0.13.8`（版本規則見 [`docs/RELEASE-POLICY.md`](docs/RELEASE-POLICY.md)）
 - **維護與錯誤紀錄：** [`docs/MAINTENANCE-LOG.md`](docs/MAINTENANCE-LOG.md)
 
 ## 功能一覽
@@ -72,7 +72,7 @@ flowchart TD
   Data[src/data：示範資料、咖啡知識]
   Shared[src/shared：日期、比例、單位換算、偏好驗證與 HTML escaping]
   Application[src/application：帳號工作階段、匯入、豆款／模板管理與同步用例]
-  Feature[src/features：比較、計時、手沖模擬、活動圖、分享卡、匯出與感官圖表]
+  Feature[src/features：頁面控制器、比較、計時、手沖模擬、圖表與匯出]
   Auth[src/features/auth + infrastructure/firebase/auth-service]
   Repo[Firestore User Data Repository]
   Local[(localStorage)]
@@ -86,6 +86,7 @@ flowchart TD
   App --> Shared
   App --> Feature
   App --> Application
+  Feature --> Application
   Application --> Core
   Application --> Repo
   Application --> Auth
@@ -95,7 +96,7 @@ flowchart TD
   Pages --> UI
 ```
 
-BrewLab 採用**模組化單體前端**，以原生 JavaScript ES Modules 載入，不使用 bundler、執行階段 npm 套件或伺服端應用程式。pnpm 僅管理開發與測試工具。GitHub Pages 提供靜態網站；Firebase 是登入和雲端資料服務。帳號生命週期、雲端載入、匯入協調、同步佇列呼叫、豆款／模板管理，以及沖煮紀錄驗證、本機保存與雲端寫入安排由 `src/application/` 的服務與用例處理；Firebase SDK 與 Firestore 欄位映射留在 infrastructure。咖啡知識互動由 `src/features/knowledge-controller.js` 管理，沖煮實驗室的搜尋、篩選、比較選取、分析與實驗清單由 `src/features/brew-history-controller.js` 管理。`src/app.js` 組裝服務並把表單資料轉成應用命令，仍負責尚未拆分的其他頁面互動；分層重構按功能逐步進行。
+BrewLab 採用**模組化單體前端**，以原生 JavaScript ES Modules 載入，不使用 bundler、執行階段 npm 套件或伺服端應用程式。pnpm 僅管理開發與測試工具。GitHub Pages 提供靜態網站；Firebase 是登入和雲端資料服務。帳號生命週期、雲端載入、匯入協調、同步佇列呼叫、豆款／模板管理，以及沖煮紀錄驗證、本機保存與雲端寫入安排由 `src/application/` 的服務與用例處理；Firebase SDK 與 Firestore 欄位映射留在 infrastructure。咖啡知識、沖煮歷史與豆款／模板頁面的呈現、表單和事件由 `src/features/` 的控制器管理，控制器透過注入介面存取狀態與 application service。`src/app.js` 組裝服務和頁面控制器，並負責尚未拆分的其他頁面互動；分層重構按功能逐步進行。
 
 ### 程式碼目錄
 
@@ -108,7 +109,7 @@ BrewLab 採用**模組化單體前端**，以原生 JavaScript ES Modules 載入
 ├── coffee-bean.svg                    # 網站圖示與 PWA 圖示
 ├── manifest.json                      # PWA 名稱、圖示和安裝啟動設定
 ├── src/
-│   ├── app.js                         # 組裝依賴、頁面狀態、事件與畫面更新
+│   ├── app.js                         # 組裝依賴與尚未拆分的頁面互動
 │   ├── styles.css                     # 桌面／手機版樣式與知識區塊樣式
 │   ├── application/
 │   │   ├── account-session-service.mjs # 登入狀態、雲端載入、匯入及同步用例協調
@@ -127,6 +128,7 @@ BrewLab 採用**模組化單體前端**，以原生 JavaScript ES Modules 載入
 │   │   ├── coffee-knowledge.js        # 靜態知識、來源、比較表和學習內容
 │   │   └── demo-data.js               # 首次預覽用咖啡豆、模板和沖煮範例
 │   ├── features/
+│   │   ├── catalog-controller.js       # 豆款／模板頁面、表單、搜尋與事件控制
 │   │   ├── brew-insights.js           # 感官評分雷達圖與烘焙天數提示
 │   │   ├── brew-form-view.js          # 新增沖煮表單、計時器和輸入欄位呈現
 │   │   ├── brew-history-view.js       # 歷史紀錄列及雙杯勾選呈現

@@ -19,6 +19,17 @@
 
 ## 變更紀錄
 
+### 2026-12-05｜v0.13.8｜抽離豆款與模板頁面控制器
+
+- **變更範圍：** 新增 `src/features/catalog-controller.js`；調整 `src/app.js`、`index.html`、`sw.js`、架構與 E2E 測試、README、專案導覽、CHANGELOG、VERSION 與本檔。
+- **目的／行為變更：** 豆款與模板的清單呈現、搜尋／封存切換、建立與編輯表單、歸檔／還原／刪除事件移入功能控制器；控制器透過注入的 catalog service 保存，不直接連接 Firebase 或 localStorage。首頁套用與模擬模板仍透過注入回呼交給組裝層。既有全域 `deleteRecipe` 入口保留相容性。
+- **資料相容與回復：** localStorage／Firestore schema、Repository 欄位映射、資料 ID、Rules 與 indexes 均未修改，無資料遷移。回復方式為 revert 本次程式提交。
+- **自我檢查：** `pnpm run test:unit` 通過 80 項；Firestore Rules Emulator 通過 20 項（demo 專案，未連正式 Firestore）；Playwright 桌面 Chromium／iPhone 16 WebKit 共 48 項通過、2 項平台條件略過。初次 E2E 發現 `window.BrewLab.deleteRecipe` 相容性入口未被控制器重新匯出，已恢復該入口並重跑全套通過。曾在一般沙箱遇到 Emulator localhost hub port 4400 與 Playwright 測試伺服器無法啟動；依授權在可用本機 socket 的執行環境完成 Rules 與 E2E 檢查。`node --check` 對 5 個修改 JavaScript 檔案及 `git diff --check` 均通過。桌面 Chromium 與 iPhone WebKit 模擬的豆款搜尋、編輯／改名、封存／恢復、模板建立／刪除及模板關聯顯示流程由 E2E 驗證；未做實體 iPhone Safari 檢查。
+- **錯誤／警告：** 初次 E2E 有 2 個瀏覽器專案因相容性 API 遺漏而失敗；修正後重驗 48 通過、0 失敗、2 略過。Rules Emulator 預期負向案例輸出 `PERMISSION_DENIED`；Node／Playwright 顯示 `NO_COLOR` 與 `FORCE_COLOR` 衝突提示，均未影響測試。
+- **根因與修正：** 目錄控制器抽離後，舊測試及既有命名 API 仍直接呼叫 `window.BrewLab.deleteRecipe`；將服務操作作為控制器公開方法重新匯出後，桌面與 iPhone WebKit E2E 均通過。一般 sandbox 不允許 Emulator／E2E 所需的 localhost socket，提升執行權限後測試成功。
+- **推送／部署：** 待本次提交推送後查核 GitHub Actions、Pages 與線上 Service Worker 版本，再補記實際結果。
+- **未解事項／回復方式：** `src/app.js` 仍保留首頁、沖煮表單、設定與帳號頁互動；本次只拆豆款／模板頁。尚未做實體 iPhone Safari 檢查。若需回復，revert 本次程式提交即可。
+
 ### 2026-12-05｜v0.13.7｜豆款與模板保存流程分層
 
 - **變更範圍：** 新增 `src/application/catalog-service.mjs`；調整 `src/app.js`、Service Worker、單元／架構／E2E 測試、套件測試命令、README、專案導覽、CHANGELOG、VERSION 與版本政策。
@@ -27,7 +38,7 @@
 - **自我檢查：** `pnpm test` 通過：78 項單元／架構測試、20 項 Firestore Rules Emulator 測試、桌面 Chromium／iPhone 16 WebKit E2E 48 項通過、2 項平台條件略過。另對新增豆款、封存／恢復並保留沖煮歷史、模板建立與刪除執行定向桌面／iPhone 流程，4 項通過。5 個修改／新增 JavaScript 檔案 `node --check` 通過；`git diff --check` 通過。Emulator 使用 demo 專案，未連接正式 Firestore。
 - **錯誤／警告：** 無檢查失敗。Node／Playwright 顯示 `NO_COLOR` 與 `FORCE_COLOR` 設定提示；Rules Emulator 負向案例輸出預期 `PERMISSION_DENIED`。
 - **根因與修正：** 環境色彩變數提示與 Rules 測試故意觸發的拒絕訊息均未影響結果；沒有應用程式錯誤需要修正。
-- **推送／部署：** 待提交與推送後查核 GitHub Actions、Pages 與線上 Service Worker 版本。
+- **推送／部署：** commit `16b7e0140af9e74d084d2c73ba587f13690b625e` 已推送至 `main`，本機 `HEAD` 與 `origin/main` 相同。GitHub Actions [run #47518053896](https://github.com/Trilobitexz/BrewLab/actions/runs/47518053896) 的 `quality`、`deploy` 均成功。正式 Pages 首頁、`sw.js` 與 `src/application/catalog-service.mjs` 均回應 HTTP 200，線上快取版本為 `brewlab-shell-v0.13.7`。未部署 Firestore Rules，因本批未修改規則或索引。
 - **未解事項／回復方式：** `src/app.js` 仍負責表單與頁面呈現；本批只將目錄用例和保存／同步協調移入 application 層，後續可再拆豆款與模板頁面控制器。未做實體 iPhone Safari 檢查。若需回復，revert 本次程式提交即可。
 
 ### 2026-12-04｜v0.13.4｜抽離咖啡知識頁控制器

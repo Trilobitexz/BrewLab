@@ -48,7 +48,7 @@ test('brew record submission and persistence coordination live in the applicatio
   assert.match(source, /brewRecordService\.save\(/);
   assert.match(source, /brewRecordService\.remove\(/);
   const saveBody = source.match(/function\s+saveBrew\([\s\S]*?(?=\nfunction\s+editBrew\()/)?.[0] || '';
-  const deleteBody = source.match(/function\s+deleteBrew\([\s\S]*?(?=\nfunction\s+openBean\()/)?.[0] || '';
+  const deleteBody = source.match(/function\s+deleteBrew\([\s\S]*?(?=\nfunction\s+updateSettingsUnits\()/)?.[0] || '';
   assert.ok(saveBody, 'saveBrew should remain the form adapter');
   assert.ok(deleteBody, 'deleteBrew should remain the confirmation and view adapter');
   assert.doesNotMatch(saveBody, /\bpersist\s*\(|syncCloudRecord|deleteCloudRecord/);
@@ -62,25 +62,42 @@ test('catalog application service stays independent from Firebase and browser AP
   assert.doesNotMatch(source, /\b(?:document|window|HTMLElement|localStorage|navigator)\b/);
 });
 
-test('bean and recipe form adapters delegate persistence and cloud work to the catalog service', async () => {
-  const source = await readFile(new URL('../src/app.js', import.meta.url), 'utf8');
-  assert.match(source, /createCatalogService/);
-  for (const method of ['createBean', 'updateBean', 'archiveBean', 'restoreBean', 'saveRecipe', 'removeRecipe']) {
-    assert.match(source, new RegExp(`catalogService\\.${method}\\(`));
-  }
+test('catalog page controller owns bean and recipe views and delegates persistence to the catalog service', async () => {
+  const source = await readFile(new URL('../src/features/catalog-controller.js', import.meta.url), 'utf8');
+  assert.match(source, /export function createCatalogController/);
+  assert.match(source, /catalogService\.createBean\(/);
+  assert.match(source, /catalogService\.updateBean\(/);
+  assert.match(source, /catalogService\.archiveBean\(/);
+  assert.match(source, /catalogService\.restoreBean\(/);
+  assert.match(source, /catalogService\.saveRecipe\(/);
+  assert.match(source, /catalogService\.removeRecipe\(/);
+  assert.doesNotMatch(source, /from\s+['"][^'"]*(?:firebase|\.\.\/app\.js)['"]/i);
+  assert.doesNotMatch(source, /\b(?:window|localStorage|navigator)\b/);
 
-  const adapters = [
-    source.match(/function\s+saveBean\([\s\S]*?(?=\nfunction\s+editBean\()/)?.[0],
-    source.match(/function\s+deleteBean\([\s\S]*?(?=\nfunction\s+restoreBean\()/)?.[0],
-    source.match(/function\s+restoreBean\([\s\S]*?(?=\nfunction\s+openRecipe\()/)?.[0],
-    source.match(/function\s+saveRecipe\([\s\S]*?(?=\nfunction\s+editRecipe\()/)?.[0],
-    source.match(/function\s+deleteRecipe\([\s\S]*?(?=\nfunction\s+updateSettingsUnits\()/)?.[0],
-    source.match(/function\s+saveBeanEdits\([\s\S]*?(?=\nfunction\s+editRecipeDetails\()/)?.[0],
-    source.match(/function\s+saveRecipeEdits\([\s\S]*?(?=\nwindow\.BrewLab=)/)?.[0]
-  ];
-  assert.ok(adapters.every(Boolean), 'expected all catalog form adapters to be present');
-  for (const adapter of adapters) {
-    assert.doesNotMatch(adapter, /\bpersist\s*\(|syncCloudRecord|deleteCloudRecord/);
+  const app = await readFile(new URL('../src/app.js', import.meta.url), 'utf8');
+  assert.match(app, /createCatalogController/);
+  assert.match(app, /catalogController\.bind\(\)/);
+  assert.match(app, /catalogController\.renderBeans\(\)/);
+  assert.match(app, /catalogController\.renderRecipes\(\)/);
+  for (const viewFunction of ['renderBeans', 'renderRecipes', 'editBeanDetails', 'editRecipeDetails', 'saveBeanEdits', 'saveRecipeEdits']) {
+    assert.doesNotMatch(app, new RegExp(`function\\s+${viewFunction}\\s*\\(`));
+  }
+});
+
+test('bean and recipe catalog controls do not use inline event handlers', async () => {
+  const source = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+  for (const id of ['bean-search', 'show-archived-beans']) {
+    const control = source.match(new RegExp(`<[^>]+\\bid="${id}"[^>]*>`))?.[0] || '';
+    assert.ok(control, `expected #${id} to exist`);
+    assert.doesNotMatch(control, /\bon(?:input|change|click)\s*=/i, `#${id} should use controller-bound events`);
+  }
+  assert.doesNotMatch(source, /data-catalog-action="open-(?:bean|recipe)"[^>]*\bonclick=/i);
+});
+
+test('catalog form handlers remain outside page composition', async () => {
+  const source = await readFile(new URL('../src/app.js', import.meta.url), 'utf8');
+  for (const handler of ['saveBean', 'saveRecipe', 'saveBeanEdits', 'saveRecipeEdits', 'editBeanDetails', 'editRecipeDetails']) {
+    assert.doesNotMatch(source, new RegExp(`function\\s+${handler}\\s*\\(`));
   }
 });
 

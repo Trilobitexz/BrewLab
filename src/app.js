@@ -9,9 +9,10 @@ import { createAccountSessionService } from './application/account-session-servi
 import { createCloudSyncService } from './application/cloud-sync-service.mjs';
 import { createBrewRecordService } from './application/brew-record-service.mjs';
 import { createCatalogService } from './application/catalog-service.mjs';
+import { createCatalogController } from './features/catalog-controller.js';
 import { mergeCuratedRecipes } from './core/recipe-library.mjs';
 import { coffeeKnowledge, coffeeComparisons, coffeeGlossary, knowledgeBasisByTitle, knowledgeCategories, learningPath, knowledgeReviewedDate, knowledgeSources } from './data/coffee-knowledge.js';
-import { brewRadarSvg, hasSensoryRatings, roastAge, sensoryDimensions } from './features/brew-insights.js';
+import { brewRadarSvg, hasSensoryRatings, sensoryDimensions } from './features/brew-insights.js';
 import { mountBrewTimer } from './features/brew-timer.js';
 import { BODUM_GRINDER_NAME, DEFAULT_BODUM_GRIND_LEVEL, isBodumGrinder, mountBodumGrinderDial, renderBodumGrinderDial } from './features/bodum-grinder-dial.js';
 import { resolveTemplateGrinder } from './features/grinder-adaptation.js';
@@ -61,7 +62,7 @@ const knowledgeController=createKnowledgeController({
   saveValue
 });
 knowledgeController.bind();
-let currentUser=null,localSnapshot=null,authInitError=false,authInitialized=false,localImportPlan=null,canImportLocalData=false,showArchivedBeans=false,authHydratedUid=null,cloudLoadState='signed-out',cloudLoadError='',cloudWriteError='',cloudPersistenceWarning='',cloudVolatilePendingCount=0,cloudWritePending=0,lastCloudWriteAt='';
+let currentUser=null,localSnapshot=null,authInitError=false,authInitialized=false,localImportPlan=null,canImportLocalData=false,authHydratedUid=null,cloudLoadState='signed-out',cloudLoadError='',cloudWriteError='',cloudPersistenceWarning='',cloudVolatilePendingCount=0,cloudWritePending=0,lastCloudWriteAt='';
 let timerCleanup=null,simulationCleanup=null,grinderDialCleanup=null,settingsDialCleanup=null;
 const cloudSyncService=createCloudSyncService({storage:localStorage,onStateChange(userId,state){if(currentUser?.uid!==userId)return;cloudWritePending=state.pendingWrites;cloudPersistenceWarning=state.persistenceWarning;cloudVolatilePendingCount=state.volatileOnlyPendingCount;cloudWriteError=state.error||state.persistenceWarning||(state.pendingCount?`${state.pendingCount} 筆修改尚未同步。`:'');lastCloudWriteAt=state.lastWriteAt||lastCloudWriteAt;updateAuthUI(currentUser)}});
 const accountSessionService=createAccountSessionService({
@@ -98,6 +99,24 @@ const catalogService=createCatalogService({
   syncRecipe:record=>syncCloudRecord('recipes',record),
   deleteRecipe:id=>deleteCloudRecord('recipes',id)
 });
+const catalogController=createCatalogController({
+  document,
+  getBeans:()=>beans,
+  getRecipes:()=>recipes,
+  getBrews:()=>brews,
+  getPreferences:()=>preferences,
+  catalogService,
+  openModal,
+  closeModal,
+  renderAll,
+  renderDurationFields:durationFields,
+  readDuration,
+  formatDate:fmtDate,
+  toast:showToast,
+  applyRecipe:openBrew,
+  simulateRecipe:openBrewSimulation
+});
+catalogController.bind();
 function blockEditsUntilCloudIsReady(event){if(!currentUser||authHydratedUid===currentUser.uid)return false;event.preventDefault();event.stopImmediatePropagation();showToast('雲端資料尚未載入，這項修改不會保存；請先到設定重新載入資料。');return true}
 document.addEventListener('submit',event=>blockEditsUntilCloudIsReady(event),true);
 document.addEventListener('click',event=>{const button=event.target.closest('button[onclick], [data-brewlab-action]');if(button&&(/(deleteBrew|deleteBean|deleteRecipe|deleteExperiment|archiveBean|restoreBean)/.test(button.getAttribute('onclick')||'')||['delete-brew','delete-recipe','archive-bean','restore-bean'].includes(button.dataset.brewlabAction)))blockEditsUntilCloudIsReady(event)},true);
@@ -115,10 +134,9 @@ brewHistoryController.bind();
 function renderHistory(){brewHistoryController.render()}
 function activeBeans(){return beans.filter(bean=>!bean.archivedAt)}
 function beanById(id){return beans.find(b=>b.id===id&&!b.archivedAt)}
-function recipeBeanLabel(recipe){const bean=beans.find(item=>item.id===recipe.beanId);return bean?`${escapeHtml(bean.name)}${bean.archivedAt?'（已封存）':''}`:'通用模板'}
 function updateDemoPrompts(){const preview=document.getElementById('demo-preview-note'),importCard=document.getElementById('demo-import-card'),localImportCard=document.getElementById('local-import-card');if(preview)preview.hidden=Boolean(currentUser)||!localDemoPreview;if(importCard)importCard.hidden=!currentUser||!canImportDemoData;if(localImportCard){localImportCard.hidden=!currentUser||!canImportLocalData;const counts=localImportPlan?.counts;if(counts){const summary=document.getElementById('local-import-summary');if(summary)summary.textContent=`準備新增：${counts.beans} 款豆子、${counts.recipes} 組模板、${counts.brews} 筆沖煮、${counts.experiments||0} 組實驗${counts.settings?'，以及本機偏好設定':''}。${counts.duplicates} 筆重複資料會略過；${counts.rekeyed} 筆 ID 衝突會重新編號並保留資料關聯；${counts.invalid} 筆無效資料會略過。既有雲端資料與偏好不會被覆寫。`}}updateConnectivityStatus()}
 function updateConnectivityStatus(){const banner=document.getElementById('offline-banner');if(!banner)return;const cloudError=Boolean(currentUser&&cloudLoadState==='error'),queued=currentUser?cloudSyncService.pendingCount(currentUser.uid):0,volatile=currentUser?cloudVolatilePendingCount:0;banner.hidden=Boolean(navigator.onLine)&&!cloudError&&!queued;banner.textContent=cloudError?'雖然已登入，但雲端資料尚未載入；目前無法安全保存修改。請前往設定查看原因並重新載入。':volatile?`瀏覽器儲存空間無法使用：${volatile} 筆修改暫存在目前分頁。請保持頁面開啟並立即匯出備份。`:queued&&!navigator.onLine?`目前離線：${queued} 筆修改已保存在此裝置，連線後會自動同步。可先匯出備份。`:queued?`有 ${queued} 筆修改保存在此裝置等待同步；可在設定中重試。` : currentUser?'目前已連線，雲端資料會在確認登入後同步。':'目前離線：本機資料可繼續記錄；Google 登入與雲端同步需要網路。'}
-function navigate(page){document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id==='page-'+page));document.querySelectorAll('[data-page]').forEach(x=>x.classList.toggle('active',x.dataset.page===page));if(page==='history')renderHistory();if(page==='beans')renderBeans();if(page==='recipes')renderRecipes();if(page==='knowledge'){knowledgeController.renderLibrary();knowledgeController.renderExperience()}if(page==='settings')renderSettings();window.scrollTo({top:0,behavior:'smooth'})}
+function navigate(page){document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id==='page-'+page));document.querySelectorAll('[data-page]').forEach(x=>x.classList.toggle('active',x.dataset.page===page));if(page==='history')renderHistory();if(page==='beans')catalogController.renderBeans();if(page==='recipes')catalogController.renderRecipes();if(page==='knowledge'){knowledgeController.renderLibrary();knowledgeController.renderExperience()}if(page==='settings')renderSettings();window.scrollTo({top:0,behavior:'smooth'})}
 document.addEventListener('click',event=>{const button=event.target.closest('[data-page], [data-navigate-page]');if(button)navigate(button.dataset.page||button.dataset.navigatePage)});
 document.querySelector('.brand')?.addEventListener('click',event=>{event.preventDefault();navigate('home')});
 window.addEventListener('online',()=>{updateConnectivityStatus();void flushCloudOutbox()});
@@ -127,21 +145,12 @@ document.addEventListener('click',event=>{
   const button=event.target.closest('[data-brewlab-action]');
   if(!button)return;
   const {brewlabAction:action,recordId}=button.dataset;
-  if(action==='apply-recipe')openBrew(recordId);
-  else if(action==='simulate-recipe')openBrewSimulation(recordId);
-  else if(action==='edit-recipe')editRecipeDetails(recordId);
-  else if(action==='delete-recipe')deleteRecipe(recordId);
-  else if(action==='edit-bean')editBeanDetails(recordId);
-  else if(action==='archive-bean')deleteBean(recordId);
-  else if(action==='restore-bean')restoreBean(recordId);
-  else if(action==='edit-brew')editBrew(recordId);
+  if(action==='edit-brew')editBrew(recordId);
   else if(action==='delete-brew')deleteBrew(recordId);
 });
 document.addEventListener('submit',event=>{
   const form=event.target;
   if(form.matches('[data-edit-brew-id]'))saveBrew(event,form.dataset.editBrewId);
-  else if(form.matches('[data-edit-bean-id]'))saveBeanEdits(event,form.dataset.editBeanId);
-  else if(form.matches('[data-edit-recipe-id]'))saveRecipeEdits(event,form.dataset.editRecipeId);
 });
 function renderHome(){document.getElementById('brew-activity-chart').innerHTML=renderBrewActivityChart(brews,{timeZone:preferences.timezone});let avg=brews.length?(brews.reduce((n,b)=>n+(+b.rating||0),0)/brews.length).toFixed(1):'—';document.getElementById('stats').innerHTML=`<div class="stat"><div class="stat-top">累積沖煮<span class="stat-icon">◷</span></div><div class="stat-value">${brews.length}<small style="font-size:12px;font-weight:500"> 杯</small></div><div class="stat-note">每杯都是新的風味筆記</div></div><div class="stat"><div class="stat-top">個人喜好平均<span class="stat-icon">☆</span></div><div class="stat-value">${avg}<small style="font-size:12px;font-weight:500"> / 5</small></div><div class="stat-note">依你自己的喜好評分</div></div><button class="stat stat-link" type="button" data-navigate-page="beans" aria-label="豆款收藏，${activeBeans().length} 款，前往咖啡豆"><span class="stat-top">豆款收藏<span class="stat-icon">◉</span></span><span class="stat-value">${activeBeans().length}<small style="font-size:12px;font-weight:500"> 款</small></span><span class="stat-note">每一款都有自己的風味　→ 查看豆款</span></button><button class="stat stat-link" type="button" data-navigate-page="recipes" aria-label="沖煮模板，${recipes.length} 組，前往模板"><span class="stat-top">沖煮模板<span class="stat-icon">▤</span></span><span class="stat-value">${recipes.length}<small style="font-size:12px;font-weight:500"> 組</small></span><span class="stat-note">一鍵套用熟悉參數　→ 查看模板</span></button>`;
 document.getElementById('recent-list').innerHTML=brews.slice().sort((a,b)=>new Date(b.date)-new Date(a.date)).slice(0,4).map(b=>`<div class="brew-item" data-brew-id="${escapeHtml(b.id)}" tabindex="0" role="button" aria-label="查看 ${escapeHtml(b.beanName)} 沖煮詳情"><div class="bean-avatar">☕</div><div><div class="brew-title">${escapeHtml(b.beanName)}</div><div class="brew-meta">${fmtDate(b.date,preferences.timezone)}　·　${escapeHtml(b.dripper)}　·　${formatWeight(b.dose,preferences.weightUnit)} / ${formatWeight(b.water,preferences.weightUnit)}　·　${formatDuration(b.time)}</div></div><div class="brew-rating">★ ${Number(b.rating||0).toFixed(1)}</div></div>`).join('')||'<div class="empty">還沒有沖煮紀錄，開始記下第一杯吧。</div>';
@@ -201,43 +210,10 @@ function openBrewDetails(id){
   const time=formatDuration(brew.time);
   openModal(renderBrewDetail({brew,date:fmtLong(brew.date,preferences.timezone),clockTime:fmtTime(brew.date,preferences.timezone),ratio:ratio(brew.dose,brew.water),duration:time,radar:comparison,sensoryValues,tags,hasPreviousComparison:Boolean(previous&&hasPreviousRatings&&hasCurrentRatings),weightUnit:preferences.weightUnit,temperatureUnit:preferences.temperatureUnit}));
 }
-function renderBeans(){
-  const query=(document.getElementById('bean-search')?.value||'').toLowerCase();
-  const list=beans.filter(bean=>Boolean(bean.archivedAt)===showArchivedBeans&&`${bean.name} ${bean.origin||''} ${bean.process||''}`.toLowerCase().includes(query));
-  const count=document.getElementById('bean-count');
-  const toggle=document.getElementById('show-archived-beans');
-  if(count)count.textContent=`${list.length} 款${showArchivedBeans?'已封存':'豆子'}`;
-  if(toggle){const archivedCount=beans.filter(bean=>bean.archivedAt).length;toggle.textContent=showArchivedBeans?`查看使用中豆款（${activeBeans().length}）`:`查看已封存（${archivedCount}）`;toggle.setAttribute('aria-pressed',String(showArchivedBeans))}
-  const grid=document.getElementById('bean-grid');
-  if(!grid)return;
-  grid.innerHTML=list.map(bean=>{
-    const age=roastAge(bean);
-    const action=showArchivedBeans
-      ?`<button class="btn btn-light btn-small" data-brewlab-action="restore-bean" data-record-id="${escapeHtml(bean.id)}">恢復豆款</button>`
-      :`<button class="btn btn-quiet btn-small" aria-label="編輯 ${escapeHtml(bean.name)}" data-brewlab-action="edit-bean" data-record-id="${escapeHtml(bean.id)}">•••</button>`;
-    return `<article class="card bean-card ${showArchivedBeans?'bean-card-archived':''}"><div class="bean-card-top"><div class="bean-status-group"><span class="pill">${showArchivedBeans?'已封存':escapeHtml(bean.roastLevel||'尚未設定烘焙度')}</span>${showArchivedBeans?'':`<span class="roast-status ${age.tone}">${escapeHtml(age.label)}</span>`}</div>${action}</div><div class="bean-avatar" style="margin-top:14px">☕</div><div class="bean-title">${escapeHtml(bean.name)}</div><div class="bean-origin">${escapeHtml(bean.roaster||'')}　${escapeHtml(bean.origin||'產區未填寫')}</div><div class="bean-tags">${[bean.process,bean.flavorNotes].filter(Boolean).map(tag=>`<span class="tag">${escapeHtml(tag)}</span>`).join('')||'<span class="tag">可補充風味資料</span>'}</div><div class="bean-foot"><span>烘焙日期　${bean.roastDate?fmtDate(bean.roastDate,preferences.timezone):'未記錄'}</span><span>${brews.filter(brew=>brew.beanId===bean.id).length} 次沖煮</span></div></article>`
-  }).join('')||`<div class="empty">${showArchivedBeans?'目前沒有已封存的咖啡豆':'還沒有咖啡豆資料'}</div>`;
-}
-function toggleArchivedBeans(){showArchivedBeans=!showArchivedBeans;renderBeans()}
-function renderRecipeReferences(recipe){
-  const references=[{title:recipe.sourceTitle,url:recipe.sourceUrl},{title:recipe.relatedSourceTitle,url:recipe.relatedSourceUrl}].filter(item=>item.title&&typeof item.url==='string'&&item.url.startsWith('https://'));
-  const links=references.map(item=>`<a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(item.title)} ↗</a>`).join('');
-  const steps=String(recipe.brewSteps||'').split(/\r?\n/).filter(Boolean).map(step=>`<li>${escapeHtml(step)}</li>`).join('');
-  return `<details class="recipe-method"><summary>沖煮步驟與來源</summary>${steps?`<ol class="recipe-steps">${steps}</ol>`:'<p class="recipe-source-note">尚未補充分段步驟。</p>'}${recipe.sourceNote?`<p class="recipe-source-note">${escapeHtml(recipe.sourceNote)}</p>`:''}<div class="recipe-sources">${links||'<span>自訂模板尚未附來源</span>'}</div></details>`;
-}
-function recipeSourceFields(recipe={}){return `<div class="section-label full">步驟與來源（選填）</div><div class="field full"><label>沖煮步驟 <span>每行一段</span></label><textarea name="brewSteps" maxlength="2400" placeholder="例如 00:00｜注水至累計 50 g">${escapeHtml(recipe.brewSteps||'')}</textarea></div><div class="field"><label>主要來源標題</label><input name="sourceTitle" maxlength="160" value="${escapeHtml(recipe.sourceTitle||'')}" placeholder="影片或文章名稱"></div><div class="field"><label>主要來源網址</label><input name="sourceUrl" type="url" pattern="https://.+" maxlength="500" value="${escapeHtml(recipe.sourceUrl||'')}" placeholder="https://…"></div><div class="field"><label>補充來源標題 <span>選填</span></label><input name="relatedSourceTitle" maxlength="160" value="${escapeHtml(recipe.relatedSourceTitle||'')}" placeholder="延伸參考"></div><div class="field"><label>補充來源網址 <span>選填</span></label><input name="relatedSourceUrl" type="url" pattern="https://.+" maxlength="500" value="${escapeHtml(recipe.relatedSourceUrl||'')}" placeholder="https://…"></div><div class="field full"><label>來源依據與參數註記</label><textarea name="sourceNote" maxlength="2000" placeholder="說明原始參數、換算值或尚未核實之處">${escapeHtml(recipe.sourceNote||'')}</textarea></div>`}
-function renderRecipes(){document.getElementById('recipe-grid').innerHTML=recipes.map(r=>{const id=escapeHtml(r.id);return `<article class="card recipe-card"><div class="bean-card-top"><span class="pill">${recipeBeanLabel(r)}</span><button class="btn btn-quiet btn-small" data-brewlab-action="edit-recipe" data-record-id="${id}">•••</button></div><div class="bean-avatar" style="margin-top:14px">◉</div><h3>${escapeHtml(r.name)}</h3><div class="sub">${escapeHtml(r.dripper)}</div><div class="specs"><div>粉量<strong>${formatWeight(r.dose,preferences.weightUnit)}</strong></div><div>水量<strong>${formatWeight(r.water,preferences.weightUnit)}</strong></div><div>水溫<strong>${formatTemperature(r.temp,preferences.temperatureUnit)}</strong></div><div>粉水比<strong>1 : ${ratio(r.dose,r.water)}</strong></div><div>總時間<strong>${formatDuration(r.time)}</strong></div><div>研磨設定<strong>${escapeHtml(r.grind||'未設定')}</strong></div></div>${renderRecipeReferences(r)}<div class="recipe-foot"><button class="btn btn-light btn-small" data-brewlab-action="apply-recipe" data-record-id="${id}">套用模板</button><button class="btn btn-quiet btn-small" data-brewlab-action="simulate-recipe" data-record-id="${id}">手沖模擬</button><button class="btn btn-quiet btn-small" data-brewlab-action="edit-recipe" data-record-id="${id}">編輯</button></div></article>`}).join('')||'<div class="empty">建立你的第一個模板。</div>'}
 function formatDuration(totalSeconds){const seconds=Math.max(0,Math.floor(Number(totalSeconds)||0));return `${Math.floor(seconds/60)}:${String(seconds%60).padStart(2,'0')}`}
 function durationFields(totalSeconds,prefix='time',label='總沖煮時間'){
   const seconds=Math.max(0,Math.floor(Number(totalSeconds)||0)),minutes=Math.floor(seconds/60),remainder=seconds%60;
   return `<div class="field duration-field"><label>${label}</label><div class="duration-inputs"><label><input name="${prefix}Minutes" type="number" min="0" max="999" value="${minutes}" required aria-label="${label}分鐘"><span>分</span></label><label><input name="${prefix}Seconds" type="number" min="0" max="59" value="${remainder}" required aria-label="${label}秒"><span>秒</span></label></div></div>`;
-}
-function recipeParameterFields(parameters={}){
-  const weightUnit=preferences.weightUnit,temperatureUnit=preferences.temperatureUnit;
-  const dose=parameters.dose??preferences.dose,water=parameters.water??preferences.water,temp=parameters.temp??preferences.temp;
-  const doseMinimum=weightUnit==='oz'?'0.001':'0.1',waterMinimum=weightUnit==='oz'?'0.001':'1';
-  const temperatureBounds=temperatureInputBounds(temperatureUnit);
-  return `<div class="field"><label>咖啡粉量 <span>${weightUnit}</span></label><input name="dose" type="number" min="${doseMinimum}" step="${weightInputStep(weightUnit,'dose')}" required value="${toWeightInput(dose,weightUnit)}"></div><div class="field"><label>總水量 <span>${weightUnit}</span></label><input name="water" type="number" min="${waterMinimum}" step="${weightInputStep(weightUnit,'water')}" required value="${toWeightInput(water,weightUnit)}"></div><div class="field"><label>水溫 <span>°${temperatureUnit}</span></label><input name="temp" type="number" min="${temperatureBounds.min}" max="${temperatureBounds.max}" step="${temperatureBounds.step}" required value="${toTemperatureInput(temp,temperatureUnit)}"></div>`;
 }
 function readDuration(form,prefix='time'){return Number(form.elements[`${prefix}Minutes`]?.value||0)*60+Number(form.elements[`${prefix}Seconds`]?.value||0)}
 function writeDuration(form,totalSeconds,prefix='time'){if(!form)return;const seconds=Math.max(0,Math.floor(Number(totalSeconds)||0));if(form.elements[`${prefix}Minutes`])form.elements[`${prefix}Minutes`].value=Math.floor(seconds/60);if(form.elements[`${prefix}Seconds`])form.elements[`${prefix}Seconds`].value=seconds%60}
@@ -297,23 +273,6 @@ function deleteBrew(id){
   const result=brewRecordService.remove(id);if(!result.ok)return;
   result.syncPromises.forEach(promise=>void promise);closeModal();renderAll();showToast('沖煮紀錄已刪除；相關實驗已同步調整');
 }
-function openBean(){openModal(`<div class="modal-head"><div><h2>新增咖啡豆</h2><p>先記下豆名，其餘資料可以之後補齊。</p></div><button class="close" onclick="closeModal()">×</button></div><form class="form" onsubmit="saveBean(event)"><div class="form-grid"><div class="field full"><label>咖啡豆名稱 <span>必填</span></label><input name="name" maxlength="120" required placeholder="例如 衣索比亞 谷吉・烏拉嘎"></div><div class="field"><label>烘豆商 <span>選填</span></label><input name="roaster" maxlength="120" placeholder="烘豆品牌"></div><div class="field"><label>產區 <span>選填</span></label><input name="origin" maxlength="160" placeholder="國家、產區"></div><div class="field"><label>處理法 <span>選填</span></label><input name="process" maxlength="120" placeholder="日曬、水洗…"></div><div class="field"><label>烘焙度 <span>選填</span></label><select name="roastLevel"><option value="">尚未設定</option><option>淺焙</option><option>淺中焙</option><option>中焙</option><option>中深焙</option><option>深焙</option></select></div><div class="field"><label>烘焙日期 <span>選填</span></label><input name="roastDate" type="date"></div><div class="field full"><label>風味描述 <span>選填</span></label><input name="flavorNotes" maxlength="500" placeholder="例如 莓果、可可、柑橘"></div></div><div class="modal-actions"><button type="button" class="btn btn-light" onclick="closeModal()">取消</button><button class="btn btn-primary">保存豆款</button></div></form>`)}
-function saveBean(e){e.preventDefault();let d=new FormData(e.target);const bean={id:'b'+Date.now(),name:d.get('name'),roaster:d.get('roaster'),origin:d.get('origin'),process:d.get('process'),roastLevel:d.get('roastLevel'),roastDate:d.get('roastDate'),flavorNotes:d.get('flavorNotes'),note:''};const result=catalogService.createBean(bean);if(!result.ok){showToast('咖啡豆資料無法保存，請確認必填欄位與資料長度');return}void result.syncPromise;closeModal();renderAll();showToast('咖啡豆已加入豆單')}
-function editBean(id){editBeanDetails(id)}
-function deleteBean(id){
-  const bean=beans.find(item=>item.id===id);
-  if(!bean||bean.archivedAt)return;
-  if(!window.confirm(`封存「${bean.name}」？沖煮紀錄會保留，你之後可以恢復這款豆子。`))return;
-  const result=catalogService.archiveBean(id);if(!result.ok)return;
-  void result.syncPromise;closeModal();renderAll();showToast('咖啡豆已封存；歷史沖煮紀錄仍保留');
-}
-function restoreBean(id){
-  const result=catalogService.restoreBean(id);if(!result.ok)return;
-  void result.syncPromise;showArchivedBeans=false;renderAll();showToast('咖啡豆已恢復');
-}
-function openRecipe(){openModal(`<div class="modal-head"><div><h2>建立沖煮模板</h2><p>把測試成功的參數保存下來，隨時套用。</p></div><button class="close" onclick="closeModal()">×</button></div><form class="form" onsubmit="saveRecipe(event)"><div class="form-grid"><div class="field full"><label>模板名稱 <span>必填</span></label><input name="name" maxlength="120" required placeholder="例如 清透明亮・V60"></div>${recipeParameterFields()}${durationFields(preferences.time)}<div class="field"><label>濾杯</label><input name="dripper" maxlength="80" required placeholder="例如 Hario V60"></div><div class="field"><label>適用豆款 <span>選填</span></label><select name="beanId"><option value="">通用模板</option>${activeBeans().map(b=>`<option value="${escapeHtml(b.id)}">${escapeHtml(b.name)}</option>`).join('')}</select></div><div class="field"><label>磨豆機 <span>選填</span></label><input name="grinder" maxlength="120" placeholder="磨豆機名稱" value="${escapeHtml(preferences.grinder)}"></div><div class="field"><label>研磨設定 <span>選填</span></label><input name="grind" maxlength="120" placeholder="刻度或描述" value="${escapeHtml(preferences.grind)}"></div>${recipeSourceFields()}</div><div class="modal-actions"><button type="button" class="btn btn-light" onclick="closeModal()">取消</button><button class="btn btn-primary">保存模板</button></div></form>`)}
-function saveRecipe(e){e.preventDefault();let d=new FormData(e.target);const recipe={id:'r'+Date.now(),name:String(d.get('name')||'').trim(),dose:fromWeightInput(d.get('dose'),preferences.weightUnit),water:fromWeightInput(d.get('water'),preferences.weightUnit),temp:fromTemperatureInput(d.get('temp'),preferences.temperatureUnit),time:readDuration(e.target),dripper:String(d.get('dripper')||'').trim(),beanId:String(d.get('beanId')||''),grinder:String(d.get('grinder')||'').trim(),grind:String(d.get('grind')||'').trim(),brewSteps:String(d.get('brewSteps')||'').trim(),sourceTitle:String(d.get('sourceTitle')||'').trim(),sourceUrl:String(d.get('sourceUrl')||'').trim(),relatedSourceTitle:String(d.get('relatedSourceTitle')||'').trim(),relatedSourceUrl:String(d.get('relatedSourceUrl')||'').trim(),sourceNote:String(d.get('sourceNote')||'').trim()};const result=catalogService.saveRecipe(recipe);if(!result.ok){showToast('沖煮模板資料無法保存，請檢查豆款、數值和來源網址');return}void result.syncPromise;closeModal();renderAll();showToast('沖煮模板已保存')}
-function editRecipe(id){editRecipeDetails(id)}function deleteRecipe(id){const result=catalogService.removeRecipe(id);if(!result.ok)return;void result.syncPromise;closeModal();renderAll();showToast('模板已刪除')}
 function updateSettingsUnits(){const form=document.getElementById('settings-form');if(!form)return;const previousWeight=form.dataset.weightUnit||'g',previousTemperature=form.dataset.temperatureUnit||'C',weightUnit=form.elements.weightUnit.value,temperatureUnit=form.elements.temperatureUnit.value;if(previousWeight!==weightUnit){form.elements.dose.value=toWeightInput(fromWeightInput(form.elements.dose.value,previousWeight),weightUnit);form.elements.water.value=toWeightInput(fromWeightInput(form.elements.water.value,previousWeight),weightUnit)}if(previousTemperature!==temperatureUnit)form.elements.temp.value=toTemperatureInput(fromTemperatureInput(form.elements.temp.value,previousTemperature),temperatureUnit);form.dataset.weightUnit=weightUnit;form.dataset.temperatureUnit=temperatureUnit;document.getElementById('settings-dose-unit').textContent=weightUnit;document.getElementById('settings-water-unit').textContent=weightUnit;document.getElementById('settings-temperature-unit-label').textContent=`°${temperatureUnit}`;for(const [name,precision] of [['dose','dose'],['water','water']]){form.elements[name].min=weightUnit==='oz'?'0.001':precision==='dose'?'0.1':'1';form.elements[name].step=weightInputStep(weightUnit,precision)}const bounds=temperatureInputBounds(temperatureUnit);form.elements.temp.min=bounds.min;form.elements.temp.max=bounds.max;form.elements.temp.step=bounds.step}
 function renderSettings(){const form=document.getElementById('settings-form');if(!form)return;settingsDialCleanup?.();for(const [key,value] of Object.entries(preferences)){if(form.elements[key])form.elements[key].value=value??''}form.elements.dose.value=toWeightInput(preferences.dose,preferences.weightUnit);form.elements.water.value=toWeightInput(preferences.water,preferences.weightUnit);form.elements.temp.value=toTemperatureInput(preferences.temp,preferences.temperatureUnit);form.dataset.weightUnit=preferences.weightUnit;form.dataset.temperatureUnit=preferences.temperatureUnit;updateSettingsUnits();writeDuration(form,preferences.time);const dialHost=form.querySelector('[data-grinder-dial-host]');if(dialHost){dialHost.innerHTML=renderBodumGrinderDial();settingsDialCleanup=mountBodumGrinderDial(dialHost,form.elements.grinder,form.elements.grind)}}
 function exportBackup(){exportJsonBackup({beans,recipes,brews,experiments,preferences});showToast('JSON 備份已下載')}
@@ -354,9 +313,9 @@ async function confirmRestoreBackup(){
   }catch(error){if(button){button.disabled=false;button.textContent='重試新增資料'}showToast(`備份還原未完成：${error.message||'請重新檢查連線並預覽'}`);console.error('BrewLab backup restore failed',error)}
 }
 function saveSettings(e){e.preventDefault();const data=new FormData(e.target),weightUnit=String(data.get('weightUnit')),temperatureUnit=String(data.get('temperatureUnit'));preferences=normalizeBrewPreferences({locale:'zh-TW',timezone:String(data.get('timezone')),weightUnit,temperatureUnit,dose:fromWeightInput(data.get('dose'),weightUnit),water:fromWeightInput(data.get('water'),weightUnit),temp:fromTemperatureInput(data.get('temp'),temperatureUnit),time:readDuration(e.target),dripper:String(data.get('dripper')).trim(),grinder:String(data.get('grinder')).trim(),grind:String(data.get('grind')).trim()},DEFAULT_PREFERENCES);saveValue('settings',preferences);void syncCloudRecord('settings',{id:'preferences',...preferences});renderAll();renderSettings();showToast('基本設定已儲存')}
-let toastTimer;function showToast(msg){let t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2400)}function renderAll(){renderHome();renderHistory();renderBeans();renderRecipes();knowledgeController.renderLibrary();knowledgeController.renderExperience();document.getElementById('today-label').textContent=new Intl.DateTimeFormat('en-US',{weekday:'long',month:'long',day:'numeric',timeZone:preferences.timezone}).format(new Date())}renderAll();
+let toastTimer;function showToast(msg){let t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2400)}function renderAll(){renderHome();renderHistory();catalogController.renderBeans();catalogController.renderRecipes();knowledgeController.renderLibrary();knowledgeController.renderExperience();document.getElementById('today-label').textContent=new Intl.DateTimeFormat('en-US',{weekday:'long',month:'long',day:'numeric',timeZone:preferences.timezone}).format(new Date())}renderAll();
 // The HTML prototype uses declarative handlers; expose only those handlers through one named bridge.
-window.BrewLab=Object.freeze({navigate,renderHistory,renderBeans,renderRecipes,renderKnowledge:knowledgeController.renderLibrary,renderTroubleshooter:knowledgeController.renderTroubleshooter,renderGlossary:knowledgeController.renderGlossary,selectKnowledgePanel:knowledgeController.selectPanel,selectKnowledgeCategory:knowledgeController.selectCategory,selectKnowledgeComparison:knowledgeController.selectComparison,toggleKnowledgeBookmarkFilter:knowledgeController.toggleBookmarkFilter,searchKnowledgeForTerm:knowledgeController.searchForTerm,openKnowledgeArticle:knowledgeController.openArticle,openBrew,openBrewSimulation,openBrewDetails,openBean,openRecipe,openExperiment,renderExperimentBrewChoices,updateExperimentBaseline,saveExperiment,deleteExperiment,saveSettings,updateSettingsUnits,backdropClose,showToast,closeModal,applyRecipe,updateRatio,setRating,saveBrew,editBrew,deleteBrew,saveBean,editBean,deleteBean,archiveBean:deleteBean,restoreBean,toggleArchivedBeans,saveRecipe,editRecipe,deleteRecipe,toggleAuth,importDemoData,importLocalData,exportBackup,exportRecordsCsv,previewBackup,confirmRestoreBackup,cancelBackupPreview});
+window.BrewLab=Object.freeze({navigate,renderHistory,renderBeans:catalogController.renderBeans,renderRecipes:catalogController.renderRecipes,renderKnowledge:knowledgeController.renderLibrary,renderTroubleshooter:knowledgeController.renderTroubleshooter,renderGlossary:knowledgeController.renderGlossary,selectKnowledgePanel:knowledgeController.selectPanel,selectKnowledgeCategory:knowledgeController.selectCategory,selectKnowledgeComparison:knowledgeController.selectComparison,toggleKnowledgeBookmarkFilter:knowledgeController.toggleBookmarkFilter,searchKnowledgeForTerm:knowledgeController.searchForTerm,openKnowledgeArticle:knowledgeController.openArticle,openBrew,openBrewSimulation,openBrewDetails,openBean:catalogController.openBean,openRecipe:catalogController.openRecipe,openExperiment,renderExperimentBrewChoices,updateExperimentBaseline,saveExperiment,deleteExperiment,saveSettings,updateSettingsUnits,backdropClose,showToast,closeModal,applyRecipe,updateRatio,setRating,saveBrew,editBrew,deleteBrew,editBean:catalogController.editBean,editRecipe:catalogController.editRecipe,deleteRecipe:catalogController.deleteRecipe,archiveBean:catalogController.archiveBean,restoreBean:catalogController.restoreBean,toggleArchivedBeans:catalogController.toggleArchivedBeans,toggleAuth,importDemoData,importLocalData,exportBackup,exportRecordsCsv,previewBackup,confirmRestoreBackup,cancelBackupPreview});
 for(const [name,handler] of Object.entries(window.BrewLab))window[name]=handler;
 
 function cloneLocalSnapshot(){return JSON.parse(JSON.stringify({beans,recipes,brews,experiments,preferences,localDemoPreview,localImportData:readSavedLocalData()}))}
@@ -450,58 +409,6 @@ async function deleteCloudRecord(collectionName,recordId){
   const state=cloudSyncService.getState(currentUser.uid);
   if(state?.error)showToast(state.volatilePendingCount?'刪除暫存在此分頁；請保持頁面並匯出備份':'刪除已保存在此裝置，雲端稍後重試');
 }
-function editBeanDetails(id){
-  const bean=beanById(id);
-  if(!bean)return;
-  const levels=['淺焙','淺中焙','中焙','中深焙','深焙'];
-  const levelOptions='<option value="">尚未設定</option>'+levels.map(level=>'<option value="'+escapeHtml(level)+'" '+(bean.roastLevel===level?'selected':'')+'>'+escapeHtml(level)+'</option>').join('');
-  openModal('<div class="modal-head"><div><h2>編輯咖啡豆</h2><p>可先填已知資料，其餘欄位之後再補。</p><p class="form-hint">更改豆名會更新豆款與關聯模板顯示；既有沖煮紀錄保留當時名稱。</p></div><button class="close" onclick="BrewLab.closeModal()">×</button></div>'+
-    '<form class="form" data-edit-bean-id="'+escapeHtml(id)+'"><div class="form-grid">'+
-    '<div class="field full"><label>咖啡豆名稱 <span>必填</span></label><input name="name" maxlength="120" required value="'+escapeHtml(bean.name||'')+'"></div>'+
-    '<div class="field"><label>烘豆商 <span>選填</span></label><input name="roaster" maxlength="120" value="'+escapeHtml(bean.roaster||'')+'"></div>'+
-    '<div class="field"><label>產區 <span>選填</span></label><input name="origin" maxlength="160" value="'+escapeHtml(bean.origin||'')+'"></div>'+
-    '<div class="field"><label>處理法 <span>選填</span></label><input name="process" maxlength="120" value="'+escapeHtml(bean.process||'')+'"></div>'+
-    '<div class="field"><label>烘焙度 <span>選填</span></label><select name="roastLevel">'+levelOptions+'</select></div>'+
-    '<div class="field"><label>烘焙日期 <span>選填</span></label><input name="roastDate" type="date" value="'+escapeHtml(bean.roastDate||'')+'"></div>'+
-    '<div class="field full"><label>風味描述 <span>選填</span></label><input name="flavorNotes" maxlength="500" value="'+escapeHtml(bean.flavorNotes||'')+'"></div>'+
-    '<div class="field full"><label>備註 <span>選填</span></label><textarea name="note" maxlength="2000">'+escapeHtml(bean.note||'')+'</textarea></div>'+
-    '</div><div class="modal-actions"><button type="button" class="btn btn-light" data-brewlab-action="archive-bean" data-record-id="'+escapeHtml(id)+'">封存豆款</button><button type="button" class="btn btn-light" onclick="BrewLab.closeModal()">取消</button><button class="btn btn-primary">儲存資料</button></div></form>');
-}
-function saveBeanEdits(event,id){
-  event.preventDefault();
-  if(!beanById(id))return;
-  const data=new FormData(event.target);
-  const result=catalogService.updateBean(id,{name:data.get('name'),roaster:data.get('roaster'),origin:data.get('origin'),process:data.get('process'),roastLevel:data.get('roastLevel'),roastDate:data.get('roastDate'),flavorNotes:data.get('flavorNotes'),note:data.get('note')});
-  if(!result.ok){showToast(result.error?.message||'咖啡豆資料無法更新');return}
-  void result.syncPromise;closeModal();renderAll();showToast(result.renamed?'豆款已改名；既有沖煮紀錄保留當時名稱':'咖啡豆資料已更新');
-}
-function editRecipeDetails(id){
-  const recipe=recipes.find(item=>item.id===id);
-  if(!recipe)return;
-  const beanOptions='<option value="">通用模板</option>'+activeBeans().map(bean=>'<option value="'+escapeHtml(bean.id)+'" '+(recipe.beanId===bean.id?'selected':'')+'>'+escapeHtml(bean.name)+'</option>').join('');
-  openModal('<div class="modal-head"><div><h2>編輯沖煮模板</h2><p>更新後的新參數會套用在下次沖煮。</p></div><button class="close" onclick="BrewLab.closeModal()">×</button></div>'+
-    '<form class="form" data-edit-recipe-id="'+escapeHtml(id)+'"><div class="form-grid">'+
-    '<div class="field full"><label>模板名稱 <span>必填</span></label><input name="name" maxlength="120" required value="'+escapeHtml(recipe.name||'')+'"></div>'+
-    recipeParameterFields(recipe)+
-    durationFields(recipe.time)+
-    '<div class="field"><label>濾杯</label><input name="dripper" maxlength="80" required value="'+escapeHtml(recipe.dripper||'')+'"></div>'+
-    '<div class="field"><label>適用豆款 <span>選填</span></label><select name="beanId">'+beanOptions+'</select></div>'+
-    '<div class="field"><label>磨豆機 <span>選填</span></label><input name="grinder" maxlength="120" value="'+escapeHtml(recipe.grinder||'')+'"></div>'+
-    '<div class="field"><label>研磨設定 <span>選填</span></label><input name="grind" maxlength="120" value="'+escapeHtml(recipe.grind||'')+'"></div>'+
-    recipeSourceFields(recipe)+
-    '</div><div class="modal-actions"><button type="button" class="btn btn-light" data-brewlab-action="delete-recipe" data-record-id="'+escapeHtml(id)+'">刪除模板</button><button type="button" class="btn btn-light" onclick="BrewLab.closeModal()">取消</button><button class="btn btn-primary">儲存模板</button></div></form>');
-}
-function saveRecipeEdits(event,id){
-  event.preventDefault();
-  const existing=recipes.find(item=>item.id===id);
-  if(!existing)return;
-  const data=new FormData(event.target);
-  const recipe={...existing,name:String(data.get('name')||'').trim(),dose:fromWeightInput(data.get('dose'),preferences.weightUnit),water:fromWeightInput(data.get('water'),preferences.weightUnit),temp:fromTemperatureInput(data.get('temp'),preferences.temperatureUnit),time:readDuration(event.target),dripper:String(data.get('dripper')||'').trim(),beanId:String(data.get('beanId')||''),grinder:String(data.get('grinder')||'').trim(),grind:String(data.get('grind')||'').trim(),brewSteps:String(data.get('brewSteps')||'').trim(),sourceTitle:String(data.get('sourceTitle')||'').trim(),sourceUrl:String(data.get('sourceUrl')||'').trim(),relatedSourceTitle:String(data.get('relatedSourceTitle')||'').trim(),relatedSourceUrl:String(data.get('relatedSourceUrl')||'').trim(),sourceNote:String(data.get('sourceNote')||'').trim()};
-  const result=catalogService.saveRecipe(recipe);if(!result.ok){showToast('沖煮模板資料無法更新，請檢查豆款、數值和來源網址');return}
-  void result.syncPromise;closeModal();renderAll();showToast('沖煮模板已更新');
-}
-window.BrewLab=Object.freeze({...window.BrewLab,editBean:editBeanDetails,editRecipe:editRecipeDetails,saveBeanEdits,saveRecipeEdits});
-for(const [name,handler] of Object.entries(window.BrewLab))window[name]=handler;
 function registerServiceWorker(){
   if(!('serviceWorker' in navigator)||!/^https?:$/.test(location.protocol))return;
   const scriptUrl=new URL('../sw.js',import.meta.url);
