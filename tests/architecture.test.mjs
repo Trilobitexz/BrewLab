@@ -55,6 +55,35 @@ test('brew record submission and persistence coordination live in the applicatio
   assert.doesNotMatch(deleteBody, /\bpersist\s*\(|syncCloudRecord|deleteCloudRecord/);
 });
 
+test('catalog application service stays independent from Firebase and browser APIs', async () => {
+  const source = await readFile(new URL('../src/application/catalog-service.mjs', import.meta.url), 'utf8');
+  assert.match(source, /export function createCatalogService/);
+  assert.doesNotMatch(source, /from\s+['"][^'"]*(?:firebase|\.\.\/app\.js)['"]/i);
+  assert.doesNotMatch(source, /\b(?:document|window|HTMLElement|localStorage|navigator)\b/);
+});
+
+test('bean and recipe form adapters delegate persistence and cloud work to the catalog service', async () => {
+  const source = await readFile(new URL('../src/app.js', import.meta.url), 'utf8');
+  assert.match(source, /createCatalogService/);
+  for (const method of ['createBean', 'updateBean', 'archiveBean', 'restoreBean', 'saveRecipe', 'removeRecipe']) {
+    assert.match(source, new RegExp(`catalogService\\.${method}\\(`));
+  }
+
+  const adapters = [
+    source.match(/function\s+saveBean\([\s\S]*?(?=\nfunction\s+editBean\()/)?.[0],
+    source.match(/function\s+deleteBean\([\s\S]*?(?=\nfunction\s+restoreBean\()/)?.[0],
+    source.match(/function\s+restoreBean\([\s\S]*?(?=\nfunction\s+openRecipe\()/)?.[0],
+    source.match(/function\s+saveRecipe\([\s\S]*?(?=\nfunction\s+editRecipe\()/)?.[0],
+    source.match(/function\s+deleteRecipe\([\s\S]*?(?=\nfunction\s+updateSettingsUnits\()/)?.[0],
+    source.match(/function\s+saveBeanEdits\([\s\S]*?(?=\nfunction\s+editRecipeDetails\()/)?.[0],
+    source.match(/function\s+saveRecipeEdits\([\s\S]*?(?=\nwindow\.BrewLab=)/)?.[0]
+  ];
+  assert.ok(adapters.every(Boolean), 'expected all catalog form adapters to be present');
+  for (const adapter of adapters) {
+    assert.doesNotMatch(adapter, /\bpersist\s*\(|syncCloudRecord|deleteCloudRecord/);
+  }
+});
+
 test('brew history controller owns history interactions and receives state through ports', async () => {
   const source = await readFile(new URL('../src/features/brew-history-controller.js', import.meta.url), 'utf8');
   assert.match(source, /export function createBrewHistoryController/);

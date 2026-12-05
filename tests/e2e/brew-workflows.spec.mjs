@@ -97,6 +97,56 @@ test('renaming a bean updates its linked template while preserving brew history 
   await expect(page.locator('#modal .brew-detail-title h3')).toHaveText(oldName);
 });
 
+test('bean archive and restore preserve existing brew history', async ({ page }) => {
+  const beanName = '衣索比亞 谷吉・烏拉嘎';
+  const newBeanName = 'E2E 新增豆款';
+
+  await page.locator('[data-page="beans"]:visible').click();
+  const beanCard = page.locator('.bean-card').filter({ hasText: beanName });
+  await beanCard.getByRole('button', { name: `編輯 ${beanName}` }).click();
+  page.once('dialog', dialog => dialog.accept());
+  await page.locator('#modal [data-brewlab-action="archive-bean"]').click();
+  await expect(beanCard).toHaveCount(0);
+
+  await page.locator('#show-archived-beans').click();
+  const archivedCard = page.locator('.bean-card').filter({ hasText: beanName });
+  await expect(archivedCard).toContainText('已封存');
+  await archivedCard.getByRole('button', { name: '恢復豆款' }).click();
+  await expect(page.locator('.bean-card').filter({ hasText: beanName })).toBeVisible();
+
+  await page.getByRole('button', { name: '＋ 新增咖啡豆' }).click();
+  const createForm = page.locator('#modal form');
+  await createForm.locator('[name="name"]').fill(newBeanName);
+  await createForm.locator('[name="origin"]').fill('E2E 產區');
+  await createForm.getByRole('button', { name: '保存豆款' }).click();
+  await expect(page.locator('.bean-card').filter({ hasText: newBeanName })).toBeVisible();
+
+  await page.locator('[data-page="history"]:visible').click();
+  await expect(page.locator('#history-body tr.history-row').filter({ hasText: beanName })).toHaveCount(2);
+});
+
+test('catalog service creates and removes a custom recipe from the recipe form', async ({ page }) => {
+  const recipeName = 'E2E 自訂模板';
+
+  await page.locator('[data-page="recipes"]:visible').click();
+  await page.getByRole('button', { name: '＋ 建立模板' }).click();
+  const form = page.locator('#modal form');
+  await form.locator('[name="name"]').fill(recipeName);
+  await form.locator('[name="dose"]').fill('15');
+  await form.locator('[name="water"]').fill('240');
+  await form.locator('[name="temp"]').fill('92');
+  await form.locator('[name="timeMinutes"]').fill('2');
+  await form.locator('[name="timeSeconds"]').fill('45');
+  await form.locator('[name="dripper"]').fill('Hario V60');
+  await form.getByRole('button', { name: '保存模板' }).click();
+
+  const recipe = page.locator('.recipe-card').filter({ hasText: recipeName });
+  await expect(recipe).toBeVisible();
+  await recipe.getByRole('button', { name: '編輯' }).click();
+  await page.locator('#modal [data-brewlab-action="delete-recipe"]').click();
+  await expect(page.locator('.recipe-card').filter({ hasText: recipeName })).toHaveCount(0);
+});
+
 test('create an experiment from same-bean brews and show baseline deltas', async ({ page }) => {
   await page.locator('[data-page="history"]:visible').click();
   await page.getByRole('button', { name: '＋ 建立實驗' }).click();

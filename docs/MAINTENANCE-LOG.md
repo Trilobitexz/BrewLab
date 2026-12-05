@@ -19,6 +19,17 @@
 
 ## 變更紀錄
 
+### 2026-12-05｜v0.13.7｜豆款與模板保存流程分層
+
+- **變更範圍：** 新增 `src/application/catalog-service.mjs`；調整 `src/app.js`、Service Worker、單元／架構／E2E 測試、套件測試命令、README、專案導覽、CHANGELOG、VERSION 與版本政策。
+- **目的／行為變更：** 豆款新增／修改／封存／恢復，以及沖煮模板新增／修改／刪除的欄位檢查、本機保存與雲端同步協調集中到 application service；表單仍負責資料轉換、確認及畫面提示。新增檢查涵蓋識別碼、欄位長度、模板數值範圍、HTTPS 來源和豆款關聯；舊模板未更改的封存／遺失豆款關聯仍可編輯。
+- **資料相容與回復：** localStorage、Firestore Repository 欄位映射、文件路徑、Rules 與 indexes 未變，無資料遷移。回復方式為 revert 本次程式提交，不需復原使用者資料。
+- **自我檢查：** `pnpm test` 通過：78 項單元／架構測試、20 項 Firestore Rules Emulator 測試、桌面 Chromium／iPhone 16 WebKit E2E 48 項通過、2 項平台條件略過。另對新增豆款、封存／恢復並保留沖煮歷史、模板建立與刪除執行定向桌面／iPhone 流程，4 項通過。5 個修改／新增 JavaScript 檔案 `node --check` 通過；`git diff --check` 通過。Emulator 使用 demo 專案，未連接正式 Firestore。
+- **錯誤／警告：** 無檢查失敗。Node／Playwright 顯示 `NO_COLOR` 與 `FORCE_COLOR` 設定提示；Rules Emulator 負向案例輸出預期 `PERMISSION_DENIED`。
+- **根因與修正：** 環境色彩變數提示與 Rules 測試故意觸發的拒絕訊息均未影響結果；沒有應用程式錯誤需要修正。
+- **推送／部署：** 待提交與推送後查核 GitHub Actions、Pages 與線上 Service Worker 版本。
+- **未解事項／回復方式：** `src/app.js` 仍負責表單與頁面呈現；本批只將目錄用例和保存／同步協調移入 application 層，後續可再拆豆款與模板頁面控制器。未做實體 iPhone Safari 檢查。若需回復，revert 本次程式提交即可。
+
 ### 2026-12-04｜v0.13.4｜抽離咖啡知識頁控制器
 
 - **變更範圍：** 新增 `src/features/knowledge-controller.js`，將知識頁狀態、事件委派、文章／比較／術語呈現、收藏、疑難排解與推薦從 `src/app.js` 移出；更新 `index.html`、Service Worker、單元／架構／E2E 測試、README、專案導覽、CHANGELOG、VERSION 與版本政策。
@@ -27,7 +38,7 @@
 - **自我檢查：** 6 個修改／新增 JavaScript 檔案 `node --check` 通過；`pnpm test` 通過：53 項單元／架構測試、20 項 Firestore Rules Emulator 測試、桌面 Chromium／iPhone 16 WebKit E2E 42 項通過、2 項平台條件略過。新增流程涵蓋分類、搜尋、收藏、術語查找、比較切換及沖煮建議；Service Worker 模組依賴完整性檢查及 `git diff --check` 均通過。
 - **錯誤／警告：** 初次 E2E 測試在收藏按鈕和比較面板操作停住；Playwright／Node 顯示 `NO_COLOR` 與 `FORCE_COLOR` 設定警告，Rules Emulator 負向案例印出預期 `PERMISSION_DENIED`。
 - **根因與修正：** 測試先前未展開文章、使用了被 `aria-label` 覆蓋的錯誤可存取名稱，並在學習分頁尋找實際位於主題瀏覽分頁的比較表。修正測試操作順序與選擇器後，知識頁桌面和 iPhone 16 WebKit 兩項定向流程通過，完整 `pnpm test` 亦通過。色彩提示及預期 Rules 拒絕不影響結果；未發現應用程式錯誤。
-- **推送／部署：** 尚未提交或推送；GitHub Actions／Pages 尚未觸發。推送後補記 commit、遠端 SHA 與實際部署結果。
+- **推送／部署：** commit `e5d4e45298551fcb009b86e238a9ae5730cd0c96` 已推送至 `main`，本機 `HEAD` 與 `origin/main` 相同。GitHub Actions [run #47278539158](https://github.com/Trilobitexz/BrewLab/actions/runs/47278539158) 的 `quality`、`deploy` 均成功。正式 Pages 首頁、`sw.js` 和 `src/features/knowledge-controller.js` 均回應 HTTP 200，線上快取版本為 `brewlab-shell-v0.13.4`。未部署 Firestore Rules，因本批未修改規則或索引。
 - **未解事項／回復方式：** 架構仍為逐步分層的模組化單體；`app.js` 尚負責其他頁面的狀態、互動與組裝。此批未更改資料模型。若需回復，revert 本次程式提交即可。
 
 ### 2026-12-04｜v0.13.2｜規劃文件與專案路徑整理
@@ -58,7 +69,7 @@
 - **自我檢查：** 修改 JavaScript 檔案的 `node --check` 與 `git diff --check` 通過。`pnpm test` 完整通過：48 項單元／架構測試、20 項 Firestore Rules Emulator 測試、桌面 Chromium／iPhone 16 WebKit E2E 40 項通過、2 項平台條件略過。測試涵蓋帳號切換競態、讀取錯誤重試、部分匯入後刷新、同步寫入、應用層依賴邊界及 Service Worker 模組快取。未連接正式 Firebase 帳號做登入操作；未做實體 iPhone Safari 檢查。
 - **錯誤／警告：** 一般沙箱下首次啟動 Playwright 時無測試輸出，手動中止後以允許本機測試伺服器的提升命令重跑並通過。Node／Playwright 顯示 `NO_COLOR` 與 `FORCE_COLOR` 設定警告；Rules Emulator 對拒絕案例輸出 `PERMISSION_DENIED`，均未造成檢查失敗。
 - **根因與修正：** Playwright webServer 需要在 `127.0.0.1:4173` 建立本機監聽；一般隔離執行無法完成該步驟，提升執行後桌面與 iPhone 模擬器測試通過。色彩變數提示與 Rules 預期拒絕訊息不影響結果。沒有發現應用程式錯誤。
-- **推送／部署：** 尚未推送；GitHub Actions／Pages 部署未觸發，待程式提交後查核並補記實際結果。
+- **推送／部署：** commit `acacb7e83aeaaf782ded4e3c9258bc4ac4705bc6` 已推送至 `main`；`git ls-remote` 確認遠端 `main` SHA 相同，本機 `HEAD` 亦相同。GitHub Actions [run #47275358933](https://github.com/Trilobitexz/BrewLab/actions/runs/47275358933) 的 quality 與 deploy 均成功。正式 Pages 首頁和 `sw.js` 回應 HTTP 200，線上 Service Worker 快取名稱為 `brewlab-shell-v0.13.3`。沒有部署 Firebase Rules，因本批未修改 Rules／indexes。
 - **未解事項／回復方式：** `src/app.js` 仍包含頁面控制、表單事件與多個功能狀態，尚未拆完頁面控制器與 Domain 規則；本批未改資料契約。若需回復，revert 本批程式提交即可，既有資料不需復原。
 
 ### 2026-12-04｜v0.13.1｜規劃文件集中整理
@@ -442,6 +453,28 @@
 - **根因與修正：** Playwright webServer 需要監聽 `127.0.0.1:4173`，沙箱一般權限禁止建立本機監聽；以允許本機測試伺服器的提升命令重跑後，桌面與 iPhone 16 WebKit 案例均通過。色彩環境變數提示沒有影響測試。
 - **推送／部署：** commit `c3b7de4` 已推送到 `main`，本機 `HEAD` 與 `origin/main` 一致。GitHub Actions [run #47270791433](https://github.com/Trilobitexz/BrewLab/actions/runs/47270791433) 的 `quality`、`deploy` 均成功。正式 Pages 首頁、`sw.js`、`src/application/update-bean.mjs` 均回應 HTTP 200；Service Worker 快取名稱為 `brewlab-shell-v0.13.2`。沒有 Firestore Rules 部署，因規則未更改。此筆部署結果補記留在工作樹，和既有規劃文件整理一併等待後續提交。
 - **未解事項／回復方式：** 架構仍是漸進式分層，`src/app.js` 仍組裝頁面並協調其它功能；本次只建立豆款更新 application 邊界。未做實體 iPhone Safari 驗證。
+
+### 2026-12-05｜v0.13.6｜沖煮紀錄保存流程分層
+
+- **變更範圍：** 更新 `src/application/brew-record-service.mjs` 與 `src/app.js`；增加應用服務及架構測試；更新 VERSION、CHANGELOG、README、專案導覽、版本政策與 Service Worker 快取版本。
+- **目的／行為變更：** 將沖煮紀錄的豆款可用性與風味標籤驗證、新增／更新集合轉換、本機保存、雲端同步安排，以及刪除後實驗關聯調整集中至 application service。頁面層負責表單資料轉換、刪除確認、畫面更新與操作訊息。
+- **資料相容與回復：** 未改變 localStorage／Firestore 資料格式、路徑、欄位、Rules 或 indexes；沒有資料遷移。可 revert 本次程式提交回復，不需要還原使用者資料。
+- **自我檢查：** `pnpm test` 通過：67 項單元／架構測試、20 項 Firestore Rules Emulator 測試、桌面 Chromium／iPhone 16 WebKit E2E 44 項通過、2 項平台條件略過。E2E 涵蓋沖煮新增、編輯、刪除、歷史篩選、比較、計時器、資料匯入／匯出等流程。4 個修改的 JavaScript 檔案 `node --check` 通過；`git diff --check` 通過。Rules Emulator 使用隔離的 demo project，未連接正式 Firestore。
+- **錯誤／警告：** 首次在一般執行環境跑 `pnpm test` 時，單元測試通過，但 Firestore Emulator 因本機 4400 埠未啟動而逾時，該次完整流程未進入 E2E。Playwright／Node 顯示 `NO_COLOR` 與 `FORCE_COLOR` 提示；Rules 的拒絕案例輸出預期 `PERMISSION_DENIED`。
+- **根因與修正：** 首次 Emulator 未能在隔離執行下啟動本機埠；使用允許本機測試埠的執行方式重跑後，Rules 20 項與 E2E 44 項均通過，總體 `pnpm test` 成功。色彩變數提示和 Rules 負向案例訊息未造成測試失敗；未發現應用程式錯誤。
+- **推送／部署：** commit `316dccd6bfa04e85fbaef25b1223631c8e8ca976` 已推送至 `main`，本機 `HEAD` 與 `origin/main` 相同。GitHub Actions [run #47512497247](https://github.com/Trilobitexz/BrewLab/actions/runs/47512497247) 的 `quality`、`deploy` 均成功。正式 Pages 首頁、`sw.js` 與 `src/application/brew-record-service.mjs` 均回應 HTTP 200，線上快取版本為 `brewlab-shell-v0.13.6`。未部署 Firestore Rules，因本批未修改規則或索引。
+- **未解事項／回復方式：** 架構仍是逐步分層的模組化單體，`src/app.js` 尚負責其他頁面流程。未做實體 iPhone Safari 檢查。若需回復，revert 本次程式提交即可。
+
+### 2026-12-05｜v0.13.5｜沖煮紀錄流程分層
+
+- **變更範圍：** 新增 `src/features/brew-history-controller.js` 與 `src/application/brew-record-service.mjs`；更新 `src/app.js`、`index.html`、Service Worker、單元／架構／E2E 測試、README、專案導覽、版本與變更紀錄。
+- **目的／行為變更：** 歷史搜尋、濾杯／時間篩選、雙杯選取與比較、風味分析、實驗清單呈現及刪除事件移到注入資料介面的歷史控制器；沖煮新增／更新和刪除後的實驗關聯轉換移到 application 用例。歷史篩選移除 inline handler，濾杯選項會隨目前紀錄同步更新。
+- **資料相容與回復：** 沿用原有 localStorage 和 Firestore 欄位、文件路徑及實驗關聯格式，無資料遷移；Firestore Rules 與 indexes 未變。回復方式為 revert `4b55458437bc024e5a291a9b2bf0251b1bfbfa04`，不需還原使用者資料。
+- **自我檢查：** 修改／新增 JavaScript 檔案 `node --check` 通過；完整 `pnpm test` 通過：61 項單元／架構測試、20 項 Firestore Rules Emulator 測試、桌面 Chromium／iPhone 16 WebKit E2E 44 項通過、2 項平台條件略過。驗證歷史搜尋與濾杯篩選、沖煮編輯／刪除及實驗基準調整；Service Worker 依賴檢查與 `git diff --check` 通過。未做實體 iPhone Safari 操作；未部署 Rules，因規則與索引未改。
+- **錯誤／警告：** 一般沙箱下 Rules Emulator 無法啟動本機 4400 埠；首次 E2E 的新增篩選測試把裝飾咖啡圖示當成搜尋文字而失敗；一次 iPhone 計時器流程短暫未在等待期限內反映暫停狀態。首次 Pages 讀取檢查命令有 PowerShell 管線語法錯誤，修正後重跑。Playwright／Node 顯示 `NO_COLOR` 與 `FORCE_COLOR` 提示，Rules 負向案例輸出預期 `PERMISSION_DENIED`。
+- **根因與修正：** Emulator 與 Playwright 本機伺服器需本機連接埠權限；使用允許本機埠的命令後，完整測試通過。篩選 E2E 改為排除裝飾圖示後通過。計時器案例單獨重跑及最後完整 `pnpm test` 均通過，未重現應用程式錯誤。修正 Pages 檢查命令後，首頁、`sw.js` 與兩個新增模組均回應 HTTP 200；環境色彩提示與 Rules 預期拒絕不影響結果。
+- **推送／部署：** commit `4b55458437bc024e5a291a9b2bf0251b1bfbfa04` 已推送至 `main`；本機 `HEAD` 與 `origin/main` 相同。GitHub Actions [run #47503442163](https://github.com/Trilobitexz/BrewLab/actions/runs/47503442163) 的 `quality`、`deploy` 均成功。正式 Pages 首頁、`sw.js`、`src/features/brew-history-controller.js` 與 `src/application/brew-record-service.mjs` 回應 HTTP 200；線上快取名稱為 `brewlab-shell-v0.13.5`。未部署 Firestore Rules。
+- **未解事項／回復方式：** 架構仍是模組化單體；`app.js` 尚有其他頁面控制及雲端同步呼叫，後續可再把沖煮表單提交／持久化協調納入 application 層。無 schema 遷移；revert 本提交可回復本批程式。
 
 ## 待追加範例
 
