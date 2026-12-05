@@ -4,7 +4,7 @@
 
 - **正式網站：** <https://trilobitexz.github.io/BrewLab/>
 - **GitHub：** <https://github.com/Trilobitexz/BrewLab>
-- **目前版本：** `0.14.2`（版本規則見 [`docs/RELEASE-POLICY.md`](docs/RELEASE-POLICY.md)）
+- **目前版本：** `0.15.0`（版本規則見 [`docs/RELEASE-POLICY.md`](docs/RELEASE-POLICY.md)）
 - **維護與錯誤紀錄：** [`docs/MAINTENANCE-LOG.md`](docs/MAINTENANCE-LOG.md)
 
 ## 功能一覽
@@ -54,6 +54,7 @@
 - 可下載包含豆款、模板、沖煮、實驗和偏好的 JSON 完整備份（schema v2，仍可讀取 v1），以及只含沖煮紀錄的 CSV；CSV 文字欄位會跳脫引號並防止試算表公式注入。匯出內容是當前已載入資料快照。
 - 可從設定選擇 JSON 備份檔，先預覽新增數量、重複、ID 衝突和無效項目，再確認匯入本機或目前登入的雲端帳號。還原只新增資料、重複項目略過、識別碼衝突重新編號，並保留豆款、模板與實驗對沖煮紀錄的關聯；既有資料及偏好不會被覆寫。匯入前會逐筆驗證欄位、型別、範圍、長度與未知欄位；舊 schema v1 備份可還原，沒有實驗欄位時視為空集合。
 - 資料管理卡會區分本機、載入中、雲端已載入、同步中、待同步、寫入失敗和離線狀態；登入後首頁在雲端資料載入期間顯示載入提示，不把尚未完成載入的空集合呈現成零筆。資料管理卡顯示最後確認雲端寫入時間。登入且雲端資料已載入後，修改會先寫入依 UID 隔離的本機待同步佇列，再依序上傳；同一文件的連續修改會合併成最新狀態。連線恢復時自動重試，也可在設定手動重試。待同步內容只保存在目前瀏覽器，尚未同步前不會出現在其他裝置；若瀏覽器儲存不可用，服務會在目前分頁保留記憶體佇列、標示非持久狀態，並在離開頁面或登出前提醒。清除網站資料或瀏覽器儲存空間故障仍有資料遺失風險，重要資料請定期下載備份。
+- 設定頁的「資料儲存與隱私」說明本機與雲端保存範圍、離線待同步佇列、匯出涵蓋內容，以及目前尚無整體 Firebase 帳號刪除流程的限制。這是產品內的資料使用說明，不取代正式法律隱私政策。
 - 登入後若目前瀏覽器有可匯入的個人資料，可在「設定 → 資料管理與備份」檢視差異並匯入；本機原始資料會保留，重複資料略過，既有雲端資料不會被覆寫。
 - 常用濾杯建議包含 V60、Kalita Wave、Origami、April、Melitta／三孔梯形濾杯及 Clever Dripper 聰明濾杯。
 - 可用 Google 帳號登入 Firebase，將咖啡豆、模板、沖煮紀錄和個人設定存到自己的 Firestore 路徑。
@@ -251,7 +252,7 @@ pnpm test:e2e
 - Google 登入由 Firebase Authentication 提供；Firestore 規則與索引分別位於 `firestore.rules`、`firestore.indexes.json`。
 - Web App config 位於 `src/core/firebase-config.js`。其中 Firebase Web API key 是瀏覽器識別設定，必須在 Google Cloud 設定 HTTP referrer/API 限制；**不要放入 Admin SDK 私密金鑰、服務帳號或伺服器 API secret**。
 - 網站正式網域需加入 Firebase Authentication 的 Authorized domains。
-- Emulator 的 Auth、Firestore 和 UI 埠號已列於 `firebase.json`；目前 Web client 尚未連接 Emulator。未接線前，不要把 Emulator 設定誤認為整合測試已在本機執行。
+- 開發者可用 `pnpm dev:emulators` 啟動本機 Auth 與 Firestore Emulator，再於另一個終端執行 `node tests/e2e/server.mjs`，並開啟 `http://127.0.0.1:4173/?firebaseEmulator=1`。只有 `localhost`、`127.0.0.1` 或 `::1` 搭配精確參數 `firebaseEmulator=1` 才會連至 `demo-brewlab-rules` 與本機 Emulator；正式網域忽略該參數。Rules CI 測試仍是獨立測試流程。
 - AI／Gemini 尚未整合，沒有前端 AI 金鑰或 Cloud Functions 部署流程。
 
 規劃與設計文件集中於 [`docs/planning/`](docs/planning/README.md)，閱讀順序和文件權責見該資料夾索引。

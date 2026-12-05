@@ -251,3 +251,17 @@
 @media(max-width:900px){.lab-workbench{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.analysis-scatter-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:680px){.lab-workbench{grid-template-columns:minmax(0,1fr);gap:11px;margin:16px 0 22px}.lab-workbench-heading{grid-column:auto}.lab-workbench .experiments-section{padding:14px}.lab-workbench .experiments-heading{align-items:flex-start}.lab-workbench .experiments-heading .btn{width:auto}.analysis-trend{padding:8px 9px}.analysis-trend>.analysis-svg{max-width:100%}.analysis-legend{justify-content:flex-start;gap:7px 12px}.analysis-scatter-grid{grid-template-columns:minmax(0,1fr);gap:9px}.analysis-chart{padding:12px}.lab-records{margin-top:22px}}
 .dashboard-loading{grid-column:1/-1}
+.data-privacy{margin:0;padding:0;overflow:hidden}
+.data-privacy summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 18px;cursor:pointer;list-style:none}
+.data-privacy summary::-webkit-details-marker{display:none}
+.data-privacy summary>span:first-child{display:grid;gap:4px}
+.data-privacy summary strong{font-size:13px}
+.data-privacy summary small{color:var(--muted);font-size:11px;line-height:1.5}
+.privacy-toggle{display:grid;place-items:center;flex:none;width:28px;height:28px;border:1px solid var(--line);border-radius:50%;color:var(--muted);transition:transform .2s ease}
+.data-privacy[open] .privacy-toggle{transform:rotate(180deg)}
+.privacy-content{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:0 18px 18px}
+.privacy-content section{padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--surface-muted)}
+.data-privacy summary:focus-visible{outline:3px solid var(--amber);outline-offset:-3px}
+.privacy-content h4{margin:0 0 6px;font-size:12px}
+.privacy-content p{margin:0;color:var(--muted);font-size:11px;line-height:1.7}
+@media(max-width:680px){.data-privacy summary{padding:14px}.privacy-content{grid-template-columns:minmax(0,1fr);gap:8px;padding:0 14px 14px}.privacy-content section{padding:11px}}

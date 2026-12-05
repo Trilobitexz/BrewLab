@@ -362,6 +362,18 @@ test('brew timer ring completes a lap each minute and center control pauses and 
   await expect(center).toHaveAttribute('aria-label', '開始計時');
 });
 
+test('settings explain data storage, offline sync, export, and account deletion limits', async ({ page }) => {
+  await page.locator('[data-page="settings"]:visible').click();
+  const privacy = page.locator('#page-settings details.data-privacy');
+  await expect(privacy).toBeVisible();
+  await expect(privacy).not.toHaveAttribute('open', '');
+  await privacy.locator('summary').click();
+  await expect(privacy).toContainText('不會自動把本機資料合併上傳');
+  await expect(privacy).toContainText('待同步佇列先保存在此裝置');
+  await expect(privacy).toContainText('外觀主題');
+  await expect(privacy).toContainText('刪除整個 Firebase 帳號');
+});
+
 test('settings change units and time zone throughout the brew workflow', async ({ page }) => {
   await page.locator('[data-page="history"]:visible').click();
   const originalClock = await page.locator('#history-body tr.history-row').first().locator('td').nth(1).locator('.brew-meta').textContent();

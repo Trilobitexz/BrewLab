@@ -4,6 +4,17 @@
 
 ## [Unreleased]
 
+## [0.15.0] - 2026-12-06
+
+### Added
+
+- 設定頁新增資料儲存與隱私說明，列出本機／雲端範圍、離線佇列、匯出內容和帳號整體刪除限制。
+- 新增明確 opt-in 的本機 Firebase Emulator 模式，只接受 loopback 主機與 `?firebaseEmulator=1`，並固定使用 `demo-brewlab-rules` 專案。
+
+### Improved
+
+- 提供 `pnpm dev:emulators` 啟動本機 Authentication 與 Firestore Emulator；預設網站仍使用正式 Firebase 設定。
+
 ## [0.14.2] - 2026-12-06
 
 ### Fixed

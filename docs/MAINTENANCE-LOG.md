@@ -19,6 +19,17 @@
 
 ## 變更紀錄
 
+### 2026-12-06｜v0.15.0｜資料透明說明與本機 Firebase Emulator
+
+- **變更範圍：** 設定頁、Firebase 初始化、開發腳本、Emulator 模式測試、Playwright E2E、Service Worker 快取、README、CHANGELOG、VERSION 與版本政策。
+- **目的／行為變更：** 設定頁新增可展開的資料儲存與隱私說明，交代本機與雲端資料、離線待同步佇列、備份範圍及整體帳號刪除尚未支援。本機開發可透過 `pnpm dev:emulators` 啟動 Auth／Firestore Emulator，並以 loopback 主機及 `?firebaseEmulator=1` 明確啟用；Emulator 固定使用 demo 專案 ID，正式網域和未帶參數的本機頁面維持正常設定。
+- **相容與資料：** 未修改 localStorage／Firestore 資料格式、Repository 欄位映射、Rules 或 indexes，無資料遷移。Service Worker 殼層快取更新至 `brewlab-shell-v0.15.0`。可 revert 本批程式提交回復。
+- **自我檢查：** `node --check`（Emulator runtime helper、Firebase client、Emulator 單元測試、E2E 規格）通過；`git diff --check` 通過；`pnpm test`：單元 112/112 通過、Firestore Rules Emulator 20/20 通過、Playwright 56 項中 54 通過、2 項平台限定略過。設定頁資料說明在桌面 Chromium 與 iPhone 16 WebKit 的 E2E 都通過。Emulator host／flag／demo project guard 單元測試全通過；未在本批使用真實帳號執行 Emulator 登入。
+- **錯誤／警告：** 第一次在預設沙盒執行時，Firestore Emulator 的本機 4400 埠等待逾時；第一次 Playwright 執行也因本機 socket 權限限制沒有產生測試結果。成功重跑時，Playwright 顯示執行器 `NO_COLOR` 與 `FORCE_COLOR` 設定警告；Rules 負向測試輸出預期的 `PERMISSION_DENIED` 診斷，未造成測試失敗。
+- **根因與修正：** 預設沙盒不允許測試程序綁定 localhost socket；使用允許本機測試服務的執行方式重跑後，Rules Emulator 與兩個瀏覽器專案均完成。色彩環境警告不影響結果。
+- **推送／部署：** 尚未推送；推送後核對 `origin/main` 與 GitHub Pages Actions，並補記實際結果。
+- **未解事項／回復方式：** 尚無 App 內整體 Firebase 帳號及全部雲端資料刪除流程；需要具備伺服端全集合刪除與 Authentication 帳號刪除能力的安全設計。此批未刪除或修改任何正式帳號資料。
+
 ### 2026-12-06｜v0.14.2｜深色可讀性與吧台控制介面
 
 - **變更範圍：** `src/styles.css`、`src/theme.css`、`tests/e2e/brew-workflows.spec.mjs`、`README.md`、`CHANGELOG.md`、`VERSION`、`docs/RELEASE-POLICY.md`、`sw.js`。
@@ -27,7 +38,7 @@
 - **自我檢查：** `pnpm run test:unit` 108/108 通過；`pnpm run test:e2e` 54 項中 52 通過、2 項依平台條件略過，桌面 Chromium 與 iPhone 16 WebKit 均通過相關磨豆機、計時器及深色對比流程；`node --check`（`sw.js`、E2E 規格檔）與 `git diff --check` 通過。未用實體 iPhone Safari 驗證。
 - **錯誤／警告：** 一般沙盒的首輪 E2E 執行沒有產生測試結果，等待後中止；Node/Playwright 顯示 `NO_COLOR` 與 `FORCE_COLOR` 同時設定的警告，不影響測試。
 - **根因與修正：** 首輪未產生足以確認根因的錯誤輸出；改用允許本機 E2E 預覽伺服器的執行方式後完整測試完成。色彩環境警告不影響測試結果。
-- **推送／部署：** 程式變更尚未提交；推送後查核 `main`、GitHub Actions 與 Pages，並更新此紀錄。
+- **推送／部署：** commit `5ac5b07d38d6bdd14609241bf0c145f8615fcea6` 已推送至 `main`，本機 `HEAD` 與 `origin/main` 一致。GitHub Actions [run #56](https://github.com/Trilobitexz/BrewLab/actions/runs/47542887706) 的 `quality`、`deploy` 均成功。正式 Pages v0.14.2 已發布；右側瀏覽器確認深色跳轉連結、沖煮紀錄懸停列、方形磨豆機與圓形計時按鈕已更新。未部署 Firestore Rules，因沒有資料路徑、欄位或規則變更。
 - **未解事項：** 無資料遷移；實體 iPhone Safari 尚未驗證。
 
 ### 2026-12-06｜v0.14.1｜深色圖表與設定版面優化
