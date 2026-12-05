@@ -344,6 +344,29 @@ test('compare two brews and highlight different parameters', async ({ page }) =>
   await expect(selections.nth(2)).toBeChecked();
 });
 
+test('brew history search and dripper filters update through the history controller', async ({ page }) => {
+  await page.locator('[data-page="history"]:visible').click();
+  const rows = page.locator('#history-body tr.history-row');
+  const firstBean = (await rows.first().locator('td').nth(2).innerText()).replace('☕', '').trim();
+
+  await page.locator('#history-search').fill(firstBean);
+  await expect(rows).not.toHaveCount(0);
+  for (const row of await rows.all()) await expect(row.locator('td').nth(2)).toContainText(firstBean);
+
+  await page.locator('#history-search').fill('沒有這款豆名');
+  await expect(page.locator('#history-body')).toContainText('找不到符合條件的紀錄');
+  await page.locator('#history-search').fill('');
+
+  const dripper = page.locator('#filter-dripper');
+  const options = await dripper.locator('option').allTextContents();
+  if (options.length > 2) {
+    const chosen = options[1];
+    await dripper.selectOption({ label: chosen });
+    await expect(rows).not.toHaveCount(0);
+    for (const row of await rows.all()) await expect(row.locator('td').nth(3)).toContainText(chosen);
+  }
+});
+
 test('timer reminds at bloom and fills elapsed time into the brew form', async ({ page }) => {
   await page.clock.install();
   await page.locator('#page-home').getByRole('button', { name: /新增沖煮紀錄/ }).click();

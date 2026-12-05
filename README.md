@@ -4,7 +4,7 @@
 
 - **正式網站：** <https://trilobitexz.github.io/BrewLab/>
 - **GitHub：** <https://github.com/Trilobitexz/BrewLab>
-- **目前版本：** `0.13.4`（版本規則見 [`docs/RELEASE-POLICY.md`](docs/RELEASE-POLICY.md)）
+- **目前版本：** `0.13.5`（版本規則見 [`docs/RELEASE-POLICY.md`](docs/RELEASE-POLICY.md)）
 - **維護與錯誤紀錄：** [`docs/MAINTENANCE-LOG.md`](docs/MAINTENANCE-LOG.md)
 
 ## 功能一覽
@@ -95,7 +95,7 @@ flowchart TD
   Pages --> UI
 ```
 
-BrewLab 採用**模組化單體前端**，以原生 JavaScript ES Modules 載入，不使用 bundler、執行階段 npm 套件或伺服端應用程式。pnpm 僅管理開發與測試工具。GitHub Pages 提供靜態網站；Firebase 是登入和雲端資料服務。帳號生命週期、雲端載入、匯入協調、同步佇列呼叫及豆款更新由 `src/application/` 的服務與用例處理；Firebase SDK 與 Firestore 欄位映射留在 infrastructure。咖啡知識頁的瀏覽、收藏、疑難排解和學習互動已由 `src/features/knowledge-controller.js` 負責，資料和儲存透過注入介面取得。`src/app.js` 仍組裝全站並控制其他頁面互動，分層重構會按功能逐步進行。
+BrewLab 採用**模組化單體前端**，以原生 JavaScript ES Modules 載入，不使用 bundler、執行階段 npm 套件或伺服端應用程式。pnpm 僅管理開發與測試工具。GitHub Pages 提供靜態網站；Firebase 是登入和雲端資料服務。帳號生命週期、雲端載入、匯入協調、同步佇列呼叫、豆款更新與沖煮紀錄集合轉換由 `src/application/` 的服務與用例處理；Firebase SDK 與 Firestore 欄位映射留在 infrastructure。咖啡知識互動由 `src/features/knowledge-controller.js` 管理，沖煮實驗室的搜尋、篩選、比較選取、分析與實驗清單由 `src/features/brew-history-controller.js` 管理，狀態與資料操作透過注入介面取得。`src/app.js` 負責全站組裝和尚未拆分的頁面互動，分層重構仍按功能逐步進行。
 
 ### 程式碼目錄
 
@@ -113,6 +113,7 @@ BrewLab 採用**模組化單體前端**，以原生 JavaScript ES Modules 載入
 │   ├── application/
 │   │   ├── account-session-service.mjs # 登入狀態、雲端載入、匯入及同步用例協調
 │   │   ├── cloud-sync-service.mjs     # 雲端待同步佇列、重試與狀態協調
+│   │   ├── brew-record-service.mjs    # 沖煮新增／更新及刪除後實驗關聯調整
 │   │   └── update-bean.mjs            # 豆款更新用例；保留既有沖煮名稱快照
 │   ├── core/
 │   │   ├── brew-defaults.js           # 同豆最近一次參數及個人預設值解析
@@ -128,6 +129,7 @@ BrewLab 採用**模組化單體前端**，以原生 JavaScript ES Modules 載入
 │   │   ├── brew-insights.js           # 感官評分雷達圖與烘焙天數提示
 │   │   ├── brew-form-view.js          # 新增沖煮表單、計時器和輸入欄位呈現
 │   │   ├── brew-history-view.js       # 歷史紀錄列及雙杯勾選呈現
+│   │   ├── brew-history-controller.js # 歷史篩選、比較、分析與實驗清單互動
 │   │   ├── brew-detail-view.js        # 沖煮詳情彈窗呈現
 │   │   ├── brew-comparison.js         # 雙杯差異計算與比較表格
 │   │   ├── brew-timer.js              # 分段注水計時、悶蒸提醒與時間回填
@@ -163,6 +165,8 @@ BrewLab 採用**模組化單體前端**，以原生 JavaScript ES Modules 載入
 │   ├── account-session-service.test.mjs # 帳號生命週期、競態、匯入及重試測試
 │   ├── architecture.test.mjs          # application 與 Firebase／DOM 邊界測試
 │   ├── knowledge-controller.test.mjs  # 知識控制器互動與安全呈現測試
+│   ├── brew-record-service.test.mjs    # 沖煮新增／更新／刪除及實驗關聯用例
+│   ├── brew-history-controller.test.mjs # 歷史搜尋、濾杯與時間篩選
 │   ├── features.test.mjs              # 比較資料、JSON 與 CSV 匯出測試
 │   ├── dashboard.test.mjs             # 近七日活動圖日期分組與空狀態測試
 │   ├── recipe-library.test.mjs         # 內建模板增量補入測試
