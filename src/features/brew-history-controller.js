@@ -28,9 +28,7 @@ export function createBrewHistoryController({
   getBeans,
   getExperiments,
   getPreferences,
-  openBrewDetails,
-  deleteExperiment,
-  allowExperimentDeletion = () => true
+  openBrewDetails
 }) {
   let selectedBrewIds = [];
   let bound = false;
@@ -100,11 +98,6 @@ export function createBrewHistoryController({
     });
     document.getElementById('flavor-analysis')?.addEventListener('change', (event) => {
       if (event.target.id === 'analysis-bean-filter') renderAnalysis();
-    });
-    document.getElementById('experiment-list')?.addEventListener('click', (event) => {
-      const button = event.target.closest('[data-delete-experiment]');
-      if (!button || !allowExperimentDeletion(event)) return;
-      deleteExperiment(button.dataset.deleteExperiment);
     });
   }
 

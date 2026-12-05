@@ -42,17 +42,59 @@ test('brew record application use cases stay independent from Firebase and brows
   assert.doesNotMatch(source, /\b(?:document|window|HTMLElement|localStorage|navigator)\b/);
 });
 
-test('brew record submission and persistence coordination live in the application service', async () => {
-  const source = await readFile(new URL('../src/app.js', import.meta.url), 'utf8');
-  assert.match(source, /createBrewRecordService/);
-  assert.match(source, /brewRecordService\.save\(/);
-  assert.match(source, /brewRecordService\.remove\(/);
-  const saveBody = source.match(/function\s+saveBrew\([\s\S]*?(?=\nfunction\s+editBrew\()/)?.[0] || '';
-  const deleteBody = source.match(/function\s+deleteBrew\([\s\S]*?(?=\nlet toastTimer)/)?.[0] || '';
-  assert.ok(saveBody, 'saveBrew should remain the form adapter');
-  assert.ok(deleteBody, 'deleteBrew should remain the confirmation and view adapter');
-  assert.doesNotMatch(saveBody, /\bpersist\s*\(|syncCloudRecord|deleteCloudRecord/);
-  assert.doesNotMatch(deleteBody, /\bpersist\s*\(|syncCloudRecord|deleteCloudRecord/);
+test('brew record controller owns form and detail interaction while the application service owns persistence', async () => {
+  const app = await readFile(new URL('../src/app.js', import.meta.url), 'utf8');
+  const controller = await readFile(new URL('../src/features/brew-record-controller.js', import.meta.url), 'utf8');
+  assert.match(app, /createBrewRecordService/);
+  assert.match(app, /createBrewRecordController/);
+  assert.match(app, /brewRecordController\.bind\(\)/);
+  assert.match(controller, /brewRecordService\.save\(/);
+  assert.match(controller, /brewRecordService\.remove\(/);
+  assert.match(controller, /addEventListener\('submit'/);
+  assert.doesNotMatch(controller, /from\s+['"][^'"]*(?:firebase|\.\.\/app\.js)['"]/i);
+  assert.doesNotMatch(app, /function\s+(?:saveBrew|editBrew|deleteBrew|openBrewDetails)\s*\(/);
+  assert.doesNotMatch(controller, /\bpersist\s*\(|syncCloudRecord|deleteCloudRecord/);
+});
+
+test('experiment use cases stay independent and experiment UI delegates persistence', async () => {
+  const service = await readFile(new URL('../src/application/brew-experiment-service.mjs', import.meta.url), 'utf8');
+  const controller = await readFile(new URL('../src/features/brew-experiment-controller.js', import.meta.url), 'utf8');
+  const app = await readFile(new URL('../src/app.js', import.meta.url), 'utf8');
+  assert.match(service, /export function createBrewExperimentService/);
+  assert.match(service, /function save\(/);
+  assert.match(service, /function remove\(/);
+  assert.doesNotMatch(service, /from\s+['"][^'"]*(?:firebase|\.\.\/app\.js)['"]/i);
+  assert.doesNotMatch(service, /\b(?:document|window|HTMLElement|localStorage|navigator)\b/);
+  assert.match(controller, /experimentService\.save\(/);
+  assert.match(controller, /experimentService\.remove\(/);
+  assert.match(app, /brewExperimentController\.bind\(\)/);
+  assert.doesNotMatch(app, /experiments\.unshift\(|experiments=experiments\.filter/);
+});
+
+test('Firebase account UI actions live in the account session controller', async () => {
+  const controller = await readFile(new URL('../src/features/account-session-controller.js', import.meta.url), 'utf8');
+  const app = await readFile(new URL('../src/app.js', import.meta.url), 'utf8');
+  assert.match(controller, /service\.initializeAuth/);
+  assert.match(controller, /service\.retry\(/);
+  assert.match(controller, /service\.signIn\(/);
+  assert.match(controller, /service\.signOut\(/);
+  assert.match(controller, /service\.importStarterData\(/);
+  assert.match(controller, /function applyState\(/);
+  assert.doesNotMatch(controller, /from\s+['"][^'"]*(?:firebase|\.\.\/app\.js)['"]/i);
+  assert.doesNotMatch(app, /async function\s+(?:toggleAuth|initializeFirebaseAuth|retryCloudLoad|importDemoData)\s*\(/);
+  assert.match(app, /onStateChange:\(state,event\)=>accountSessionController\?\.applyState\(state,event\)/);
+});
+
+test('brew form, detail, and experiment modal markup use delegated actions without inline handlers', async () => {
+  const sources = await Promise.all([
+    readFile(new URL('../src/features/brew-form-view.js', import.meta.url), 'utf8'),
+    readFile(new URL('../src/features/brew-detail-view.js', import.meta.url), 'utf8'),
+    readFile(new URL('../src/features/brew-experiment-controller.js', import.meta.url), 'utf8')
+  ]);
+  for (const source of sources) assert.doesNotMatch(source, /\bon(?:submit|click|change|input)\s*=/i);
+  assert.match(sources[0], /data-brew-form/);
+  assert.match(sources[1], /data-brewlab-action/);
+  assert.match(sources[2], /data-experiment-form/);
 });
 
 test('catalog application service stays independent from Firebase and browser APIs', async () => {
@@ -110,9 +152,10 @@ test('brew history controller owns history interactions and receives state throu
   assert.doesNotMatch(source, /\b(?:window|localStorage|navigator)\b/);
 
   const app = await readFile(new URL('../src/app.js', import.meta.url), 'utf8');
+  const recordController = await readFile(new URL('../src/features/brew-record-controller.js', import.meta.url), 'utf8');
   assert.match(app, /createBrewHistoryController/);
-  assert.match(app, /brewRecordService\.save/);
-  assert.match(app, /brewRecordService\.remove/);
+  assert.match(recordController, /brewRecordService\.save/);
+  assert.match(recordController, /brewRecordService\.remove/);
   assert.doesNotMatch(app, /function\s+renderHistory\s*\(\)\s*\{\s*selectedBrewIds/);
 });
 

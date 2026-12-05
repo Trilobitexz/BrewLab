@@ -1,10 +1,8 @@
 import { escapeHtml, fmtDate, fmtTime, ratio } from '../shared/format.js';
 import { formatTemperature } from '../shared/units.js';
+import { EXPERIMENT_VARIABLES, normalizeExperiment } from '../application/brew-experiment-service.mjs';
 
-export const EXPERIMENT_VARIABLES = [
-  ['temperature', '水溫'], ['ratio', '粉水比'], ['time', '總沖煮時間'],
-  ['grind', '研磨度'], ['pour', '注水方式'], ['other', '其他']
-];
+export { EXPERIMENT_VARIABLES, normalizeExperiment };
 
 function formatDuration(seconds) { const value = Math.max(0, Math.floor(Number(seconds) || 0)); return `${Math.floor(value / 60)}:${String(value % 60).padStart(2, '0')}`; }
 
@@ -48,10 +46,4 @@ export function renderExperimentCards(experiments = [], brews = [], { timeZone =
     }).join('');
     return `<article class="card experiment-card"><div class="experiment-card-head"><div><span class="pill">${escapeHtml(variable)}實驗 · ${summary.records.length} 杯</span><h3>${escapeHtml(experiment.name)}</h3><p>${escapeHtml(experiment.notes || '觀察同一款豆的沖煮差異')}</p></div><button type="button" class="btn btn-quiet btn-small" data-delete-experiment="${escapeHtml(experiment.id)}" aria-label="刪除實驗 ${escapeHtml(experiment.name)}">刪除</button></div><p class="experiment-caveat">相對基準杯的個人紀錄變化；樣本少且同時受多項條件影響，僅供觀察，不代表因果結論。</p><div class="compare-table-wrap"><table class="brew-compare-table experiment-table"><thead><tr><th>紀錄</th><th>沖煮條件</th><th>個人喜好</th><th>感官與風味變化</th></tr></thead><tbody>${rows || '<tr><td colspan="4">關聯紀錄目前不存在</td></tr>'}</tbody></table></div></article>`;
   }).join('');
-}
-
-export function normalizeExperiment(experiment, brews = []) {
-  const brewIds = [...new Set((experiment.brewIds || []).map(String).filter((id) => brews.some((brew) => String(brew.id) === id)))];
-  const baselineBrewId = brewIds.includes(String(experiment.baselineBrewId)) ? String(experiment.baselineBrewId) : brewIds[0] || '';
-  return { ...experiment, name: String(experiment.name || '').trim(), variable: EXPERIMENT_VARIABLES.some(([key]) => key === experiment.variable) ? experiment.variable : 'other', baselineBrewId, brewIds, notes: String(experiment.notes || '').trim() };
 }

@@ -25,13 +25,13 @@ export function renderBrewForm({ availableBeans, recipes, defaultBeanId, beanPla
   const grinder = parameters?.grinder || preferences.grinder || '';
   const grind = parameters?.grind || preferences.grind || '';
   const weightMinimum = weightUnit === 'oz' ? '0.001' : '0.1';
-  const sensoryInputs = sensoryDimensions.map(([key, label]) => `<div class="field sensory-field"><label for="sensory-${key}">${label}</label><div class="sensory-input"><input id="sensory-${key}" name="${key}" type="range" min="1" max="5" step="1" value="${parameters?.[key] ?? 3}" oninput="this.nextElementSibling.value=this.value"><output>${parameters?.[key] ?? 3}</output></div></div>`).join('');
-  return `<div class="modal-head"><div><h2>記錄一杯新沖煮</h2><p>沿用熟悉的設定，開始這次的風味實驗。</p></div><button class="close" onclick="closeModal()">×</button></div><form class="form" onsubmit="saveBrew(event)"><div class="form-grid">
+  const sensoryInputs = sensoryDimensions.map(([key, label]) => `<div class="field sensory-field"><label for="sensory-${key}">${label}</label><div class="sensory-input"><input id="sensory-${key}" name="${key}" type="range" min="1" max="5" step="1" value="${parameters?.[key] ?? 3}"><output>${parameters?.[key] ?? 3}</output></div></div>`).join('');
+  return `<div class="modal-head"><div><h2>記錄一杯新沖煮</h2><p>沿用熟悉的設定，開始這次的風味實驗。</p></div><button class="close" data-modal-close aria-label="關閉">×</button></div><form class="form" data-brew-form><div class="form-grid">
     <div class="field full"><label>咖啡豆 <span>必填</span></label><select name="beanId" id="brew-bean" required>${beanPlaceholder}${beanOptions}<option value="__new">＋ 快速新增豆款…</option></select></div>
-    <div class="field full"><label>快速套用設定</label><select id="brew-recipe" onchange="applyRecipe(this.value)"><option value="">選擇沖煮模板…</option>${recipeOptions}<option value="__last">沿用此豆／上次參數</option></select><small class="field-hint" id="brew-default-hint">${recipeHint}</small></div>
+    <div class="field full"><label>快速套用設定</label><select id="brew-recipe"><option value="">選擇沖煮模板…</option>${recipeOptions}<option value="__last">沿用此豆／上次參數</option></select><small class="field-hint" id="brew-default-hint">${recipeHint}</small></div>
     <div class="section-label">沖煮參數</div>
-    <div class="field"><label>咖啡粉量 <span>${weightUnit}</span></label><input name="dose" type="number" step="${weightInputStep(weightUnit, 'dose')}" min="${weightMinimum}" value="${toWeightInput(dose, weightUnit)}" required oninput="updateRatio()"></div>
-    <div class="field"><label>總水量 <span>${weightUnit}</span></label><input name="water" type="number" step="${weightInputStep(weightUnit, 'water')}" min="${weightUnit === 'oz' ? '0.001' : '1'}" value="${toWeightInput(water, weightUnit)}" required oninput="updateRatio()"></div>
+    <div class="field"><label>咖啡粉量 <span>${weightUnit}</span></label><input name="dose" type="number" step="${weightInputStep(weightUnit, 'dose')}" min="${weightMinimum}" value="${toWeightInput(dose, weightUnit)}" required></div>
+    <div class="field"><label>總水量 <span>${weightUnit}</span></label><input name="water" type="number" step="${weightInputStep(weightUnit, 'water')}" min="${weightUnit === 'oz' ? '0.001' : '1'}" value="${toWeightInput(water, weightUnit)}" required></div>
     <div class="field"><label>粉水比 <span>自動計算</span></label><div class="ratio-box" id="ratio-value">1 : ${ratio(dose, water)}</div></div>
     <div class="field"><label>水溫 <span>°${temperatureUnit}</span></label><input name="temp" type="number" min="${temperatureBounds.min}" max="${temperatureBounds.max}" step="${temperatureBounds.step}" value="${toTemperatureInput(temperature, temperatureUnit)}" required></div>
     <div class="field"><label>濾杯</label><input name="dripper" list="dripper-list" maxlength="80" value="${escapeHtml(parameters?.dripper || preferences.dripper)}" required><datalist id="dripper-list"><option>Hario V60</option><option>Kalita Wave</option><option>Origami</option><option>April Brewer</option><option>Melitta 梯形濾杯</option><option>三孔梯形濾杯</option><option>Clever Dripper 聰明濾杯</option></datalist></div>
@@ -41,9 +41,9 @@ export function renderBrewForm({ availableBeans, recipes, defaultBeanId, beanPla
     <div class="field full"><label for="brew-grind">研磨設定 <span>選填</span></label><input id="brew-grind" name="grind" maxlength="120" value="${escapeHtml(grind)}" placeholder="例如 6/12 參考位置、中細"></div>
     <div class="field full grinder-dial-field" data-grinder-dial-host hidden>${renderBodumGrinderDial()}</div>
     <div class="section-label">品飲結果</div>
-    <div class="field"><label>個人喜好評分 <span>1 不喜歡 · 5 很喜歡</span></label><div class="rating-control" id="rating-control">${[1, 2, 3, 4, 5].map(value => `<button type="button" class="${value <= ratingValue ? 'selected' : ''}" onclick="setRating(${value})" aria-label="${value} 分">★</button>`).join('')}</div></div>
+    <div class="field"><label>個人喜好評分 <span>1 不喜歡 · 5 很喜歡</span></label><div class="rating-control" id="rating-control">${[1, 2, 3, 4, 5].map(value => `<button type="button" class="${value <= ratingValue ? 'selected' : ''}" data-brew-rating="${value}" aria-label="${value} 分">★</button>`).join('')}</div></div>
     <div class="section-label">感官強度 <span>自評 1（低）到 5（高）</span></div>${sensoryInputs}
     <div class="field"><label>風味標籤 <span>選填</span></label><input name="tags" maxlength="900" placeholder="最多 10 項，例如 水蜜桃、茉莉"></div>
     <div class="field full"><label>品飲筆記 <span>選填</span></label><textarea name="note" maxlength="3000" placeholder="記下這杯的風味、口感或下次想嘗試的調整…"></textarea></div>
-  </div><div class="modal-actions"><button type="button" class="btn btn-light" onclick="closeModal()">取消</button><button class="btn btn-primary">保存沖煮紀錄　→</button></div></form>`;
+  </div><div class="modal-actions"><button type="button" class="btn btn-light" data-modal-close>取消</button><button class="btn btn-primary">保存沖煮紀錄　→</button></div></form>`;
 }

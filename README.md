@@ -4,7 +4,7 @@
 
 - **正式網站：** <https://trilobitexz.github.io/BrewLab/>
 - **GitHub：** <https://github.com/Trilobitexz/BrewLab>
-- **目前版本：** `0.13.11`（版本規則見 [`docs/RELEASE-POLICY.md`](docs/RELEASE-POLICY.md)）
+- **目前版本：** `0.13.12`（版本規則見 [`docs/RELEASE-POLICY.md`](docs/RELEASE-POLICY.md)）
 - **維護與錯誤紀錄：** [`docs/MAINTENANCE-LOG.md`](docs/MAINTENANCE-LOG.md)
 
 ## 功能一覽
@@ -115,6 +115,7 @@ BrewLab 採用**模組化單體前端**，以原生 JavaScript ES Modules 載入
 │   │   ├── account-session-service.mjs # 登入狀態、雲端載入、匯入及同步用例協調
 │   │   ├── cloud-sync-service.mjs     # 雲端待同步佇列、重試與狀態協調
 │   │   ├── brew-record-service.mjs    # 紀錄驗證、集合更新、本機保存與雲端操作協調
+│   │   ├── brew-experiment-service.mjs # 實驗分組驗證、基準杯正規化與保存／同步協調
 │   │   ├── catalog-service.mjs        # 豆款／模板驗證、狀態更新、本機保存與雲端協調
 │   │   └── update-bean.mjs            # 豆款欄位更新規則；歷史沖煮名稱保持快照
 │   ├── core/
@@ -132,6 +133,9 @@ BrewLab 採用**模組化單體前端**，以原生 JavaScript ES Modules 載入
 │   │   ├── dashboard-controller.js     # 首頁統計、最近沖煮與模板捷徑
 │   │   ├── settings-controller.js      # 偏好表單、單位換算與磨豆機轉盤
 │   │   ├── account-status-controller.js # 登入狀態、同步提示與重試操作
+│   │   ├── account-session-controller.js # 登入／登出、重試與示範資料匯入互動
+│   │   ├── brew-record-controller.js # 沖煮表單、詳情、編輯／刪除與事件委派
+│   │   ├── brew-experiment-controller.js # 實驗表單、紀錄選取、基準杯及刪除互動
 │   │   ├── data-management-controller.js # 備份匯入／匯出與本機資料匯入
 │   │   ├── brew-insights.js           # 感官評分雷達圖與烘焙天數提示
 │   │   ├── brew-form-view.js          # 新增沖煮表單、計時器和輸入欄位呈現
@@ -173,6 +177,7 @@ BrewLab 採用**模組化單體前端**，以原生 JavaScript ES Modules 載入
 │   ├── architecture.test.mjs          # application 與 Firebase／DOM 邊界測試
 │   ├── knowledge-controller.test.mjs  # 知識控制器互動與安全呈現測試
 │   ├── brew-record-service.test.mjs    # 沖煮新增／更新／刪除及實驗關聯用例
+│   ├── brew-experiment-service.test.mjs # 實驗儲存、驗證、刪除與舊資料正規化
 │   ├── brew-history-controller.test.mjs # 歷史搜尋、濾杯與時間篩選
 │   ├── features.test.mjs              # 比較資料、JSON 與 CSV 匯出測試
 │   ├── dashboard.test.mjs             # 首頁統計、近期紀錄與近七日活動圖

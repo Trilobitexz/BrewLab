@@ -1,4 +1,4 @@
-const SHELL_CACHE = 'brewlab-shell-v0.13.11';
+const SHELL_CACHE = 'brewlab-shell-v0.13.12';
 const SHELL_FILES = [
   './',
   './index.html',
@@ -12,6 +12,7 @@ const SHELL_FILES = [
   './src/application/update-bean.mjs',
   './src/application/catalog-service.mjs',
   './src/application/brew-record-service.mjs',
+  './src/application/brew-experiment-service.mjs',
   './src/shared/format.js',
   './src/shared/units.js',
   './src/shared/preferences.js',
@@ -44,7 +45,10 @@ const SHELL_FILES = [
   './src/features/dashboard-controller.js',
   './src/features/settings-controller.js',
   './src/features/account-status-controller.js',
+  './src/features/account-session-controller.js',
   './src/features/data-management-controller.js',
+  './src/features/brew-record-controller.js',
+  './src/features/brew-experiment-controller.js',
   './src/features/auth/auth-controller.js',
   './src/infrastructure/firebase/auth-service.js',
   './src/infrastructure/firebase/client.js',

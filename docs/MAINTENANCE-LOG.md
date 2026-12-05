@@ -19,15 +19,26 @@
 
 ## 變更紀錄
 
+### 2026-12-05｜v0.13.12｜帳號、沖煮與實驗流程控制器分層
+
+- **變更範圍：** 新增帳號工作階段控制器、沖煮紀錄控制器、沖煮實驗控制器及實驗 application service；更新 `src/app.js`、沖煮表單／詳情／實驗呈現、歷史控制器、Service Worker、架構測試、專案文件與版本資料。
+- **目的／行為變更：** 帳號工作階段控制器接管登入／登出、帳號狀態轉換、雲端載入重試與示範資料匯入協調；沖煮紀錄控制器接管新增、詳情、編輯、刪除與表單事件委派，保存仍呼叫沖煮 application service；實驗控制器接管建立、選取紀錄、基準杯和刪除互動，實驗 application service 驗證同豆紀錄、2–20 杯、必選基準杯，並負責本機保存與雲端同步。
+- **資料相容與回復：** localStorage schema、備份格式、Firestore 集合／路徑／欄位、Rules 與 indexes 均未改，無資料遷移。新模組列入 Service Worker 快取，快取版本更新為 `brewlab-shell-v0.13.12`。回復程式可 revert 本批程式提交。
+- **自我檢查：** 所有 13 個修改的 JavaScript 檔案 `node --check` 通過；`git diff --check` 通過。完整 `pnpm test`：100 項單元／架構測試通過、20 項 Firestore Emulator Rules 測試通過、桌面 Chromium／iPhone 16 WebKit E2E 50 項通過、2 項平台條件略過。E2E 覆蓋實驗建立、沖煮新增／編輯／刪除、儀表板詳情、計時器、匯入／匯出與手機導覽；Service Worker 測試確認所有 app 匯入模組均在離線快取清單。Emulator 使用隔離 demo 專案，未連正式 Firestore；未部署 Rules。未做實體 iPhone Safari 或正式 Firebase 登入操作。
+- **錯誤／警告：** 一般執行權限下 Playwright 啟動後沒有回報進度，手動停止該次檢查；切換允許 localhost 測試伺服器後重跑通過。新增基準杯驗證後，第一輪實驗 service 測試因刪除用例的測試資料缺少基準杯而失敗。Firebase Emulator 負向測試輸出預期 `PERMISSION_DENIED`；Node／Playwright 顯示 `NO_COLOR` 與 `FORCE_COLOR` 提示。
+- **根因與修正：** 一般權限的 E2E 本機服務執行受限，允許 localhost 測試伺服器的執行方式完成全套測試。實驗測試用例補上必要的基準杯資料後，100 項單元／架構測試全部通過。Emulator 預期拒絕訊息及環境色彩提示未造成產品錯誤；未發現剩餘程式錯誤。
+- **推送／部署：** 本紀錄更新時程式尚未提交／推送；完成推送後補記 commit、`origin/main` 一致性、GitHub Actions 與 Pages 結果。因資料路徑、欄位、Rules 和 indexes 未改，不部署 Firestore Rules。
+- **未解事項／回復方式：** 尚待推送後查核 GitHub Pages Actions 和線上模組 HTTP 狀態；正式 Firebase Google 登入未做手動操作驗證。無資料遷移；revert 本批程式提交可回復。
+
 ### 2026-12-05｜v0.13.11｜帳號狀態與資料管理控制器分層
 
 - **變更範圍：** 新增 `src/features/account-status-controller.js`、`src/features/data-management-controller.js`；更新 `src/app.js`、`index.html`、`sw.js`、架構測試、README、專案導覽、VERSION 與 CHANGELOG。
 - **目的／行為變更：** 帳號狀態控制器管理登入標示、同步／離線狀態、重試按鈕和連線提示；資料管理控制器管理範例資料提示、本機資料匯入、JSON／CSV 匯出及備份檢視／還原。`app.js` 注入目前資料、帳號狀態及 application service 操作；相關設定頁按鈕移除 inline handler。
 - **資料相容與回復：** 備份 schema v1／v2、localStorage key、Firestore 集合路徑與欄位、Rules 和 indexes 均未變，無資料遷移。新增模組列入 Service Worker 清單，快取版本更新為 `brewlab-shell-v0.13.11`。可 revert 本批程式提交回復。
 - **自我檢查：** 5 個修改的 JavaScript 檔案 `node --check` 通過；`git diff --check` 通過。`pnpm run test:unit` 88 項全通過；Firestore Rules Emulator 20 項全通過，使用隔離 demo project，未連正式 Firestore；`pnpm test:e2e` 桌面 Chromium／iPhone 16 WebKit 50 項通過、2 項平台條件略過。E2E 涵蓋資料備份預覽與還原、JSON／CSV 匯出，以及手機版設定導覽。Service Worker 依賴測試確認主程式本機模組皆在快取清單。未做實體 iPhone Safari／登入正式 Firebase 帳號的手動驗證；未部署 Rules，因資料路徑、欄位和規則未改。
-- **錯誤／警告：** 首次未提升權限執行完整 `pnpm test` 時，88 項單元測試中有一項舊架構測試因程式抽離後仍以 `exportBackup()` 作為 `deleteBrew()` 區段終點而失敗；同一次流程隨後因 Emulator hub port 4400 無法啟動而中止。另有 Node／Playwright `NO_COLOR` 與 `FORCE_COLOR` 提示，以及 Rules 負向測試的預期 `PERMISSION_DENIED` 訊息。
-- **根因與修正：** 更新架構測試區段邊界至目前的 `deleteBrew()` 後續程式標記，重跑後 unit 88 項通過。一般執行權限禁止 Emulator 綁定 localhost 測試埠；在允許本機 socket 的執行方式重跑 Rules 20 項通過。E2E 在同一允許本機服務執行方式通過 50 項、略過 2 項。色彩提示和 Rules 預期拒絕未造成產品錯誤。
-- **推送／部署：** 本紀錄完成時尚未推送；推送後查核本機與 `origin/main`，並補記 GitHub Actions 與正式 Pages 結果。
+- **錯誤／警告：** 首次未提升權限執行完整 `pnpm test` 時，88 項單元測試中有一項舊架構測試因程式抽離後仍以 `exportBackup()` 作為 `deleteBrew()` 區段終點而失敗；同一次流程隨後因 Emulator hub port 4400 無法啟動而中止。GitHub Actions 首次執行另有一項桌面 E2E 等不到沖煮保存提示，quality 失敗且 deploy 被略過。另有 Node／Playwright `NO_COLOR` 與 `FORCE_COLOR` 提示，以及 Rules 負向測試的預期 `PERMISSION_DENIED` 訊息。
+- **根因與修正：** 更新架構測試區段邊界至目前的 `deleteBrew()` 後續程式標記，重跑後 unit 88 項通過。一般執行權限禁止 Emulator 綁定 localhost 測試埠；在允許本機 socket 的執行方式重跑 Rules 20 項通過。E2E 在同一允許本機服務執行方式通過 50 項、略過 2 項。GitHub 首次失敗案例在本機桌面 Chromium 重複 3 次通過，對同一提交重跑 GitHub Actions 後 quality 與 deploy 均成功；目前證據不足以確定首次失敗根因，未做推測性程式修改。色彩提示和 Rules 預期拒絕未造成產品錯誤。
+- **推送／部署：** commit `fe066bd` 已推送至 `main`；本機 `HEAD` 與 `origin/main` 相同。GitHub Actions [run #47526100145](https://github.com/Trilobitexz/BrewLab/actions/runs/47526100145) 首次 quality 失敗，重跑第 2 次的 quality 與 deploy 均成功。正式 Pages 首頁、`sw.js`、`src/features/account-status-controller.js` 和 `src/features/data-management-controller.js` 均回應 HTTP 200，線上快取名稱為 `brewlab-shell-v0.13.11`。未部署 Firestore Rules，因資料路徑、欄位和規則未改。
 - **未解事項／回復方式：** 登入後同步狀態仍未用正式 Firebase 帳號手動驗證；E2E 未操作外部登入。其餘無已知執行風險；回復時 revert 本批程式提交。
 
 ### 2026-12-05｜v0.13.10｜設定偏好控制器分層
