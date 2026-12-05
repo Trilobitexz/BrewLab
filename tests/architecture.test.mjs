@@ -48,7 +48,7 @@ test('brew record submission and persistence coordination live in the applicatio
   assert.match(source, /brewRecordService\.save\(/);
   assert.match(source, /brewRecordService\.remove\(/);
   const saveBody = source.match(/function\s+saveBrew\([\s\S]*?(?=\nfunction\s+editBrew\()/)?.[0] || '';
-  const deleteBody = source.match(/function\s+deleteBrew\([\s\S]*?(?=\nfunction\s+updateSettingsUnits\()/)?.[0] || '';
+  const deleteBody = source.match(/function\s+deleteBrew\([\s\S]*?(?=\nfunction\s+exportBackup\()/)?.[0] || '';
   assert.ok(saveBody, 'saveBrew should remain the form adapter');
   assert.ok(deleteBody, 'deleteBrew should remain the confirmation and view adapter');
   assert.doesNotMatch(saveBody, /\bpersist\s*\(|syncCloudRecord|deleteCloudRecord/);
@@ -140,4 +140,29 @@ test('dashboard controller owns home rendering and recent-brew interactions', as
   assert.match(app, /dashboardController\.render\(\)/);
   assert.doesNotMatch(app, /function\s+renderHome\s*\(/);
   assert.doesNotMatch(app, /recent-list'\)\.addEventListener\(/);
+});
+
+test('settings controller owns preference form rendering, unit changes, and submission', async () => {
+  const controller = await readFile(new URL('../src/features/settings-controller.js', import.meta.url), 'utf8');
+  assert.match(controller, /export function createSettingsController/);
+  assert.match(controller, /savePreferences\(/);
+  assert.match(controller, /form\.addEventListener\('submit'/);
+  assert.doesNotMatch(controller, /from\s+['"][^'"]*(?:firebase|\.\.\/app\.js)['"]/i);
+  assert.doesNotMatch(controller, /\b(?:window|localStorage|navigator)\b/);
+
+  const app = await readFile(new URL('../src/app.js', import.meta.url), 'utf8');
+  assert.match(app, /createSettingsController/);
+  assert.match(app, /settingsController\.bind\(\)/);
+  assert.match(app, /settingsController\.render\(\)/);
+  assert.doesNotMatch(app, /function\s+(?:renderSettings|updateSettingsUnits|saveSettings)\s*\(/);
+
+  const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+  const form = html.match(/<form id="settings-form"[^>]*>/)?.[0] || '';
+  assert.ok(form, 'expected #settings-form to exist');
+  assert.doesNotMatch(form, /\bonsubmit\s*=/i);
+  for (const id of ['settings-weight-unit', 'settings-temperature-unit']) {
+    const control = html.match(new RegExp(`<select[^>]*id="${id}"[^>]*>`))?.[0] || '';
+    assert.ok(control, `expected #${id} to exist`);
+    assert.doesNotMatch(control, /\bonchange\s*=/i);
+  }
 });

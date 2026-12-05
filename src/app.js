@@ -24,6 +24,7 @@ import { renderBrewForm } from './features/brew-form-view.js';
 import { createBrewHistoryController } from './features/brew-history-controller.js';
 import { mountBrewSimulation, renderBrewSimulation } from './features/brew-simulator.js';
 import { createDashboardController } from './features/dashboard-controller.js';
+import { createSettingsController } from './features/settings-controller.js';
 import { createKnowledgeController } from './features/knowledge-controller.js';
 
 const hasSavedLocalData=(()=>{try{return ['beans','recipes','brews','experiments'].some(key=>localStorage.getItem(`brewlab-${key}`)!==null)}catch{return true}})();
@@ -63,7 +64,7 @@ const knowledgeController=createKnowledgeController({
 });
 knowledgeController.bind();
 let currentUser=null,localSnapshot=null,authInitError=false,authInitialized=false,localImportPlan=null,canImportLocalData=false,authHydratedUid=null,cloudLoadState='signed-out',cloudLoadError='',cloudWriteError='',cloudPersistenceWarning='',cloudVolatilePendingCount=0,cloudWritePending=0,lastCloudWriteAt='';
-let timerCleanup=null,simulationCleanup=null,grinderDialCleanup=null,settingsDialCleanup=null;
+let timerCleanup=null,simulationCleanup=null,grinderDialCleanup=null;
 const cloudSyncService=createCloudSyncService({storage:localStorage,onStateChange(userId,state){if(currentUser?.uid!==userId)return;cloudWritePending=state.pendingWrites;cloudPersistenceWarning=state.persistenceWarning;cloudVolatilePendingCount=state.volatileOnlyPendingCount;cloudWriteError=state.error||state.persistenceWarning||(state.pendingCount?`${state.pendingCount} 筆修改尚未同步。`:'');lastCloudWriteAt=state.lastWriteAt||lastCloudWriteAt;updateAuthUI(currentUser)}});
 const accountSessionService=createAccountSessionService({
   loadRepository:()=>import('./infrastructure/firebase/user-data-repository.js'),
@@ -131,6 +132,22 @@ const dashboardController=createDashboardController({
   afterRender:updateDemoPrompts
 });
 dashboardController.bind();
+const settingsController=createSettingsController({
+  document,
+  getPreferences:()=>preferences,
+  normalizePreferences:normalizeBrewPreferences,
+  defaultPreferences:DEFAULT_PREFERENCES,
+  readDuration,
+  writeDuration,
+  savePreferences:value=>{
+    preferences=value;
+    saveValue('settings',preferences);
+    void syncCloudRecord('settings',{id:'preferences',...preferences});
+    renderAll();
+  },
+  showToast
+});
+settingsController.bind();
 function blockEditsUntilCloudIsReady(event){if(!currentUser||authHydratedUid===currentUser.uid)return false;event.preventDefault();event.stopImmediatePropagation();showToast('雲端資料尚未載入，這項修改不會保存；請先到設定重新載入資料。');return true}
 document.addEventListener('submit',event=>blockEditsUntilCloudIsReady(event),true);
 document.addEventListener('click',event=>{const button=event.target.closest('button[onclick], [data-brewlab-action]');if(button&&(/(deleteBrew|deleteBean|deleteRecipe|deleteExperiment|archiveBean|restoreBean)/.test(button.getAttribute('onclick')||'')||['delete-brew','delete-recipe','archive-bean','restore-bean'].includes(button.dataset.brewlabAction)))blockEditsUntilCloudIsReady(event)},true);
@@ -150,7 +167,7 @@ function activeBeans(){return beans.filter(bean=>!bean.archivedAt)}
 function beanById(id){return beans.find(b=>b.id===id&&!b.archivedAt)}
 function updateDemoPrompts(){const preview=document.getElementById('demo-preview-note'),importCard=document.getElementById('demo-import-card'),localImportCard=document.getElementById('local-import-card');if(preview)preview.hidden=Boolean(currentUser)||!localDemoPreview;if(importCard)importCard.hidden=!currentUser||!canImportDemoData;if(localImportCard){localImportCard.hidden=!currentUser||!canImportLocalData;const counts=localImportPlan?.counts;if(counts){const summary=document.getElementById('local-import-summary');if(summary)summary.textContent=`準備新增：${counts.beans} 款豆子、${counts.recipes} 組模板、${counts.brews} 筆沖煮、${counts.experiments||0} 組實驗${counts.settings?'，以及本機偏好設定':''}。${counts.duplicates} 筆重複資料會略過；${counts.rekeyed} 筆 ID 衝突會重新編號並保留資料關聯；${counts.invalid} 筆無效資料會略過。既有雲端資料與偏好不會被覆寫。`}}updateConnectivityStatus()}
 function updateConnectivityStatus(){const banner=document.getElementById('offline-banner');if(!banner)return;const cloudError=Boolean(currentUser&&cloudLoadState==='error'),queued=currentUser?cloudSyncService.pendingCount(currentUser.uid):0,volatile=currentUser?cloudVolatilePendingCount:0;banner.hidden=Boolean(navigator.onLine)&&!cloudError&&!queued;banner.textContent=cloudError?'雖然已登入，但雲端資料尚未載入；目前無法安全保存修改。請前往設定查看原因並重新載入。':volatile?`瀏覽器儲存空間無法使用：${volatile} 筆修改暫存在目前分頁。請保持頁面開啟並立即匯出備份。`:queued&&!navigator.onLine?`目前離線：${queued} 筆修改已保存在此裝置，連線後會自動同步。可先匯出備份。`:queued?`有 ${queued} 筆修改保存在此裝置等待同步；可在設定中重試。` : currentUser?'目前已連線，雲端資料會在確認登入後同步。':'目前離線：本機資料可繼續記錄；Google 登入與雲端同步需要網路。'}
-function navigate(page){document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id==='page-'+page));document.querySelectorAll('[data-page]').forEach(x=>x.classList.toggle('active',x.dataset.page===page));if(page==='history')renderHistory();if(page==='beans')catalogController.renderBeans();if(page==='recipes')catalogController.renderRecipes();if(page==='knowledge'){knowledgeController.renderLibrary();knowledgeController.renderExperience()}if(page==='settings')renderSettings();window.scrollTo({top:0,behavior:'smooth'})}
+function navigate(page){document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id==='page-'+page));document.querySelectorAll('[data-page]').forEach(x=>x.classList.toggle('active',x.dataset.page===page));if(page==='history')renderHistory();if(page==='beans')catalogController.renderBeans();if(page==='recipes')catalogController.renderRecipes();if(page==='knowledge'){knowledgeController.renderLibrary();knowledgeController.renderExperience()}if(page==='settings')settingsController.render();window.scrollTo({top:0,behavior:'smooth'})}
 document.addEventListener('click',event=>{const button=event.target.closest('[data-page], [data-navigate-page]');if(button)navigate(button.dataset.page||button.dataset.navigatePage)});
 document.querySelector('.brand')?.addEventListener('click',event=>{event.preventDefault();navigate('home')});
 window.addEventListener('online',()=>{updateConnectivityStatus();void flushCloudOutbox()});
@@ -282,8 +299,6 @@ function deleteBrew(id){
   const result=brewRecordService.remove(id);if(!result.ok)return;
   result.syncPromises.forEach(promise=>void promise);closeModal();renderAll();showToast('沖煮紀錄已刪除；相關實驗已同步調整');
 }
-function updateSettingsUnits(){const form=document.getElementById('settings-form');if(!form)return;const previousWeight=form.dataset.weightUnit||'g',previousTemperature=form.dataset.temperatureUnit||'C',weightUnit=form.elements.weightUnit.value,temperatureUnit=form.elements.temperatureUnit.value;if(previousWeight!==weightUnit){form.elements.dose.value=toWeightInput(fromWeightInput(form.elements.dose.value,previousWeight),weightUnit);form.elements.water.value=toWeightInput(fromWeightInput(form.elements.water.value,previousWeight),weightUnit)}if(previousTemperature!==temperatureUnit)form.elements.temp.value=toTemperatureInput(fromTemperatureInput(form.elements.temp.value,previousTemperature),temperatureUnit);form.dataset.weightUnit=weightUnit;form.dataset.temperatureUnit=temperatureUnit;document.getElementById('settings-dose-unit').textContent=weightUnit;document.getElementById('settings-water-unit').textContent=weightUnit;document.getElementById('settings-temperature-unit-label').textContent=`°${temperatureUnit}`;for(const [name,precision] of [['dose','dose'],['water','water']]){form.elements[name].min=weightUnit==='oz'?'0.001':precision==='dose'?'0.1':'1';form.elements[name].step=weightInputStep(weightUnit,precision)}const bounds=temperatureInputBounds(temperatureUnit);form.elements.temp.min=bounds.min;form.elements.temp.max=bounds.max;form.elements.temp.step=bounds.step}
-function renderSettings(){const form=document.getElementById('settings-form');if(!form)return;settingsDialCleanup?.();for(const [key,value] of Object.entries(preferences)){if(form.elements[key])form.elements[key].value=value??''}form.elements.dose.value=toWeightInput(preferences.dose,preferences.weightUnit);form.elements.water.value=toWeightInput(preferences.water,preferences.weightUnit);form.elements.temp.value=toTemperatureInput(preferences.temp,preferences.temperatureUnit);form.dataset.weightUnit=preferences.weightUnit;form.dataset.temperatureUnit=preferences.temperatureUnit;updateSettingsUnits();writeDuration(form,preferences.time);const dialHost=form.querySelector('[data-grinder-dial-host]');if(dialHost){dialHost.innerHTML=renderBodumGrinderDial();settingsDialCleanup=mountBodumGrinderDial(dialHost,form.elements.grinder,form.elements.grind)}}
 function exportBackup(){exportJsonBackup({beans,recipes,brews,experiments,preferences});showToast('JSON 備份已下載')}
 function exportRecordsCsv(){exportBrewsCsv(brews);showToast('沖煮紀錄 CSV 已下載')}
 async function previewBackup(event){
@@ -318,17 +333,16 @@ async function confirmRestoreBackup(){
       if(plan.preferences)preferences=normalizeBrewPreferences(plan.preferences,DEFAULT_PREFERENCES);
       persist();if(plan.preferences)saveValue('settings',preferences);
     }
-    cancelBackupPreview();renderAll();renderSettings();showToast('備份資料已安全新增；既有紀錄沒有被覆寫');
+    cancelBackupPreview();renderAll();settingsController.render();showToast('備份資料已安全新增；既有紀錄沒有被覆寫');
   }catch(error){if(button){button.disabled=false;button.textContent='重試新增資料'}showToast(`備份還原未完成：${error.message||'請重新檢查連線並預覽'}`);console.error('BrewLab backup restore failed',error)}
 }
-function saveSettings(e){e.preventDefault();const data=new FormData(e.target),weightUnit=String(data.get('weightUnit')),temperatureUnit=String(data.get('temperatureUnit'));preferences=normalizeBrewPreferences({locale:'zh-TW',timezone:String(data.get('timezone')),weightUnit,temperatureUnit,dose:fromWeightInput(data.get('dose'),weightUnit),water:fromWeightInput(data.get('water'),weightUnit),temp:fromTemperatureInput(data.get('temp'),temperatureUnit),time:readDuration(e.target),dripper:String(data.get('dripper')).trim(),grinder:String(data.get('grinder')).trim(),grind:String(data.get('grind')).trim()},DEFAULT_PREFERENCES);saveValue('settings',preferences);void syncCloudRecord('settings',{id:'preferences',...preferences});renderAll();renderSettings();showToast('基本設定已儲存')}
 let toastTimer;function showToast(msg){let t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2400)}function renderAll(){dashboardController.render();renderHistory();catalogController.renderBeans();catalogController.renderRecipes();knowledgeController.renderLibrary();knowledgeController.renderExperience();document.getElementById('today-label').textContent=new Intl.DateTimeFormat('en-US',{weekday:'long',month:'long',day:'numeric',timeZone:preferences.timezone}).format(new Date())}renderAll();
 // The HTML prototype uses declarative handlers; expose only those handlers through one named bridge.
-window.BrewLab=Object.freeze({navigate,renderHistory,renderBeans:catalogController.renderBeans,renderRecipes:catalogController.renderRecipes,renderKnowledge:knowledgeController.renderLibrary,renderTroubleshooter:knowledgeController.renderTroubleshooter,renderGlossary:knowledgeController.renderGlossary,selectKnowledgePanel:knowledgeController.selectPanel,selectKnowledgeCategory:knowledgeController.selectCategory,selectKnowledgeComparison:knowledgeController.selectComparison,toggleKnowledgeBookmarkFilter:knowledgeController.toggleBookmarkFilter,searchKnowledgeForTerm:knowledgeController.searchForTerm,openKnowledgeArticle:knowledgeController.openArticle,openBrew,openBrewSimulation,openBrewDetails,openBean:catalogController.openBean,openRecipe:catalogController.openRecipe,openExperiment,renderExperimentBrewChoices,updateExperimentBaseline,saveExperiment,deleteExperiment,saveSettings,updateSettingsUnits,backdropClose,showToast,closeModal,applyRecipe,updateRatio,setRating,saveBrew,editBrew,deleteBrew,editBean:catalogController.editBean,editRecipe:catalogController.editRecipe,deleteRecipe:catalogController.deleteRecipe,archiveBean:catalogController.archiveBean,restoreBean:catalogController.restoreBean,toggleArchivedBeans:catalogController.toggleArchivedBeans,toggleAuth,importDemoData,importLocalData,exportBackup,exportRecordsCsv,previewBackup,confirmRestoreBackup,cancelBackupPreview});
+window.BrewLab=Object.freeze({navigate,renderHistory,renderBeans:catalogController.renderBeans,renderRecipes:catalogController.renderRecipes,renderKnowledge:knowledgeController.renderLibrary,renderTroubleshooter:knowledgeController.renderTroubleshooter,renderGlossary:knowledgeController.renderGlossary,selectKnowledgePanel:knowledgeController.selectPanel,selectKnowledgeCategory:knowledgeController.selectCategory,selectKnowledgeComparison:knowledgeController.selectComparison,toggleKnowledgeBookmarkFilter:knowledgeController.toggleBookmarkFilter,searchKnowledgeForTerm:knowledgeController.searchForTerm,openKnowledgeArticle:knowledgeController.openArticle,openBrew,openBrewSimulation,openBrewDetails,openBean:catalogController.openBean,openRecipe:catalogController.openRecipe,openExperiment,renderExperimentBrewChoices,updateExperimentBaseline,saveExperiment,deleteExperiment,saveSettings:settingsController.save,updateSettingsUnits:settingsController.updateUnits,backdropClose,showToast,closeModal,applyRecipe,updateRatio,setRating,saveBrew,editBrew,deleteBrew,editBean:catalogController.editBean,editRecipe:catalogController.editRecipe,deleteRecipe:catalogController.deleteRecipe,archiveBean:catalogController.archiveBean,restoreBean:catalogController.restoreBean,toggleArchivedBeans:catalogController.toggleArchivedBeans,toggleAuth,importDemoData,importLocalData,exportBackup,exportRecordsCsv,previewBackup,confirmRestoreBackup,cancelBackupPreview});
 for(const [name,handler] of Object.entries(window.BrewLab))window[name]=handler;
 
 function cloneLocalSnapshot(){return JSON.parse(JSON.stringify({beans,recipes,brews,experiments,preferences,localDemoPreview,localImportData:readSavedLocalData()}))}
-function restoreLocalSnapshot(){if(!localSnapshot)return;beans=localSnapshot.beans;recipes=localSnapshot.recipes;brews=localSnapshot.brews;experiments=localSnapshot.experiments||[];preferences=normalizeBrewPreferences(localSnapshot.preferences,DEFAULT_PREFERENCES);localDemoPreview=localSnapshot.localDemoPreview;localSnapshot=null;canImportDemoData=false;canImportLocalData=false;localImportPlan=null;authHydratedUid=null;renderAll();renderSettings()}
+function restoreLocalSnapshot(){if(!localSnapshot)return;beans=localSnapshot.beans;recipes=localSnapshot.recipes;brews=localSnapshot.brews;experiments=localSnapshot.experiments||[];preferences=normalizeBrewPreferences(localSnapshot.preferences,DEFAULT_PREFERENCES);localDemoPreview=localSnapshot.localDemoPreview;localSnapshot=null;canImportDemoData=false;canImportLocalData=false;localImportPlan=null;authHydratedUid=null;renderAll();settingsController.render()}
 function describeCloudLoadError(error){
   const code=String(error?.code||'');
   const details=String(error?.message||'');
@@ -360,19 +374,19 @@ function applyAccountSessionState(state,event){
   currentUser=state.user;authHydratedUid=state.hydratedUid;cloudLoadState=state.status;cloudLoadError=state.error?describeCloudLoadError(state.error):'';localImportPlan=state.localImportPlan;canImportLocalData=state.canImportLocalData;canImportDemoData=state.canImportDemoData;
   if(event.type==='loading'){
     localDemoPreview=false;canImportDemoData=false;
-    if(event.accountChanged){beans=[];recipes=[];brews=[];experiments=[];preferences=normalizeBrewPreferences(null,DEFAULT_PREFERENCES);renderAll();renderSettings()}
+    if(event.accountChanged){beans=[];recipes=[];brews=[];experiments=[];preferences=normalizeBrewPreferences(null,DEFAULT_PREFERENCES);renderAll();settingsController.render()}
     const syncState=cloudSyncService.getState(state.user.uid);cloudWritePending=syncState.pendingWrites;cloudPersistenceWarning=syncState.persistenceWarning;cloudVolatilePendingCount=syncState.volatileOnlyPendingCount;cloudWriteError=syncState.error||syncState.persistenceWarning||(syncState.pendingCount?`${syncState.pendingCount} 筆修改尚未同步。`:'');lastCloudWriteAt=syncState.lastWriteAt;
   }
   if(['ready','local-imported','demo-imported','import-reconciled'].includes(event.type)){
     beans=state.data.beans;recipes=state.data.recipes;brews=state.data.brews;experiments=state.data.experiments;preferences=normalizeBrewPreferences(state.data.settings[0],DEFAULT_PREFERENCES);
-    renderAll();renderSettings();updateDemoPrompts();if(event.type==='ready')void flushCloudOutbox();
+    renderAll();settingsController.render();updateDemoPrompts();if(event.type==='ready')void flushCloudOutbox();
   }
   if(event.type==='signed-out'){
     cloudWriteError='';cloudPersistenceWarning='';cloudVolatilePendingCount=0;cloudWritePending=0;lastCloudWriteAt='';
     if(event.hadUser)restoreLocalSnapshot();
   }
   updateAuthUI(currentUser);
-  if(event.type==='error'){renderSettings();showToast('已登入，但雲端資料載入失敗；請到設定查看原因並重試');console.error('BrewLab Firebase sync failed',state.error)}
+  if(event.type==='error'){settingsController.render();showToast('已登入，但雲端資料載入失敗；請到設定查看原因並重試');console.error('BrewLab Firebase sync failed',state.error)}
 }
 async function handleFirebaseUser(user,{force=false,notify=true}={}){const state=await accountSessionService.handleUser(user,{force});if(user&&state.status==='ready'&&notify)showToast('已連接 Firebase，雲端資料載入完成')}
 async function retryCloudLoad(button){if(!currentUser||cloudLoadState==='loading')return;if(button)button.disabled=true;try{await accountSessionService.retry()}finally{if(button&&button.isConnected)button.disabled=cloudLoadState==='loading'}}

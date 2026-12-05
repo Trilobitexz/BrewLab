@@ -4,7 +4,7 @@
 
 - **正式網站：** <https://trilobitexz.github.io/BrewLab/>
 - **GitHub：** <https://github.com/Trilobitexz/BrewLab>
-- **目前版本：** `0.13.9`（版本規則見 [`docs/RELEASE-POLICY.md`](docs/RELEASE-POLICY.md)）
+- **目前版本：** `0.13.10`（版本規則見 [`docs/RELEASE-POLICY.md`](docs/RELEASE-POLICY.md)）
 - **維護與錯誤紀錄：** [`docs/MAINTENANCE-LOG.md`](docs/MAINTENANCE-LOG.md)
 
 ## 功能一覽
@@ -96,7 +96,7 @@ flowchart TD
   Pages --> UI
 ```
 
-BrewLab 採用**模組化單體前端**，以原生 JavaScript ES Modules 載入，不使用 bundler、執行階段 npm 套件或伺服端應用程式。pnpm 僅管理開發與測試工具。GitHub Pages 提供靜態網站；Firebase 是登入和雲端資料服務。帳號生命週期、雲端載入、匯入協調、同步佇列呼叫、豆款／模板管理，以及沖煮紀錄驗證、本機保存與雲端寫入安排由 `src/application/` 的服務與用例處理；Firebase SDK 與 Firestore 欄位映射留在 infrastructure。儀表板、咖啡知識、沖煮歷史與豆款／模板頁面的呈現、表單和事件由 `src/features/` 的控制器管理，控制器透過注入介面存取狀態與 application service。`src/app.js` 組裝服務和頁面控制器，並負責尚未拆分的其他頁面互動；分層重構按功能逐步進行。
+BrewLab 採用**模組化單體前端**，以原生 JavaScript ES Modules 載入，不使用 bundler、執行階段 npm 套件或伺服端應用程式。pnpm 僅管理開發與測試工具。GitHub Pages 提供靜態網站；Firebase 是登入和雲端資料服務。帳號生命週期、雲端載入、匯入協調、同步佇列呼叫、豆款／模板管理，以及沖煮紀錄驗證、本機保存與雲端寫入安排由 `src/application/` 的服務與用例處理；Firebase SDK 與 Firestore 欄位映射留在 infrastructure。儀表板、設定偏好、咖啡知識、沖煮歷史與豆款／模板頁面的呈現、表單和事件由 `src/features/` 的控制器管理，控制器透過注入介面存取狀態與 application service。`src/app.js` 組裝服務和頁面控制器，並負責尚未拆分的其他頁面互動；分層重構按功能逐步進行。
 
 ### 程式碼目錄
 
@@ -130,6 +130,7 @@ BrewLab 採用**模組化單體前端**，以原生 JavaScript ES Modules 載入
 │   ├── features/
 │   │   ├── catalog-controller.js       # 豆款／模板頁面、表單、搜尋與事件控制
 │   │   ├── dashboard-controller.js     # 首頁統計、最近沖煮與模板捷徑
+│   │   ├── settings-controller.js      # 偏好表單、單位換算與磨豆機轉盤
 │   │   ├── brew-insights.js           # 感官評分雷達圖與烘焙天數提示
 │   │   ├── brew-form-view.js          # 新增沖煮表單、計時器和輸入欄位呈現
 │   │   ├── brew-history-view.js       # 歷史紀錄列及雙杯勾選呈現
@@ -172,7 +173,8 @@ BrewLab 採用**模組化單體前端**，以原生 JavaScript ES Modules 載入
 │   ├── brew-record-service.test.mjs    # 沖煮新增／更新／刪除及實驗關聯用例
 │   ├── brew-history-controller.test.mjs # 歷史搜尋、濾杯與時間篩選
 │   ├── features.test.mjs              # 比較資料、JSON 與 CSV 匯出測試
-│   ├── dashboard.test.mjs             # 近七日活動圖日期分組與空狀態測試
+│   ├── dashboard.test.mjs             # 首頁統計、近期紀錄與近七日活動圖
+│   ├── settings-controller.test.mjs   # 設定回填、單位換算與偏好保存
 │   ├── recipe-library.test.mjs         # 內建模板增量補入測試
 │   ├── firestore-rules.test.mjs       # Firestore Rules 欄位與隔離測試
 │   ├── service-worker.test.mjs        # 離線快取與模組依賴完整性測試

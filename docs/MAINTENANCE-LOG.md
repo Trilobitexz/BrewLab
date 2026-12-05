@@ -19,15 +19,26 @@
 
 ## 變更紀錄
 
+### 2026-12-05｜v0.13.10｜設定偏好控制器分層
+
+- **變更範圍：** 新增 `src/features/settings-controller.js` 與其單元測試；更新 `src/app.js`、`index.html`、`sw.js`、package test script、架構測試、README、專案導覽、版本政策、VERSION 與 CHANGELOG。
+- **目的／行為變更：** 設定偏好表單的值回填、重量／溫度單位換算、欄位限制、磨豆機轉盤掛載和表單事件移入控制器。偏好儲存與 Firestore 同步由 `app.js` 注入回呼負責；設定表單移除 inline submit/change handler。
+- **資料相容與回復：** localStorage 與 Firestore 偏好欄位及 canonical g／°C 格式未變，Rules、indexes 和雲端路徑未修改；無資料遷移。Service Worker 快取版本升為 `v0.13.10` 並包含新控制器。可 revert 本批提交回復。
+- **自我檢查：** 定向設定／架構測試通過 17 項；`pnpm run test:unit` 通過 86 項；Firestore Rules Emulator 通過 20 項；桌面 Chromium／iPhone 16 WebKit E2E 50 項通過、2 項平台條件略過。Emulator 使用隔離 demo project，未連正式 Firestore。修改的 5 個 JavaScript 檔案 `node --check` 通過；`git diff --check` 通過。E2E 驗證設定單位即時換算與時區／偏好保存，並涵蓋磨豆機轉盤在桌面和 iPhone WebKit 的操作；未做實體 iPhone Safari 檢查。
+- **錯誤／警告：** 一般權限的完整測試因 Firestore Emulator hub port 4400 未能啟動而中止；首次定向測試有 3 項測試／架構檢查失敗，未涉及應用程式執行流程；Node／Playwright 顯示 `NO_COLOR` 與 `FORCE_COLOR` 衝突提示，Rules 負向案例輸出預期 `PERMISSION_DENIED`。
+- **根因與修正：** 一般執行環境未允許 Emulator 綁定 localhost port；在允許本機 socket 的環境重跑後 Rules 20 項全通過。抽離後舊架構測試仍以 `updateSettingsUnits` 作為沖煮刪除函式的邊界，另有 HTML selector 與測試 fixture 尚未綁定事件；修正測試邊界與 fixture 後定向 17 項、完整測試均通過。未發現產品流程缺陷。色彩提示及 Rules 預期拒絕不影響結果。
+- **推送／部署：** 待本批提交推送後查核 GitHub Actions、Pages 與線上 Service Worker 快取版本。
+- **未解事項／回復方式：** 架構仍為逐步分層的模組化單體；`src/app.js` 仍負責帳號／資料管理及其他未拆分頁面流程。未做實體 iPhone Safari 檢查。若需回復，revert 本批程式提交即可。
+
 ### 2026-12-05｜v0.13.9｜儀表板控制器分層
 
 - **變更範圍：** 新增 `src/features/dashboard-controller.js`；更新 `src/app.js`、Service Worker、單元／架構／桌面與 iPhone WebKit E2E 測試、README、專案導覽、版本政策、VERSION 與 CHANGELOG。
 - **目的／行為變更：** 將首頁統計、七日活動圖、近期沖煮、模板捷徑及最近沖煮的點擊／鍵盤操作移至注入依賴的儀表板控制器；`app.js` 負責組裝並提供資料、格式化與導航回呼。
 - **資料相容與回復：** 未改變 localStorage、Firestore 文件路徑／欄位、Rules 或 indexes；無資料遷移。Service Worker 快取版本升至 `v0.13.9` 並納入新控制器。可 revert 本批提交回復，不需還原使用者資料。
 - **自我檢查：** `pnpm test` 通過：82 項單元／架構測試、20 項 Firestore Rules Emulator 測試、桌面 Chromium／iPhone 16 WebKit E2E 50 項通過、2 項平台條件略過。Rules Emulator 使用隔離的 demo project，未連正式 Firestore。6 個修改／新增 JavaScript 檔案 `node --check` 通過；`git diff --check` 通過。桌面與 iPhone WebKit 驗證首頁最近紀錄點擊及鍵盤開啟詳情；未做實體 iPhone Safari 檢查。
-- **錯誤／警告：** 首次完整 E2E 有一項既有 iPhone 計時器流程逾時；Node／Playwright 顯示 `NO_COLOR` 與 `FORCE_COLOR` 衝突提示。
-- **根因與修正：** 計時器逾時後單項重跑與本次完整 E2E 均通過，無法重現，未確認根因，沒有證據顯示為應用程式缺陷；色彩環境提示不影響測試結果。
-- **推送／部署：** 待本批提交推送後查核 GitHub Actions、Pages 與線上 Service Worker 快取版本。
+- **錯誤／警告：** 首次完整 E2E 有一項既有 iPhone 計時器流程逾時；首次 Pages 驗證 PowerShell 命令因 `foreach` 輸出接管道的語法而未執行；Node／Playwright 顯示 `NO_COLOR` 與 `FORCE_COLOR` 衝突提示。
+- **根因與修正：** 計時器逾時後單項重跑與本次完整 E2E 均通過，無法重現，未確認根因，沒有證據顯示為應用程式缺陷。PowerShell 驗證命令改為先收集結果再格式化輸出後成功。色彩環境提示不影響測試結果。
+- **推送／部署：** commit `354cfa716ec18806de6bc2af2be936b6bfe47779` 已推送至 `main`；本機 `HEAD` 與 `origin/main` 相同。GitHub Actions [run #47522721540](https://github.com/Trilobitexz/BrewLab/actions/runs/47522721540) 的 `quality`、`deploy` 均成功。正式 Pages 首頁、`sw.js` 與 `src/features/dashboard-controller.js` 均回應 HTTP 200；線上 Service Worker 快取名稱為 `brewlab-shell-v0.13.9`。未部署 Firestore Rules，因本批未修改規則或索引。
 - **未解事項／回復方式：** 架構仍是逐步分層的模組化單體；`src/app.js` 尚保留其他頁面與帳號／設定流程。未做實體 iPhone Safari 檢查。若需回復，revert 本批程式提交即可。
 
 ### 2026-12-05｜v0.13.8｜抽離豆款與模板頁面控制器
