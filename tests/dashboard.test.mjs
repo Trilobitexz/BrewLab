@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { buildBrewActivitySeries, renderBrewActivityChart } from '../src/features/brew-activity-chart.js';
+import { createDashboardController } from '../src/features/dashboard-controller.js';
 
 test('counts the trailing seven calendar days in the selected time zone', () => {
   const series = buildBrewActivitySeries([
@@ -40,4 +41,50 @@ test('renders an accessible seven-column chart and an empty-state hint', () => {
   assert.equal((html.match(/data-activity-date=/g) || []).length, 7);
   assert.match(html, /近 7 天還沒有沖煮紀錄/);
   assert.match(html, /aria-live="polite"/);
+});
+
+test('dashboard controller renders current metrics, recent brews, and recipe shortcuts', () => {
+  const elements = new Map(['brew-activity-chart', 'stats', 'recent-list', 'mini-recipes'].map(id => [id, {
+    innerHTML: '',
+    listeners: {},
+    addEventListener(type, handler) { this.listeners[type] = handler; }
+  }]));
+  const opened = [];
+  let afterRenderCount = 0;
+  const brews = [
+    { id: 'older', beanName: '舊豆', date: '2026-12-01T00:00:00Z', dripper: 'V60', dose: 15, water: 240, time: 120, rating: 3 },
+    { id: 'newer', beanName: '<新豆>', date: '2026-12-02T00:00:00Z', dripper: 'Kalita', dose: 16, water: 250, time: 150, rating: 5 }
+  ];
+  const controller = createDashboardController({
+    document: { getElementById: id => elements.get(id) },
+    getBrews: () => brews,
+    getBeans: () => [{ id: 'active' }, { id: 'archived', archivedAt: '2026-12-01' }],
+    getRecipes: () => [{ id: 'recipe-1', name: '晨間配方', dose: 15, water: 240, temp: 92, dripper: 'V60' }],
+    getPreferences: () => ({ timezone: 'Asia/Taipei', weightUnit: 'g', temperatureUnit: 'C' }),
+    formatWeight: (value, unit) => `${value} ${unit}`,
+    formatTemperature: (value, unit) => `${value}°${unit}`,
+    formatDuration: value => `${value}s`,
+    formatDate: value => value.slice(0, 10),
+    openBrewDetails: id => opened.push(id),
+    afterRender: () => { afterRenderCount += 1; },
+    renderActivityChart: () => '<svg data-chart="dashboard"></svg>'
+  });
+
+  controller.bind();
+  controller.render();
+
+  assert.match(elements.get('brew-activity-chart').innerHTML, /data-chart="dashboard"/);
+  assert.match(elements.get('stats').innerHTML, />2<small[^>]*> 杯/);
+  assert.match(elements.get('stats').innerHTML, /4\.0/);
+  assert.match(elements.get('stats').innerHTML, /豆款收藏，1 款/);
+  assert.match(elements.get('recent-list').innerHTML, /&lt;新豆&gt;/);
+  assert.ok(elements.get('recent-list').innerHTML.indexOf('newer') < elements.get('recent-list').innerHTML.indexOf('older'));
+  assert.match(elements.get('mini-recipes').innerHTML, /晨間配方/);
+  assert.equal(afterRenderCount, 1);
+
+  const item = { dataset: { brewId: 'newer' } };
+  const event = { target: { closest: () => item }, key: 'Enter', preventDefault() {} };
+  elements.get('recent-list').listeners.click(event);
+  elements.get('recent-list').listeners.keydown(event);
+  assert.deepEqual(opened, ['newer', 'newer']);
 });

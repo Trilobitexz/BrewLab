@@ -26,6 +26,18 @@ test('dashboard routes full flavor analysis into the brew lab', async ({ page })
   await expect(lab.locator('#lab-records')).toBeVisible();
 });
 
+test('dashboard recent brews open details with click and keyboard interaction', async ({ page }) => {
+  const recent = page.locator('#recent-list .brew-item').first();
+  const beanName = await recent.locator('.brew-title').innerText();
+  await recent.focus();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#modal .brew-detail-title h3')).toHaveText(beanName);
+
+  await page.locator('#modal .close').click();
+  await recent.click();
+  await expect(page.locator('#modal .brew-detail-title h3')).toHaveText(beanName);
+});
+
 test('dashboard bean and recipe statistics navigate to their pages, including by keyboard', async ({ page }) => {
   const beansLink = page.locator('#stats button[data-navigate-page="beans"]');
   await expect(beansLink).toHaveAccessibleName(/豆款收藏.*前往咖啡豆/);

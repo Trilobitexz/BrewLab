@@ -124,3 +124,20 @@ test('history filter controls do not use inline event handlers', async () => {
     assert.doesNotMatch(control, /\bon(?:input|change)\s*=/i, `#${id} should use controller-bound events`);
   }
 });
+
+test('dashboard controller owns home rendering and recent-brew interactions', async () => {
+  const controller = await readFile(new URL('../src/features/dashboard-controller.js', import.meta.url), 'utf8');
+  assert.match(controller, /export function createDashboardController/);
+  assert.match(controller, /getBrews/);
+  assert.match(controller, /getRecipes/);
+  assert.match(controller, /openBrewDetails/);
+  assert.doesNotMatch(controller, /from\s+['"][^'"]*(?:firebase|\.\.\/app\.js)['"]/i);
+  assert.doesNotMatch(controller, /\b(?:window|localStorage|navigator)\b/);
+
+  const app = await readFile(new URL('../src/app.js', import.meta.url), 'utf8');
+  assert.match(app, /createDashboardController/);
+  assert.match(app, /dashboardController\.bind\(\)/);
+  assert.match(app, /dashboardController\.render\(\)/);
+  assert.doesNotMatch(app, /function\s+renderHome\s*\(/);
+  assert.doesNotMatch(app, /recent-list'\)\.addEventListener\(/);
+});

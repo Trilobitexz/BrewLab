@@ -19,6 +19,17 @@
 
 ## 變更紀錄
 
+### 2026-12-05｜v0.13.9｜儀表板控制器分層
+
+- **變更範圍：** 新增 `src/features/dashboard-controller.js`；更新 `src/app.js`、Service Worker、單元／架構／桌面與 iPhone WebKit E2E 測試、README、專案導覽、版本政策、VERSION 與 CHANGELOG。
+- **目的／行為變更：** 將首頁統計、七日活動圖、近期沖煮、模板捷徑及最近沖煮的點擊／鍵盤操作移至注入依賴的儀表板控制器；`app.js` 負責組裝並提供資料、格式化與導航回呼。
+- **資料相容與回復：** 未改變 localStorage、Firestore 文件路徑／欄位、Rules 或 indexes；無資料遷移。Service Worker 快取版本升至 `v0.13.9` 並納入新控制器。可 revert 本批提交回復，不需還原使用者資料。
+- **自我檢查：** `pnpm test` 通過：82 項單元／架構測試、20 項 Firestore Rules Emulator 測試、桌面 Chromium／iPhone 16 WebKit E2E 50 項通過、2 項平台條件略過。Rules Emulator 使用隔離的 demo project，未連正式 Firestore。6 個修改／新增 JavaScript 檔案 `node --check` 通過；`git diff --check` 通過。桌面與 iPhone WebKit 驗證首頁最近紀錄點擊及鍵盤開啟詳情；未做實體 iPhone Safari 檢查。
+- **錯誤／警告：** 首次完整 E2E 有一項既有 iPhone 計時器流程逾時；Node／Playwright 顯示 `NO_COLOR` 與 `FORCE_COLOR` 衝突提示。
+- **根因與修正：** 計時器逾時後單項重跑與本次完整 E2E 均通過，無法重現，未確認根因，沒有證據顯示為應用程式缺陷；色彩環境提示不影響測試結果。
+- **推送／部署：** 待本批提交推送後查核 GitHub Actions、Pages 與線上 Service Worker 快取版本。
+- **未解事項／回復方式：** 架構仍是逐步分層的模組化單體；`src/app.js` 尚保留其他頁面與帳號／設定流程。未做實體 iPhone Safari 檢查。若需回復，revert 本批程式提交即可。
+
 ### 2026-12-05｜v0.13.8｜抽離豆款與模板頁面控制器
 
 - **變更範圍：** 新增 `src/features/catalog-controller.js`；調整 `src/app.js`、`index.html`、`sw.js`、架構與 E2E 測試、README、專案導覽、CHANGELOG、VERSION 與本檔。
@@ -27,7 +38,7 @@
 - **自我檢查：** `pnpm run test:unit` 通過 80 項；Firestore Rules Emulator 通過 20 項（demo 專案，未連正式 Firestore）；Playwright 桌面 Chromium／iPhone 16 WebKit 共 48 項通過、2 項平台條件略過。初次 E2E 發現 `window.BrewLab.deleteRecipe` 相容性入口未被控制器重新匯出，已恢復該入口並重跑全套通過。曾在一般沙箱遇到 Emulator localhost hub port 4400 與 Playwright 測試伺服器無法啟動；依授權在可用本機 socket 的執行環境完成 Rules 與 E2E 檢查。`node --check` 對 5 個修改 JavaScript 檔案及 `git diff --check` 均通過。桌面 Chromium 與 iPhone WebKit 模擬的豆款搜尋、編輯／改名、封存／恢復、模板建立／刪除及模板關聯顯示流程由 E2E 驗證；未做實體 iPhone Safari 檢查。
 - **錯誤／警告：** 初次 E2E 有 2 個瀏覽器專案因相容性 API 遺漏而失敗；修正後重驗 48 通過、0 失敗、2 略過。Rules Emulator 預期負向案例輸出 `PERMISSION_DENIED`；Node／Playwright 顯示 `NO_COLOR` 與 `FORCE_COLOR` 衝突提示，均未影響測試。
 - **根因與修正：** 目錄控制器抽離後，舊測試及既有命名 API 仍直接呼叫 `window.BrewLab.deleteRecipe`；將服務操作作為控制器公開方法重新匯出後，桌面與 iPhone WebKit E2E 均通過。一般 sandbox 不允許 Emulator／E2E 所需的 localhost socket，提升執行權限後測試成功。
-- **推送／部署：** 待本次提交推送後查核 GitHub Actions、Pages 與線上 Service Worker 版本，再補記實際結果。
+- **推送／部署：** commit `b7d189cd6b00aa28699e56208124487bd0f71b07` 已推送到 `main`，本機 `HEAD` 與 `origin/main` 相同。GitHub Actions [run #47521679306](https://github.com/Trilobitexz/BrewLab/actions/runs/47521679306) 的 `quality`、`deploy` 均成功。正式 Pages 首頁回應 HTTP 200；線上 `sw.js` 的快取版本為 `brewlab-shell-v0.13.8`，`src/features/catalog-controller.js` 回應 HTTP 200。未部署 Firestore Rules，因本批未修改規則或索引。此部署結果補記尚未另外提交，依純維護文字規則留在工作樹，併入下一次程式提交。
 - **未解事項／回復方式：** `src/app.js` 仍保留首頁、沖煮表單、設定與帳號頁互動；本次只拆豆款／模板頁。尚未做實體 iPhone Safari 檢查。若需回復，revert 本次程式提交即可。
 
 ### 2026-12-05｜v0.13.7｜豆款與模板保存流程分層

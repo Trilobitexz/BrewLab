@@ -4,6 +4,13 @@
 
 ## [Unreleased]
 
+## [0.13.9] - 2026-12-05
+
+### Improved
+
+- 將首頁統計、近期沖煮、模板捷徑與最近紀錄的點擊／鍵盤互動移入 dashboard controller；`app.js` 組裝注入狀態與操作回呼。
+- 新增儀表板控制器架構測試及桌面／iPhone 最近紀錄互動驗收，並更新 Service Worker 離線快取。
+
 ## [0.13.8] - 2026-12-05
 
 ### Improved
