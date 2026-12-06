@@ -15,7 +15,7 @@ function isOperation(value) {
     && (value.type === 'delete' || (value.record && typeof value.record === 'object' && !Array.isArray(value.record)));
 }
 
-export function readCloudOutbox(userId, storage = globalThis.localStorage) {
+export function readCloudOutbox(userId, storage) {
   if (!userId || !storage) return [];
   try {
     const saved = storage.getItem(storageKey(userId));
@@ -50,7 +50,7 @@ export function createCloudOperation({ type, collection, recordId, record }) {
   return operation;
 }
 
-export function persistCloudOperation(userId, operation, storage = globalThis.localStorage) {
+export function persistCloudOperation(userId, operation, storage) {
   if (!isOperation(operation)) throw new Error('雲端待同步操作格式不正確。');
   const operations = readCloudOutbox(userId, storage);
   const next = operations.filter((item) => `${item.collection}/${item.recordId}` !== `${operation.collection}/${operation.recordId}`);
@@ -59,11 +59,11 @@ export function persistCloudOperation(userId, operation, storage = globalThis.lo
   return operation;
 }
 
-export function enqueueCloudOperation(userId, values, storage = globalThis.localStorage) {
+export function enqueueCloudOperation(userId, values, storage) {
   return persistCloudOperation(userId, createCloudOperation(values), storage);
 }
 
-export function completeCloudOperation(userId, operation, storage = globalThis.localStorage) {
+export function completeCloudOperation(userId, operation, storage) {
   const operations = readCloudOutbox(userId, storage);
   const next = operations.filter((item) => item.token !== operation.token);
   writeCloudOutbox(userId, next, storage);

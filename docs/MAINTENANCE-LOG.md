@@ -19,6 +19,17 @@
 
 ## 變更紀錄
 
+### 2026-12-06｜v0.16.6｜App Shell 與同步邊界拆分
+
+- **變更範圍：** `src/features/app-shell-controller.js`、`src/app.js`、`src/application/cloud-sync-service.mjs`、`src/core/cloud-outbox.mjs`、`sw.js`、架構／controller 測試、`graphify-out/`、README、CHANGELOG、VERSION 與本檔。
+- **目的／行為變更：** 導覽、跨頁 render 協調和 online/offline 事件移入 App Shell controller；cloud sync 的儲存及網路狀態由組裝入口注入，core outbox 不再預設讀取 localStorage。新增分層邊界與 shell 行為測試，更新 Service Worker 模組快取及 Graphify 架構快照。
+- **資料相容與回復：** 不更動 localStorage key／outbox schema、Firestore 欄位、Rules 或 indexes。可 revert 本次提交還原程式和版本文件；不需遷移或還原使用者資料。
+- **自我檢查：** 所有修改 JavaScript 執行 `node --check` 通過；`git diff --check` 通過；`pnpm run test:unit` 129/129 通過；`pnpm test:rules` 21/21 通過（需在受限沙盒外啟動 emulator）；`pnpm test:e2e` 58 通過、2 預期略過（desktop 的 mobile-only 用例、Windows WebKit 的 Blob 下載用例；相應流程在 iPhone E2E／Chromium E2E 與匯出單元測試覆蓋）。Graphify 0.9.127 重建快照為 643 節點、1,492 關係、27 社群；`graphify cycles --json` 為空。桌面與 iPhone 瀏覽器 E2E 均通過主要導覽、首頁返回及設定操作。GitHub Actions 尚待本次推送後執行。
+- **錯誤／警告：** 沙盒內 Rules 測試因無法啟動 `127.0.0.1:4400` Emulator hub 而逾時；沙盒內 Playwright 和 in-app localhost 預覽也無法連至本機 server。受限環境中出現 Node `NO_COLOR`／`FORCE_COLOR` 警告。
+- **根因與修正：** 啟動 Firebase Emulator 與 Playwright localhost 伺服器時需要 sandbox 無法提供的 loopback 存取；使用者先前已授權提升權限，因此在較寬鬆執行環境重跑 Rules 與 E2E，兩者均通過。in-app browser URL policy 仍阻止 localhost 預覽，因此沒有將手動預覽結果記為通過；以桌面 Chromium 和 iPhone 16 WebKit 自動化操作驗證導覽。
+- **推送／部署：** 待本次提交推送後查核 GitHub Actions `quality`、Pages 部署與 smoke check，並補記實際結果。
+- **未解事項／回復方式：** 無資料遷移或程式測試失敗；Pages workflow 結果待推送後確認。若需回復，可 revert 本次架構拆分與版本更新。
+
 ### 2026-12-06｜v0.16.4｜Graphify CLI 修復與架構圖重評
 
 - **變更範圍：** `graphify-out/` 架構快照、Graphify 暫存輸出忽略規則、README、CHANGELOG 與本檔；未修改 BrewLab 執行程式、資料模型或 Firebase 設定。
@@ -34,11 +45,11 @@
 - **變更範圍：** `.github/workflows/deploy-pages.yml`、`VERSION`、README、CHANGELOG 與本檔。
 - **目的／行為變更：** `upload-pages-artifact` 以 `github-pages-${{ github.run_attempt }}` 上傳；`deploy-pages` 使用相同的 `artifact_name`，確保重跑時只會選取本次嘗試產物。
 - **相容與回復：** 不影響網站檔案、Firebase 資料或 Rules；只改 Pages artifact 在同一 workflow run 內的命名。可 revert 本提交回到原本預設 artifact 名稱。
-- **自我檢查：** `git diff --check`、workflow YAML 解析及 `github.run_attempt` 的 upload/deploy 名稱一致性檢查待推送前執行並補記；JavaScript 未修改，未執行應用程式測試。
+- **自我檢查：** 推送前 `git diff --check` 通過；Python PyYAML 成功解析 workflow；靜態檢查確認 upload 與 deploy 的 artifact 名稱皆為 `github-pages-${{ github.run_attempt }}`；README、CHANGELOG 與 `VERSION` 均為 `0.16.5`。未修改 JavaScript，未在本機執行應用程式測試；GitHub Actions 的完整 `pnpm test`（單元、Firestore Rules Emulator、瀏覽器測試）成功。
 - **錯誤／警告：** 無新增本機錯誤；前一 Graphify commit 的部署重跑曾因同名 artifact 衝突失敗。
 - **根因與修正：** GitHub Actions 同一 workflow run 的重跑會保留前次上傳 artifact；Deploy Pages 預設找 `github-pages` 時遇到兩份而失敗。改成依 `github.run_attempt` 配對唯一名稱，讓每次嘗試上傳與部署相同名稱。
-- **推送／部署：** 待提交、推送與新 Pages workflow 執行結果。
-- **未解事項／回復方式：** 新命名需由本次 push 的品質與部署工作驗證；可 revert 本提交回復 workflow 與版本文件。
+- **推送／部署：** commit `17f491dc40700f565f87cb80458ceeee10f0008a` 已推送至 `main`；本機 `HEAD` 與遠端相同。GitHub Actions [run #47611853126](https://github.com/Trilobitexz/BrewLab/actions/runs/47611853126) 的 `quality`、`deploy`、`Deploy static site` 與 `Smoke check deployed Pages assets` 均成功。
+- **未解事項／回復方式：** 無；若未來需回復，可 revert 本提交還原 workflow 與版本文件。
 
 ### 2026-12-06｜v0.16.4｜架構邊界與部署 smoke check
 

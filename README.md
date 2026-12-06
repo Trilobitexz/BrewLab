@@ -68,7 +68,8 @@
 flowchart TD
   Browser[手機或桌面瀏覽器]
   UI[index.html + src/styles.css]
-  App[src/app.js：依賴組裝與尚未拆分的跨頁協調]
+  App[src/app.js：依賴組裝入口]
+  Shell[src/features/app-shell-controller.js：導覽與跨頁 render 協調]
   SW[sw.js：靜態 App Shell 快取]
   Core[src/core：Firebase 設定、沖煮預設與模板規則]
   BrowserRepo[src/infrastructure/browser：本機資料 Repository]
@@ -83,6 +84,7 @@ flowchart TD
   Pages[GitHub Pages]
 
   Browser --> UI --> App
+  App --> Shell
   Browser --> SW
   App --> Core
   App --> Data
@@ -99,9 +101,9 @@ flowchart TD
   Pages --> UI
 ```
 
-BrewLab 採用**模組化單體前端**，以原生 JavaScript ES Modules 載入，不使用 bundler、執行階段 npm 套件或伺服端應用程式。pnpm 僅管理開發與測試工具。GitHub Pages 提供靜態網站；Firebase 是登入和雲端資料服務。帳號生命週期、雲端載入、匯入協調、同步佇列呼叫、豆款／模板管理，以及沖煮紀錄驗證、本機保存與雲端寫入安排由 `src/application/` 的服務與用例處理；Firebase SDK 與 Firestore 欄位映射留在 infrastructure。帳號 session metadata 由 account session service 提供唯讀 context，待同步狀態由 cloud sync service 提供，避免 `app.js` 再維護重複狀態副本。儀表板、設定偏好、帳號／同步狀態、資料備份管理、咖啡知識、沖煮歷史與豆款／模板頁面的呈現、表單和事件由 `src/features/` 的控制器管理，控制器透過注入介面存取狀態與 application service。`src/app.js` 負責組裝服務、頁面控制器及目前仍由組裝層持有的咖啡資料集合；跨頁流程尚未完全拆分，分層重構按功能逐步進行。
+BrewLab 採用**模組化單體前端**，以原生 JavaScript ES Modules 載入，不使用 bundler、執行階段 npm 套件或伺服端應用程式。pnpm 僅管理開發與測試工具。GitHub Pages 提供靜態網站；Firebase 是登入和雲端資料服務。帳號生命週期、雲端載入、匯入協調、同步佇列呼叫、豆款／模板管理，以及沖煮紀錄驗證、本機保存與雲端寫入安排由 `src/application/` 的服務與用例處理；Firebase SDK 與 Firestore 欄位映射留在 infrastructure。帳號 session metadata 由 account session service 提供唯讀 context，待同步狀態由 cloud sync service 提供；雲端同步的儲存與網路狀態由 `src/app.js` 注入，application/core 不直接讀取瀏覽器全域物件。儀表板、設定偏好、帳號／同步狀態、資料備份管理、咖啡知識、沖煮歷史與豆款／模板頁面的呈現、表單和事件由 `src/features/` 的控制器管理；`app-shell-controller.js` 負責頁面導覽和跨頁 render 協調。`src/app.js` 是依賴組裝入口，也仍持有咖啡資料集合；資料集合狀態後續仍可再抽至 application state coordinator。
 
-`graphify-out/` 保存程式碼架構圖快照，包含可互動的 [`graph.html`](graphify-out/graph.html)、[`GRAPH_REPORT.md`](graphify-out/GRAPH_REPORT.md) 和可供 Graphify 查詢的 `graph.json`。此快照由 Graphify 0.9.127 於 commit `58fa961` 更新，掃描 85 個程式檔，產生 632 個節點與 1,476 條關係；4 個測試檔未抽取到符號。索引不納入文件與圖片，沒有執行 LLM 抽取；圖中保留既有的 138 條推論關係，應視為待核對線索。它是版本快照，程式結構變動後需更新。互動圖使用 unpkg CDN 載入 vis-network，因此開啟圖表需要網路；報告和 JSON 可離線閱讀。Graphify CLI 安裝在使用者工具目錄，PATH 更新後已重啟的終端可直接執行 `graphify query "Firebase account session cloud sync"`；更新快照可執行 `graphify update . --force`，再以 `graphify cluster-only . --no-label` 重產報告和互動圖。若 Codex 已在 PATH 更新前啟動，需重啟 Codex 才會在新終端辨識 `graphify`。Graphify 是開發分析工具，不是 BrewLab 執行依賴。Pages workflow 只複製明列的網站資產，不會部署此資料夾。
+`graphify-out/` 保存程式碼架構圖快照，包含可互動的 [`graph.html`](graphify-out/graph.html)、[`GRAPH_REPORT.md`](graphify-out/GRAPH_REPORT.md) 和可供 Graphify 查詢的 `graph.json`。此快照由 Graphify 0.9.127 於 commit `17f491dc` 更新，掃描 87 個程式檔，產生 643 個節點、1,492 條關係與 27 個社群；4 個測試檔未抽取到符號。索引不納入文件與圖片，沒有執行 LLM 抽取；圖中保留 143 條推論關係，應視為待核對線索。`graphify cycles --json` 回傳空陣列。它是版本快照，程式結構變動後需更新。互動圖使用 unpkg CDN 載入 vis-network，因此開啟圖表需要網路；報告和 JSON 可離線閱讀。Graphify CLI 安裝在使用者工具目錄，PATH 更新後已重啟的終端可直接執行 `graphify query "Firebase account session cloud sync"`；更新快照可執行 `graphify update . --force`，再以 `graphify cluster-only . --no-label` 重產報告和互動圖。若 Codex 已在 PATH 更新前啟動，需重啟 Codex 才會在新終端辨識 `graphify`。Graphify 是開發分析工具，不是 BrewLab 執行依賴。Pages workflow 只複製明列的網站資產，不會部署此資料夾。
 
 ### 程式碼目錄
 
@@ -114,7 +116,7 @@ BrewLab 採用**模組化單體前端**，以原生 JavaScript ES Modules 載入
 ├── coffee-bean.svg                    # 網站圖示與 PWA 圖示
 ├── manifest.json                      # PWA 名稱、圖示和安裝啟動設定
 ├── src/
-│   ├── app.js                         # 組裝依賴與尚未拆分的頁面互動
+│   ├── app.js                         # 組裝依賴與應用程式狀態
 │   ├── styles.css                     # 桌面／手機版樣式與知識區塊樣式
 │   ├── application/
 │   │   ├── account-session-service.mjs # 登入狀態、雲端載入、匯入及同步用例協調
@@ -133,6 +135,7 @@ BrewLab 採用**模組化單體前端**，以原生 JavaScript ES Modules 載入
 │   │   ├── coffee-knowledge.js        # 靜態知識、來源、比較表和學習內容
 │   │   └── demo-data.js               # 首次預覽用咖啡豆、模板和沖煮範例
 │   ├── features/
+│   │   ├── app-shell-controller.js    # 頁面導覽、跨頁呈現與連線事件協調
 │   │   ├── catalog-controller.js       # 豆款／模板頁面、表單、搜尋與事件控制
 │   │   ├── dashboard-controller.js     # 首頁統計、最近沖煮與模板捷徑
 │   │   ├── settings-controller.js      # 偏好表單、單位換算與磨豆機轉盤
@@ -181,6 +184,7 @@ BrewLab 採用**模組化單體前端**，以原生 JavaScript ES Modules 載入
 │   ├── cloud-sync-service.test.mjs    # 同步服務與本機儲存失敗邊界測試
 │   ├── account-session-service.test.mjs # 帳號生命週期、競態、匯入及重試測試
 │   ├── architecture.test.mjs          # 全目錄依賴解析、分層邊界與循環檢查
+│   ├── app-shell-controller.test.mjs   # 導覽、連線事件與跨頁 render 協調
 │   ├── local-data-repository.test.mjs # 本機資料載入、遷移與相容性測試
 │   ├── auth-controller.test.mjs       # 注入式 Firebase Auth 介面測試
 │   ├── knowledge-controller.test.mjs  # 知識控制器互動與安全呈現測試

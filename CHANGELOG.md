@@ -6,6 +6,13 @@
 
 ### Development
 
+## [0.16.6] - 2026-12-06
+
+### Development
+
+- 將頁面導覽、跨頁呈現與連線事件移至 App Shell controller，並由組裝入口注入 browser ports；同步服務與 core outbox 不再直接讀取瀏覽器全域物件。
+- 加入模組邊界及 App Shell 導覽／連線協調測試；更新離線 App Shell 快取版本。
+
 ## [0.16.5] - 2026-12-06
 
 ### Development

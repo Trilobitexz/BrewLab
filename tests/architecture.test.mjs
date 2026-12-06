@@ -42,6 +42,39 @@ test('account application service is independent from Firebase SDK and browser D
   assert.doesNotMatch(source, /\b(?:document|window|HTMLElement|localStorage|navigator)\b/);
 });
 
+test('application, core, shared, and data layers keep browser APIs and Firebase SDK at the composition boundary', async () => {
+  const files = await collectSourceFiles();
+  const isolatedLayers = new Set(['application', 'core', 'shared', 'data']);
+  for (const file of files) {
+    const layer = relative(sourceRoot, file).split(/[\\/]/)[0];
+    if (!isolatedLayers.has(layer)) continue;
+    const source = await readFile(file, 'utf8');
+    assert.doesNotMatch(source, /\b(?:document|window|HTMLElement|localStorage|navigator|indexedDB)\b/, `${relative(sourceRoot, file)} must use injected platform ports`);
+    assert.doesNotMatch(source, /from\s+['"][^'"]*(?:firebase|https:\/\/www\.gstatic\.com)['"]/i, `${relative(sourceRoot, file)} must not import Firebase SDKs`);
+  }
+});
+
+test('cloud synchronization and outbox receive storage and connectivity as injected ports', async () => {
+  const service = await readFile(new URL('../src/application/cloud-sync-service.mjs', import.meta.url), 'utf8');
+  const outbox = await readFile(new URL('../src/core/cloud-outbox.mjs', import.meta.url), 'utf8');
+  assert.match(service, /storage,\s*isOnline\s*=\s*\(\)\s*=>\s*true/);
+  assert.doesNotMatch(service, /globalThis\.(?:localStorage|navigator)/);
+  assert.doesNotMatch(outbox, /globalThis\.(?:localStorage|navigator)/);
+});
+
+test('application shell owns navigation and connectivity events through injected browser ports', async () => {
+  const shell = await readFile(new URL('../src/features/app-shell-controller.js', import.meta.url), 'utf8');
+  const app = await readFile(new URL('../src/app.js', import.meta.url), 'utf8');
+  assert.match(shell, /export function createAppShellController/);
+  assert.match(shell, /document\.addEventListener\('click'/);
+  assert.match(shell, /window\.addEventListener\('online'/);
+  assert.match(app, /createAppShellController/);
+  assert.match(app, /appShellController\.bind\(\)/);
+  assert.doesNotMatch(app, /document\.addEventListener\('click',event=>\{const button=event\.target\.closest\('\[data-page\]/);
+  assert.doesNotMatch(app, /window\.addEventListener\('(?:online|offline)'/);
+  assert.doesNotMatch(shell, /from\s+['"][^'"]*(?:firebase|\.\.\/app\.js)['"]/i);
+});
+
 test('page composition delegates Firebase record access to the application service', async () => {
   const source = await readFile(new URL('../src/app.js', import.meta.url), 'utf8');
   assert.match(source, /createAccountSessionService/);

@@ -15,8 +15,8 @@ function cloneOperation(operation) {
 }
 
 export function createCloudSyncService({
-  storage = globalThis.localStorage,
-  isOnline = () => globalThis.navigator?.onLine !== false,
+  storage,
+  isOnline = () => true,
   onStateChange = () => {},
   now = () => new Date().toISOString()
 } = {}) {

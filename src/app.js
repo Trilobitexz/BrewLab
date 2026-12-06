@@ -23,6 +23,7 @@ import { createKnowledgeController } from './features/knowledge-controller.js';
 import { createAccountStatusController } from './features/account-status-controller.js';
 import { createDataManagementController } from './features/data-management-controller.js';
 import { createAccountSessionController } from './features/account-session-controller.js';
+import { createAppShellController } from './features/app-shell-controller.js';
 
 const localDataRepository=createLocalDataRepository(window.localStorage);
 const hasSavedLocalData=localDataRepository.hasSavedData();
@@ -54,7 +55,7 @@ knowledgeController.bind();
 let localSnapshot=null,authInitError=false,authInitialized=false;
 let timerCleanup=null,simulationCleanup=null,grinderDialCleanup=null;
 let brewRecordController=null,brewExperimentController=null,accountSessionController=null;
-const cloudSyncService=createCloudSyncService({storage:window.localStorage,onStateChange(userId){if(getAccountContext().user?.uid!==userId)return;updateAuthUI()}});
+const cloudSyncService=createCloudSyncService({storage:window.localStorage,isOnline:()=>navigator.onLine!==false,onStateChange(userId){if(getAccountContext().user?.uid!==userId)return;updateAuthUI()}});
 const accountSessionService=createAccountSessionService({
   loadRepository:()=>import('./infrastructure/firebase/user-data-repository.js'),
   loadAuthController:async()=>{
@@ -267,11 +268,22 @@ brewExperimentController=createBrewExperimentController({
 brewExperimentController.bind();
 function renderHistory(){brewHistoryController.render()}
 function updateDemoPrompts(){dataManagementController.renderImportOptions()}
-function navigate(page){document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id==='page-'+page));document.querySelectorAll('[data-page]').forEach(x=>x.classList.toggle('active',x.dataset.page===page));if(page==='history')renderHistory();if(page==='beans')catalogController.renderBeans();if(page==='recipes')catalogController.renderRecipes();if(page==='knowledge'){knowledgeController.renderLibrary();knowledgeController.renderExperience()}if(page==='settings')settingsController.render();window.scrollTo({top:0,behavior:'smooth'})}
-document.addEventListener('click',event=>{const button=event.target.closest('[data-page], [data-navigate-page]');if(button)navigate(button.dataset.page||button.dataset.navigatePage)});
-document.querySelector('.brand')?.addEventListener('click',event=>{event.preventDefault();navigate('home')});
-window.addEventListener('online',()=>{accountStatusController.render();void flushCloudOutbox()});
-window.addEventListener('offline',()=>accountStatusController.render());
+function navigate(page){return appShellController.navigate(page)}
+function renderAll(){return appShellController.renderAll()}
+const appShellController=createAppShellController({
+  document,
+  window,
+  renderDashboard:()=>dashboardController.render(),
+  renderHistory,
+  renderBeans:()=>catalogController.renderBeans(),
+  renderRecipes:()=>catalogController.renderRecipes(),
+  renderKnowledge:()=>{knowledgeController.renderLibrary();knowledgeController.renderExperience()},
+  renderSettings:()=>settingsController.render(),
+  renderConnectivity:()=>accountStatusController.render(),
+  flushCloudOutbox,
+  getTimezone:()=>preferences.timezone
+});
+appShellController.bind();
 document.addEventListener('click',event=>{const button=event.target.closest('[data-share-brew]');if(!button)return;const brew=brews.find(item=>String(item.id)===button.dataset.shareBrew);if(!brew)return;button.disabled=true;void shareBrewCard(brew,{weightUnit:preferences.weightUnit,temperatureUnit:preferences.temperatureUnit}).then(result=>{if(result==='shared')showToast('風味分享卡已開啟分享');else if(result==='downloaded')showToast('風味分享卡 PNG 已下載')}).catch(error=>{console.error('BrewLab flavor card failed',error);showToast('分享卡產生失敗；請確認瀏覽器支援圖片分享或下載')}).finally(()=>{button.disabled=false})});
 document.addEventListener('focusin',event=>{if(event.target instanceof HTMLInputElement&&event.target.type==='number'){requestAnimationFrame(()=>event.target.select())}});
 function formatDuration(totalSeconds){const seconds=Math.max(0,Math.floor(Number(totalSeconds)||0));return `${Math.floor(seconds/60)}:${String(seconds%60).padStart(2,'0')}`}
@@ -283,7 +295,7 @@ function readDuration(form,prefix='time'){return Number(form.elements[`${prefix}
 function writeDuration(form,totalSeconds,prefix='time'){if(!form)return;const seconds=Math.max(0,Math.floor(Number(totalSeconds)||0));if(form.elements[`${prefix}Minutes`])form.elements[`${prefix}Minutes`].value=Math.floor(seconds/60);if(form.elements[`${prefix}Seconds`])form.elements[`${prefix}Seconds`].value=seconds%60}
 function openModal(content){timerCleanup?.();timerCleanup=null;simulationCleanup?.();simulationCleanup=null;grinderDialCleanup?.();grinderDialCleanup=null;const modal=document.getElementById('modal');modal.classList.remove('brew-simulation-modal');modal.innerHTML=content;modal.querySelectorAll('form').forEach(form=>{if(form.elements.dose)form.elements.dose.min=preferences.weightUnit==='oz'?'0.001':'0.1';if(form.elements.water)form.elements.water.min=preferences.weightUnit==='oz'?'0.001':'1'});document.getElementById('modal-backdrop').classList.add('open')}function closeModal(){timerCleanup?.();timerCleanup=null;simulationCleanup?.();simulationCleanup=null;grinderDialCleanup?.();grinderDialCleanup=null;document.getElementById('modal').classList.remove('brew-simulation-modal');document.getElementById('modal-backdrop').classList.remove('open')}function backdropClose(e){if(e.target.id==='modal-backdrop')closeModal()}
 function openBrewSimulation(recipeId){const recipe=recipes.find(item=>String(item.id)===String(recipeId));if(!recipe)return;openModal(renderBrewSimulation(recipe));document.getElementById('modal').classList.add('brew-simulation-modal');simulationCleanup=mountBrewSimulation(document.getElementById('brew-simulation'),recipe)}
-let toastTimer;function showToast(msg){let t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2400)}function renderAll(){dashboardController.render();renderHistory();catalogController.renderBeans();catalogController.renderRecipes();knowledgeController.renderLibrary();knowledgeController.renderExperience();document.getElementById('today-label').textContent=new Intl.DateTimeFormat('en-US',{weekday:'long',month:'long',day:'numeric',timeZone:preferences.timezone}).format(new Date())}renderAll();
+let toastTimer;function showToast(msg){let t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2400)}renderAll();
 // The HTML prototype uses declarative handlers; expose only those handlers through one named bridge.
 window.BrewLab=Object.freeze({
   navigate,renderHistory,
