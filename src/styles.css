@@ -387,3 +387,38 @@
 @media(max-width:900px){.dashboard-bento{grid-template-columns:minmax(0,1.2fr) minmax(250px,.8fr);grid-template-areas:"activity next" "activity recipes" "lab lab" "recent recent";gap:13px}.dashboard-stats .stat{padding:15px}.dashboard-next{padding:19px}}
 @media(max-width:680px){.dashboard-bento{grid-template-columns:minmax(0,1fr);grid-template-areas:"activity" "next" "recipes" "lab" "recent";gap:12px}.dashboard-stats{gap:9px;margin-bottom:13px}.dashboard-stats .stat{min-height:102px;padding:13px}.dashboard-stats .stat-note{line-height:1.5}.dashboard-next{min-height:170px;padding:20px}.dashboard-recipes{padding:15px}.dashboard-lab .card-head{align-items:stretch}.dashboard-activity .activity-chart{min-height:0}}
 @media(prefers-reduced-motion:reduce){.reveal-pending,.reveal-visible,.dashboard-stats .stat-link{opacity:1;transform:none;transition:none}}
+
+/* Decorative coffee drip animation for the dashboard lab card. */
+.lab-entry-card{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(150px,.58fr);align-items:center;gap:12px;min-height:196px;overflow:hidden}
+.lab-entry-content{position:relative;z-index:1;min-width:0}
+.lab-entry-card .card-head{align-items:flex-start;flex-direction:column;gap:10px}
+.lab-entry-card .card-head>.btn{width:auto;align-self:flex-start;white-space:nowrap}
+.lab-entry-visual{position:relative;display:grid;place-items:center;align-self:stretch;min-height:160px;overflow:hidden;border-radius:18px;background:radial-gradient(ellipse at 50% 54%,color-mix(in srgb,var(--sage) 82%,transparent),transparent 70%)}
+.lab-entry-visual-label{position:absolute;right:8px;bottom:7px;color:var(--muted);font-size:9px;font-weight:700;letter-spacing:.04em}
+.lab-drip-svg{display:block;width:min(100%,225px);height:auto;overflow:visible;--drip-outline:#758777;--drip-ceramic:#fffdf8;--drip-filter:#e9e5d9;--drip-coffee:#8b5b35;--drip-glass:#718575;--drip-liquid:#b47b4b}
+.lab-drip-halo{fill:color-mix(in srgb,var(--sage) 38%,transparent)}
+.lab-dripper-body,.lab-dripper-rim{fill:var(--drip-ceramic);stroke:var(--drip-outline);stroke-width:2}
+.lab-filter-paper{fill:var(--drip-filter);stroke:var(--drip-outline);stroke-width:1.2}
+.lab-dripper-rib,.lab-dripper-base{fill:none;stroke:var(--drip-outline);stroke-width:1.2;stroke-linecap:round;opacity:.8}
+.lab-coffee-bed{fill:var(--drip-coffee);opacity:.9}
+.lab-drip-drop{fill:var(--drip-liquid);transform-box:fill-box;transform-origin:center;animation:lab-drip-fall 1.35s cubic-bezier(.38,.02,.66,.98) infinite}
+.lab-drip-drop-two{animation-delay:.45s}.lab-drip-drop-three{animation-delay:.9s}
+.lab-server-outline{fill:color-mix(in srgb,var(--drip-ceramic) 45%,transparent);stroke:var(--drip-glass);stroke-width:2}
+.lab-server-coffee{fill:var(--drip-liquid);opacity:.82;transform-box:fill-box;transform-origin:center top;animation:lab-server-ripple 1.35s ease-in-out infinite}
+.lab-server-ripple{fill:none;stroke:var(--drip-liquid);stroke-width:1.4;transform-box:fill-box;transform-origin:center;animation:lab-impact-ripple 1.35s ease-out infinite}
+.lab-server-rim,.lab-server-base{fill:none;stroke:var(--drip-glass);stroke-width:2;stroke-linecap:round}
+.lab-server-handle{fill:none;stroke:var(--drip-glass);stroke-width:2.4;stroke-linecap:round}
+@keyframes lab-drip-fall{0%{transform:translateY(-1px) scale(.7);opacity:0}15%{opacity:1}78%{opacity:.85}100%{transform:translateY(32px) scale(1);opacity:0}}
+@keyframes lab-server-ripple{0%,100%{transform:scaleY(.97);opacity:.72}50%{transform:scaleY(1.04);opacity:.9}}
+@keyframes lab-impact-ripple{0%,46%{transform:scale(.45);opacity:0}62%{opacity:.82}100%{transform:scale(2.4);opacity:0}}
+.sensory-input{background:var(--control-bg)}
+.sensory-input input[type=range]{appearance:none;-webkit-appearance:none;border:0;border-radius:0;box-shadow:none;background:transparent}
+.sensory-input input[type=range]::-webkit-slider-runnable-track{height:6px;border:1px solid var(--control-border);border-radius:999px;background:var(--surface-muted)}
+.sensory-input input[type=range]::-webkit-slider-thumb{width:20px;height:20px;margin-top:-8px;appearance:none;-webkit-appearance:none;border:2px solid var(--white);border-radius:50%;background:var(--green);box-shadow:0 0 0 1px var(--control-border)}
+.sensory-input input[type=range]::-moz-range-track{height:6px;border:1px solid var(--control-border);border-radius:999px;background:var(--surface-muted)}
+.sensory-input input[type=range]::-moz-range-progress{height:6px;border-radius:999px;background:var(--green2)}
+.sensory-input input[type=range]::-moz-range-thumb{width:16px;height:16px;border:2px solid var(--white);border-radius:50%;background:var(--green);box-shadow:0 0 0 1px var(--control-border)}
+.sensory-input input[type=range]:focus-visible{outline:3px solid var(--amber);outline-offset:3px;border-radius:5px}
+@media(max-width:900px){.lab-entry-card{grid-template-columns:minmax(0,1fr) minmax(175px,.62fr);min-height:190px}}
+@media(max-width:680px){.lab-entry-card{grid-template-columns:minmax(0,1fr);gap:8px;min-height:0}.lab-entry-card .card-head>.btn{width:100%;align-self:stretch}.lab-entry-visual{grid-column:1;min-height:132px}.lab-drip-svg{width:min(72%,205px)}}
+@media(prefers-reduced-motion:reduce){.lab-drip-drop,.lab-server-coffee,.lab-server-ripple{animation:none}.lab-drip-drop{opacity:.82;transform:translateY(9px)}.lab-drip-drop-two{transform:translateY(20px)}.lab-drip-drop-three{transform:translateY(31px)}.lab-server-ripple{opacity:.45;transform:scale(1.5)}}

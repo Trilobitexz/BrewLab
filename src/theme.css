@@ -318,3 +318,17 @@ html[data-theme="dark"] :focus-visible { outline-color: #e2bb82; }
   .theme-options { grid-template-columns: 1fr; gap: 7px; margin-top: 13px; }
   .theme-option { min-height: 62px; }
 }
+
+/* Keep the brew detail, compare and sensory controls legible in dark mode. */
+html[data-theme="dark"] .brew-detail-specs,
+html[data-theme="dark"] .sensory-values>div,
+html[data-theme="dark"] .sensory-input { border-color:var(--line);background:var(--surface-muted);color:var(--ink); }
+html[data-theme="dark"] .brew-detail-specs span,
+html[data-theme="dark"] .sensory-values span,
+html[data-theme="dark"] .sensory-values small { color:var(--muted); }
+html[data-theme="dark"] .sensory-input input[type="range"] { border:0;background:transparent;box-shadow:none;color-scheme:dark; }
+html[data-theme="dark"] .sensory-input output { background:var(--sage);color:var(--ink); }
+html[data-theme="dark"] #brew-compare-slot .brew-compare-panel { border-color:var(--line);background:var(--surface-muted);color:var(--ink);box-shadow:var(--shadow); }
+html[data-theme="dark"] .lab-workbench .experiments-section { border-color:var(--line);background:var(--white);color:var(--ink);box-shadow:var(--shadow); }
+html[data-theme="dark"] .lab-workbench .experiment-empty { border-color:var(--line);background:var(--surface-hover);color:var(--muted); }
+html[data-theme="dark"] .lab-drip-svg { --drip-outline:#b2c0ac;--drip-ceramic:#343b32;--drip-filter:#d6ccb9;--drip-coffee:#4a3527;--drip-glass:#b7c6b0;--drip-liquid:#e0aa70; }

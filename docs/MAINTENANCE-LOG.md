@@ -19,6 +19,17 @@
 
 ## 變更紀錄
 
+### 2026-12-07｜v0.17.3｜實驗室滴濾動畫與深色介面修整
+
+- **變更範圍：** `index.html`、`src/styles.css`、`src/theme.css`、`sw.js`、`VERSION`、README、CHANGELOG 與本檔。
+- **目的／行為變更：** 總覽「沖煮實驗室」卡片加入 SVG 濾杯滴落至分享壺的分段動畫與液面漣漪，純 CSS／SVG 呈現，遵守減少動態效果設定。修整深色模式下沖煮詳情摘要、感官分數、滑桿、雙杯比較與實驗空狀態的表面、邊框與文字對比；更新 Service Worker 快取版本。
+- **資料相容與回復：** 未修改 localStorage、Firestore 欄位、Rules、索引或使用者資料；無資料遷移。可回復本批程式提交並將 `VERSION`、About 摘要及 Service Worker 快取版本還原至 `0.17.2`。
+- **自我檢查：** `git diff --check` 通過；`node --check sw.js` 通過；桌面 Chromium／iPhone 16 WebKit E2E 62 項通過、2 項依平台條件略過。另以桌面深色模式檢視首頁動畫、沖煮詳情和比較面板；以 390px 手機寬度檢視首頁動畫及感官滑桿，滑桿表面與數值標籤符合深色主題。E2E 外觀案例的文字對比檢查通過。Rules Emulator 未執行，因未改 Firebase 資料路徑、欄位、Rules 或索引。
+- **錯誤／警告：** 第一次一般沙盒 Playwright 啟動沒有輸出測試結果，約 60 秒後停止；重跑時 Node 顯示 `NO_COLOR` 與 `FORCE_COLOR` 環境設定提示。
+- **根因與修正：** 第一次執行未能確認更細的阻擋原因；使用允許本機 loopback 的方式重跑後 62 項通過。深色模式問題來自個別表面沿用淺色固定背景，以及滑桿原生軌道未配合深色主題；改用主題變數和自訂軌道樣式後，桌機與手機尺寸目視清楚。Node 色彩環境提示不影響結果。
+- **推送／部署：** 尚未提交或推送；GitHub Actions 尚未觸發。
+- **未解事項／回復方式：** 無已知功能或資料風險；未以實體 iPhone Safari 檢查。
+
 ### 2026-12-06｜v0.17.2｜總覽視覺層級與捲動互動
 
 - **變更範圍：** `index.html`、`src/styles.css`、`src/theme.css`、新增 `src/features/scroll-reveal.js`、`src/app.js`、`sw.js`、dashboard／Service Worker 單元測試、桌面／iPhone E2E、README、專案導覽、CHANGELOG、VERSION、版本政策與本檔。
@@ -27,7 +38,7 @@
 - **自我檢查：** `node --check` 對 `src/app.js`、`src/features/scroll-reveal.js`、修改的測試檔與 `sw.js` 通過；`pnpm test:unit` 161/161 通過；桌面 Chromium／iPhone 16 WebKit Playwright E2E 62 項通過、2 項平台條件略過。新增檢查驗證 Bento 卡片桌機／手機排列、捲動後顯示、導覽模糊效果、reduced-motion 與離線快取清單；模板保存流程在 iPhone 定向重驗通過。Playwright 桌面淺色及 iPhone 深色截圖已目視檢查。Rules Emulator 未執行，因未改資料欄位、路徑、Rules 或索引。`git diff --check` 通過。
 - **錯誤／警告：** 初次 Playwright 全套有 2 項失敗：About 摘要沒有保留既有「更新摘要」標籤；自訂模板表單偶爾沒有提交。第一輪一般沙盒 Playwright 無測試輸出，停止後改用允許本機測試服務的方式執行。Node 輸出 `NO_COLOR` 與 `FORCE_COLOR` 設定提示；本機預覽另顯示 `127.0.0.1` 未授權 Google OAuth 的提醒。
 - **根因與修正：** About 標籤是本次更新摘要改寫時遺漏，已補回並在桌機／iPhone 重驗。自訂模板表單失敗時診斷到聚焦自動全選與快速填值交錯，表單曾收到秒數 `60` 且濾杯欄位空白；改為點擊數字欄位時才全選後，iPhone 定向流程及完整 E2E 通過。首次未輸出流程未能確認更細的 sandbox 根因；以允許本機 loopback 的命令重跑成功。OAuth 提醒只影響本機預覽網域登入，未影響本次 UI 檢查。
-- **推送／部署：** 尚未提交或推送；此紀錄尚待補上最後 `git diff --check` 和 GitHub Actions 部署結果。
+- **推送／部署：** 程式 commit `36c8695dc76f3fb8200f4795676e73c81ea0c150` 已推送至 `main`；本機 `HEAD` 與 `origin/main` 一致。GitHub Actions [run #47669823753](https://github.com/Trilobitexz/BrewLab/actions/runs/47669823753) 的 `quality` 與 Pages `deploy` 均成功；正式網站已呈現新版總覽 Bento Grid、近七日活動、常用模板、實驗室入口及最近沖煮。此部署結果補記屬純維護紀錄，留在工作樹並併入下次程式提交。
 - **未解事項／回復方式：** 無已知功能或資料風險；未做實體 iPhone Safari 驗證。
 
 ### 2026-12-06｜v0.17.1｜關於 BrewLab 設定區塊

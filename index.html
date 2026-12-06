@@ -45,7 +45,30 @@
           </section>
           <section class="feature-card dashboard-tile dashboard-next" data-scroll-reveal aria-labelledby="dashboard-next-title"><div class="eyebrow">YOUR NEXT CUP</div><h2 id="dashboard-next-title">從上次的好風味<br>繼續探索</h2><p>套用熟悉的參數開始，這次只改變一個變因。</p><button class="btn btn-small" onclick="openBrew()">開始記錄　→</button></section>
           <section class="card template-mini dashboard-tile dashboard-recipes" data-scroll-reveal aria-labelledby="dashboard-recipes-title"><div class="card-head" style="padding:0 0 9px"><div><h2 id="dashboard-recipes-title">常用沖煮模板</h2></div><button class="btn btn-quiet btn-small" onclick="navigate('recipes')">管理</button></div><div id="mini-recipes"></div></section>
-          <section class="card lab-entry-card dashboard-tile dashboard-lab" data-scroll-reveal aria-labelledby="lab-entry-title"><div class="card-head"><div><div class="eyebrow">BREW LAB</div><h2 id="lab-entry-title">沖煮實驗室</h2><p>風味趨勢、雙杯比較與追蹤中的實驗，集中在同一個工作區。</p></div><button class="btn btn-light btn-small" type="button" onclick="navigate('history')">查看實驗室　→</button></div><div class="lab-entry-points"><span>風味與參數分析</span><span>快速雙杯比較</span><span>同款豆實驗追蹤</span></div></section>
+          <section class="card lab-entry-card dashboard-tile dashboard-lab" data-scroll-reveal aria-labelledby="lab-entry-title">
+            <div class="lab-entry-content"><div class="card-head"><div><div class="eyebrow">BREW LAB</div><h2 id="lab-entry-title">沖煮實驗室</h2><p>風味趨勢、雙杯比較與追蹤中的實驗，集中在同一個工作區。</p></div><button class="btn btn-light btn-small" type="button" onclick="navigate('history')">查看實驗室　→</button></div><div class="lab-entry-points"><span>風味與參數分析</span><span>快速雙杯比較</span><span>同款豆實驗追蹤</span></div></div>
+            <div class="lab-entry-visual" aria-hidden="true">
+              <span class="lab-entry-visual-label">慢慢滴濾，持續探索</span>
+              <svg class="lab-drip-svg" viewBox="0 0 250 180" focusable="false">
+                <ellipse class="lab-drip-halo" cx="126" cy="94" rx="112" ry="76" />
+                <path class="lab-dripper-rib" d="M87 42 105 91M105 38 116 96M126 36v63M145 38l-11 58M164 42l-18 49" />
+                <path class="lab-dripper-body" d="M73 39h106l-24 57q-29 16-58 0z" />
+                <ellipse class="lab-dripper-rim" cx="126" cy="39" rx="53" ry="11" />
+                <path class="lab-filter-paper" d="M83 42h86l-20 48q-22 12-44 0z" />
+                <ellipse class="lab-coffee-bed" cx="126" cy="47" rx="37" ry="7" />
+                <path class="lab-dripper-base" d="M111 96q15 10 30 0" />
+                <circle class="lab-drip-drop" cx="126" cy="103" r="3.2" />
+                <circle class="lab-drip-drop lab-drip-drop-two" cx="126" cy="103" r="3.2" />
+                <circle class="lab-drip-drop lab-drip-drop-three" cx="126" cy="103" r="3.2" />
+                <path class="lab-server-outline" d="M82 122q44-9 88 0l-8 37q-36 15-72 0z" />
+                <path class="lab-server-coffee" d="M86 143q40-9 80 0l-4 15q-36 13-72 0z" />
+                <ellipse class="lab-server-ripple" cx="126" cy="143" rx="9" ry="2" />
+                <path class="lab-server-rim" d="M79 121q47-12 94 0" />
+                <path class="lab-server-handle" d="M170 128q27-7 22 14-3 13-22 11" />
+                <path class="lab-server-base" d="M94 162q32 9 64 0" />
+              </svg>
+            </div>
+          </section>
           <section class="card dashboard-tile dashboard-recent" data-scroll-reveal aria-labelledby="dashboard-recent-title"><div class="card-head"><div><h2 id="dashboard-recent-title">最近沖煮</h2><p>回顧每一次實驗的風味變化</p></div><button class="btn btn-quiet btn-small" onclick="navigate('history')">查看全部　→</button></div><div class="recent-list" id="recent-list"></div></section>
       </div><div class="footer-note">BrewLab · 將日常沖煮，變成可回看的風味實驗</div>
     </section>
@@ -151,8 +174,8 @@
       </div></section>
       <section class="card settings-panel about-panel" aria-labelledby="about-title">
         <div class="settings-panel-heading"><div class="eyebrow">ABOUT BREWLAB</div><h2 id="about-title">關於 BrewLab</h2><p>認識目前版本、更新內容與專案支援方式。</p></div>
-        <div class="about-identity"><img src="./coffee-bean.svg" alt="" width="42" height="42"><div><strong>BrewLab 手沖咖啡實驗室</strong><p>用紀錄和小實驗，找到自己喜歡的沖煮方式。</p></div><span class="about-version"><small>目前版本</small><strong id="app-version">v0.17.2</strong></span></div>
-        <section class="about-release" aria-labelledby="about-release-title"><div><div class="eyebrow" id="about-release-title">最新更新 · v0.17.2</div><p>更新摘要：總覽改用 Bento 排版，加入輕量進場效果與淺深色一致的半透明導覽列。</p></div><a href="https://github.com/Trilobitexz/BrewLab/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer">完整更新紀錄<span aria-hidden="true">↗</span></a></section>
+        <div class="about-identity"><img src="./coffee-bean.svg" alt="" width="42" height="42"><div><strong>BrewLab 手沖咖啡實驗室</strong><p>用紀錄和小實驗，找到自己喜歡的沖煮方式。</p></div><span class="about-version"><small>目前版本</small><strong id="app-version">v0.17.3</strong></span></div>
+        <section class="about-release" aria-labelledby="about-release-title"><div><div class="eyebrow" id="about-release-title">最新更新 · v0.17.3</div><p>更新摘要：總覽實驗室卡加入滴濾動畫；修整沖煮詳情、比較與感官評分在深色模式的表面和對比。</p></div><a href="https://github.com/Trilobitexz/BrewLab/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer">完整更新紀錄<span aria-hidden="true">↗</span></a></section>
         <nav class="about-links" aria-label="BrewLab 資訊與支援"><a href="#data-privacy-title" data-open-data-privacy>資料儲存與隱私說明<span aria-hidden="true">›</span></a><a href="https://github.com/Trilobitexz/BrewLab/issues/new" target="_blank" rel="noopener noreferrer">回報問題<span aria-hidden="true">↗</span></a></nav>
       </section>
       </div>
