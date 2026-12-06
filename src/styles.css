@@ -299,6 +299,7 @@
 .lab-records{margin:0}
 .lab-records-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:14px}
 .lab-compare-action{flex:none}
+.lab-compare-action[hidden]{display:none!important}
 .lab-panel-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin:2px 0 15px}
 .lab-panel-heading h2{margin:5px 0 4px;font-size:19px}
 .lab-panel-heading p{margin:0;color:var(--muted);font-size:11px;line-height:1.65}

@@ -21,6 +21,7 @@ test('dashboard routes full flavor analysis into the brew lab', async ({ page })
   await expect(lab.locator('#lab-panel-compare')).toBeHidden();
   await expect(lab.locator('#lab-panel-charts')).toBeHidden();
   await expect(lab.locator('#lab-tab-records')).toHaveAttribute('aria-selected', 'true');
+  await expect(lab.locator('#lab-open-compare')).toBeHidden();
   await lab.getByRole('tab', { name: /風味圖表/ }).click();
   const analysis = page.locator('#flavor-analysis');
   await expect(lab.locator('#lab-panel-charts')).toBeVisible();
