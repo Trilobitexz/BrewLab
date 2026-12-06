@@ -6,7 +6,12 @@
 
 ### Development
 
+## [0.16.5] - 2026-12-06
+
+### Development
+
 - 使用 Graphify 0.9.127 重建程式架構快照；更新圖譜統計與 CLI 使用說明，不影響網站執行或使用者資料。
+- Pages artifact 依 GitHub Actions run attempt 命名，避免重跑工作流程時 Deploy Pages 撿到多份同名 artifact。
 
 ## [0.16.4] - 2026-12-06
 

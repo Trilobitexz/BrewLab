@@ -24,10 +24,21 @@
 - **變更範圍：** `graphify-out/` 架構快照、Graphify 暫存輸出忽略規則、README、CHANGELOG 與本檔；未修改 BrewLab 執行程式、資料模型或 Firebase 設定。
 - **目的／行為變更：** 使用已安裝的 Graphify 0.9.127 重建架構圖，更新快照統計與 CLI 說明。Graphify 位於 `%USERPROFILE%\.local\bin\graphify.exe`，此路徑已在使用者 PATH；目前 Codex 程序仍繼承舊 PATH，因此用完整路徑執行成功。重新啟動 Codex 後，新終端應可直接辨識 `graphify`。
 - **自我檢查：** `graphify --version` 回報 0.9.127；`graphify extract . --code-only --force --no-cluster` 掃描 85 個程式檔並產生 632 個節點；其中 4 個測試檔無可抽取符號。`graphify cluster-only . --no-label` 完成快照，報告為 632 節點、1,476 條關係、29 個社群；`graphify cycles --json` 回傳空陣列；`graphify god-nodes --json --top 20` 與定向 `query` 可讀取圖譜；`importers` 顯示帳號 session service 由 `src/app.js` 與其測試匯入，Firebase client 只由 Auth service 和 Firestore repository 匯入。圖譜來源檔共 81 個且都存在，已確認沒有 `src/core/storage.js` 的舊節點。`git diff --check` 通過（檔案系統另顯示維護紀錄行尾轉換提示，不是 diff 格式錯誤）。
-- **錯誤／警告：** 舊 Codex PowerShell 找不到 `graphify` 短命令；Graphify cluster 顯示社群標籤需要 LLM 才能重新命名；4 個測試檔未產生符號。
-- **根因與修正：** 使用者 PATH 已含 Graphify 工具目錄，但目前 Codex 程序啟動時尚未載入該 PATH；在執行程序暫時加入該目錄後 CLI 正常。未執行 LLM 命名，避免把語意社群名稱當作驗證結果；以循環掃描、節點、importers 和架構測試作為評估依據。四個無符號檔皆為測試檔，Graphify AST 抽取器限制，不代表測試未執行。完整抽取使用 `--code-only`，未納入文件／圖片、未呼叫 LLM；工具保留既有 138 條推論關係。
-- **推送／部署：** 尚未提交或推送；GitHub Actions／Pages 部署未執行。本批不影響部署產物。
+- **錯誤／警告：** 舊 Codex PowerShell 找不到 `graphify` 短命令；Graphify cluster 顯示社群標籤需要 LLM 才能重新命名；4 個測試檔未產生符號。推送後 GitHub Actions 的 `quality` 成功，但 Pages `Deploy static site` 失敗；重跑時報告找到兩份同名 `github-pages` artifact。
+- **根因與修正：** 使用者 PATH 已含 Graphify 工具目錄，但目前 Codex 程序啟動時尚未載入該 PATH；在執行程序暫時加入該目錄後 CLI 正常。未執行 LLM 命名，避免把語意社群名稱當作驗證結果；以循環掃描、節點、importers 和架構測試作為評估依據。四個無符號檔皆為測試檔，Graphify AST 抽取器限制，不代表測試未執行。完整抽取使用 `--code-only`，未納入文件／圖片、未呼叫 LLM；工具保留既有 138 條推論關係。部署重跑的 artifact 衝突已於 v0.16.5 以 run-attempt 專屬名稱修正，待新 workflow 驗證。
+- **推送／部署：** commit `3edde0568f376397ed6403ff2c2d696bac83bcbb` 已推送至 `main`；品質工作成功。Pages run [#47611167212](https://github.com/Trilobitexz/BrewLab/actions/runs/47611167212) 首次部署遇到 GitHub `Deployment failed, try again later` 註記；重跑仍失敗，明確錯誤為找到兩份 `github-pages` artifact。修正已包含在下一個待推送版本。
 - **未解事項／回復方式：** Graphify 社群自動標籤可讀性普通，138 條推論關係仍需以原始程式碼核對；圖譜僅作導航線索。可還原本批 Graphify 輸出與文件差異，不涉及使用者資料。
+
+### 2026-12-06｜v0.16.5｜Pages 重跑 artifact 唯一命名
+
+- **變更範圍：** `.github/workflows/deploy-pages.yml`、`VERSION`、README、CHANGELOG 與本檔。
+- **目的／行為變更：** `upload-pages-artifact` 以 `github-pages-${{ github.run_attempt }}` 上傳；`deploy-pages` 使用相同的 `artifact_name`，確保重跑時只會選取本次嘗試產物。
+- **相容與回復：** 不影響網站檔案、Firebase 資料或 Rules；只改 Pages artifact 在同一 workflow run 內的命名。可 revert 本提交回到原本預設 artifact 名稱。
+- **自我檢查：** `git diff --check`、workflow YAML 解析及 `github.run_attempt` 的 upload/deploy 名稱一致性檢查待推送前執行並補記；JavaScript 未修改，未執行應用程式測試。
+- **錯誤／警告：** 無新增本機錯誤；前一 Graphify commit 的部署重跑曾因同名 artifact 衝突失敗。
+- **根因與修正：** GitHub Actions 同一 workflow run 的重跑會保留前次上傳 artifact；Deploy Pages 預設找 `github-pages` 時遇到兩份而失敗。改成依 `github.run_attempt` 配對唯一名稱，讓每次嘗試上傳與部署相同名稱。
+- **推送／部署：** 待提交、推送與新 Pages workflow 執行結果。
+- **未解事項／回復方式：** 新命名需由本次 push 的品質與部署工作驗證；可 revert 本提交回復 workflow 與版本文件。
 
 ### 2026-12-06｜v0.16.4｜架構邊界與部署 smoke check
 
