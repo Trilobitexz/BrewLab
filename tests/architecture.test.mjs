@@ -145,14 +145,24 @@ test('page composition delegates knowledge rendering and interactions to its fea
   assert.doesNotMatch(source, /function\s+renderTroubleshooter\s*\(/);
 });
 
-test('brew record application use cases stay independent from Firebase and browser APIs', async () => {
+test('brew record application use cases delegate pure business rules to the domain layer', async () => {
   const source = await readFile(new URL('../src/application/brew-record-service.mjs', import.meta.url), 'utf8');
-  assert.match(source, /export function upsertBrewRecord/);
-  assert.match(source, /export function removeBrewRecord/);
-  assert.match(source, /export function validateBrewRecord/);
+  assert.match(source, /from ['"]\.\.\/domain\/brew-record\.mjs['"]/);
+  assert.match(source, /validateBrewRecord\(/);
+  assert.match(source, /removeBrewRecord\(/);
   assert.match(source, /export function createBrewRecordService/);
   assert.doesNotMatch(source, /from\s+['"][^'"]*(?:firebase|\.\.\/app\.js)['"]/i);
   assert.doesNotMatch(source, /\b(?:document|window|HTMLElement|localStorage|navigator)\b/);
+});
+
+test('domain modules contain pure business rules without platform or infrastructure dependencies', async () => {
+  const files = await collectSourceFiles(resolve(sourceRoot, 'domain'));
+  assert.ok(files.length > 0);
+  for (const file of files) {
+    const source = await readFile(file, 'utf8');
+    assert.deepEqual(moduleSpecifiers(source), [], `${relative(sourceRoot, file)} should remain framework and platform independent`);
+    assert.doesNotMatch(source, /\b(?:document|window|HTMLElement|localStorage|navigator|indexedDB|fetch)\b/);
+  }
 });
 
 test('brew record controller owns form and detail interaction while the application service owns persistence', async () => {
@@ -219,7 +229,12 @@ test('catalog application service stays independent from Firebase and browser AP
 
 test('catalog page controller owns bean and recipe views and delegates persistence to the catalog service', async () => {
   const source = await readFile(new URL('../src/features/catalog-controller.js', import.meta.url), 'utf8');
+  const view = await readFile(new URL('../src/features/catalog-view.js', import.meta.url), 'utf8');
   assert.match(source, /export function createCatalogController/);
+  assert.match(source, /from ['"]\.\/catalog-view\.js['"]/);
+  assert.match(view, /export function renderBeanCards/);
+  assert.match(view, /export function renderRecipeCards/);
+  assert.match(view, /export function renderRecipeFormFields/);
   assert.match(source, /catalogService\.createBean\(/);
   assert.match(source, /catalogService\.updateBean\(/);
   assert.match(source, /catalogService\.archiveBean\(/);
@@ -227,7 +242,7 @@ test('catalog page controller owns bean and recipe views and delegates persisten
   assert.match(source, /catalogService\.saveRecipe\(/);
   assert.match(source, /catalogService\.removeRecipe\(/);
   assert.doesNotMatch(source, /from\s+['"][^'"]*(?:firebase|\.\.\/app\.js)['"]/i);
-  assert.doesNotMatch(source, /\b(?:window|localStorage|navigator)\b/);
+  assert.doesNotMatch(source, /\b(?:window|localStorage|navigator|innerHTML\s*=\s*`<article)\b/);
 
   const app = await readFile(new URL('../src/app.js', import.meta.url), 'utf8');
   assert.match(app, /createCatalogController/);
@@ -395,6 +410,7 @@ test('source imports resolve, respect layer direction, and contain no cycles', a
 
       const fromLayer = relative(sourceRoot, file).split(/[\\/]/)[0];
       const toLayer = relative(sourceRoot, target).split(/[\\/]/)[0];
+      if (fromLayer === 'domain') assert.equal(toLayer, 'domain', `${relative(sourceRoot, file)} must not depend on ${toLayer}`);
       if (fromLayer === 'shared') assert.equal(toLayer, 'shared', `${relative(sourceRoot, file)} must not depend on ${toLayer}`);
       if (fromLayer === 'core') assert.ok(['core', 'shared'].includes(toLayer), `${relative(sourceRoot, file)} must not depend on ${toLayer}`);
       if (fromLayer === 'application') assert.ok(!['features', 'infrastructure', 'data'].includes(toLayer), `${relative(sourceRoot, file)} must not depend on ${toLayer}`);

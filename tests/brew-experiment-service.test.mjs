@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { createBrewExperimentService, normalizeExperiment } from '../src/application/brew-experiment-service.mjs';
+import { normalizeExperiment } from '../src/domain/brew-experiment.mjs';
+import { createBrewExperimentService } from '../src/application/brew-experiment-service.mjs';
 
 function fixture() {
   let experiments = [];

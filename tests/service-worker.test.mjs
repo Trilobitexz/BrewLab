@@ -7,8 +7,10 @@ import { fileURLToPath } from 'node:url';
 
 const source = await readFile(new URL('../sw.js', import.meta.url), 'utf8');
 const htmlSource = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+const appVersion = (await readFile(new URL('../VERSION', import.meta.url), 'utf8')).trim();
 const cacheName = source.match(/const SHELL_CACHE = '([^']+)'/)?.[1];
 assert.ok(cacheName, 'Service Worker shell cache name is declared');
+assert.equal(cacheName, `brewlab-shell-v${appVersion}`, 'offline cache version matches the app version');
 const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const shellDeclaration = source.match(/const SHELL_FILES = \[([\s\S]*?)\];/)?.[1] ?? '';
 const shellFiles = new Set([...shellDeclaration.matchAll(/'\.\/([^']+)'/g)].map((match) => match[1]));
@@ -75,6 +77,16 @@ test('theme controller and theme stylesheet are loaded from the offline shell', 
   assert.match(htmlSource, /href="\.\/src\/theme\.css"/);
   assert.ok(shellFiles.has('src/features/theme-controller.js'));
   assert.ok(shellFiles.has('src/theme.css'));
+});
+
+test('feature stylesheets load after shared styles and are available offline', () => {
+  const sharedIndex = htmlSource.indexOf('href="./src/styles.css"');
+  const labIndex = htmlSource.indexOf('href="./src/features/brew-lab.css"');
+  const dashboardIndex = htmlSource.indexOf('href="./src/features/dashboard.css"');
+  const themeIndex = htmlSource.indexOf('href="./src/theme.css"');
+  assert.ok(sharedIndex >= 0 && sharedIndex < labIndex && labIndex < dashboardIndex && dashboardIndex < themeIndex);
+  assert.ok(shellFiles.has('src/features/brew-lab.css'));
+  assert.ok(shellFiles.has('src/features/dashboard.css'));
 });
 
 test('scroll reveal enhancement is loaded and available in the offline shell', () => {

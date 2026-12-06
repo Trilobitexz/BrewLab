@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { createBrewRecordService, removeBrewRecord, upsertBrewRecord, validateBrewRecord } from '../src/application/brew-record-service.mjs';
+import { createBrewRecordService } from '../src/application/brew-record-service.mjs';
+import { removeBrewRecord, upsertBrewRecord, validateBrewRecord } from '../src/domain/brew-record.mjs';
 
 test('upsert adds a new brew at the beginning and replaces an existing brew by ID', () => {
   const original = [{ id: 'b1', note: 'old' }];

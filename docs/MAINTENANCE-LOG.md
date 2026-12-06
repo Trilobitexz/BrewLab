@@ -19,6 +19,16 @@
 
 ## 變更紀錄
 
+### 2026-12-07｜v0.17.7｜抽出 Domain、目錄 view 與頁面樣式
+
+- **變更範圍：** 新增 `src/domain/` 沖煮紀錄與實驗規則；新增 `src/features/catalog-view.js`、`brew-lab.css`、`dashboard.css`；縮小目錄控制器；同步調整 `index.html`、Service Worker 快取、架構測試、README、版本與變更紀錄。
+- **目的／行為變更：** 把純業務規則從 application service 移入無平台依賴的 domain 模組；將豆款／模板卡片、表單欄位 HTML 與表單解析抽成獨立 view；將總覽 Bento 與實驗室／滴濾動畫樣式從共用 CSS 分離。操作與畫面維持原有行為，沒有新增資料欄位或改變 localStorage／Firestore 格式。
+- **自我檢查：** 所有修改的 JS／MJS 檔案 `node --check` 通過；`git diff --check` 通過；`pnpm test:unit` 171/171 通過（最後一次含 Service Worker 快取版本對版檢查）；Firestore Rules Emulator 24/24 通過；完整 `pnpm test` 通過，包含單元／架構 171 項、Rules 24 項、桌面 Chromium 與 iPhone WebKit E2E 62 項通過、2 項平台條件略過。另以桌面與 iPhone 各重跑 About 版本顯示案例，2/2 通過。E2E 覆蓋總覽 Bento、實驗室導覽與圖表、豆款／模板新增編輯、沖煮、計時器、深淺主題及 iPhone 版面；Service Worker 測試確認新模組與 CSS 均列入離線快取。
+- **錯誤／警告：** 首次一般權限執行 Rules Emulator 未能監聽 `127.0.0.1:4400`；第一次 E2E 發現 About 區仍顯示舊版 `v0.17.6`。首次 staged diff check 找到新 `dashboard.css` 檔尾多一空白行。測試輸出另有 Node `NO_COLOR`／`FORCE_COLOR` 提示及 Rules 負向案例預期的 `PERMISSION_DENIED` 日誌。
+- **根因與修正：** Emulator 與 Playwright web server 需要本機連接埠權限；改在允許 localhost 測試伺服器的執行方式重跑後通過。版號升至 `0.17.7` 後同步更新 `index.html` About 版本與摘要；定向 E2E 及其後完整測試均通過。CSS 檔案抽取時保留了多餘結尾空行，移除後重新暫存，`git diff --cached --check` 通過。Node 色彩提示不影響結果；Rules 的拒絕日誌是測試安全規則的預期輸出。
+- **推送／部署：** 本紀錄撰寫時尚未提交或推送，GitHub Actions 尚未觸發；推送後補記實際 commit、`origin/main` 比對與 Pages workflow 結果。
+- **未解事項／回復方式：** 無已知執行或資料風險；本批沒有 schema／Rules／索引遷移。若需回復，revert 本次提交即可；資料不需還原。
+
 ### 2026-12-07｜v0.17.6｜修正總覽實驗室入口內距
 
 - **變更範圍：** `src/styles.css`、首頁 E2E、`index.html`、`sw.js`、`VERSION`、README、`CHANGELOG.md`、`docs/RELEASE-POLICY.md` 與本檔。
@@ -27,7 +37,7 @@
 - **自我檢查：** `git diff --check`、`node --check sw.js`、`node --check tests/e2e/brew-workflows.spec.mjs` 通過；`pnpm test:unit` 161/161 通過；桌面 Chromium 與 iPhone 16 WebKit 的首頁入口 E2E 2/2 通過，確認標題、功能清單、按鈕水平對齊，以及三項文字在說明下方、按鈕上方，導覽操作成功。
 - **錯誤／警告：** E2E 執行期間 Node 顯示 `NO_COLOR`／`FORCE_COLOR` 環境提示，未影響測試結果。
 - **根因與修正：** 標題與說明沿用 `.card-head` 的水平內距，清單重設了預設清單內距，按鈕也沒有左側內距，造成兩者貼近卡片外框。為清單加上與標題相同的左內縮，按鈕對齊相同起點，並為手機寬度扣除內縮值以維持邊界。
-- **推送／部署：** 尚未提交或推送；GitHub Actions 尚未觸發。推送後待補記 Actions 結果。
+- **推送／部署：** commit `b087c0dc6c0690384f88dbd318edbdb0ea142a4a` 已推送至 `main`，本機 `HEAD` 與 `origin/main` 一致。GitHub Actions [run #47677328272](https://github.com/Trilobitexz/BrewLab/actions/runs/47677328272) 的 `quality`、Pages `deploy` 及 `Smoke check deployed Pages assets` 均成功。部署結果是純維護紀錄補記，依維護規範留在工作樹，併入下一個程式提交。
 - **未解事項／回復方式：** 無已知程式或資料風險；未以實體 iPhone Safari 檢查。
 
 ### 2026-12-07｜v0.17.5｜恢復實驗室卡片比例並重排入口文字

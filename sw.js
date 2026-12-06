@@ -1,4 +1,4 @@
-const SHELL_CACHE = 'brewlab-shell-v0.17.6';
+const SHELL_CACHE = 'brewlab-shell-v0.17.7';
 const SHELL_FILES = [
   './',
   './index.html',
@@ -6,6 +6,8 @@ const SHELL_FILES = [
   './coffee-bean.svg',
   './coffee-bean.jpg',
   './src/styles.css',
+  './src/features/brew-lab.css',
+  './src/features/dashboard.css',
   './src/theme.css',
   './src/features/theme-controller.js',
   './src/features/scroll-reveal.js',
@@ -21,6 +23,8 @@ const SHELL_FILES = [
   './src/application/catalog-service.mjs',
   './src/application/brew-record-service.mjs',
   './src/application/brew-experiment-service.mjs',
+  './src/domain/brew-record.mjs',
+  './src/domain/brew-experiment.mjs',
   './src/shared/format.js',
   './src/shared/units.js',
   './src/shared/preferences.js',
@@ -40,6 +44,8 @@ const SHELL_FILES = [
   './src/features/flavor-analysis.js',
   './src/features/sensory-descriptor-picker.js',
   './src/features/brew-experiments.js',
+  './src/features/experiment-variable-options.js',
+  './src/features/catalog-view.js',
   './src/features/brew-form-view.js',
   './src/features/brew-history-view.js',
   './src/features/brew-history-controller.js',
