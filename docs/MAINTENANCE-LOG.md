@@ -27,8 +27,18 @@
 - **自我檢查：** `pnpm test` 通過：單元／架構測試 115/115、Firestore Rules Emulator 21/21、Playwright 桌面 Chromium 與 iPhone 16 WebKit 共 56 項通過、2 項平台限定略過；定向 E2E 亦驗證感官模式設定、描述保存與詳情、風味分布、一般新增／編輯／刪除流程。所有修改／新增 JavaScript（含測試）`node --check` 通過，`git diff --check` 通過。Firestore Rules 測試使用 `demo-brewlab-rules` 本機 Emulator，未操作正式 Firestore。Graphify CLI 在目前執行環境不可用，未更新程式碼圖譜快照。
 - **錯誤／警告：** 初次定向 E2E 的分析斷言失敗；完整測試中的 Rules 負向案例輸出預期 `PERMISSION_DENIED`，Node／Playwright 顯示 `NO_COLOR` 與 `FORCE_COLOR` 提示，均未造成最終測試失敗。
 - **根因與修正：** E2E 誤以為剛加入的「檸檬」描述一定會出現在分布圖前 8 項；該豆已存在 8 種描述且視圖有意限制最多顯示 8 項。修正測試改驗證可見分布列包含個人喜好均值，並由詳情流程直接驗證檸檬標籤已保存。桌面與 iPhone 定向 E2E 及完整測試套件重跑均通過。環境提示不影響結果。
-- **推送／部署：** 尚未推送；推送後查核 `origin/main` 與 GitHub Pages Actions，並補記實際結果。Firestore Rules 尚未部署到正式專案；本次只在本機 Emulator 驗證。
+- **推送／部署：** commit `c661f2f4ea0453f24bb321784eb3e788bd07f4b0` 已推送至 `main`，本機與 `origin/main` 相同。GitHub Actions [run #47604097685](https://github.com/Trilobitexz/BrewLab/actions/runs/47604097685) 的 `quality` 因下方記錄的自訂模板 E2E 逾時而失敗，`deploy` 被略過；v0.16.0 尚未部署至 Pages。Firestore Rules 尚未部署到正式專案；本次只在本機 Emulator 驗證。
 - **未解事項／回復方式：** Graphify 架構快照仍是舊程式碼快照，因目前環境找不到 Graphify CLI 未更新；不影響網站執行或 Pages 部署。BrewLab 自訂分類不是官方 SCA CVA 流程。回復方式為 revert 本版本提交；資料相容且不需遷移。
+
+### 2026-12-06｜v0.16.1｜CI 模板保存流程穩定性
+
+- **變更範圍：** 自訂模板 Playwright E2E、版本與 Service Worker 快取標記、CHANGELOG、README 及本檔。
+- **目的／行為變更：** 在模板保存後先確認成功提示，再以 10 秒期限等待模板卡片顯示，讓 CI 延遲時能保留明確成功／失敗訊號；不更動產品功能或資料格式。
+- **自我檢查：** 定向桌面 Chromium E2E 以 `--repeat-each=3` 連跑 3 次通過；完整 `pnpm test` 通過，包含 115 項單元／架構測試、21 項 Firestore Rules Emulator 測試、桌面 Chromium／iPhone 16 WebKit E2E 56 項通過及 2 項平台限定略過。完整 E2E 中 iPhone 模板保存流程耗時 5.6 秒，超過原先 5 秒期待期限但在調整後通過。`node --check tests/e2e/brew-workflows.spec.mjs`、`node --check sw.js` 及 `git diff --check` 通過。Emulator 使用隔離 demo project，未操作正式 Firestore。
+- **錯誤／警告：** GitHub Actions run #47604097685 中 58 項 E2E 有 1 項失敗：桌面 Chromium 的自訂模板流程在 5 秒內找不到「E2E 自訂模板」卡片，導致 `quality` 失敗且部署略過。本機以相同 Chromium 定向重跑，該案例通過。
+- **根因與修正：** CI 卡在 5 秒列表可見性等待；完整本機套件中同一模板流程在 iPhone 16 WebKit 測得 5.6 秒，支持 CI 資源負載下原期待期限過短的判斷。保存成功 toast 現作為明確完成訊號，卡片等待提高至 10 秒；定向重跑及完整套件皆通過。Node／Playwright 的 `NO_COLOR` 與 `FORCE_COLOR` 提示不影響結果。
+- **推送／部署：** 待推送後查核。
+- **未解事項／回復方式：** 尚未確認 GitHub Actions 重跑結果；程式改動可 revert 此提交。
 
 ### 2026-12-06｜v0.15.1｜Graphify 架構快照納入專案
 

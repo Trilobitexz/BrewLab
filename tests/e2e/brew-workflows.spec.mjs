@@ -183,7 +183,8 @@ test('catalog service creates and removes a custom recipe from the recipe form',
   await form.getByRole('button', { name: '保存模板' }).click();
 
   const recipe = page.locator('.recipe-card').filter({ hasText: recipeName });
-  await expect(recipe).toBeVisible();
+  await expect(page.locator('#toast')).toHaveText('沖煮模板已保存', { timeout: 10_000 });
+  await expect(recipe).toBeVisible({ timeout: 10_000 });
   await recipe.getByRole('button', { name: '編輯' }).click();
   await page.locator('#modal [data-brewlab-action="delete-recipe"]').click();
   await expect(page.locator('.recipe-card').filter({ hasText: recipeName })).toHaveCount(0);
