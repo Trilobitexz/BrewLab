@@ -1,0 +1,34 @@
+# Graphify 架構圖維護
+
+## 用途與範圍
+
+Graphify 是開發期的程式碼索引和架構瀏覽工具。`graphify-out/` 保存可審閱、可比較的專案快照：`graph.json`、`GRAPH_REPORT.md`、`graph.html` 與 `manifest.json`。快照納入 Git，讓維護者可在 GitHub 查看和追蹤架構變化；它不參與 BrewLab 網站的建置、執行或 GitHub Pages 部署，也不是應用程式依賴。
+
+此專案以 Graphify CLI **0.9.127** 建立和驗證快照。請從 [Graphify-Labs/graphify](https://github.com/Graphify-Labs/graphify) 依上游文件安裝 CLI；不要把個人電腦的安裝路徑、執行器目錄或使用者設定提交到專案。更新前先用 `graphify --version` 確認版本。網站端的測試／部署不需安裝 Graphify。
+
+目前索引使用本機程式碼抽取，不執行 LLM 語意抽取；文件和圖片不納入索引。`.graphifyignore` 排除 GitHub Actions YAML，避免工作流程語法被誤判為產品模組；`.gitignore` 排除本機快取與暫存狀態。由於部分測試檔不會被 Graphify 抽取成符號，圖譜不能取代單元、Rules 或 E2E 測試。
+
+## 更新與檢查
+
+在專案根目錄執行。程式結構修改應先提交，再重建圖譜，確保報告中的 `Built from commit` 對應實際被索引的程式版本。
+
+```powershell
+graphify --version
+graphify update . --force
+graphify cluster-only . --no-label
+graphify cycles --json
+graphify god-nodes --json --top 20
+git diff --check
+```
+
+`--no-label` 讓社群分群及圖表更新不呼叫 LLM 命名。檢查輸出後，只提交有意追蹤的快照檔案；不要提交 `graphify-out/cache/`、`.graphify_build_state.json` 或 `.graphify_labels*` 等本機狀態。若 CLI 版本升級，先比對報告和節點／關係變化，再更新本文件的已驗證版本。
+
+## 判讀限制
+
+- `GRAPH_REPORT.md` 的建立 commit 和節點統計描述一份時間點快照；程式架構改動後可能過期。請以報告的 `Built from commit` 和欲檢查的程式提交比對。
+- `cycles` 只檢查圖譜可辨識的檔案匯入關係；沒有回報循環不等同整體架構已驗證。
+- `god-nodes`、社群名稱和高連結數是導覽線索，不代表模組邊界、程式缺陷或必須拆分的原因。拆分決策要回到職責一致性、依賴方向、修改原因和測試證據。
+- Graphify 會標記推論關係；此類連線需要回看原始程式碼確認，不能直接當成已證實的呼叫或依賴。
+- `graph.html` 透過外部 CDN 載入圖表函式庫，因此互動圖需要網路；文字報告和 JSON 可在本機閱讀。
+
+本文件記錄的是專案快照和可重現流程，不宣稱 Graphify 已加入 CI 自動品質門檻，也不把個人機器上的工具安裝狀態視為團隊環境設定。

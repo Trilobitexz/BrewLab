@@ -4,7 +4,7 @@
 
 - **正式網站：** <https://trilobitexz.github.io/BrewLab/>
 - **GitHub：** <https://github.com/Trilobitexz/BrewLab>
-- **目前版本：** `0.16.7`（版本規則見 [`docs/RELEASE-POLICY.md`](docs/RELEASE-POLICY.md)）
+- **目前版本：** `0.16.8`（版本規則見 [`docs/RELEASE-POLICY.md`](docs/RELEASE-POLICY.md)）
 - **維護與錯誤紀錄：** [`docs/MAINTENANCE-LOG.md`](docs/MAINTENANCE-LOG.md)
 
 ## 功能一覽
@@ -103,9 +103,9 @@ flowchart TD
   Pages --> UI
 ```
 
-BrewLab 採用**模組化單體前端**，以原生 JavaScript ES Modules 載入，不使用 bundler、執行階段 npm 套件或伺服端應用程式。pnpm 僅管理開發與測試工具。GitHub Pages 提供靜態網站；Firebase 是登入和雲端資料服務。帳號生命週期、雲端載入、匯入協調、同步佇列呼叫、豆款／模板管理、沖煮紀錄驗證與本機保存安排由 `src/application/` 的服務與用例處理；`application-state-coordinator.mjs` 集中管理豆款、模板、沖煮、實驗、偏好、表單評分和示範狀態，並處理登入前資料快照與帳號資料替換。Firebase SDK 與 Firestore 欄位映射留在 infrastructure。帳號 session metadata 由 account session service 提供唯讀 context，待同步狀態由 cloud sync service 提供；雲端同步的儲存與網路狀態由 `src/app.js` 注入，application/core 不直接讀取瀏覽器全域物件。儀表板、設定偏好、帳號／同步狀態、資料備份管理、咖啡知識、沖煮歷史與豆款／模板頁面的呈現、表單和事件由 `src/features/` 的控制器管理；`app-shell-controller.js` 負責頁面導覽和跨頁 render 協調。`src/app.js` 現在專注於依賴組裝及把 coordinator 提供的狀態介面注入控制器；系統仍採模組化單體，application services 與頁面控制器繼續以小步驟拆分。
+BrewLab 採用**模組化單體前端**，以原生 JavaScript ES Modules 載入，不使用 bundler、執行階段 npm 套件或伺服端應用程式。pnpm 僅管理開發與測試工具。GitHub Pages 提供靜態網站；Firebase 是登入和雲端資料服務。帳號生命週期、雲端載入、匯入協調、雲端新增／刪除寫入協調、豆款／模板管理及沖煮紀錄驗證由 `src/application/` 的服務與用例處理；`application-state-coordinator.mjs` 集中管理豆款、模板、沖煮、實驗、偏好、表單評分和示範狀態，並處理登入前資料快照與帳號資料替換。Firebase SDK 與 Firestore 欄位映射留在 infrastructure。帳號 session metadata 由 account session service 提供唯讀 context，待同步狀態由 cloud sync service 提供；雲端同步的儲存與網路狀態由 `src/app.js` 注入，application/core 不直接讀取瀏覽器全域物件。儀表板、設定偏好、帳號／同步狀態、資料備份管理、咖啡知識、沖煮歷史、目錄和風味分享互動由 `src/features/` 的控制器管理；`app-shell-controller.js` 負責頁面導覽和跨頁 render 協調。`src/app.js` 負責依賴組裝，並將狀態和平台介面注入服務及控制器；系統仍採模組化單體，application services 與頁面控制器繼續以小步驟拆分。
 
-`graphify-out/` 保存程式碼架構圖快照，包含可互動的 [`graph.html`](graphify-out/graph.html)、[`GRAPH_REPORT.md`](graphify-out/GRAPH_REPORT.md) 和可供 Graphify 查詢的 `graph.json`。此快照由 Graphify 0.9.127 在 v0.16.7 程式工作樹更新，掃描 89 個程式檔，產生 650 個節點、1,503 條關係與 29 個社群；4 個測試檔未抽取到符號。索引不納入文件與圖片，沒有執行 LLM 抽取；圖中保留 146 條推論關係，應視為待核對線索。`graphify cycles --json` 回傳空陣列。它是版本快照，程式結構變動後需更新。互動圖使用 unpkg CDN 載入 vis-network，因此開啟圖表需要網路；報告和 JSON 可離線閱讀。Graphify CLI 安裝在使用者工具目錄，PATH 更新後已重啟的終端可直接執行 `graphify query "Firebase account session cloud sync"`；更新快照可執行 `graphify update . --force`，再以 `graphify cluster-only . --no-label` 重產報告和互動圖。若 Codex 已在 PATH 更新前啟動，需重啟 Codex 才會在新終端辨識 `graphify`。Graphify 是開發分析工具，不是 BrewLab 執行依賴。Pages workflow 只複製明列的網站資產，不會部署此資料夾。
+`graphify-out/` 保存可在 GitHub 檢視的程式碼架構快照；其 Graphify 版本、範圍、重建方式和判讀限制記錄在 [`docs/GRAPHIFY.md`](docs/GRAPHIFY.md)。Graphify 是開發分析工具，不是 BrewLab 建置／執行依賴；GitHub Pages workflow 不會部署此資料夾。
 
 ### 程式碼目錄
 

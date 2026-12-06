@@ -19,6 +19,17 @@
 
 ## 變更紀錄
 
+### 2026-12-06｜v0.16.8｜雲端協調與畫面互動控制器拆分
+
+- **變更範圍：** 新增 `src/application/cloud-record-coordinator.mjs`、`src/features/cloud-edit-guard.js`、`src/features/brew-share-controller.js` 及各自單元測試；更新 `src/app.js`、`package.json`、`sw.js`、`tests/architecture.test.mjs`、README、Graphify 說明與忽略規則、CHANGELOG、VERSION、版本政策及本檔。
+- **目的／行為變更：** 將登入帳號的雲端新增／刪除寫入協調移到 application 層；把雲端資料尚未載入時的修改保護和分享卡互動移到 feature controllers。`app.js` 保留依賴組裝。新增 Graphify 可重現流程文件；GitHub 保存工具版本與專案快照，不保存個人電腦路徑，也不把 Graphify 加進網站依賴或 Pages artifact。
+- **資料相容與回復：** 不更動 localStorage key、outbox schema、Firestore 集合／欄位、Rules 或 indexes，無資料遷移。回復可 revert 本批程式提交；現有使用者資料不受影響。
+- **自我檢查：** 修改 JavaScript 的 `node --check` 通過；`git diff --check` 通過；`pnpm run test:unit` 141/141 通過；`pnpm test:rules` 21/21 通過，使用隔離的 `demo-brewlab-rules` Firestore Emulator；`pnpm run test:e2e` 58 通過、2 項平台條件略過，涵蓋桌面 Chromium 和 iPhone 16 WebKit。Service Worker 測試確認新增模組列入快取，架構測試確認 application／feature 邊界。Graphify 快照更新另列維護項目。
+- **錯誤／警告：** 沙盒中的首次 Rules 測試因 Emulator hub 無法在 60 秒內開啟本機 4400 埠而逾時；一般權限下的 E2E 無法完成本機伺服器啟動，後以 Ctrl+C 終止。成功測試過程另有 `NO_COLOR`／`FORCE_COLOR` 衝突提示及 Rules 負向案例預期的 `PERMISSION_DENIED` 記錄。
+- **根因與修正：** 沙盒限制阻擋本機 Emulator／Playwright loopback 服務；在允許啟動本機測試服務的權限下重跑 Rules 與 E2E 均成功。色彩變數提示不影響測試；Rules 權限拒絕訊息來自預期的負向案例。
+- **推送／部署：** 待完成 Graphify 快照更新後提交推送，再記錄 commit、Actions 及 Pages 結果。
+- **未解事項／回復方式：** 系統仍是模組化單體；本批不做 UI 變更或資料遷移。Graphify 是架構導航線索，推論關係及自動社群標籤仍需回到程式碼核對。
+
 ### 2026-12-06｜v0.16.7｜Application 狀態協調器
 
 - **變更範圍：** 新增 `src/application/application-state-coordinator.mjs` 與其單元測試；更新 `src/app.js`、架構測試、`package.json`、`sw.js`、README、CHANGELOG、VERSION、版本政策、Graphify 快照與本檔。
@@ -27,7 +38,7 @@
 - **自我檢查：** 修改的 JavaScript 執行 `node --check` 通過；`git diff --check` 通過；`pnpm run test:unit` 133/133 通過；`pnpm test:rules` 21/21 通過，使用隔離的 demo Firestore Emulator；`pnpm test:e2e` 58 通過、2 項平台條件略過，包含桌面 Chromium 與 iPhone WebKit 流程。狀態協調器、架構邊界及 Service Worker 定向測試 34/34 通過。Graphify 0.9.127 更新為 650 節點、1,503 條關係、29 個社群；`graphify cycles --json` 回傳空陣列。沒有改 UI，未做人工視覺檢查；E2E 的桌面／iPhone主要操作流程均通過。
 - **錯誤／警告：** 沒有測試失敗。Node 顯示 `NO_COLOR` 與 `FORCE_COLOR` 同時設定的環境提示；Rules Emulator 負向案例輸出預期的 `PERMISSION_DENIED` 訊息，均未影響結果。
 - **根因與修正：** 兩項輸出分別來自執行環境色彩變數衝突及安全規則拒絕測試資料，並非應用程式錯誤；完整測試命令均以成功狀態結束。
-- **推送／部署：** 待提交推送後確認本機與 `origin/main` 一致，並查核 GitHub Actions `quality`、Pages 部署及 smoke check。
+- **推送／部署：** commit `e3513d74bd5939e36247b701492a8854b998eb25` 已推送至 `main`；本機 `HEAD` 與 `origin/main` 相同。GitHub Actions [run #47618080296](https://github.com/Trilobitexz/BrewLab/actions/runs/47618080296) 的 `quality` 與 `deploy` 均成功。正式 Pages 首頁、`sw.js` 和 `src/application/application-state-coordinator.mjs` 均回應 HTTP 200，線上 Service Worker 快取版本為 `brewlab-shell-v0.16.7`。
 - **未解事項／回復方式：** 架構仍是模組化單體；`app.js` 仍組裝 Firebase、Repository、application service 與 feature controller。沒有資料遷移；revert 本批提交可回復程式與文件。
 
 ### 2026-12-06｜v0.16.6｜App Shell 與同步邊界拆分

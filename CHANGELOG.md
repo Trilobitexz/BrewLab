@@ -6,6 +6,17 @@
 
 ### Development
 
+## [0.16.8] - 2026-12-06
+
+### Improved
+
+- 將已登入帳號的雲端新增／刪除協調移入 application 層；將載入前編輯保護與風味分享互動交由獨立 feature controllers 管理。
+
+### Development
+
+- 加入雲端寫入協調、帳號編輯保護和分享卡 controller 測試，並將模組加入 Service Worker 離線快取。
+- 文件化 Graphify 快照範圍與更新檢查方式，排除 CI 工作流程語法；移除 README 中只適用於個人電腦的工具路徑說明。
+
 ## [0.16.7] - 2026-12-06
 
 ### Improved

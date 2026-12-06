@@ -57,6 +57,29 @@ test('application state coordinator owns mutable domain collections without brow
   assert.match(app, /applicationState\.installAccountData\(/);
 });
 
+test('cloud record coordination stays in application and UI event guards stay in feature modules', async () => {
+  const service = await readFile(new URL('../src/application/cloud-record-coordinator.mjs', import.meta.url), 'utf8');
+  const editGuard = await readFile(new URL('../src/features/cloud-edit-guard.js', import.meta.url), 'utf8');
+  const shareController = await readFile(new URL('../src/features/brew-share-controller.js', import.meta.url), 'utf8');
+  const app = await readFile(new URL('../src/app.js', import.meta.url), 'utf8');
+  assert.match(service, /export function createCloudRecordCoordinator/);
+  assert.match(service, /enqueueUpsert/);
+  assert.match(service, /enqueueDelete/);
+  assert.doesNotMatch(service, /from\s+['"][^'"]*(?:firebase|\.\.\/app\.js)['"]/i);
+  assert.doesNotMatch(service, /\b(?:document|window|HTMLElement|localStorage|navigator)\b/);
+  assert.match(editGuard, /export function createCloudEditGuard/);
+  assert.match(editGuard, /addEventListener\('submit'/);
+  assert.doesNotMatch(editGuard, /\b(?:window|localStorage|navigator)\b/);
+  assert.match(shareController, /export function createBrewShareController/);
+  assert.match(shareController, /data-share-brew/);
+  assert.doesNotMatch(shareController, /\b(?:window|localStorage|navigator)\b/);
+  assert.match(app, /cloudRecordCoordinator\.syncRecord/);
+  assert.match(app, /cloudRecordCoordinator\.deleteRecord/);
+  assert.match(app, /cloudEditGuard\.bind\(\)/);
+  assert.match(app, /createBrewShareController/);
+  assert.doesNotMatch(app, /function\s+syncCloudRecord\s*\(|function\s+deleteCloudRecord\s*\(/);
+});
+
 test('application, core, shared, and data layers keep browser APIs and Firebase SDK at the composition boundary', async () => {
   const files = await collectSourceFiles();
   const isolatedLayers = new Set(['application', 'core', 'shared', 'data']);

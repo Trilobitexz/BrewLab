@@ -1,0 +1,2 @@
+# Keep the architecture graph focused on app modules, not CI job syntax.
+.github/workflows/

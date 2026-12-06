@@ -6,6 +6,7 @@ import { normalizePreferences } from './shared/preferences.js';
 import { buildLocalImportPlan } from './core/local-import.mjs';
 import { createAccountSessionService } from './application/account-session-service.mjs';
 import { createApplicationStateCoordinator } from './application/application-state-coordinator.mjs';
+import { createCloudRecordCoordinator } from './application/cloud-record-coordinator.mjs';
 import { createCloudSyncService } from './application/cloud-sync-service.mjs';
 import { createBrewRecordService } from './application/brew-record-service.mjs';
 import { createBrewExperimentService } from './application/brew-experiment-service.mjs';
@@ -25,6 +26,8 @@ import { createAccountStatusController } from './features/account-status-control
 import { createDataManagementController } from './features/data-management-controller.js';
 import { createAccountSessionController } from './features/account-session-controller.js';
 import { createAppShellController } from './features/app-shell-controller.js';
+import { createBrewShareController } from './features/brew-share-controller.js';
+import { createCloudEditGuard } from './features/cloud-edit-guard.js';
 
 const localDataRepository=createLocalDataRepository(window.localStorage);
 const hasSavedLocalData=localDataRepository.hasSavedData();
@@ -79,6 +82,7 @@ const accountSessionService=createAccountSessionService({
   getInitialData:()=>({beans:initialBeans,recipes:initialRecipes,brews:initialBrews}),
   onStateChange:(state,event)=>accountSessionController?.applyState(state,event)
 });
+const cloudRecordCoordinator=createCloudRecordCoordinator({accountSessionService,onStateChange:updateAuthUI,notify:showToast});
 window.addEventListener('beforeunload',event=>{if(cloudSyncService.hasEphemeralPending()){event.preventDefault();event.returnValue=''}});
 const seedIds={beans:new Set(initialBeans.map(x=>x.id)),recipes:new Set(initialRecipes.map(x=>x.id)),brews:new Set(initialBrews.map(x=>x.id))};
 function persist(){if(getAccountContext().user)return;localDataRepository.saveCollections(applicationState.getCollections());applicationState.localDemoPreview=false;updateDemoPrompts()}
@@ -88,18 +92,18 @@ const brewRecordService=createBrewRecordService({
   getExperiments:()=>applicationState.experiments,
   setExperiments:value=>{applicationState.experiments=value},
   persistLocal:persist,
-  syncBrew:record=>syncCloudRecord('brews',record),
-  deleteBrew:id=>deleteCloudRecord('brews',id),
-  syncExperiment:record=>syncCloudRecord('experiments',record),
-  deleteExperiment:id=>deleteCloudRecord('experiments',id)
+  syncBrew:record=>cloudRecordCoordinator.syncRecord('brews',record),
+  deleteBrew:id=>cloudRecordCoordinator.deleteRecord('brews',id),
+  syncExperiment:record=>cloudRecordCoordinator.syncRecord('experiments',record),
+  deleteExperiment:id=>cloudRecordCoordinator.deleteRecord('experiments',id)
 });
 const brewExperimentService=createBrewExperimentService({
   getBrews:()=>applicationState.brews,
   getExperiments:()=>applicationState.experiments,
   setExperiments:value=>{applicationState.experiments=value},
   persistLocal:persist,
-  syncExperiment:record=>syncCloudRecord('experiments',record),
-  deleteExperiment:id=>deleteCloudRecord('experiments',id)
+  syncExperiment:record=>cloudRecordCoordinator.syncRecord('experiments',record),
+  deleteExperiment:id=>cloudRecordCoordinator.deleteRecord('experiments',id)
 });
 const catalogService=createCatalogService({
   getBeans:()=>applicationState.beans,
@@ -107,9 +111,9 @@ const catalogService=createCatalogService({
   getRecipes:()=>applicationState.recipes,
   setRecipes:value=>{applicationState.recipes=value},
   persistLocal:persist,
-  syncBean:record=>syncCloudRecord('beans',record),
-  syncRecipe:record=>syncCloudRecord('recipes',record),
-  deleteRecipe:id=>deleteCloudRecord('recipes',id)
+  syncBean:record=>cloudRecordCoordinator.syncRecord('beans',record),
+  syncRecipe:record=>cloudRecordCoordinator.syncRecord('recipes',record),
+  deleteRecipe:id=>cloudRecordCoordinator.deleteRecord('recipes',id)
 });
 const catalogController=createCatalogController({
   document,
@@ -154,7 +158,7 @@ const settingsController=createSettingsController({
   savePreferences:value=>{
     applicationState.preferences=value;
     localDataRepository.saveValue('settings',applicationState.preferences);
-    void syncCloudRecord('settings',{id:'preferences',...applicationState.preferences});
+    void cloudRecordCoordinator.syncRecord('settings',{id:'preferences',...applicationState.preferences});
     renderAll();
   },
   showToast
@@ -181,7 +185,7 @@ const accountStatusController=createAccountStatusController({
     };
   },
   retryCloudLoad:(...args)=>accountSessionController?.retryCloudLoad(...args),
-  flushCloudOutbox,
+  flushCloudOutbox:cloudRecordCoordinator.flush,
   formatDate:fmtDate,
   formatTime:fmtTime
 });
@@ -217,9 +221,8 @@ const dataManagementController=createDataManagementController({
   logError:(message,error)=>console.error(message,error)
 });
 dataManagementController.bind();
-function blockEditsUntilCloudIsReady(event){const session=getAccountContext();if(!session.user||session.hydratedUid===session.user.uid)return false;event.preventDefault();event.stopImmediatePropagation();showToast('雲端資料尚未載入，這項修改不會保存；請先到設定重新載入資料。');return true}
-document.addEventListener('submit',event=>blockEditsUntilCloudIsReady(event),true);
-document.addEventListener('click',event=>{const button=event.target.closest('button[onclick], [data-brewlab-action], [data-delete-experiment]');if(button&&(/(deleteBrew|deleteBean|deleteRecipe|deleteExperiment|archiveBean|restoreBean)/.test(button.getAttribute('onclick')||'')||['delete-brew','delete-recipe','archive-bean','restore-bean'].includes(button.dataset.brewlabAction)||button.hasAttribute('data-delete-experiment')))blockEditsUntilCloudIsReady(event)},true);
+const cloudEditGuard=createCloudEditGuard({document,getAccountContext,onBlocked:()=>showToast('雲端資料尚未載入，這項修改不會保存；請先到設定重新載入資料。')});
+cloudEditGuard.bind();
 const brewHistoryController=createBrewHistoryController({
   document,
   getBrews:()=>applicationState.brews,
@@ -263,7 +266,7 @@ brewExperimentController=createBrewExperimentController({
   renderHistory,
   toast:showToast,
   confirmDialog:message=>window.confirm(message),
-  allowEdit:event=>!blockEditsUntilCloudIsReady(event)
+  allowEdit:event=>!cloudEditGuard.block(event)
 });
 brewExperimentController.bind();
 function renderHistory(){brewHistoryController.render()}
@@ -280,11 +283,11 @@ const appShellController=createAppShellController({
   renderKnowledge:()=>{knowledgeController.renderLibrary();knowledgeController.renderExperience()},
   renderSettings:()=>settingsController.render(),
   renderConnectivity:()=>accountStatusController.render(),
-  flushCloudOutbox,
+  flushCloudOutbox:cloudRecordCoordinator.flush,
   getTimezone:()=>applicationState.preferences.timezone
 });
 appShellController.bind();
-document.addEventListener('click',event=>{const button=event.target.closest('[data-share-brew]');if(!button)return;const brew=applicationState.brews.find(item=>String(item.id)===button.dataset.shareBrew);if(!brew)return;button.disabled=true;void shareBrewCard(brew,{weightUnit:applicationState.preferences.weightUnit,temperatureUnit:applicationState.preferences.temperatureUnit}).then(result=>{if(result==='shared')showToast('風味分享卡已開啟分享');else if(result==='downloaded')showToast('風味分享卡 PNG 已下載')}).catch(error=>{console.error('BrewLab flavor card failed',error);showToast('分享卡產生失敗；請確認瀏覽器支援圖片分享或下載')}).finally(()=>{button.disabled=false})});
+createBrewShareController({document,getBrews:()=>applicationState.brews,getPreferences:()=>applicationState.preferences,shareCard:shareBrewCard,notify:showToast,logError:error=>console.error('BrewLab flavor card failed',error)}).bind();
 document.addEventListener('focusin',event=>{if(event.target instanceof HTMLInputElement&&event.target.type==='number'){requestAnimationFrame(()=>event.target.select())}});
 function formatDuration(totalSeconds){const seconds=Math.max(0,Math.floor(Number(totalSeconds)||0));return `${Math.floor(seconds/60)}:${String(seconds%60).padStart(2,'0')}`}
 function durationFields(totalSeconds,prefix='time',label='總沖煮時間'){
@@ -350,7 +353,7 @@ accountSessionController=createAccountSessionController({
   restoreLocalSnapshot,
   renderApplication:renderAll,
   renderSettings:()=>settingsController.render(),
-  flushOutbox:flushCloudOutbox,
+  flushOutbox:cloudRecordCoordinator.flush,
   formatCloudError:describeCloudLoadError,
   getVolatilePendingCount:userId=>cloudSyncService.getState(userId).volatileOnlyPendingCount,
   showToast,
@@ -363,24 +366,6 @@ accountSessionController=createAccountSessionController({
   updateDemoPrompts,
   document
 });
-async function flushCloudOutbox(){
-  return accountSessionService.flush();
-}
-async function syncCloudRecord(collectionName,record){
-  const session=getAccountContext();
-  if(!session.user||session.hydratedUid!==session.user.uid)return;
-  const {queued,state}=await accountSessionService.enqueueUpsert(collectionName,record);
-  updateAuthUI();
-  if(state?.error)showToast(queued.durable?'雲端同步暫時失敗；修改已保存在此裝置，可稍後重試':'儲存空間不可用；資料暫存在此分頁，請保持頁面並匯出備份');
-}
-async function deleteCloudRecord(collectionName,recordId){
-  const session=getAccountContext();
-  if(!session.user||session.hydratedUid!==session.user.uid)return;
-  await accountSessionService.enqueueDelete(collectionName,recordId);
-  updateAuthUI();
-  const state=cloudSyncService.getState(session.user.uid);
-  if(state?.error)showToast(state.volatilePendingCount?'刪除暫存在此分頁；請保持頁面並匯出備份':'刪除已保存在此裝置，雲端稍後重試');
-}
 function registerServiceWorker(){
   if(!('serviceWorker' in navigator)||!/^https?:$/.test(location.protocol))return;
   const scriptUrl=new URL('../sw.js',import.meta.url);
