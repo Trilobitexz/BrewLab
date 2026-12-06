@@ -15,13 +15,12 @@ Graphify 是開發期的程式碼索引和架構瀏覽工具。`graphify-out/` �
 ```powershell
 graphify --version
 graphify update . --force
-graphify cluster-only . --no-label
 graphify cycles --json
 graphify god-nodes --json --top 20
 git diff --check
 ```
 
-`--no-label` 讓社群分群及圖表更新不呼叫 LLM 命名。檢查輸出後，只提交有意追蹤的快照檔案；不要提交 `graphify-out/cache/`、`.graphify_build_state.json` 或 `.graphify_labels*` 等本機狀態。若 CLI 版本升級，先比對報告和節點／關係變化，再更新本文件的已驗證版本。
+`update` 會一併產生報告與互動圖，程式碼抽取不需 LLM。只有在既有圖譜上需要單獨重分群時，才額外使用 `graphify cluster-only . --no-label`；該命令的報告會標示 corpus file stats unavailable，因此一般更新流程不需要再跑一次。檢查輸出後，只提交 `graph.json`、`GRAPH_REPORT.md`、`graph.html` 和 `manifest.json` 等可分享快照；不要提交 `graphify-out/cache/`、`.graphify_analysis.json`、`.graphify_build.json`、`.graphify_build_state.json`、`.graphify_partition_cache.json`、`.graphify_root` 或 `.graphify_labels*` 等本機狀態。特別是 `.graphify_root` 會保存本機絕對路徑。若 CLI 版本升級，先比對報告和節點／關係變化，再更新本文件的已驗證版本。
 
 ## 判讀限制
 

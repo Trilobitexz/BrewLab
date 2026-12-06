@@ -1,10 +1,4 @@
 {
-  ".github/workflows/deploy-pages.yml": {
-    "mtime": 1796533833.3286133,
-    "seen": 1796537406.9959338,
-    "ast_hash": "eb8b989d6834368f02a5761c6e658afc",
-    "semantic_hash": ""
-  },
   "firebase.json": {
     "mtime": 1795795998.2498014,
     "seen": 1796525936.5201728,
@@ -26,10 +20,10 @@
     "semantic_hash": "3940dea6421bfc12725be4a45a88e6b0"
   },
   "package.json": {
-    "mtime": 1796538183.9879868,
-    "seen": 1796538239.84439,
-    "ast_hash": "8283d8d7278f1f19a3f711ab9331be6a",
-    "semantic_hash": ""
+    "mtime": 1796539374.7167685,
+    "seen": 1796540320.4069648,
+    "ast_hash": "cdde1f48cdff033af59c8c99e397ba8a",
+    "semantic_hash": "cdde1f48cdff033af59c8c99e397ba8a"
   },
   "playwright.config.mjs": {
     "mtime": 1796315980.0424118,
@@ -44,10 +38,10 @@
     "semantic_hash": "91ccbd03c7ff31ce1804874d5c7ad764"
   },
   "src/app.js": {
-    "mtime": 1796538169.597776,
-    "seen": 1796538239.844405,
-    "ast_hash": "42dbe50ecc50e00e70781f6def3a0def",
-    "semantic_hash": ""
+    "mtime": 1796539349.852187,
+    "seen": 1796540320.4121697,
+    "ast_hash": "b09b442570dba4c35af2a972180a1478",
+    "semantic_hash": "b09b442570dba4c35af2a972180a1478"
   },
   "src/application/account-session-service.mjs": {
     "mtime": 1796482060.488696,
@@ -75,9 +69,9 @@
   },
   "src/application/cloud-sync-service.mjs": {
     "mtime": 1796536540.124683,
-    "seen": 1796537406.9960117,
+    "seen": 1796540320.4179854,
     "ast_hash": "874d5f9b68fd48b5c7b7492b4eeb7ba5",
-    "semantic_hash": ""
+    "semantic_hash": "874d5f9b68fd48b5c7b7492b4eeb7ba5"
   },
   "src/application/update-bean.mjs": {
     "mtime": 1796359908.7451615,
@@ -93,9 +87,9 @@
   },
   "src/core/cloud-outbox.mjs": {
     "mtime": 1796536540.4838648,
-    "seen": 1796537406.9960246,
+    "seen": 1796540320.4196634,
     "ast_hash": "ce671ded2e5569894edc70e52a05575e",
-    "semantic_hash": ""
+    "semantic_hash": "ce671ded2e5569894edc70e52a05575e"
   },
   "src/core/firebase-config.js": {
     "mtime": 1795795371.706285,
@@ -346,10 +340,10 @@
     "ast_empty": true
   },
   "sw.js": {
-    "mtime": 1796538184.3741615,
-    "seen": 1796538239.8446453,
-    "ast_hash": "7d6080f2ade339686fedc89eaa14e376",
-    "semantic_hash": ""
+    "mtime": 1796539375.1070294,
+    "seen": 1796540320.4517777,
+    "ast_hash": "d45435677518eae45f40277bb408e68e",
+    "semantic_hash": "d45435677518eae45f40277bb408e68e"
   },
   "tests/account-session-controller.test.mjs": {
     "mtime": 1796479758.0485334,
@@ -364,10 +358,10 @@
     "semantic_hash": "32a567223496f2c620780e94329ea965"
   },
   "tests/architecture.test.mjs": {
-    "mtime": 1796538184.7383895,
-    "seen": 1796538239.844668,
-    "ast_hash": "80a1bb078d6d7719cbe6d4b10b5ddd36",
-    "semantic_hash": ""
+    "mtime": 1796539400.422297,
+    "seen": 1796540320.4549494,
+    "ast_hash": "37385b1bab411ad42a0a56cbedc94910",
+    "semantic_hash": "37385b1bab411ad42a0a56cbedc94910"
   },
   "tests/brew-experiment-service.test.mjs": {
     "mtime": 1796479774.248006,
@@ -520,33 +514,33 @@
     "semantic_hash": ""
   },
   "CHANGELOG.md": {
-    "mtime": 1796538209.55362,
-    "seen": 1796538239.8447702,
-    "ast_hash": "a37035bd66869f79beb43afcbe1090f4",
+    "mtime": 1796540151.4377913,
+    "seen": 1796540221.333669,
+    "ast_hash": "8213453209f42bcf6073d0cdbc269674",
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1796538208.8925285,
-    "seen": 1796538239.8447747,
-    "ast_hash": "285e023e6e43618d2cc0111a365e827a",
+    "mtime": 1796539802.8430998,
+    "seen": 1796540221.333675,
+    "ast_hash": "0cdb705f83800e20136aeeb736e5be87",
     "semantic_hash": ""
   },
   "docs/MAINTENANCE-LOG.md": {
-    "mtime": 1796537969.260503,
-    "seen": 1796538239.8447785,
-    "ast_hash": "2989d6fd0d7948644a9e20b323f453ad",
+    "mtime": 1796540151.919862,
+    "seen": 1796540221.3336885,
+    "ast_hash": "df72fe315c843494bb40ae5d2d5452e3",
     "semantic_hash": ""
   },
   "docs/README.md": {
-    "mtime": 1796531965.806199,
-    "seen": 1796533052.7287345,
-    "ast_hash": "87daf7119477c5248456de48a2730e9b",
+    "mtime": 1796539401.2612202,
+    "seen": 1796540221.3336952,
+    "ast_hash": "a5c1a56d57069ef7cc57179f3cddd541",
     "semantic_hash": ""
   },
   "docs/RELEASE-POLICY.md": {
-    "mtime": 1796538209.9108548,
-    "seen": 1796538239.8447866,
-    "ast_hash": "1eb8c5d9ed8109af5687464ed55df8a7",
+    "mtime": 1796539376.3280475,
+    "seen": 1796540221.3337014,
+    "ast_hash": "c3717b30d872bff26a73538311d10e12",
     "semantic_hash": ""
   },
   "docs/planning/FINAL-SYSTEM-SPEC.md": {
@@ -605,26 +599,68 @@
   },
   "src/features/app-shell-controller.js": {
     "mtime": 1796536540.8178482,
-    "seen": 1796537406.9960694,
+    "seen": 1796540320.4250393,
     "ast_hash": "a6e09c2804cfce6ca971ccb66b728254",
-    "semantic_hash": ""
+    "semantic_hash": "a6e09c2804cfce6ca971ccb66b728254"
   },
   "tests/app-shell-controller.test.mjs": {
     "mtime": 1796536587.701597,
-    "seen": 1796537406.996237,
+    "seen": 1796540320.4540603,
     "ast_hash": "10c4b766d5536a792f215980853427de",
-    "semantic_hash": ""
+    "semantic_hash": "10c4b766d5536a792f215980853427de"
   },
   "src/application/application-state-coordinator.mjs": {
     "mtime": 1796538145.971755,
-    "seen": 1796538239.8444147,
+    "seen": 1796540320.4142373,
     "ast_hash": "4463b3d693497320bb874a5b10d9d4df",
-    "semantic_hash": ""
+    "semantic_hash": "4463b3d693497320bb874a5b10d9d4df"
   },
   "tests/application-state-coordinator.test.mjs": {
     "mtime": 1796538146.300728,
-    "seen": 1796538239.8446634,
+    "seen": 1796540320.4545095,
     "ast_hash": "f6bceac2a40469d4b10aa4f90e8dfeff",
+    "semantic_hash": "f6bceac2a40469d4b10aa4f90e8dfeff"
+  },
+  "src/application/cloud-record-coordinator.mjs": {
+    "mtime": 1796539411.4369237,
+    "seen": 1796540320.4175777,
+    "ast_hash": "a44a16ee180e698264387ce5ceac8d7a",
+    "semantic_hash": "a44a16ee180e698264387ce5ceac8d7a"
+  },
+  "src/features/brew-share-controller.js": {
+    "mtime": 1796539312.8823237,
+    "seen": 1796540320.43365,
+    "ast_hash": "8aa9b6f03a047ee152f430691b1d5943",
+    "semantic_hash": "8aa9b6f03a047ee152f430691b1d5943"
+  },
+  "src/features/cloud-edit-guard.js": {
+    "mtime": 1796539312.4718573,
+    "seen": 1796540320.4358122,
+    "ast_hash": "84601b7d5f8d6ad4b7232e5e94c27f75",
+    "semantic_hash": "84601b7d5f8d6ad4b7232e5e94c27f75"
+  },
+  "tests/brew-share-controller.test.mjs": {
+    "mtime": 1796539330.1997633,
+    "seen": 1796540320.4600728,
+    "ast_hash": "66068eda13904289ba18e0ed478e9f2d",
+    "semantic_hash": "66068eda13904289ba18e0ed478e9f2d"
+  },
+  "tests/cloud-edit-guard.test.mjs": {
+    "mtime": 1796539329.7621326,
+    "seen": 1796540320.4624703,
+    "ast_hash": "23254fcac3761f7f55282c20b5f3a5f6",
+    "semantic_hash": "23254fcac3761f7f55282c20b5f3a5f6"
+  },
+  "tests/cloud-record-coordinator.test.mjs": {
+    "mtime": 1796539329.3332458,
+    "seen": 1796540320.4640992,
+    "ast_hash": "22f7e2e375229f17804d194e92c299d0",
+    "semantic_hash": "22f7e2e375229f17804d194e92c299d0"
+  },
+  "docs/GRAPHIFY.md": {
+    "mtime": 1796540261.105433,
+    "seen": 1796540289.9666748,
+    "ast_hash": "e2e830182500abf3e0cec41b8e71e8b3",
     "semantic_hash": ""
   },
   "pnpm-lock.yaml": {

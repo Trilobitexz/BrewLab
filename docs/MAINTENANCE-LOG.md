@@ -19,6 +19,17 @@
 
 ## 變更紀錄
 
+### 2026-12-06｜Graphify 架構快照與本機狀態清理
+
+- **變更範圍：** 更新 `graphify-out/graph.json`、`graphify-out/GRAPH_REPORT.md`、`graphify-out/graph.html`、`graphify-out/manifest.json`、`.gitignore` 與 `docs/GRAPHIFY.md`；`.graphifyignore` 已隨 v0.16.8 程式提交納入。
+- **目的／行為變更：** 快照依 v0.16.8 程式提交 `951d39b9` 重建，排除 `.github/workflows/` 的 47 個工作流程語法節點；將 `.graphify_root`、分析索引、build 和 partition 狀態檔改為本機忽略項目，避免把個人絕對路徑和快取提交至 GitHub。只保留可分享的圖譜、報告、HTML 和 manifest；Graphify 不加入網站執行或 Pages 部署流程。
+- **相容與回復：** 僅更新開發分析文件和圖譜快照，不影響網站、資料格式或部署內容。需要重建時使用 `graphify update . --force`；本機狀態會重新產生，不應從舊提交還原 `.graphify_root`。
+- **自我檢查：** Graphify CLI 0.9.127；`graphify update . --force`、`graphify extract . --code-only --force` 完成，`graphify cycles --json` 為 `[]`；`graphify god-nodes --json --top 20` 產生可讀清單；確認可分享圖譜輸出無 `.github/workflows` 路徑和 Windows 絕對本機路徑。最新圖譜 626 節點、1,477 條關係、37 個社群、157 條推論關係，`Built from commit` 為 `951d39b9`。`git diff --check` 通過。
+- **錯誤／警告：** Graphify 顯示 4 個測試檔未抽取到符號，報告保留 157 條推論關係及自動社群分群；單獨執行 `cluster-only` 後報告標示 corpus file stats unavailable。Graphify 重建後的 `.graphify_root` 內容含本機絕對路徑（原追蹤檔內容僅為相對根目錄標記 `.`），已停止追蹤並加入忽略規則。
+- **根因與修正：** 測試檔未抽取到符號是 Graphify AST 抽取器限制，不能推論為測試缺失。`cluster-only` 會重產報告但不帶 corpus 統計；已將一般流程改為只在提交程式後執行 `graphify update . --force`，並記錄此限制。`.graphify_root` 和其他分析／分群狀態屬本機工具快取，加入 `.gitignore` 並從 Git 追蹤移除。社群標籤和推論關係仍須以原始程式碼確認。
+- **推送／部署：** 待圖譜提交後推送並查核 Actions；Graphify 資料夾不列入 Pages artifact。
+- **未解事項／回復方式：** 圖譜只作程式導航和候選線索，沒有設為 CI 品質門檻；BrewLab 仍需以既有自動測試與原始程式碼審查判定架構品質。
+
 ### 2026-12-06｜v0.16.8｜雲端協調與畫面互動控制器拆分
 
 - **變更範圍：** 新增 `src/application/cloud-record-coordinator.mjs`、`src/features/cloud-edit-guard.js`、`src/features/brew-share-controller.js` 及各自單元測試；更新 `src/app.js`、`package.json`、`sw.js`、`tests/architecture.test.mjs`、README、Graphify 說明與忽略規則、CHANGELOG、VERSION、版本政策及本檔。
