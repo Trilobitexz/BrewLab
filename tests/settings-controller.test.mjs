@@ -23,6 +23,7 @@ function createFixture() {
     'timeMinutes', 'timeSeconds', 'dripper', 'grinder', 'grind'
   ].map(name => [name, { name, value: '', min: '', max: '', step: '' }]));
   const listeners = {};
+  const documentListeners = {};
   const dialHost = { innerHTML: '' };
   const form = {
     elements,
@@ -35,12 +36,18 @@ function createFixture() {
     ['settings-water-unit', { textContent: '' }],
     ['settings-temperature-unit-label', { textContent: '' }]
   ]);
+  const privacy = { open: false };
   return {
     form,
     dialHost,
     listeners,
     labels,
-    document: { getElementById: id => id === 'settings-form' ? form : labels.get(id) }
+    documentListeners,
+    privacy,
+    document: {
+      getElementById: id => id === 'settings-form' ? form : id === 'data-privacy' ? privacy : labels.get(id),
+      addEventListener(type, handler) { documentListeners[type] = handler; }
+    }
   };
 }
 
@@ -133,4 +140,16 @@ test('submitting settings normalizes values, saves once, and refreshes the view'
   assert.equal(state.getPreferences().time, 249);
   assert.equal(state.getPreferences().dripper, 'Kalita Wave');
   assert.deepEqual(state.toasts, ['基本設定已儲存']);
+});
+
+test('about privacy link opens the existing data privacy disclosure', () => {
+  const fixture = createFixture();
+  const state = createController(fixture);
+  state.controller.bind();
+
+  fixture.documentListeners.click({
+    target: { closest: selector => selector === '[data-open-data-privacy]' ? {} : null }
+  });
+
+  assert.equal(fixture.privacy.open, true);
 });

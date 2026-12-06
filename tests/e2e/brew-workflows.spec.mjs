@@ -437,6 +437,30 @@ test('settings explain data storage, offline sync, export, and account deletion 
   await expect(privacy).toContainText('刪除整個 Firebase 帳號');
 });
 
+test('settings about section shows version, release summary, and opens privacy information', async ({ page }) => {
+  const version = (await readFile(new URL('../../VERSION', import.meta.url), 'utf8')).trim();
+  await page.locator('[data-page="settings"]:visible').click();
+
+  const about = page.locator('#page-settings .about-panel');
+  await expect(about.getByRole('heading', { name: '關於 BrewLab' })).toBeVisible();
+  await expect(about.locator('#app-version')).toHaveText(`v${version}`);
+  await expect(about).toContainText(`最新更新 · v${version}`);
+  await expect(about).toContainText('更新摘要');
+
+  const changelog = about.getByRole('link', { name: /完整更新紀錄/ });
+  await expect(changelog).toHaveAttribute('href', /CHANGELOG\.md$/);
+  await expect(changelog).toHaveAttribute('target', '_blank');
+  const issueLink = about.getByRole('link', { name: /回報問題/ });
+  await expect(issueLink).toHaveAttribute('href', 'https://github.com/Trilobitexz/BrewLab/issues/new');
+  await expect(issueLink).toHaveAttribute('rel', 'noopener noreferrer');
+
+  const privacy = page.locator('#page-settings details.data-privacy');
+  await expect(privacy).not.toHaveAttribute('open', '');
+  await about.getByRole('link', { name: /資料儲存與隱私說明/ }).click();
+  await expect(privacy).toHaveAttribute('open', '');
+  await expect(privacy).toContainText('未登入時，豆款、模板、沖煮紀錄和實驗保存在這個瀏覽器');
+});
+
 test('settings change units and time zone throughout the brew workflow', async ({ page }) => {
   await page.locator('[data-page="history"]:visible').click();
   const originalClock = await page.locator('#history-body tr.history-row').first().locator('td').nth(1).locator('.brew-meta').textContent();

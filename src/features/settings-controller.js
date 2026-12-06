@@ -108,6 +108,13 @@ export function createSettingsController({
     showToast('基本設定已儲存');
   }
 
+  function openPrivacyFromAbout(event) {
+    const link = event.target.closest?.('[data-open-data-privacy]');
+    if (!link) return;
+    const privacy = document.getElementById('data-privacy');
+    if (privacy) privacy.open = true;
+  }
+
   function bind() {
     if (bound) return;
     const form = getForm();
@@ -117,6 +124,7 @@ export function createSettingsController({
     form.addEventListener('change', event => {
       if (event.target.matches('[name="weightUnit"], [name="temperatureUnit"]')) updateUnits();
     });
+    document.addEventListener?.('click', openPrivacyFromAbout);
   }
 
   return Object.freeze({ bind, render, save, updateUnits });

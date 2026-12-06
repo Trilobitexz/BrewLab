@@ -19,14 +19,24 @@
 
 ## 變更紀錄
 
+### 2026-12-06｜v0.17.1｜關於 BrewLab 設定區塊
+
+- **變更範圍：** `index.html`、`src/styles.css`、`src/features/settings-controller.js`、設定控制器單元測試、桌面／iPhone E2E 測試、`sw.js`、`VERSION`、README、CHANGELOG、版本政策與本檔。
+- **目的／行為變更：** 設定頁新增「關於 BrewLab」，顯示版本與更新摘要，提供完整變更紀錄和 GitHub 問題回報連結；隱私捷徑會展開現有資料說明。沒有變更資料模型或雲端行為。
+- **自我檢查：** `node --check` 對設定控制器、設定單元測試、E2E 測試與 `sw.js` 通過；`node --test tests/settings-controller.test.mjs` 4/4 通過；完整 `node node_modules/@playwright/test/cli.js test --workers=2 --reporter=line` 的桌面 Chromium／iPhone 16 WebKit E2E 60 項通過、2 項依平台條件略過，其中 About／隱私捷徑的定向案例 2/2 通過；`git diff --check` 通過。未修改 Firebase 資料路徑、欄位、Rules 或索引，無需 Rules Emulator。
+- **錯誤／警告：** 一般執行環境的 E2E 測試伺服器未能在 `127.0.0.1:4173` 提供頁面，Playwright 沒有開始測試；單獨重跑 iPhone 自訂模板案例曾一次未出現保存提示、表單仍開啟，後續單獨重跑與完整 E2E 均通過。Node.js 輸出 `NO_COLOR` 與 `FORCE_COLOR` 設定提示。
+- **根因與修正：** 一般沙盒無法使用本機 loopback 測試伺服器；經允許本機測試服務的執行方式重跑後，About／隱私捷徑在桌面與 iPhone 均通過。自訂模板 E2E 的單次逾時沒有足夠證據確認是程式缺陷或測試時序問題；完整套件未再現，但仍記錄為間歇性檢查風險。色彩環境提示不影響測試，沒有發現 About 程式錯誤。
+- **推送／部署：** 尚未提交或推送；GitHub Actions 尚未觸發。
+- **未解事項／回復方式：** 無資料遷移或 Firebase 變更；可回復本批提交以移除 About 區塊並還原版本。
+
 ### 2026-12-06｜v0.17.0｜Graphify 架構快照更新
 
 - **變更範圍：** `graphify-out/graph.json`、`graphify-out/GRAPH_REPORT.md`、`graphify-out/graph.html`、`graphify-out/manifest.json` 與本檔。
 - **目的／行為變更：** 依已提交的程式 commit `7a05732d` 重建可分享的架構快照；Graphify 僅用於程式導航，不加入網站執行或 Pages artifact。
 - **自我檢查：** Graphify CLI 0.9.127；`graphify update . --force` 完成，快照為 653 個節點、1,573 條關係、39 個社群，`Built from commit` 為 `7a05732d`。`graphify cycles --json` 為 `[]`；`graphify god-nodes --json --top 20` 產生可讀清單。檢查共享輸出未包含 Windows 使用者路徑；`git diff --check` 通過。
-- **錯誤／警告：** Graphify 提示 4 個測試檔無可抽取符號，社群數由已存標籤的 37 變為 39，8 個社群標籤因 hub 變更自動重命名。
-- **根因與修正：** Graphify AST 抽取器不為這 4 個測試檔產生符號；不能據此推論測試缺失。社群標籤自動變動是圖譜分群結果，未執行 LLM 重命名；節點、社群和 god-node 結果僅作導航線索，架構判斷仍以原始程式和測試為準。
-- **推送／部署：** Graphify 快照只作為開發文件，不在 Pages artifact；快照提交及其觸發的 GitHub Actions 結果待推送後補記。
+- **錯誤／警告：** Graphify 提示 4 個測試檔無可抽取符號，社群數由已存標籤的 37 變為 39，8 個社群標籤因 hub 變更自動重命名。觸發 workflow 的完整驗證中，E2E「catalog service creates and removes a custom recipe from the recipe form」未能在 10 秒內看到「沖煮模板已保存」提示；58 項通過、1 項失敗、1 項略過。
+- **根因與修正：** Graphify AST 抽取器不為這 4 個測試檔產生符號；不能據此推論測試缺失。社群標籤自動變動是圖譜分群結果，未執行 LLM 重命名；節點、社群和 god-node 結果僅作導航線索，架構判斷仍以原始程式和測試為準。E2E 失敗停在空白 toast，沒有證據確認是應用程式缺陷或測試時序波動；程式 commit 的前一 run 全部通過，仍待重驗。嘗試在本機重跑該測試時，權限審查因學生點數不足未執行命令，需恢復點數後重驗，未改動測試或應用程式以掩蓋失敗。
+- **推送／部署：** Graphify commit `31eed50f10a02e6e066be3bc7f3b33adee214f9f` 已推送至 `main`，本機與 `origin/main` 一致。該提交只含圖譜及維護文件，不在 Pages artifact；GitHub Actions [run #47627720599](https://github.com/Trilobitexz/BrewLab/actions/runs/47627720599) 的 `quality` 失敗、`deploy` 略過。上一個程式 commit `7a05732d` 的 run #47627212620 已成功部署 v0.17.0；Graphify 文件提交沒有取代網站程式。
 - **未解事項／回復方式：** 此快照不影響網站資料或執行；需要重建時使用 `graphify update . --force`。
 
 ### 2026-12-06｜v0.17.0｜多裝置同步衝突保護與資料刪除中繼資料

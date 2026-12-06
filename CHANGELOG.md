@@ -4,6 +4,16 @@
 
 ## [Unreleased]
 
+## [0.17.1] - 2026-12-06
+
+### Added
+
+- 設定頁新增「關於 BrewLab」，顯示目前版本與更新摘要，並提供資料隱私說明、完整變更紀錄和 GitHub 問題回報入口。
+
+### Development
+
+- 更新 Service Worker 快取版本，並加入 About 區塊與隱私連結操作的桌面／iPhone 瀏覽器檢查。
+
 ## [0.17.0] - 2026-12-06
 
 ### Added
