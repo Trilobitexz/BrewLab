@@ -19,6 +19,17 @@
 
 ## 變更紀錄
 
+### 2026-12-06｜CI 維護｜GitHub Actions Node.js 24 相容升級
+
+- **變更範圍：** `.github/workflows/deploy-pages.yml`、`CHANGELOG.md` 與本檔。
+- **目的／行為變更：** 將 checkout、pnpm setup、Node setup、Java setup、artifact 上傳及 GitHub Pages 設定／部署 Action 更新至支援 Node.js 24 的版本，以消除舊 Node.js 20 執行環境警告及 `setup-java@v4` 棄用警告。BrewLab 執行的 Node.js 24、Java 21、pnpm 11.25.0 和網站產物內容均未變更。
+- **相容與回復：** 僅更新 GitHub-hosted Actions workflow 依賴，不更動應用程式、使用者資料、Firestore Rules 或 Pages artifact 組成。若 CI／部署不相容，可 revert 本次 workflow 更新並重跑上一組 action 版本。
+- **自我檢查：** `git diff --check` 通過；workflow YAML 結構與 Action 版本逐項檢視。推送後以 GitHub Actions `quality`、`deploy` 工作及 Node.js 20／setup-java 棄用警告狀態作最終驗證。
+- **錯誤／警告：** 修改前 Actions 有 Node.js 20 相容性警告，且 `actions/setup-java@v4` 標示棄用；修改後執行結果待推送驗證。
+- **根因與修正：** workflow 仍固定使用舊版 GitHub Actions。更新至當前 Node.js 24 相容版本；實際是否完全消除警告以新 Actions run 為準。
+- **推送／部署：** 待推送後查核。
+- **未解事項／回復方式：** 待 GitHub Actions 驗證；CI 僅在 GitHub-hosted runner 執行，未於本機模擬 Action 執行環境。
+
 ### 2026-12-06｜v0.16.0｜進階感官描述與個人喜好分析
 
 - **變更範圍：** 設定與品飲表單、階層式風味詞選擇器、實驗室風味分析、歷史／比較／實驗／搜尋／CSV／分享卡呈現、偏好與 Firestore 映射、JSON 備份驗證、Firestore Rules、Service Worker、README／版本文件與測試。
@@ -37,8 +48,30 @@
 - **自我檢查：** 定向桌面 Chromium E2E 以 `--repeat-each=3` 連跑 3 次通過；完整 `pnpm test` 通過，包含 115 項單元／架構測試、21 項 Firestore Rules Emulator 測試、桌面 Chromium／iPhone 16 WebKit E2E 56 項通過及 2 項平台限定略過。完整 E2E 中 iPhone 模板保存流程耗時 5.6 秒，超過原先 5 秒期待期限但在調整後通過。`node --check tests/e2e/brew-workflows.spec.mjs`、`node --check sw.js` 及 `git diff --check` 通過。Emulator 使用隔離 demo project，未操作正式 Firestore。
 - **錯誤／警告：** GitHub Actions run #47604097685 中 58 項 E2E 有 1 項失敗：桌面 Chromium 的自訂模板流程在 5 秒內找不到「E2E 自訂模板」卡片，導致 `quality` 失敗且部署略過。本機以相同 Chromium 定向重跑，該案例通過。
 - **根因與修正：** CI 卡在 5 秒列表可見性等待；完整本機套件中同一模板流程在 iPhone 16 WebKit 測得 5.6 秒，支持 CI 資源負載下原期待期限過短的判斷。保存成功 toast 現作為明確完成訊號，卡片等待提高至 10 秒；定向重跑及完整套件皆通過。Node／Playwright 的 `NO_COLOR` 與 `FORCE_COLOR` 提示不影響結果。
-- **推送／部署：** 待推送後查核。
-- **未解事項／回復方式：** 尚未確認 GitHub Actions 重跑結果；程式改動可 revert 此提交。
+- **推送／部署：** commit `1c19baec1175625b365d7c181715aec50f974a4a` 已推送至 `main`。GitHub Actions [run #47605314122](https://github.com/Trilobitexz/BrewLab/actions/runs/47605314122) 的 `quality` 與 `deploy` 均成功，總耗時 3 分 6 秒；該 run 顯示的 main commit 與本機 HEAD 相同。以右側瀏覽器開啟正式網站 `sw.js`，確認內容為 `brewlab-shell-v0.16.1`。Firestore Rules 未部署，因本批只修改 E2E 等待與快取版本，沒有更改 Rules 或資料欄位。
+- **未解事項／回復方式：** 本次 Actions 仍顯示既有 Node.js 20 相容性提醒及 `actions/setup-java@v4` 棄用警告，未阻擋檢查或部署；後續可單獨評估升級 Actions 版本。若需回復，可 revert commit `1c19bae`。
+
+### 2026-12-06｜v0.16.2｜沖煮實驗室漸進式檢視
+
+- **變更範圍：** `index.html`、`src/features/brew-history-controller.js`、`src/styles.css`、沖煮實驗室 E2E 測試、Service Worker 快取標記、README、CHANGELOG、VERSION、版本政策與本檔。
+- **目的／行為變更：** 實驗室預設打開紀錄清單，改用「紀錄清單／比較與實驗／風味圖表」三段檢視。雙杯快速比較與 2–20 杯保存實驗整合於同一視圖；清單選取數會同步顯示，並提供直達比較及返回清單入口。分段控制支援觸控、滑鼠與左右方向鍵、Home、End。
+- **資料相容與回復：** 不改變本機或 Firestore 資料格式、Rules、索引或操作路徑，不需資料遷移。回復方式為 revert 本次程式提交。
+- **自我檢查：** `git diff --check`、`node --check src/features/brew-history-controller.js`、`node --check tests/e2e/brew-workflows.spec.mjs`、`node --check sw.js` 通過。`pnpm run test:unit` 115/115 通過；`pnpm run test:rules` 21/21 通過；`pnpm run test:e2e` 桌面 Chromium／iPhone 16 WebKit 共 58 項通過、2 項平台限定略過。E2E 檢查預設清單、檢視切換、鍵盤操作、比較選取保留及建立實驗流程；Emulator 使用隔離 demo project，未連線正式 Firestore。
+- **錯誤／警告：** 第一次 `pnpm test` 在 Rules Emulator 啟動時因本機 4400 埠未啟動而中止；測試期間另有既有 `NO_COLOR`／`FORCE_COLOR` 提示，以及 Rules 負向案例預期的 `PERMISSION_DENIED` 輸出。
+- **根因與修正：** 一般沙盒不允許 Emulator 綁定本機測試埠；在允許本機連接埠的執行方式分別重跑 Rules 與 Playwright 後全數通過。色彩提示與負向 Rules 輸出不影響檢查結果。未發現程式錯誤。
+- **推送／部署：** commit `c35cedc361949c7a0cd41cc05dc2063558632138` 已推送至 `main`。GitHub Actions [run #47607104130](https://github.com/Trilobitexz/BrewLab/actions/runs/47607104130) 的 `quality` 與 `deploy` 均成功，耗時 3 分 34 秒；該 run 對應本機 `HEAD` 與 `origin/main`。初次線上檢視發現比較捷徑的隱藏狀態受 CSS 覆蓋，於 v0.16.3 修正；其餘三段檢視已部署。
+- **未解事項／回復方式：** 本次 Pages 部署成功；後續小版本已記錄並修正清單未選取時的捷徑顯示。無資料遷移。
+
+### 2026-12-06｜v0.16.3｜隱藏未選取時的比較捷徑
+
+- **變更範圍：** `src/styles.css`、實驗室預設狀態 E2E、Service Worker 快取標記、CHANGELOG、README、VERSION、版本政策與本檔。
+- **目的／行為變更：** 對有 `.btn` 通用顯示樣式的比較捷徑補上明確 hidden 規則，只有選取至少一筆沖煮紀錄時才顯示入口；E2E 會驗證初始隱藏及選取後顯示。
+- **資料相容與回復：** 不改變本機／Firestore 資料、Rules、索引或操作路徑，無需遷移。回復方式為 revert 本次修正提交。
+- **自我檢查：** `git diff --check`、`node --check tests/e2e/brew-workflows.spec.mjs`、`node --check sw.js` 通過；定向 `pnpm exec playwright test ... -g "dashboard routes full flavor analysis|compare two brews and highlight different parameters"` 在桌面 Chromium 與 iPhone 16 WebKit 共 4/4 通過，驗證未選取時捷徑隱藏、選取後可比較。
+- **錯誤／警告：** 無程式錯誤。Playwright 顯示 `NO_COLOR` 與 `FORCE_COLOR` 設定提示，不影響測試。
+- **根因與修正：** 正式網站檢視發現 `.btn` 設定 `display:inline-flex` 覆蓋瀏覽器預設的 `[hidden]` 樣式，使 0/2 選取狀態仍顯示比較捷徑。新增 `.lab-compare-action[hidden]{display:none!important}`，並加入 E2E 回歸斷言；桌面與 iPhone 測試均通過。
+- **推送／部署：** 待推送後查核 GitHub Actions 與 Pages。
+- **未解事項／回復方式：** 待測試與部署確認。
 
 ### 2026-12-06｜v0.15.1｜Graphify 架構快照納入專案
 

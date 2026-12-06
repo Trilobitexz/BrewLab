@@ -4,6 +4,10 @@
 
 ## [Unreleased]
 
+### Development
+
+- 更新 GitHub Actions 與 Pages 部署 Action 至支援 Node.js 24 的版本；不變更 BrewLab 執行環境或網站功能。
+
 ## [0.16.3] - 2026-12-06
 
 ### Fixed
