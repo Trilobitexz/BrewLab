@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { after, before, beforeEach, test } from 'node:test';
 import { assertFails, assertSucceeds, initializeTestEnvironment } from '@firebase/rules-unit-testing';
-import { doc, getDoc, setDoc, Timestamp, updateDoc } from 'firebase/firestore';
+import { deleteDoc, doc, getDoc, setDoc, Timestamp, updateDoc as sdkUpdateDoc } from 'firebase/firestore';
 
 const projectId = 'demo-brewlab-rules';
 let testEnvironment;
@@ -33,6 +33,7 @@ function validBean(overrides = {}) {
     notes: '',
     createdAt: timestamp,
     updatedAt: timestamp,
+    syncRevision: 1,
     ...overrides
   };
 }
@@ -55,6 +56,7 @@ function validBrew(overrides = {}) {
     brewedAt: timestamp,
     createdAt: timestamp,
     updatedAt: timestamp,
+    syncRevision: 1,
     ...overrides
   };
 }
@@ -73,6 +75,7 @@ function validRecipe(overrides = {}) {
     totalTimeSeconds: 240,
     createdAt: timestamp,
     updatedAt: timestamp,
+    syncRevision: 1,
     ...overrides
   };
 }
@@ -90,6 +93,7 @@ function validSettings(overrides = {}) {
     time: 165,
     dripper: 'Hario V60',
     updatedAt: Timestamp.now(),
+    syncRevision: 1,
     ...overrides
   };
 }
@@ -104,8 +108,15 @@ function validExperiment(overrides = {}) {
     notes: '',
     createdAt: timestamp,
     updatedAt: timestamp,
+    syncRevision: 1,
     ...overrides
   };
+}
+
+async function updateDoc(reference, data) {
+  const current = await getDoc(reference);
+  const revision = current.data()?.syncRevision ?? 0;
+  return sdkUpdateDoc(reference, { ...data, syncRevision: revision + 1 });
 }
 
 test('owner can create, archive, restore, and read a bean', async () => {
@@ -115,6 +126,69 @@ test('owner can create, archive, restore, and read a bean', async () => {
   await assertSucceeds(updateDoc(reference, { archivedAt: Timestamp.now() }));
   await assertSucceeds(updateDoc(reference, { archivedAt: null }));
   await assertSucceeds(getDoc(reference));
+});
+
+test('sync revisions must advance sequentially and deletions use validated tombstones', async () => {
+  const database = testEnvironment.authenticatedContext('alice').firestore();
+  const reference = doc(database, 'users/alice/beans/versioned');
+  const initial = validBean();
+  await assertSucceeds(setDoc(reference, initial));
+  await assertFails(sdkUpdateDoc(reference, { name: 'stale overwrite', syncRevision: 1, updatedAt: Timestamp.now() }));
+  await assertFails(sdkUpdateDoc(reference, { name: 'skipped overwrite', syncRevision: 3, updatedAt: Timestamp.now() }));
+  await assertFails(deleteDoc(reference));
+  await assertSucceeds(setDoc(reference, {
+    createdAt: initial.createdAt,
+    updatedAt: Timestamp.now(),
+    syncRevision: 2,
+    deletedAt: Timestamp.now()
+  }));
+  const deleted = await getDoc(reference);
+  assert.equal(deleted.data().syncRevision, 2);
+  assert.ok(deleted.data().deletedAt instanceof Timestamp);
+  assert.deepEqual(Object.keys(deleted.data()).sort(), ['createdAt', 'deletedAt', 'syncRevision', 'updatedAt']);
+});
+
+test('legacy documents without syncRevision can be upgraded once from revision zero', async () => {
+  const reference = doc(testEnvironment.authenticatedContext('alice').firestore(), 'users/alice/beans/legacy-revision');
+  const legacy = validBean({ name: '舊版咖啡豆' });
+  delete legacy.syncRevision;
+  await testEnvironment.withSecurityRulesDisabled(async context => {
+    await setDoc(doc(context.firestore(), 'users/alice/beans/legacy-revision'), legacy);
+  });
+  await assertSucceeds(sdkUpdateDoc(reference, { name: '升級後咖啡豆', syncRevision: 1, updatedAt: Timestamp.now() }));
+  const upgraded = await getDoc(reference);
+  assert.equal(upgraded.data().syncRevision, 1);
+  await assertFails(sdkUpdateDoc(reference, { name: '舊 revision 再次覆蓋', syncRevision: 1, updatedAt: Timestamp.now() }));
+});
+
+test('versioned tombstones can be restored across every user data collection', async () => {
+  const database = testEnvironment.authenticatedContext('alice').firestore();
+  const cases = [
+    ['beans', 'bean-tombstone', validBean()],
+    ['recipes', 'recipe-tombstone', validRecipe()],
+    ['brews', 'brew-tombstone', validBrew()],
+    ['settings', 'settings-tombstone', validSettings()],
+    ['experiments', 'experiment-tombstone', validExperiment()]
+  ];
+
+  for (const [collectionName, id, data] of cases) {
+    const reference = doc(database, `users/alice/${collectionName}/${id}`);
+    await assertSucceeds(setDoc(reference, data));
+    const tombstone = {
+      updatedAt: Timestamp.now(),
+      syncRevision: 2,
+      deletedAt: Timestamp.now(),
+      ...(data.createdAt ? { createdAt: data.createdAt } : {})
+    };
+    await assertSucceeds(setDoc(reference, tombstone));
+    await assertFails(deleteDoc(reference));
+    const restored = await getDoc(reference);
+    assert.deepEqual(Object.keys(restored.data()).sort(), Object.keys(tombstone).sort(), `${collectionName} tombstone retains metadata only`);
+    await assertSucceeds(setDoc(reference, { ...data, updatedAt: Timestamp.now(), syncRevision: 3 }));
+    const restoredRecord = await getDoc(reference);
+    assert.equal(restoredRecord.data().deletedAt, undefined, `${collectionName} document is visible after restoration`);
+    assert.equal(restoredRecord.data().syncRevision, 3, `${collectionName} revision advances for each transition`);
+  }
 });
 
 test('bean archive marker must be a timestamp or null', async () => {
@@ -307,12 +381,14 @@ test('settings rules reject unsupported locale, time zone, and units', async () 
   }
 });
 
-test('owner can create, update, read, and delete a brew experiment', async () => {
+test('owner can create, update, and read a brew experiment; deletion is versioned', async () => {
   const database = testEnvironment.authenticatedContext('alice').firestore();
   const reference = doc(database, 'users/alice/experiments/experiment-1');
   await assertSucceeds(setDoc(reference, validExperiment()));
   await assertSucceeds(updateDoc(reference, { notes: '固定粉量與濾杯，只改變水溫', updatedAt: Timestamp.now() }));
   await assertSucceeds(getDoc(reference));
+  await assertSucceeds(updateDoc(reference, { deletedAt: Timestamp.now(), updatedAt: Timestamp.now() }));
+  await assertFails(deleteDoc(reference));
   await assertFails(getDoc(doc(testEnvironment.authenticatedContext('bob').firestore(), 'users/alice/experiments/experiment-1')));
 });
 

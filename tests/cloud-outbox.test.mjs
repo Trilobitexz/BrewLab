@@ -4,7 +4,9 @@ import {
   applyCloudOutbox,
   completeCloudOperation,
   enqueueCloudOperation,
-  readCloudOutbox
+  readCloudOutbox,
+  removeCloudOperationsForRecord,
+  replaceCloudOperation
 } from '../src/core/cloud-outbox.mjs';
 
 function createStorage() {
@@ -22,7 +24,34 @@ test('cloud outbox is isolated per account and coalesces writes to one document'
 
   assert.notEqual(first.token, second.token);
   assert.deepEqual(readCloudOutbox('alice', storage).map((operation) => operation.record.name), ['新名稱']);
+  assert.equal(readCloudOutbox('alice', storage)[0].baseRevision, undefined);
   assert.deepEqual(readCloudOutbox('bob', storage), []);
+});
+
+test('outbox persists document base revisions and supports explicit conflict replacement', async () => {
+  const storage = createStorage();
+  const queued = enqueueCloudOperation('alice', {
+    type: 'upsert', collection: 'beans', recordId: 'bean-1', record: { id: 'bean-1', name: '本機版本' }, baseRevision: 0
+  }, storage);
+  const rebased = { ...queued, baseRevision: 3 };
+
+  assert.equal(replaceCloudOperation('alice', rebased, storage), true);
+  assert.equal(readCloudOutbox('alice', storage)[0].token, queued.token);
+  assert.equal(readCloudOutbox('alice', storage)[0].baseRevision, 3);
+  assert.throws(() => enqueueCloudOperation('alice', {
+    type: 'delete', collection: 'beans', recordId: 'bean-2', baseRevision: -1
+  }, storage));
+});
+
+test('outbox mutations fail closed when local queue storage cannot be read', () => {
+  const storage = createStorage();
+  const operation = enqueueCloudOperation('alice', {
+    type: 'upsert', collection: 'beans', recordId: 'bean-1', record: { id: 'bean-1', name: '本機版本' }
+  }, storage);
+  storage.getItem = () => { throw new Error('storage unavailable'); };
+
+  assert.throws(() => replaceCloudOperation('alice', { ...operation, baseRevision: 2 }, storage), /無法讀取/);
+  assert.throws(() => removeCloudOperationsForRecord('alice', 'beans', 'bean-1', storage), /無法讀取/);
 });
 
 test('outbox completion does not remove a newer replacement operation', () => {

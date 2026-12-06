@@ -19,6 +19,17 @@
 
 ## 變更紀錄
 
+### 2026-12-06｜v0.17.0｜多裝置同步衝突保護與資料刪除中繼資料
+
+- **變更範圍：** `src/core/cloud-revision.mjs`、`src/core/cloud-outbox.mjs`、`src/application/cloud-sync-service.mjs`、`src/application/account-session-service.mjs`、`src/infrastructure/firebase/user-data-repository.js`、帳號狀態控制器、刪除確認與資料隱私說明、`firestore.rules`、`sw.js`、單元／Rules／E2E 測試、README、CHANGELOG、VERSION、版本政策與本檔。
+- **目的／行為變更：** 每筆 Firestore 文件使用 `syncRevision`，透過交易阻止舊裝置覆寫較新版本；衝突時在本機保留待同步操作，讓使用者確認保留本機版本或採用雲端版本。刪除會以只含建立時間、更新時間、revision 和刪除時間的 tombstone 取代文件，清除咖啡資料內容並阻止舊裝置靜默重建。Firebase 設定頁及刪除確認說明該行為。
+- **資料相容與回復：** localStorage 結構不變。Firestore 既有文件沒有 `syncRevision` 時視為 0，第一次版本化寫入升至 1，不需批次遷移。刪除後 Firestore 僅保留最小中繼資料；備份匯入可用同一 ID 恢復資料並提升 revision。索引未變，已檢查目前僅集合讀取和既有索引需求。若需回復，需一併回退客戶端程式並重新部署上一版 `firestore.rules`；已轉成 tombstone 的文件內容無法由回退自動還原，需由使用者備份匯入。
+- **自我檢查：** `pnpm test:unit` 157/157 通過；Firestore Emulator Rules 24/24 通過，涵蓋舊文件升級、stale/skipped revision 拒絕、五個集合的最小 tombstone／恢復及拒絕實體刪除；`pnpm exec playwright test --workers=1 --reporter=line` 桌面 Chromium 與 iPhone 16 WebKit 58 項通過、2 項平台條件略過；更新資料刪除說明後，對應設定 E2E 在兩個瀏覽器 2/2 通過。18 項 outbox／sync-service 定向測試亦全通過，涵蓋本機儲存讀取失敗時保留衝突。17 個修改／新增 JavaScript 檔案 `node --check` 通過，`git diff --check` 通過。Rules Emulator 使用隔離 `demo-brewlab-rules` 專案，未連接正式資料。Firestore CLI dry-run 編譯成功；正式 Rules 部署已成功。未做實體 iPhone Safari 或正式使用者資料寫入測試。
+- **錯誤／警告：** 一般沙盒兩次啟動 Rules Emulator 均因無法啟用本機 127.0.0.1:4400 而逾時；一般沙盒的一次 Playwright 重跑在測試伺服器啟動後沒有產生測試輸出，手動停止。首次完整 Playwright 並行測試另有 1 項 iPhone 模板流程逾時，預期成功 toast 未出現。Firebase Rules dry-run／部署的編譯器對五條 update 規則提示 `resource.data` 可能為 null；Rules 仍編譯成功。測試輸出另有 `NO_COLOR`／`FORCE_COLOR` 訊息和負向 Rules 測試預期的 `PERMISSION_DENIED`。
+- **根因與修正／重驗：** 一般沙盒的 loopback／本機瀏覽器服務限制造成檢查無法完成；改在允許本機服務的環境重跑後 Firestore Rules 24 項全通過，桌面與 iPhone 16 WebKit E2E 58 項通過、2 項平台條件略過。先前 iPhone 模板逾時單獨重跑通過，並行失敗原因未能證實；後續單 worker 全套未再現，視為時序波動。無輸出的沙盒 E2E 執行根因未能確認，停止後的完整重跑通過。最終檢視發現 outbox 的變更操作若本機儲存讀取失敗，舊程式可能把空佇列誤認為已清除；改為 fail closed 並增加回歸測試，保留待處理狀態。Rules 已加 `resource != null` 防禦條件，但 Firebase 靜態型別提示仍存在；不影響 Rules 編譯、Emulator 測試或部署。剩餘風險是使用舊版且仍開啟的分頁在新版 Rules 部署後可能暫時無法寫入；需重新載入新版網站，再處理保留在本機佇列的衝突。
+- **Firebase Rules 部署：** `pnpm exec firebase deploy --only firestore:rules --project brewlab-trilobitexz-2026` 回報 `Deploy complete!`，僅部署 Rules，未部署索引。Rules 已部署；網站程式提交與 GitHub Actions／Pages 結果待推送後查核並補記。
+- **Graphify：** 本次新增 `cloud-revision.mjs` 並改變模組拓撲；將在程式提交後依 `docs/GRAPHIFY.md` 重建快照。
+
 ### 2026-12-06｜v0.16.9｜保留同步期間較新的資料修改
 
 - **變更範圍：** `src/application/cloud-sync-service.mjs`、`tests/cloud-sync-service.test.mjs`、`sw.js`、`VERSION`、README、CHANGELOG、版本政策與本檔。
@@ -27,7 +38,7 @@
 - **自我檢查：** `pnpm test` 完整通過：144/144 項單元／架構測試、21/21 項 Firestore Rules Emulator 測試、Playwright E2E 58 項通過、2 項依平台條件略過（桌面 Chromium 與 iPhone WebKit）。`node --check` 對 `src/application/cloud-sync-service.mjs`、`tests/cloud-sync-service.test.mjs`、`sw.js` 通過；`git diff --check` 通過。
 - **錯誤／警告：** 一般沙盒首次執行 Rules Emulator 因無法在 60 秒內啟用 127.0.0.1:4400 而失敗；允許本機測試服務後完整流程通過。測試輸出另有 `NO_COLOR`／`FORCE_COLOR` 環境變數提示及 Rules 負向案例預期的 `PERMISSION_DENIED` 記錄。
 - **根因與修正：** Emulator 需開啟本機 loopback 服務，沙盒連接埠限制導致第一次啟動逾時；在允許本機測試服務的環境重跑後 Rules 與 E2E 均成功。環境色彩提示不影響結果；Rules 權限拒絕來自預期負向測試。
-- **推送／部署：** 程式提交後更新 commit、分支同步狀態與 GitHub Actions／Pages 結果。
+- **推送／部署：** commit `3e703e443d30e5a28fa10aff1febfa138c0241b8` 已推送至 `main`；本機 `HEAD` 與 `origin/main` 一致。GitHub Actions [run #47622940785](https://github.com/Trilobitexz/BrewLab/actions/runs/47622940785) 的 `quality`、`deploy` 均成功。正式 Pages 首頁與 `sw.js` 回應 HTTP 200，線上 Service Worker 快取名稱為 `brewlab-shell-v0.16.9`。
 - **未解事項／回復方式：** 此修正避免單一瀏覽器佇列的操作競態；尚未建立多裝置同筆資料的版本衝突提示或合併介面。Graphify 模組／匯入拓撲未變，本批不重建架構快照。
 
 ### 2026-12-06｜Graphify 架構快照與本機狀態清理

@@ -141,6 +141,16 @@
 .settings-data-grid{gap:12px}
 .settings-data-grid .local-import-card,.settings-data-grid .data-mode-card,.settings-data-grid .data-export{border-radius:var(--radius)}
 .settings-data-grid .data-export{padding:20px}
+.data-mode-copy{flex:1 1 250px;min-width:0}
+.sync-conflict-list{display:grid;flex:1 0 100%;gap:9px}
+.sync-conflict-list[hidden]{display:none}
+.sync-conflict{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:13px;border:1px solid var(--line);border-radius:13px;background:var(--paper)}
+.sync-conflict-copy{min-width:0}
+.sync-conflict-copy strong{font-size:12px;overflow-wrap:anywhere}
+.sync-conflict-copy p{margin:4px 0 0;color:var(--muted);font-size:10px;line-height:1.5}
+.sync-conflict-actions{display:flex;flex:none;gap:7px}
+.sync-conflict-actions .btn{min-height:38px;padding:8px 11px;font-size:10px}
+@media(max-width:680px){.sync-conflict{align-items:stretch;flex-direction:column}.sync-conflict-actions{display:grid;grid-template-columns:1fr 1fr}.sync-conflict-actions .btn{justify-content:center;white-space:normal}.data-mode-card .sync-conflict-list{margin-left:51px;flex-basis:calc(100% - 51px)}}
 
 /* v0.11.0: experiment tracking, flavor analysis, timer and backup recovery */
 .flavor-analysis-card{min-width:0;overflow:hidden}.analysis-body{padding:0 20px 18px}.analysis-filter-label .control{max-width:190px;font-size:11px}.analysis-section-title,.analysis-chart-head{display:flex;align-items:center;justify-content:space-between;gap:10px}.analysis-section-title{margin:2px 0 9px}.analysis-section-title h3,.analysis-chart h3{margin:0;font-size:12px}.analysis-section-title>span,.analysis-sample{color:var(--muted);font-size:10px;white-space:nowrap}.analysis-trend{padding:8px 10px 10px;border:1px solid var(--line);border-radius:12px;background:#fff}.analysis-svg{display:block;width:100%;height:auto;overflow:visible;font-family:inherit}.analysis-gridline{stroke:var(--line);stroke-width:1;stroke-dasharray:3 4}.analysis-axis-label{fill:var(--muted);font-size:9px}.analysis-legend{display:flex;flex-wrap:wrap;gap:8px 15px;margin-top:6px}.analysis-legend span{display:flex;align-items:center;gap:5px;color:var(--muted);font-size:9px}.analysis-legend i{width:8px;height:8px;border-radius:50%;background:var(--legend-color)}.analysis-scatter-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:11px}.analysis-chart{min-width:0;padding:12px;border:1px solid var(--line);border-radius:12px;background:#fff}.analysis-point{fill:#fff;stroke:var(--green);stroke-width:2.5}.analysis-caption,.analysis-disclaimer{margin:4px 0 0;color:var(--muted);font-size:9px;line-height:1.6}.analysis-disclaimer{margin-top:10px}.analysis-empty{margin:0;padding:14px 5px;color:var(--muted);font-size:10px;line-height:1.6;text-align:center}

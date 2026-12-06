@@ -45,7 +45,7 @@ export function createAccountSessionController({
       if (event.accountChanged) clearAccountData();
       applyCloudSyncState(getCloudSyncState(state.user.uid));
     }
-    if (['ready', 'local-imported', 'demo-imported', 'import-reconciled'].includes(event.type)) {
+    if (['ready', 'local-imported', 'demo-imported', 'import-reconciled', 'conflict-resolved'].includes(event.type)) {
       installAccountData(state.data);
       renderApplication();
       renderSettings();

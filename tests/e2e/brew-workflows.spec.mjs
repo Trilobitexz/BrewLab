@@ -309,7 +309,10 @@ test('navigate home, create a brew, edit it, and confirm deletion', async ({ pag
   await editedRow.click();
   await expect(modal.getByText('E2E edited note')).toBeVisible();
 
-  page.once('dialog', dialog => dialog.accept());
+  page.once('dialog', dialog => {
+    expect(dialog.message()).toContain('僅保留最小版本標記');
+    dialog.accept();
+  });
   await modal.getByRole('button', { name: '刪除此紀錄' }).click();
   await expect(page.locator(`#history-body tr.history-row[data-brew-id="${createdBrewId}"]`)).toHaveCount(0);
   await expect(page.locator('#toast')).toContainText('沖煮紀錄已刪除');
@@ -430,6 +433,7 @@ test('settings explain data storage, offline sync, export, and account deletion 
   await expect(privacy).toContainText('不會自動把本機資料合併上傳');
   await expect(privacy).toContainText('待同步佇列先保存在此裝置');
   await expect(privacy).toContainText('外觀主題');
+  await expect(privacy).toContainText('只保留建立時間、更新時間、刪除標記和同步版本等中繼資料');
   await expect(privacy).toContainText('刪除整個 Firebase 帳號');
 });
 

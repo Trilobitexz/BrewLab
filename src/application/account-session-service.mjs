@@ -218,14 +218,29 @@ export function createAccountSessionService({
   }
 
   async function enqueue(type, collectionName, recordId, record) {
-    const { userId } = readyRepository();
+    const { userId, repository: activeRepository } = readyRepository();
+    const normalizedRecordId = collectionName === 'settings' ? 'preferences' : String(recordId);
+    const baseRevision = activeRepository.getUserRecordRevision?.(userId, collectionName, normalizedRecordId);
     const queued = syncService.enqueue(userId, {
       type,
       collection: collectionName,
-      recordId: collectionName === 'settings' ? 'preferences' : String(recordId),
+      recordId: normalizedRecordId,
+      ...(baseRevision !== undefined ? { baseRevision } : {}),
       ...(type === 'upsert' ? { record } : {})
     });
     return { queued, state: await flush() };
+  }
+
+  async function resolveCloudConflict(collectionName, recordId, resolution) {
+    const { userId, repository: activeRepository } = readyRepository();
+    const resolved = syncService.resolveConflict(userId, collectionName, String(recordId), resolution);
+    if (!resolved) return false;
+    if (resolution === 'use-cloud') {
+      await refreshData({ eventType: 'conflict-resolved' });
+      return true;
+    }
+    await syncService.flush(userId, activeRepository, () => state.user?.uid === userId && state.hydratedUid === userId);
+    return true;
   }
 
   async function retry() {
@@ -260,6 +275,7 @@ export function createAccountSessionService({
     signOut,
     listCloudRecords,
     flush,
+    resolveCloudConflict,
     enqueueUpsert: (collectionName, record) => enqueue('upsert', collectionName, record.id, record),
     enqueueDelete: (collectionName, recordId) => enqueue('delete', collectionName, recordId),
     retry,

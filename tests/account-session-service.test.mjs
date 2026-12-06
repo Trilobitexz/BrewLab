@@ -82,6 +82,20 @@ test('session context exposes account metadata without copying the data collecti
   assert.deepEqual(service.getState().data.beans, [{ id: 'bean-1' }]);
 });
 
+test('cloud queue captures the hydrated document revision for upserts and deletes', async () => {
+  const repository = makeRepository({ beans: [{ id: 'bean-1' }], recipes: [], brews: [], experiments: [], settings: [] });
+  repository.getUserRecordRevision = (_uid, collection, id) => collection === 'beans' && id === 'bean-1' ? 7 : null;
+  const { service, syncCalls } = makeService({ repository });
+  await service.handleUser({ uid: 'alice' });
+
+  await service.enqueueUpsert('beans', { id: 'bean-1', name: '更新豆款' });
+  await service.enqueueDelete('beans', 'bean-1');
+
+  const operations = syncCalls.filter(call => call.operation).map(call => call.operation);
+  assert.deepEqual(operations.map(operation => operation.baseRevision), [7, 7]);
+  assert.deepEqual(operations.map(operation => operation.type), ['upsert', 'delete']);
+});
+
 test('ignores an older account load after an account switch', async () => {
   const pendingByUser = new Map();
   const repository = {

@@ -39,6 +39,61 @@ test('account status announces cloud hydration instead of hiding the status bann
   assert.match(banner.textContent, /正在安全載入帳號資料/);
 });
 
+test('account status offers explicit conflict choices and escapes record labels', async () => {
+  const elements = new Map([
+    ['auth-button', { textContent: '', disabled: false }],
+    ['auth-avatar', { textContent: '', title: '' }],
+    ['data-mode-title', { textContent: '' }],
+    ['data-mode-description', { textContent: '', setAttribute() {} }],
+    ['sync-conflicts', { hidden: true, innerHTML: '' }],
+    ['offline-banner', { hidden: true, textContent: '' }]
+  ]);
+  const card = { appended: [], append(value) { this.appended.push(value); retryButton = value; } };
+  let retryButton = null;
+  let clickHandler;
+  let resolved;
+  const confirmations = [];
+  const notices = [];
+  const conflictButton = { disabled: false, dataset: { cloudConflictAction: 'keep-local', cloudConflictCollection: 'beans', cloudConflictId: 'bean-1' } };
+  const document = {
+    getElementById: id => elements.get(id) ?? null,
+    querySelector(selector) {
+      if (selector === '[data-retry-cloud]') return retryButton;
+      if (selector === '.data-mode-card') return card;
+      return null;
+    },
+    createElement: () => ({ dataset: {}, className: '', textContent: '', hidden: false }),
+    addEventListener(_type, handler) { clickHandler = handler; }
+  };
+  const controller = createAccountStatusController({
+    document,
+    getState: () => ({
+      user: { uid: 'alice' }, cloudLoadState: 'ready', online: true, pendingCount: 1,
+      cloudConflictCount: 1, cloudWriteError: '雲端資料已更新',
+      cloudConflicts: [{ collection: 'beans', recordId: 'bean-1', operationType: 'upsert', label: '<img src=x onerror=alert(1)>' }]
+    }),
+    retryCloudLoad: async () => {},
+    flushCloudOutbox: async () => {},
+    resolveCloudConflict: async (...args) => { resolved = args; return true; },
+    confirmDialog: message => { confirmations.push(message); return true; },
+    showToast: message => notices.push(message),
+    formatDate: () => '',
+    formatTime: () => ''
+  });
+
+  controller.render();
+  assert.equal(elements.get('data-mode-title').textContent, '需要處理同步衝突');
+  assert.match(elements.get('sync-conflicts').innerHTML, /&lt;img src=x onerror=alert\(1\)&gt;/);
+  assert.doesNotMatch(elements.get('sync-conflicts').innerHTML, /<img src=x/);
+  controller.bind();
+  clickHandler({ target: { closest: selector => selector === '[data-retry-cloud]' ? null : selector === '[data-cloud-conflict-action]' ? conflictButton : null } });
+  await new Promise(resolve => setImmediate(resolve));
+
+  assert.deepEqual(resolved, ['beans', 'bean-1', 'keep-local']);
+  assert.match(confirmations[0], /更新雲端版本/);
+  assert.equal(notices[0], '已保留此裝置版本並重試同步');
+});
+
 test('JSON backup packages BrewLab data without adding account identifiers', () => {
   const data = { beans: [{ id: 'bean1' }], recipes: [], brews: [{ id: 'brew1' }], experiments: [{ id: 'experiment1' }], preferences: { timezone: 'Asia/Taipei' } };
   const backup = buildBackup(data, '2026-11-30T00:00:00.000Z');

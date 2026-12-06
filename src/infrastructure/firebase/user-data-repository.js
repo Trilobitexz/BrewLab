@@ -2,19 +2,37 @@ import {
   addDoc,
   collection,
   deleteField,
-  deleteDoc,
   doc,
-  getDoc,
   getDocs,
   serverTimestamp,
-  setDoc,
   Timestamp,
   runTransaction
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 import { getFirebaseServices } from "./client.js";
+import { getSyncRevision, nextSyncRevision } from '../../core/cloud-revision.mjs';
 
 const USER_COLLECTIONS = new Set(["beans", "recipes", "brews", "experiments", "settings"]);
 const SAFE_DOCUMENT_ID = /^[A-Za-z0-9_-]{1,128}$/;
+const revisionCache = new Map();
+const loadedRevisionCollections = new Set();
+
+function revisionCollectionKey(userId, collectionName) {
+  return `${userId}/${collectionName}`;
+}
+
+function revisionDocumentKey(userId, collectionName, recordId) {
+  return `${revisionCollectionKey(userId, collectionName)}/${recordId}`;
+}
+
+function setCachedRevision(userId, collectionName, recordId, revision) {
+  revisionCache.set(revisionDocumentKey(userId, collectionName, recordId), revision);
+}
+
+export function getUserRecordRevision(userId, collectionName, recordId) {
+  const groupKey = revisionCollectionKey(userId, collectionName);
+  if (!loadedRevisionCollections.has(groupKey)) return undefined;
+  return revisionCache.get(revisionDocumentKey(userId, collectionName, recordId)) ?? null;
+}
 
 function validDocumentId(value) {
   const id = String(value ?? '');
@@ -136,51 +154,85 @@ function fromCloudRecord(collectionName, id, data) {
 
 export async function listUserRecords(userId, collectionName) {
   const snapshot = await getDocs(userCollection(userId, collectionName));
-  return snapshot.docs.map((item) => fromCloudRecord(collectionName, item.id, item.data()));
+  const groupKey = revisionCollectionKey(userId, collectionName);
+  const prefix = `${groupKey}/`;
+  for (const key of revisionCache.keys()) if (key.startsWith(prefix)) revisionCache.delete(key);
+  const records = [];
+  for (const item of snapshot.docs) {
+    const data = item.data();
+    setCachedRevision(userId, collectionName, item.id, getSyncRevision(data));
+    if (data.deletedAt) continue;
+    records.push(fromCloudRecord(collectionName, item.id, data));
+  }
+  loadedRevisionCollections.add(groupKey);
+  return records;
 }
 
 export async function createUserRecord(userId, collectionName, values) {
   const now = serverTimestamp();
-  return addDoc(userCollection(userId, collectionName), {
-    ...toCloudRecord(collectionName, values),
-    createdAt: now,
-    updatedAt: now
-  });
+  const metadata = collectionName === 'settings'
+    ? { updatedAt: now, syncRevision: 1 }
+    : { createdAt: now, updatedAt: now, syncRevision: 1 };
+  const reference = await addDoc(userCollection(userId, collectionName), { ...toCloudRecord(collectionName, values), ...metadata });
+  setCachedRevision(userId, collectionName, reference.id, 1);
+  return reference;
 }
 
-export async function upsertUserRecord(userId, collectionName, recordId, values) {
+export async function upsertUserRecord(userId, collectionName, recordId, values, baseRevision) {
   if (!validDocumentId(recordId)) throw new Error("資料識別碼格式不正確。");
   const recordRef = doc(userCollection(userId, collectionName), String(recordId));
-  const existing = await getDoc(recordRef);
-  const metadata = { updatedAt: serverTimestamp() };
-  if (collectionName !== "settings" && !existing.exists()) metadata.createdAt = serverTimestamp();
-  const data = toCloudRecord(collectionName, values);
-  if (collectionName === 'recipes' && existing.exists()) {
-    const attributionFields = ['brewSteps', 'sourceTitle', 'sourceUrl', 'relatedSourceTitle', 'relatedSourceUrl', 'sourceNote'];
-    if (!attributionFields.some((field) => String(values[field] ?? '').trim())) {
+  const attributionFields = ['brewSteps', 'sourceTitle', 'sourceUrl', 'relatedSourceTitle', 'relatedSourceUrl', 'sourceNote'];
+  const { db } = getFirebaseServices();
+  const revision = await runTransaction(db, async (transaction) => {
+    const existing = await transaction.get(recordRef);
+    const existingData = existing.exists() ? existing.data() : null;
+    const nextRevision = nextSyncRevision({ exists: existing.exists(), data: existingData, expectedRevision: baseRevision });
+    const data = toCloudRecord(collectionName, values);
+    const metadata = { updatedAt: serverTimestamp(), syncRevision: nextRevision };
+    if (!existing.exists()) metadata.createdAt = serverTimestamp();
+    if (existingData?.deletedAt) data.deletedAt = deleteField();
+    if (collectionName === 'recipes' && existing.exists()
+      && !attributionFields.some((field) => String(values[field] ?? '').trim())) {
       for (const field of attributionFields) data[field] = deleteField();
     }
-  }
-  await setDoc(recordRef, { ...data, ...metadata }, { merge: true });
-  return recordId;
+    transaction.set(recordRef, { ...data, ...metadata }, { merge: true });
+    return nextRevision;
+  });
+  setCachedRevision(userId, collectionName, recordId, revision);
+  return { id: recordId, revision };
 }
 
 export async function importStarterData(userId, groups) {
   const entries = Object.entries(groups).flatMap(([collectionName, records]) => {
     if (!['beans', 'recipes', 'brews'].includes(collectionName)) throw new Error('範例資料只能加入豆款、模板和沖煮紀錄。');
     return records.map((record) => ({
+      collectionName,
       reference: doc(userCollection(userId, collectionName), record.id),
       data: toCloudRecord(collectionName, record)
     }));
   });
   const { db } = getFirebaseServices();
-  return runTransaction(db, async (transaction) => {
+  const revisions = await runTransaction(db, async (transaction) => {
     const snapshots = [];
     for (const entry of entries) snapshots.push(await transaction.get(entry.reference));
-    if (snapshots.some((snapshot) => snapshot.exists())) throw new Error('帳號資料已變動，為避免覆蓋內容已取消匯入。');
+    if (snapshots.some((snapshot) => snapshot.exists() && !snapshot.data().deletedAt)) throw new Error('帳號資料已變動，為避免覆蓋內容已取消匯入。');
     const now = serverTimestamp();
-    entries.forEach(({ reference, data }) => transaction.set(reference, { ...data, createdAt: now, updatedAt: now }));
+    const nextRevisions = [];
+    entries.forEach(({ reference, data }, index) => {
+      const existing = snapshots[index];
+      const revision = existing.exists() ? getSyncRevision(existing.data()) + 1 : 1;
+      transaction.set(reference, {
+        ...data,
+        ...(existing.exists() ? {} : { createdAt: now }),
+        updatedAt: now,
+        syncRevision: revision,
+        ...(existing.exists() ? { deletedAt: deleteField() } : {})
+      }, { merge: true });
+      nextRevisions.push({ collectionName: entries[index].collectionName, recordId: reference.id, revision });
+    });
+    return nextRevisions;
   });
+  for (const item of revisions) setCachedRevision(userId, item.collectionName, item.recordId, item.revision);
 }
 
 export async function importLocalData(userId, plan) {
@@ -206,28 +258,55 @@ export async function importLocalData(userId, plan) {
   const { db } = getFirebaseServices();
   for (let index = 0; index < entries.length; index += 450) {
     const chunk = entries.slice(index, index + 450);
-    await runTransaction(db, async (transaction) => {
+    const revisions = await runTransaction(db, async (transaction) => {
       const snapshots = await Promise.all(chunk.map(({ reference }) => transaction.get(reference)));
-      if (snapshots.some((snapshot) => snapshot.exists())) {
+      if (snapshots.some((snapshot) => snapshot.exists() && !snapshot.data().deletedAt)) {
         throw new Error('雲端資料在預覽後有變動；為避免覆寫已取消這批匯入，請重新預覽。');
       }
       const now = serverTimestamp();
-      chunk.forEach(({ reference, collectionName, record }) => {
-        const metadata = collectionName === 'settings'
-          ? { updatedAt: now }
-          : { createdAt: now, updatedAt: now };
-        transaction.set(reference, { ...toCloudRecord(collectionName, record), ...metadata });
+      const nextRevisions = [];
+      chunk.forEach(({ reference, collectionName, record }, index) => {
+        const existing = snapshots[index];
+        const revision = existing.exists() ? getSyncRevision(existing.data()) + 1 : 1;
+        const metadata = {
+          updatedAt: now,
+          syncRevision: revision,
+          ...(collectionName !== 'settings' && !existing.exists() ? { createdAt: now } : {})
+        };
+        transaction.set(reference, {
+          ...toCloudRecord(collectionName, record),
+          ...metadata,
+          ...(existing.exists() ? { deletedAt: deleteField() } : {})
+        }, { merge: existing.exists() });
+        nextRevisions.push({ collectionName, recordId: record.id, revision });
       });
+      return nextRevisions;
     });
+    for (const item of revisions) setCachedRevision(userId, item.collectionName, item.recordId, item.revision);
   }
 }
 
-export async function updateUserRecord(userId, collectionName, recordId, values) {
-  return upsertUserRecord(userId, collectionName, recordId, values);
+export async function updateUserRecord(userId, collectionName, recordId, values, baseRevision) {
+  return upsertUserRecord(userId, collectionName, recordId, values, baseRevision);
 }
 
-export async function deleteUserRecord(userId, collectionName, recordId) {
+export async function deleteUserRecord(userId, collectionName, recordId, baseRevision) {
   if (!validDocumentId(recordId)) throw new Error("資料識別碼格式不正確。");
-  const records = userCollection(userId, collectionName);
-  return deleteDoc(doc(records, String(recordId)));
+  const recordRef = doc(userCollection(userId, collectionName), String(recordId));
+  const { db } = getFirebaseServices();
+  const revision = await runTransaction(db, async (transaction) => {
+    const existing = await transaction.get(recordRef);
+    if (!existing.exists()) return null;
+    const nextRevision = nextSyncRevision({ exists: true, data: existing.data(), expectedRevision: baseRevision });
+    const tombstone = {
+      deletedAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+      syncRevision: nextRevision,
+      ...(existing.data().createdAt ? { createdAt: existing.data().createdAt } : {})
+    };
+    transaction.set(recordRef, tombstone);
+    return nextRevision;
+  });
+  setCachedRevision(userId, collectionName, recordId, revision);
+  return { id: recordId, revision };
 }

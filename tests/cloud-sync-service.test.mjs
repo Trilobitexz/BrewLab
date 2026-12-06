@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createCloudSyncService } from '../src/application/cloud-sync-service.mjs';
 import { readCloudOutbox } from '../src/core/cloud-outbox.mjs';
+import { CloudRevisionConflictError } from '../src/core/cloud-revision.mjs';
 
 function createStorage() {
   const entries = new Map();
@@ -120,6 +121,139 @@ test('a new upsert queued during an in-flight delete is not removed with the del
   assert.deepEqual(writes, ['delete', 'upsert:恢復豆']);
   assert.equal(state.pendingCount, 0);
   assert.deepEqual(readCloudOutbox('alice', storage), []);
+});
+
+test('a remote revision conflict is retained and blocks only that document', async () => {
+  const storage = createStorage();
+  const service = createCloudSyncService({ storage });
+  const writes = [];
+  service.enqueue('alice', { type: 'upsert', collection: 'beans', recordId: 'bean-1', baseRevision: 2, record: { id: 'bean-1', name: '舊豆名' } });
+  service.enqueue('alice', { type: 'upsert', collection: 'beans', recordId: 'bean-2', baseRevision: 1, record: { id: 'bean-2', name: '其他豆' } });
+  const repository = {
+    async upsertUserRecord(_userId, _collection, id, record, baseRevision) {
+      writes.push({ id, name: record.name, baseRevision });
+      if (id === 'bean-1') throw new CloudRevisionConflictError({ remoteRevision: 3 });
+      return { revision: 2 };
+    },
+    async deleteUserRecord() {}
+  };
+
+  const state = await service.flush('alice', repository);
+
+  assert.deepEqual(writes, [
+    { id: 'bean-1', name: '舊豆名', baseRevision: 2 },
+    { id: 'bean-2', name: '其他豆', baseRevision: 1 }
+  ]);
+  assert.equal(state.pendingCount, 1);
+  assert.equal(state.conflictCount, 1);
+  assert.equal(state.conflicts[0].remoteRevision, 3);
+  assert.match(state.error, /其他裝置更新/);
+  assert.equal(readCloudOutbox('alice', storage)[0].record.name, '舊豆名');
+
+  await service.flush('alice', repository);
+  assert.equal(writes.length, 2, 'a blocked conflict must not auto-retry in a loop');
+});
+
+test('keeping a local conflict rebases the queued operation only after explicit resolution', async () => {
+  const storage = createStorage();
+  const service = createCloudSyncService({ storage });
+  const revisions = [];
+  service.enqueue('alice', { type: 'upsert', collection: 'recipes', recordId: 'recipe-1', baseRevision: 4, record: { id: 'recipe-1', name: '本機模板' } });
+  const repository = {
+    async upsertUserRecord(_userId, _collection, _id, _record, baseRevision) {
+      revisions.push(baseRevision);
+      if (baseRevision === 4) throw new CloudRevisionConflictError({ remoteRevision: 5 });
+      return { revision: 6 };
+    },
+    async deleteUserRecord() {}
+  };
+
+  await service.flush('alice', repository);
+  assert.equal(service.resolveConflict('alice', 'recipes', 'recipe-1', 'keep-local'), true);
+  assert.equal(readCloudOutbox('alice', storage)[0].baseRevision, 5);
+  const state = await service.flush('alice', repository);
+
+  assert.deepEqual(revisions, [4, 5]);
+  assert.equal(state.conflictCount, 0);
+  assert.equal(state.pendingCount, 0);
+});
+
+test('using the cloud version discards only the selected durable operation', async () => {
+  const storage = createStorage();
+  const service = createCloudSyncService({ storage });
+  service.enqueue('alice', { type: 'upsert', collection: 'beans', recordId: 'bean-1', baseRevision: 0, record: { id: 'bean-1', name: '本機版本' } });
+  service.enqueue('alice', { type: 'upsert', collection: 'beans', recordId: 'bean-2', baseRevision: 0, record: { id: 'bean-2', name: '保留版本' } });
+  const repository = {
+    async upsertUserRecord(_userId, _collection, id) {
+      throw new CloudRevisionConflictError({ remoteRevision: 1 });
+    },
+    async deleteUserRecord() {}
+  };
+
+  await service.flush('alice', repository);
+  assert.equal(service.resolveConflict('alice', 'beans', 'bean-1', 'use-cloud'), true);
+  assert.deepEqual(readCloudOutbox('alice', storage).map(operation => operation.recordId), ['bean-2']);
+  assert.equal(service.getState('alice').conflictCount, 1);
+});
+
+test('cloud conflict is not resolved when local storage cannot confirm removal of a durable operation', async () => {
+  const storage = createStorage();
+  const service = createCloudSyncService({ storage });
+  service.enqueue('alice', { type: 'upsert', collection: 'beans', recordId: 'bean-1', baseRevision: 0, record: { id: 'bean-1', name: '先前本機版本' } });
+  const readItem = storage.getItem.bind(storage);
+  const writeItem = storage.setItem.bind(storage);
+  storage.setItem = () => { throw new Error('quota exceeded'); };
+  service.enqueue('alice', { type: 'upsert', collection: 'beans', recordId: 'bean-1', baseRevision: 0, record: { id: 'bean-1', name: '最新本機版本' } });
+  storage.setItem = writeItem;
+  const repository = {
+    async upsertUserRecord() { throw new CloudRevisionConflictError({ remoteRevision: 1 }); },
+    async deleteUserRecord() {}
+  };
+
+  await service.flush('alice', repository);
+  storage.getItem = () => { throw new Error('storage unavailable'); };
+  assert.equal(service.resolveConflict('alice', 'beans', 'bean-1', 'use-cloud'), false);
+  const state = service.getState('alice');
+  assert.equal(state.conflictCount, 1);
+  assert.equal(state.volatilePendingCount, 1);
+  assert.match(state.persistenceWarning, /無法清除這筆待同步修改/);
+
+  storage.getItem = readItem;
+  assert.equal(readCloudOutbox('alice', storage)[0].record.name, '先前本機版本');
+});
+
+test('a newer local operation queued during a write uses the acknowledged revision next', async () => {
+  const storage = createStorage();
+  const service = createCloudSyncService({ storage });
+  const calls = [];
+  let signalFirstWrite;
+  let releaseFirstWrite;
+  const firstWriteStarted = new Promise((resolve) => { signalFirstWrite = resolve; });
+  const firstWriteGate = new Promise((resolve) => { releaseFirstWrite = resolve; });
+  const repository = {
+    async upsertUserRecord(_userId, _collection, _id, record, baseRevision) {
+      calls.push({ name: record.name, baseRevision });
+      if (record.name === '第一版') {
+        signalFirstWrite();
+        await firstWriteGate;
+        return { revision: 2 };
+      }
+      return { revision: 3 };
+    },
+    async deleteUserRecord() {}
+  };
+
+  service.enqueue('alice', { type: 'upsert', collection: 'beans', recordId: 'bean-1', baseRevision: 1, record: { id: 'bean-1', name: '第一版' } });
+  const flushing = service.flush('alice', repository);
+  await firstWriteStarted;
+  service.enqueue('alice', { type: 'upsert', collection: 'beans', recordId: 'bean-1', baseRevision: 1, record: { id: 'bean-1', name: '第二版' } });
+  releaseFirstWrite();
+  await flushing;
+
+  assert.deepEqual(calls, [
+    { name: '第一版', baseRevision: 1 },
+    { name: '第二版', baseRevision: 2 }
+  ]);
 });
 
 test('storage failures retain an in-memory operation, warn before unload, and allow retry', async () => {

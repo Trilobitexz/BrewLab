@@ -172,7 +172,7 @@ export function createBrewRecordController({
   }
   function remove(id) {
     const brew = getBrews().find((item) => String(item.id) === String(id));
-    if (!brew || !confirmDialog(`確定刪除「${brew.beanName}」這筆沖煮紀錄？此操作無法復原。`)) return;
+    if (!brew || !confirmDialog(`確定從 BrewLab 移除「${brew.beanName}」這筆沖煮紀錄？若登入同步，雲端會清除內容並僅保留最小版本標記，以防舊裝置重新建立；App 內沒有垃圾桶可直接還原。`)) return;
     const result = brewRecordService.remove(id);
     if (!result.ok) return;
     result.syncPromises.forEach((promise) => void promise);

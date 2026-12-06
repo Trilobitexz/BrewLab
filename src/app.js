@@ -180,12 +180,17 @@ const accountStatusController=createAccountStatusController({
       cloudWritePending:sync?.pendingWrites||0,
       volatilePendingCount:sync?.volatileOnlyPendingCount||0,
       pendingCount:sync?.pendingCount||0,
+      cloudConflicts:sync?.conflicts||[],
+      cloudConflictCount:sync?.conflictCount||0,
       lastCloudWriteAt:sync?.lastWriteAt||'',
       timezone:applicationState.preferences.timezone
     };
   },
   retryCloudLoad:(...args)=>accountSessionController?.retryCloudLoad(...args),
   flushCloudOutbox:cloudRecordCoordinator.flush,
+  resolveCloudConflict:(...args)=>accountSessionService.resolveCloudConflict(...args),
+  confirmDialog:message=>window.confirm(message),
+  showToast,
   formatDate:fmtDate,
   formatTime:fmtTime
 });

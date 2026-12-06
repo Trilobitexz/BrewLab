@@ -1,4 +1,4 @@
-const SHELL_CACHE = 'brewlab-shell-v0.16.9';
+const SHELL_CACHE = 'brewlab-shell-v0.17.0';
 const SHELL_FILES = [
   './',
   './index.html',
@@ -26,6 +26,7 @@ const SHELL_FILES = [
   './src/infrastructure/browser/local-data-repository.js',
   './src/core/brew-defaults.js',
   './src/core/cloud-outbox.mjs',
+  './src/core/cloud-revision.mjs',
   './src/core/firebase-config.js',
   './src/core/firebase-emulator-mode.mjs',
   './src/core/local-import.mjs',
