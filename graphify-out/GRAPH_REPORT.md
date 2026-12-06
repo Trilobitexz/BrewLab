@@ -1,17 +1,17 @@
 # Graph Report - BrewLab  (2026-12-06)
 
 ## Corpus Check
-- 87 files · ~59,073 words
+- 89 files · ~59,876 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 4 file(s) not represented in the graph (top: (none) 3, .rules 1)
 
 ## Summary
-- 643 nodes · 1492 edges · 27 communities (23 shown, 4 thin omitted)
-- Extraction: 90% EXTRACTED · 10% INFERRED · 0% AMBIGUOUS · INFERRED: 143 edges (avg confidence: 0.85)
+- 650 nodes · 1503 edges · 29 communities (25 shown, 4 thin omitted)
+- Extraction: 90% EXTRACTED · 10% INFERRED · 0% AMBIGUOUS · INFERRED: 146 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `17f491dc`
+- Built from commit: `48ea1d16`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -36,6 +36,8 @@
 - dashboard.test.mjs
 - theme-controller.test.mjs
 - createAccountSessionController
+- createCatalogController
+- brew-simulator.js
 - accessibility.js
 - ref_node_fs
 - scripts
@@ -70,19 +72,19 @@
 ## Import Cycles
 - None detected.
 
-## Communities (27 total, 4 thin omitted)
+## Communities (29 total, 4 thin omitted)
 
 ### Community 0 - "features.test.mjs"
-Cohesion: 0.09
-Nodes (35): createBrewExperimentService(), save(), EXPERIMENT_VARIABLES, normalizeExperiment(), createAccountStatusController(), ensureRetryButton(), render(), renderConnectivity() (+27 more)
+Cohesion: 0.08
+Nodes (53): createBrewExperimentService(), save(), EXPERIMENT_VARIABLES, normalizeExperiment(), compareBrews(), formatDuration(), formatValue(), parameterDefinitions (+45 more)
 
 ### Community 1 - "brew-record-controller.js"
-Cohesion: 0.07
-Nodes (71): brewParameters(), latestBrewForBean(), PARAMETER_FIELDS, resolveBrewDefaults(), BODUM_GRINDER_NAME, clampLevel(), DEFAULT_BODUM_GRIND_LEVEL, isBodumGrinder() (+63 more)
+Cohesion: 0.09
+Nodes (50): brewParameters(), latestBrewForBean(), PARAMETER_FIELDS, resolveBrewDefaults(), BODUM_GRINDER_NAME, clampLevel(), DEFAULT_BODUM_GRIND_LEVEL, isBodumGrinder() (+42 more)
 
 ### Community 2 - "app.js"
 Cohesion: 0.05
-Nodes (58): accountStatusController, appShellController, backdropClose(), blockEditsUntilCloudIsReady(), brewExperimentService, brewHistoryController, brewRecordService, catalogController (+50 more)
+Nodes (49): accountStatusController, applicationState, appShellController, backdropClose(), blockEditsUntilCloudIsReady(), brewExperimentService, brewHistoryController, brewRecordService (+41 more)
 
 ### Community 3 - "with"
 Cohesion: 0.05
@@ -117,16 +119,16 @@ Cohesion: 0.29
 Nodes (3): collectSourceFiles(), sourceRoot, visit()
 
 ### Community 11 - "catalog-controller.js"
-Cohesion: 0.09
-Nodes (46): readDuration(), roastAge(), beanFields(), createCatalogController(), archiveBean(), beanLabel(), bind(), deleteRecipe() (+38 more)
+Cohesion: 0.14
+Nodes (30): renderBodumGrinderDial(), durationFields(), renderBrewForm(), timerMarkup(), readRecipeForm(), recipeBeanOptions(), recipeDurationFields(), recipeFormFields() (+22 more)
 
 ### Community 13 - "createDataManagementController"
 Cohesion: 0.40
 Nodes (10): createDataManagementController(), bind(), cancelBackupPreview(), confirmRestoreBackup(), exportBackup(), exportRecordsCsv(), importLocalData(), previewBackup() (+2 more)
 
 ### Community 14 - "ref_node_assert"
-Cohesion: 0.07
-Nodes (27): createBrewRecordService(), remove(), save(), removeBrewRecord(), upsertBrewRecord(), validateBrewRecord(), buildLocalImportPlan(), fingerprint() (+19 more)
+Cohesion: 0.06
+Nodes (28): COLLECTIONS, createApplicationStateCoordinator(), SNAPSHOT_FIELDS, createBrewRecordService(), remove(), save(), removeBrewRecord(), upsertBrewRecord() (+20 more)
 
 ### Community 15 - "manifest.json"
 Cohesion: 0.17
@@ -147,6 +149,14 @@ Nodes (8): createThemeController(), normalizeThemePreference(), readThemePrefere
 ### Community 19 - "createAccountSessionController"
 Cohesion: 0.29
 Nodes (5): createAccountSessionController(), handleUser(), initialize(), toggleAuth(), fixture()
+
+### Community 20 - "createCatalogController"
+Cohesion: 0.23
+Nodes (17): readDuration(), roastAge(), beanFields(), createCatalogController(), archiveBean(), bind(), deleteRecipe(), editBean() (+9 more)
+
+### Community 21 - "brew-simulator.js"
+Cohesion: 0.27
+Nodes (13): openBrewSimulation(), openModal(), amountInGrams(), flowStyleForStep(), formatTime(), inferProfile(), mountBrewSimulation(), parseRecipeSteps() (+5 more)
 
 ### Community 22 - "accessibility.js"
 Cohesion: 0.33
@@ -170,17 +180,17 @@ Nodes (4): allowBuilds, @firebase/util, protobufjs, re2
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `escapeHtml()` connect `brew-record-controller.js` to `features.test.mjs`, `app.js`, `createKnowledgeController`, `catalog-controller.js`, `createDataManagementController`, `dashboard.test.mjs`?**
-  _High betweenness centrality (0.099) - this node is a cross-community bridge._
+- **Why does `escapeHtml()` connect `features.test.mjs` to `brew-record-controller.js`, `app.js`, `data-export.js`, `createKnowledgeController`, `catalog-controller.js`, `createDataManagementController`, `dashboard.test.mjs`, `createCatalogController`, `brew-simulator.js`?**
+  _High betweenness centrality (0.097) - this node is a cross-community bridge._
 - **Are the 2 inferred relationships involving `escapeHtml()` (e.g. with `app.js` and `makeController()`) actually correct?**
   _`escapeHtml()` has 2 INFERRED edges - model-reasoned connections that need verification._
 - **Should `features.test.mjs` be split into smaller, more focused modules?**
-  _Cohesion score 0.09158186864014801 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.07638279192273925 - nodes in this community are weakly interconnected._
 - **Why does `createAccountSessionService()` connect `createAccountSessionService` to `app.js`?**
-  _High betweenness centrality (0.050) - this node is a cross-community bridge._
+  _High betweenness centrality (0.049) - this node is a cross-community bridge._
 - **Are the 9 inferred relationships involving `createBrewRecordController()` (e.g. with `applyRecipe()` and `bind()`) actually correct?**
   _`createBrewRecordController()` has 9 INFERRED edges - model-reasoned connections that need verification._
 - **Should `brew-record-controller.js` be split into smaller, more focused modules?**
-  _Cohesion score 0.06869820903501737 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.08870056497175141 - nodes in this community are weakly interconnected._
 - **Why does `createKnowledgeController()` connect `createKnowledgeController` to `app.js`?**
   _High betweenness centrality (0.045) - this node is a cross-community bridge._

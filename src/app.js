@@ -5,6 +5,7 @@ import { formatTemperature, formatWeight } from './shared/units.js';
 import { normalizePreferences } from './shared/preferences.js';
 import { buildLocalImportPlan } from './core/local-import.mjs';
 import { createAccountSessionService } from './application/account-session-service.mjs';
+import { createApplicationStateCoordinator } from './application/application-state-coordinator.mjs';
 import { createCloudSyncService } from './application/cloud-sync-service.mjs';
 import { createBrewRecordService } from './application/brew-record-service.mjs';
 import { createBrewExperimentService } from './application/brew-experiment-service.mjs';
@@ -28,10 +29,10 @@ import { createAppShellController } from './features/app-shell-controller.js';
 const localDataRepository=createLocalDataRepository(window.localStorage);
 const hasSavedLocalData=localDataRepository.hasSavedData();
 const savedCollections=localDataRepository.loadCollections({initialBeans,initialRecipes,initialBrews});
-let beans=savedCollections.beans,recipes=savedCollections.recipes,brews=savedCollections.brews,experiments=savedCollections.experiments,ratingValue=5,localDemoPreview=!hasSavedLocalData;
 const DEFAULT_PREFERENCES={locale:'zh-TW',sensoryMode:'simple',timezone:'Asia/Taipei',weightUnit:'g',temperatureUnit:'C',dose:15,water:240,temp:92,time:165,dripper:'Hario V60',grinder:BODUM_GRINDER_NAME,grind:`${DEFAULT_BODUM_GRIND_LEVEL}/12`};
 function normalizeBrewPreferences(values){const normalized=normalizePreferences(values,DEFAULT_PREFERENCES);normalized.grinder=String(normalized.grinder||'').trim()||DEFAULT_PREFERENCES.grinder;if(!String(normalized.grind||'').trim()&&isBodumGrinder(normalized.grinder))normalized.grind=DEFAULT_PREFERENCES.grind;return normalized}
-let preferences=normalizeBrewPreferences(localDataRepository.loadValue('settings',DEFAULT_PREFERENCES));
+const applicationState=createApplicationStateCoordinator({...savedCollections,ratingValue:5,localDemoPreview:!hasSavedLocalData});
+applicationState.preferences=normalizeBrewPreferences(localDataRepository.loadValue('settings',DEFAULT_PREFERENCES));
 function getAccountContext(){return accountSessionService.getSessionContext()}
 const knowledgeController=createKnowledgeController({
   document,
@@ -43,16 +44,16 @@ const knowledgeController=createKnowledgeController({
   learningPath,
   reviewedDate:knowledgeReviewedDate,
   sources:knowledgeSources,
-  getBeans:()=>beans,
-  getBrews:()=>brews,
-  getPreferences:()=>preferences,
+  getBeans:()=>applicationState.beans,
+  getBrews:()=>applicationState.brews,
+  getPreferences:()=>applicationState.preferences,
   formatWeight,
   escapeHtml,
   readValue:localDataRepository.loadValue,
   saveValue:localDataRepository.saveValue
 });
 knowledgeController.bind();
-let localSnapshot=null,authInitError=false,authInitialized=false;
+let authInitError=false,authInitialized=false;
 let timerCleanup=null,simulationCleanup=null,grinderDialCleanup=null;
 let brewRecordController=null,brewExperimentController=null,accountSessionController=null;
 const cloudSyncService=createCloudSyncService({storage:window.localStorage,isOnline:()=>navigator.onLine!==false,onStateChange(userId){if(getAccountContext().user?.uid!==userId)return;updateAuthUI()}});
@@ -73,19 +74,19 @@ const accountSessionService=createAccountSessionService({
   },
   syncService:cloudSyncService,
   buildImportPlan:buildLocalImportPlan,
-  captureLocalSnapshot(){if(!localSnapshot)localSnapshot=cloneLocalSnapshot()},
-  getLocalImportData:()=>localSnapshot?.localImportData??localDataRepository.readSavedLocalData(),
+  captureLocalSnapshot(){applicationState.captureLocalSnapshot(localDataRepository.readSavedLocalData())},
+  getLocalImportData:()=>applicationState.getLocalImportData(localDataRepository.readSavedLocalData()),
   getInitialData:()=>({beans:initialBeans,recipes:initialRecipes,brews:initialBrews}),
   onStateChange:(state,event)=>accountSessionController?.applyState(state,event)
 });
 window.addEventListener('beforeunload',event=>{if(cloudSyncService.hasEphemeralPending()){event.preventDefault();event.returnValue=''}});
 const seedIds={beans:new Set(initialBeans.map(x=>x.id)),recipes:new Set(initialRecipes.map(x=>x.id)),brews:new Set(initialBrews.map(x=>x.id))};
-function persist(){if(getAccountContext().user)return;localDataRepository.saveCollections({beans,recipes,brews,experiments});localDemoPreview=false;updateDemoPrompts()}
+function persist(){if(getAccountContext().user)return;localDataRepository.saveCollections(applicationState.getCollections());applicationState.localDemoPreview=false;updateDemoPrompts()}
 const brewRecordService=createBrewRecordService({
-  getBrews:()=>brews,
-  setBrews:value=>{brews=value},
-  getExperiments:()=>experiments,
-  setExperiments:value=>{experiments=value},
+  getBrews:()=>applicationState.brews,
+  setBrews:value=>{applicationState.brews=value},
+  getExperiments:()=>applicationState.experiments,
+  setExperiments:value=>{applicationState.experiments=value},
   persistLocal:persist,
   syncBrew:record=>syncCloudRecord('brews',record),
   deleteBrew:id=>deleteCloudRecord('brews',id),
@@ -93,18 +94,18 @@ const brewRecordService=createBrewRecordService({
   deleteExperiment:id=>deleteCloudRecord('experiments',id)
 });
 const brewExperimentService=createBrewExperimentService({
-  getBrews:()=>brews,
-  getExperiments:()=>experiments,
-  setExperiments:value=>{experiments=value},
+  getBrews:()=>applicationState.brews,
+  getExperiments:()=>applicationState.experiments,
+  setExperiments:value=>{applicationState.experiments=value},
   persistLocal:persist,
   syncExperiment:record=>syncCloudRecord('experiments',record),
   deleteExperiment:id=>deleteCloudRecord('experiments',id)
 });
 const catalogService=createCatalogService({
-  getBeans:()=>beans,
-  setBeans:value=>{beans=value},
-  getRecipes:()=>recipes,
-  setRecipes:value=>{recipes=value},
+  getBeans:()=>applicationState.beans,
+  setBeans:value=>{applicationState.beans=value},
+  getRecipes:()=>applicationState.recipes,
+  setRecipes:value=>{applicationState.recipes=value},
   persistLocal:persist,
   syncBean:record=>syncCloudRecord('beans',record),
   syncRecipe:record=>syncCloudRecord('recipes',record),
@@ -112,10 +113,10 @@ const catalogService=createCatalogService({
 });
 const catalogController=createCatalogController({
   document,
-  getBeans:()=>beans,
-  getRecipes:()=>recipes,
-  getBrews:()=>brews,
-  getPreferences:()=>preferences,
+  getBeans:()=>applicationState.beans,
+  getRecipes:()=>applicationState.recipes,
+  getBrews:()=>applicationState.brews,
+  getPreferences:()=>applicationState.preferences,
   catalogService,
   openModal,
   closeModal,
@@ -130,10 +131,10 @@ const catalogController=createCatalogController({
 catalogController.bind();
 const dashboardController=createDashboardController({
   document,
-  getBrews:()=>brews,
-  getBeans:()=>beans,
-  getRecipes:()=>recipes,
-  getPreferences:()=>preferences,
+  getBrews:()=>applicationState.brews,
+  getBeans:()=>applicationState.beans,
+  getRecipes:()=>applicationState.recipes,
+  getPreferences:()=>applicationState.preferences,
   formatWeight,
   formatTemperature,
   formatDuration,
@@ -145,15 +146,15 @@ const dashboardController=createDashboardController({
 dashboardController.bind();
 const settingsController=createSettingsController({
   document,
-  getPreferences:()=>preferences,
+  getPreferences:()=>applicationState.preferences,
   normalizePreferences:normalizeBrewPreferences,
   defaultPreferences:DEFAULT_PREFERENCES,
   readDuration,
   writeDuration,
   savePreferences:value=>{
-    preferences=value;
-    localDataRepository.saveValue('settings',preferences);
-    void syncCloudRecord('settings',{id:'preferences',...preferences});
+    applicationState.preferences=value;
+    localDataRepository.saveValue('settings',applicationState.preferences);
+    void syncCloudRecord('settings',{id:'preferences',...applicationState.preferences});
     renderAll();
   },
   showToast
@@ -176,7 +177,7 @@ const accountStatusController=createAccountStatusController({
       volatilePendingCount:sync?.volatileOnlyPendingCount||0,
       pendingCount:sync?.pendingCount||0,
       lastCloudWriteAt:sync?.lastWriteAt||'',
-      timezone:preferences.timezone
+      timezone:applicationState.preferences.timezone
     };
   },
   retryCloudLoad:(...args)=>accountSessionController?.retryCloudLoad(...args),
@@ -187,14 +188,14 @@ const accountStatusController=createAccountStatusController({
 accountStatusController.bind();
 const dataManagementController=createDataManagementController({
   document,
-  getData:()=>({beans,recipes,brews,experiments,preferences}),
+  getData:()=>applicationState.getData(),
   getImportOptions:()=>{
     const session=getAccountContext();
-    return {...session,cloudLoadState:session.status,localDemoPreview};
+    return {...session,cloudLoadState:session.status,localDemoPreview:applicationState.localDemoPreview};
   },
   getLocalRecords:()=>{
     const localData=localDataRepository.readSavedLocalData();
-    return {...localData,settings:localDataRepository.hasValue('settings')?[preferences]:[]};
+    return {...localData,settings:localDataRepository.hasValue('settings')?[applicationState.preferences]:[]};
   },
   listCloudRecords:()=>accountSessionService.listCloudRecords(),
   buildImportPlan:(data,existing)=>buildLocalImportPlan(data,existing,{}),
@@ -205,9 +206,8 @@ const dataManagementController=createDataManagementController({
       await accountSessionService.importLocalData(plan);
       return;
     }
-    beans=[...beans,...plan.beans];recipes=[...recipes,...plan.recipes];brews=[...brews,...plan.brews];experiments=[...experiments,...plan.experiments];
-    if(plan.preferences)preferences=normalizeBrewPreferences(plan.preferences,DEFAULT_PREFERENCES);
-    persist();if(plan.preferences)localDataRepository.saveValue('settings',preferences);
+    applicationState.mergeLocalImportPlan(plan,normalizeBrewPreferences);
+    persist();if(plan.preferences)localDataRepository.saveValue('settings',applicationState.preferences);
   },
   importLocalRecords:plan=>accountSessionService.importLocalData(plan),
   confirmDialog:message=>window.confirm(message),
@@ -222,21 +222,21 @@ document.addEventListener('submit',event=>blockEditsUntilCloudIsReady(event),tru
 document.addEventListener('click',event=>{const button=event.target.closest('button[onclick], [data-brewlab-action], [data-delete-experiment]');if(button&&(/(deleteBrew|deleteBean|deleteRecipe|deleteExperiment|archiveBean|restoreBean)/.test(button.getAttribute('onclick')||'')||['delete-brew','delete-recipe','archive-bean','restore-bean'].includes(button.dataset.brewlabAction)||button.hasAttribute('data-delete-experiment')))blockEditsUntilCloudIsReady(event)},true);
 const brewHistoryController=createBrewHistoryController({
   document,
-  getBrews:()=>brews,
-  getBeans:()=>beans,
-  getExperiments:()=>experiments,
-  getPreferences:()=>preferences,
+  getBrews:()=>applicationState.brews,
+  getBeans:()=>applicationState.beans,
+  getExperiments:()=>applicationState.experiments,
+  getPreferences:()=>applicationState.preferences,
   openBrewDetails:(...args)=>brewRecordController.openDetails(...args)
 });
 brewHistoryController.bind();
 brewRecordController=createBrewRecordController({
   document,
-  getBrews:()=>brews,
-  getBeans:()=>beans,
-  getRecipes:()=>recipes,
-  getPreferences:()=>preferences,
-  getRating:()=>ratingValue,
-  setRatingState:value=>{ratingValue=value},
+  getBrews:()=>applicationState.brews,
+  getBeans:()=>applicationState.beans,
+  getRecipes:()=>applicationState.recipes,
+  getPreferences:()=>applicationState.preferences,
+  getRating:()=>applicationState.ratingValue,
+  setRatingState:value=>{applicationState.ratingValue=value},
   brewRecordService,
   catalogService,
   openModal,
@@ -253,8 +253,8 @@ brewRecordController=createBrewRecordController({
 brewRecordController.bind();
 brewExperimentController=createBrewExperimentController({
   document,
-  getBrews:()=>brews,
-  getPreferences:()=>preferences,
+  getBrews:()=>applicationState.brews,
+  getPreferences:()=>applicationState.preferences,
   experimentService:brewExperimentService,
   selectedBrewIds:()=>brewHistoryController.selectedIds(),
   openModal,
@@ -281,10 +281,10 @@ const appShellController=createAppShellController({
   renderSettings:()=>settingsController.render(),
   renderConnectivity:()=>accountStatusController.render(),
   flushCloudOutbox,
-  getTimezone:()=>preferences.timezone
+  getTimezone:()=>applicationState.preferences.timezone
 });
 appShellController.bind();
-document.addEventListener('click',event=>{const button=event.target.closest('[data-share-brew]');if(!button)return;const brew=brews.find(item=>String(item.id)===button.dataset.shareBrew);if(!brew)return;button.disabled=true;void shareBrewCard(brew,{weightUnit:preferences.weightUnit,temperatureUnit:preferences.temperatureUnit}).then(result=>{if(result==='shared')showToast('風味分享卡已開啟分享');else if(result==='downloaded')showToast('風味分享卡 PNG 已下載')}).catch(error=>{console.error('BrewLab flavor card failed',error);showToast('分享卡產生失敗；請確認瀏覽器支援圖片分享或下載')}).finally(()=>{button.disabled=false})});
+document.addEventListener('click',event=>{const button=event.target.closest('[data-share-brew]');if(!button)return;const brew=applicationState.brews.find(item=>String(item.id)===button.dataset.shareBrew);if(!brew)return;button.disabled=true;void shareBrewCard(brew,{weightUnit:applicationState.preferences.weightUnit,temperatureUnit:applicationState.preferences.temperatureUnit}).then(result=>{if(result==='shared')showToast('風味分享卡已開啟分享');else if(result==='downloaded')showToast('風味分享卡 PNG 已下載')}).catch(error=>{console.error('BrewLab flavor card failed',error);showToast('分享卡產生失敗；請確認瀏覽器支援圖片分享或下載')}).finally(()=>{button.disabled=false})});
 document.addEventListener('focusin',event=>{if(event.target instanceof HTMLInputElement&&event.target.type==='number'){requestAnimationFrame(()=>event.target.select())}});
 function formatDuration(totalSeconds){const seconds=Math.max(0,Math.floor(Number(totalSeconds)||0));return `${Math.floor(seconds/60)}:${String(seconds%60).padStart(2,'0')}`}
 function durationFields(totalSeconds,prefix='time',label='總沖煮時間'){
@@ -293,8 +293,8 @@ function durationFields(totalSeconds,prefix='time',label='總沖煮時間'){
 }
 function readDuration(form,prefix='time'){return Number(form.elements[`${prefix}Minutes`]?.value||0)*60+Number(form.elements[`${prefix}Seconds`]?.value||0)}
 function writeDuration(form,totalSeconds,prefix='time'){if(!form)return;const seconds=Math.max(0,Math.floor(Number(totalSeconds)||0));if(form.elements[`${prefix}Minutes`])form.elements[`${prefix}Minutes`].value=Math.floor(seconds/60);if(form.elements[`${prefix}Seconds`])form.elements[`${prefix}Seconds`].value=seconds%60}
-function openModal(content){timerCleanup?.();timerCleanup=null;simulationCleanup?.();simulationCleanup=null;grinderDialCleanup?.();grinderDialCleanup=null;const modal=document.getElementById('modal');modal.classList.remove('brew-simulation-modal');modal.innerHTML=content;modal.querySelectorAll('form').forEach(form=>{if(form.elements.dose)form.elements.dose.min=preferences.weightUnit==='oz'?'0.001':'0.1';if(form.elements.water)form.elements.water.min=preferences.weightUnit==='oz'?'0.001':'1'});document.getElementById('modal-backdrop').classList.add('open')}function closeModal(){timerCleanup?.();timerCleanup=null;simulationCleanup?.();simulationCleanup=null;grinderDialCleanup?.();grinderDialCleanup=null;document.getElementById('modal').classList.remove('brew-simulation-modal');document.getElementById('modal-backdrop').classList.remove('open')}function backdropClose(e){if(e.target.id==='modal-backdrop')closeModal()}
-function openBrewSimulation(recipeId){const recipe=recipes.find(item=>String(item.id)===String(recipeId));if(!recipe)return;openModal(renderBrewSimulation(recipe));document.getElementById('modal').classList.add('brew-simulation-modal');simulationCleanup=mountBrewSimulation(document.getElementById('brew-simulation'),recipe)}
+function openModal(content){timerCleanup?.();timerCleanup=null;simulationCleanup?.();simulationCleanup=null;grinderDialCleanup?.();grinderDialCleanup=null;const modal=document.getElementById('modal');modal.classList.remove('brew-simulation-modal');modal.innerHTML=content;modal.querySelectorAll('form').forEach(form=>{if(form.elements.dose)form.elements.dose.min=applicationState.preferences.weightUnit==='oz'?'0.001':'0.1';if(form.elements.water)form.elements.water.min=applicationState.preferences.weightUnit==='oz'?'0.001':'1'});document.getElementById('modal-backdrop').classList.add('open')}function closeModal(){timerCleanup?.();timerCleanup=null;simulationCleanup?.();simulationCleanup=null;grinderDialCleanup?.();grinderDialCleanup=null;document.getElementById('modal').classList.remove('brew-simulation-modal');document.getElementById('modal-backdrop').classList.remove('open')}function backdropClose(e){if(e.target.id==='modal-backdrop')closeModal()}
+function openBrewSimulation(recipeId){const recipe=applicationState.recipes.find(item=>String(item.id)===String(recipeId));if(!recipe)return;openModal(renderBrewSimulation(recipe));document.getElementById('modal').classList.add('brew-simulation-modal');simulationCleanup=mountBrewSimulation(document.getElementById('brew-simulation'),recipe)}
 let toastTimer;function showToast(msg){let t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2400)}renderAll();
 // The HTML prototype uses declarative handlers; expose only those handlers through one named bridge.
 window.BrewLab=Object.freeze({
@@ -323,8 +323,7 @@ window.BrewLab=Object.freeze({
   confirmRestoreBackup:dataManagementController.confirmRestoreBackup,cancelBackupPreview:dataManagementController.cancelBackupPreview
 });for(const [name,handler] of Object.entries(window.BrewLab))window[name]=handler;
 
-function cloneLocalSnapshot(){return JSON.parse(JSON.stringify({beans,recipes,brews,experiments,preferences,localDemoPreview,localImportData:localDataRepository.readSavedLocalData()}))}
-function restoreLocalSnapshot(){if(!localSnapshot)return;beans=localSnapshot.beans;recipes=localSnapshot.recipes;brews=localSnapshot.brews;experiments=localSnapshot.experiments||[];preferences=normalizeBrewPreferences(localSnapshot.preferences,DEFAULT_PREFERENCES);localDemoPreview=localSnapshot.localDemoPreview;localSnapshot=null;renderAll();settingsController.render()}
+function restoreLocalSnapshot(){if(!applicationState.restoreLocalSnapshot(normalizeBrewPreferences))return;renderAll();settingsController.render()}
 function describeCloudLoadError(error){
   const code=String(error?.code||'');
   const details=String(error?.message||'');
@@ -345,9 +344,9 @@ accountSessionController=createAccountSessionController({
   getCurrentUser:()=>getAccountContext().user,
   getAuthFlags:()=>({initialized:authInitialized,error:authInitError,loadState:getAccountContext().status}),
   setAuthFlags:({initialized,error})=>{authInitialized=initialized;authInitError=error},
-  setLoadingState:()=>{localDemoPreview=false},
-  clearAccountData:()=>{beans=[];recipes=[];brews=[];experiments=[];preferences=normalizeBrewPreferences(null,DEFAULT_PREFERENCES);renderAll();settingsController.render()},
-  installAccountData:data=>{beans=data.beans;recipes=data.recipes;brews=data.brews;experiments=data.experiments;preferences=normalizeBrewPreferences(data.settings[0],DEFAULT_PREFERENCES)},
+  setLoadingState:()=>{applicationState.localDemoPreview=false},
+  clearAccountData:()=>{applicationState.clearAccountData(normalizeBrewPreferences);renderAll();settingsController.render()},
+  installAccountData:data=>{applicationState.installAccountData(data,normalizeBrewPreferences)},
   restoreLocalSnapshot,
   renderApplication:renderAll,
   renderSettings:()=>settingsController.render(),

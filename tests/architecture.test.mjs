@@ -42,6 +42,21 @@ test('account application service is independent from Firebase SDK and browser D
   assert.doesNotMatch(source, /\b(?:document|window|HTMLElement|localStorage|navigator)\b/);
 });
 
+test('application state coordinator owns mutable domain collections without browser or Firebase dependencies', async () => {
+  const coordinator = await readFile(new URL('../src/application/application-state-coordinator.mjs', import.meta.url), 'utf8');
+  const app = await readFile(new URL('../src/app.js', import.meta.url), 'utf8');
+  assert.match(coordinator, /export function createApplicationStateCoordinator/);
+  assert.match(coordinator, /captureLocalSnapshot/);
+  assert.match(coordinator, /restoreLocalSnapshot/);
+  assert.match(coordinator, /mergeLocalImportPlan/);
+  assert.doesNotMatch(coordinator, /from\s+['"][^'"]*(?:firebase|\.\.\/app\.js)['"]/i);
+  assert.doesNotMatch(coordinator, /\b(?:document|window|HTMLElement|localStorage|navigator)\b/);
+  assert.match(app, /createApplicationStateCoordinator/);
+  assert.doesNotMatch(app, /\blet\s+(?:beans|recipes|brews|experiments|preferences|ratingValue|localDemoPreview)\s*=/);
+  assert.match(app, /applicationState\.getCollections\(\)/);
+  assert.match(app, /applicationState\.installAccountData\(/);
+});
+
 test('application, core, shared, and data layers keep browser APIs and Firebase SDK at the composition boundary', async () => {
   const files = await collectSourceFiles();
   const isolatedLayers = new Set(['application', 'core', 'shared', 'data']);

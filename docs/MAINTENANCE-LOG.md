@@ -19,16 +19,27 @@
 
 ## 變更紀錄
 
+### 2026-12-06｜v0.16.7｜Application 狀態協調器
+
+- **變更範圍：** 新增 `src/application/application-state-coordinator.mjs` 與其單元測試；更新 `src/app.js`、架構測試、`package.json`、`sw.js`、README、CHANGELOG、VERSION、版本政策、Graphify 快照與本檔。
+- **目的／行為變更：** 豆款、模板、沖煮、實驗、偏好、表單評分與示範狀態改由 application state coordinator 管理；登入前快照、登入資料替換／清空和本機備份合併也集中處理。`app.js` 將 coordinator 狀態注入現有服務與頁面控制器。
+- **資料相容與回復：** 未更動 localStorage key、資料集合欄位、Firestore 路徑／欄位、Rules 或 indexes，不需遷移。回復時可 revert 本次提交；現有本機與雲端資料格式不變。
+- **自我檢查：** 修改的 JavaScript 執行 `node --check` 通過；`git diff --check` 通過；`pnpm run test:unit` 133/133 通過；`pnpm test:rules` 21/21 通過，使用隔離的 demo Firestore Emulator；`pnpm test:e2e` 58 通過、2 項平台條件略過，包含桌面 Chromium 與 iPhone WebKit 流程。狀態協調器、架構邊界及 Service Worker 定向測試 34/34 通過。Graphify 0.9.127 更新為 650 節點、1,503 條關係、29 個社群；`graphify cycles --json` 回傳空陣列。沒有改 UI，未做人工視覺檢查；E2E 的桌面／iPhone主要操作流程均通過。
+- **錯誤／警告：** 沒有測試失敗。Node 顯示 `NO_COLOR` 與 `FORCE_COLOR` 同時設定的環境提示；Rules Emulator 負向案例輸出預期的 `PERMISSION_DENIED` 訊息，均未影響結果。
+- **根因與修正：** 兩項輸出分別來自執行環境色彩變數衝突及安全規則拒絕測試資料，並非應用程式錯誤；完整測試命令均以成功狀態結束。
+- **推送／部署：** 待提交推送後確認本機與 `origin/main` 一致，並查核 GitHub Actions `quality`、Pages 部署及 smoke check。
+- **未解事項／回復方式：** 架構仍是模組化單體；`app.js` 仍組裝 Firebase、Repository、application service 與 feature controller。沒有資料遷移；revert 本批提交可回復程式與文件。
+
 ### 2026-12-06｜v0.16.6｜App Shell 與同步邊界拆分
 
 - **變更範圍：** `src/features/app-shell-controller.js`、`src/app.js`、`src/application/cloud-sync-service.mjs`、`src/core/cloud-outbox.mjs`、`sw.js`、架構／controller 測試、`graphify-out/`、README、CHANGELOG、VERSION 與本檔。
 - **目的／行為變更：** 導覽、跨頁 render 協調和 online/offline 事件移入 App Shell controller；cloud sync 的儲存及網路狀態由組裝入口注入，core outbox 不再預設讀取 localStorage。新增分層邊界與 shell 行為測試，更新 Service Worker 模組快取及 Graphify 架構快照。
 - **資料相容與回復：** 不更動 localStorage key／outbox schema、Firestore 欄位、Rules 或 indexes。可 revert 本次提交還原程式和版本文件；不需遷移或還原使用者資料。
-- **自我檢查：** 所有修改 JavaScript 執行 `node --check` 通過；`git diff --check` 通過；`pnpm run test:unit` 129/129 通過；`pnpm test:rules` 21/21 通過（需在受限沙盒外啟動 emulator）；`pnpm test:e2e` 58 通過、2 預期略過（desktop 的 mobile-only 用例、Windows WebKit 的 Blob 下載用例；相應流程在 iPhone E2E／Chromium E2E 與匯出單元測試覆蓋）。Graphify 0.9.127 重建快照為 643 節點、1,492 關係、27 社群；`graphify cycles --json` 為空。桌面與 iPhone 瀏覽器 E2E 均通過主要導覽、首頁返回及設定操作。GitHub Actions 尚待本次推送後執行。
+- **自我檢查：** 所有修改 JavaScript 執行 `node --check` 通過；`git diff --check` 通過；`pnpm run test:unit` 129/129 通過；`pnpm test:rules` 21/21 通過（需在受限沙盒外啟動 emulator）；`pnpm test:e2e` 58 通過、2 預期略過（desktop 的 mobile-only 用例、Windows WebKit 的 Blob 下載用例；相應流程在 iPhone E2E／Chromium E2E 與匯出單元測試覆蓋）。Graphify 0.9.127 重建快照為 643 節點、1,492 關係、27 社群；`graphify cycles --json` 為空。桌面與 iPhone 瀏覽器 E2E 均通過主要導覽、首頁返回及設定操作。GitHub Actions 的完整 quality 工作及 Pages 部署、smoke check 均成功。
 - **錯誤／警告：** 沙盒內 Rules 測試因無法啟動 `127.0.0.1:4400` Emulator hub 而逾時；沙盒內 Playwright 和 in-app localhost 預覽也無法連至本機 server。受限環境中出現 Node `NO_COLOR`／`FORCE_COLOR` 警告。
 - **根因與修正：** 啟動 Firebase Emulator 與 Playwright localhost 伺服器時需要 sandbox 無法提供的 loopback 存取；使用者先前已授權提升權限，因此在較寬鬆執行環境重跑 Rules 與 E2E，兩者均通過。in-app browser URL policy 仍阻止 localhost 預覽，因此沒有將手動預覽結果記為通過；以桌面 Chromium 和 iPhone 16 WebKit 自動化操作驗證導覽。
-- **推送／部署：** 待本次提交推送後查核 GitHub Actions `quality`、Pages 部署與 smoke check，並補記實際結果。
-- **未解事項／回復方式：** 無資料遷移或程式測試失敗；Pages workflow 結果待推送後確認。若需回復，可 revert 本次架構拆分與版本更新。
+- **推送／部署：** commit `48ea1d1636a58097058772d1131beee1ceabfb32` 已推送至 `main`；本機 `HEAD` 與 `origin/main` 相同。GitHub Actions [run #47617007464](https://github.com/Trilobitexz/BrewLab/actions/runs/47617007464) 的 `quality`、`deploy`、`Deploy static site` 與 `Smoke check deployed Pages assets` 均成功。
+- **未解事項／回復方式：** 無資料遷移或程式測試失敗；in-app browser URL policy 阻止本機預覽，但桌面與 iPhone E2E 已通過導覽及操作流程。若需回復，可 revert 本次架構拆分與版本更新。
 
 ### 2026-12-06｜v0.16.4｜Graphify CLI 修復與架構圖重評
 

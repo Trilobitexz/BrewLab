@@ -6,6 +6,16 @@
 
 ### Development
 
+## [0.16.7] - 2026-12-06
+
+### Improved
+
+- 將豆款、模板、沖煮、實驗、偏好和登入前資料快照集中至 application state coordinator；不改變本機儲存與 Firestore 資料格式。
+
+### Development
+
+- 新增 coordinator 狀態／快照測試，並納入離線 App Shell 快取。
+
 ## [0.16.6] - 2026-12-06
 
 ### Development
