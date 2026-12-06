@@ -422,3 +422,4 @@
 @media(max-width:900px){.lab-entry-card{grid-template-columns:minmax(0,1fr) minmax(175px,.62fr);min-height:190px}}
 @media(max-width:680px){.lab-entry-card{grid-template-columns:minmax(0,1fr);gap:8px;min-height:0}.lab-entry-card .card-head>.btn{width:100%;align-self:stretch}.lab-entry-visual{grid-column:1;min-height:132px}.lab-drip-svg{width:min(72%,205px)}}
 @media(prefers-reduced-motion:reduce){.lab-drip-drop,.lab-server-coffee,.lab-server-ripple{animation:none}.lab-drip-drop{opacity:.82;transform:translateY(9px)}.lab-drip-drop-two{transform:translateY(20px)}.lab-drip-drop-three{transform:translateY(31px)}.lab-server-ripple{opacity:.45;transform:scale(1.5)}}
+.dashboard-lab{align-self:start}

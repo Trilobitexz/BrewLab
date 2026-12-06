@@ -19,15 +19,26 @@
 
 ## 變更紀錄
 
+### 2026-12-07｜v0.17.4｜總覽實驗室卡片比例微調
+
+- **變更範圍：** `src/styles.css`、`index.html`、`sw.js`、`VERSION`、README、`docs/RELEASE-POLICY.md`、CHANGELOG 與本檔。
+- **目的／行為變更：** 桌面 Bento 網格中實驗室卡與較高的最近沖煮清單原先共用一列，卡片被拉伸並留下大量垂直空白。改為依自身內容定高並頂端對齊；插畫左右配置和手機直向排列不變。版本升至 `0.17.4` 並更新離線快取版本。
+- **資料相容與回復：** 未修改 localStorage、Firestore 欄位、Rules、索引或使用者資料；無資料遷移。可回復本批程式提交並將版本與 Service Worker 快取還原至 `0.17.3`。
+- **自我檢查：** `git diff --check` 與 `node --check sw.js` 通過。本機 Chromium 實際量測並截圖：桌面視窗 1365px 下卡片為 479×204px；390px 手機視窗下為 358×342px，確認動畫完整且手機版未受影響。桌面 Chromium／iPhone 16 WebKit E2E 62 項通過、2 項依平台條件略過。
+- **錯誤／警告：** 首次尺寸量測腳本錯誤查找卡片子元素而中止，未造成應用程式變更；Playwright 執行期間 Node 顯示 `NO_COLOR` 與 `FORCE_COLOR` 環境設定提示。
+- **根因與修正：** 首次量測腳本把卡片外層誤當成子元素，修正量測方式後截圖與尺寸取得成功。應用程式修正根因為 CSS Grid 預設伸展對齊；設定實驗室卡片 `align-self: start` 後，桌面高度回到內容需要的尺寸。Node 色彩提示不影響測試。
+- **推送／部署：** 尚未提交或推送；GitHub Actions 尚未觸發。
+- **未解事項／回復方式：** 無已知功能或資料風險；實體 iPhone Safari 未檢查。
+
 ### 2026-12-07｜v0.17.3｜實驗室滴濾動畫與深色介面修整
 
 - **變更範圍：** `index.html`、`src/styles.css`、`src/theme.css`、`sw.js`、`VERSION`、README、CHANGELOG 與本檔。
 - **目的／行為變更：** 總覽「沖煮實驗室」卡片加入 SVG 濾杯滴落至分享壺的分段動畫與液面漣漪，純 CSS／SVG 呈現，遵守減少動態效果設定。修整深色模式下沖煮詳情摘要、感官分數、滑桿、雙杯比較與實驗空狀態的表面、邊框與文字對比；更新 Service Worker 快取版本。
 - **資料相容與回復：** 未修改 localStorage、Firestore 欄位、Rules、索引或使用者資料；無資料遷移。可回復本批程式提交並將 `VERSION`、About 摘要及 Service Worker 快取版本還原至 `0.17.2`。
 - **自我檢查：** `git diff --check` 通過；`node --check sw.js` 通過；桌面 Chromium／iPhone 16 WebKit E2E 62 項通過、2 項依平台條件略過。另以桌面深色模式檢視首頁動畫、沖煮詳情和比較面板；以 390px 手機寬度檢視首頁動畫及感官滑桿，滑桿表面與數值標籤符合深色主題。E2E 外觀案例的文字對比檢查通過。Rules Emulator 未執行，因未改 Firebase 資料路徑、欄位、Rules 或索引。
-- **錯誤／警告：** 第一次一般沙盒 Playwright 啟動沒有輸出測試結果，約 60 秒後停止；重跑時 Node 顯示 `NO_COLOR` 與 `FORCE_COLOR` 環境設定提示。
-- **根因與修正：** 第一次執行未能確認更細的阻擋原因；使用允許本機 loopback 的方式重跑後 62 項通過。深色模式問題來自個別表面沿用淺色固定背景，以及滑桿原生軌道未配合深色主題；改用主題變數和自訂軌道樣式後，桌機與手機尺寸目視清楚。Node 色彩環境提示不影響結果。
-- **推送／部署：** 尚未提交或推送；GitHub Actions 尚未觸發。
+- **錯誤／警告：** 第一次一般沙盒 Playwright 啟動沒有輸出測試結果，約 60 秒後停止；重跑時 Node 顯示 `NO_COLOR` 與 `FORCE_COLOR` 環境設定提示。GitHub Pages 首次部署在 `Deploy static site` 步驟回報 `Deployment failed, try again later.`。
+- **根因與修正：** 第一次 Playwright 執行未能確認更細的阻擋原因；使用允許本機 loopback 的方式重跑後 62 項通過。深色模式問題來自個別表面沿用淺色固定背景，以及滑桿原生軌道未配合深色主題；改用主題變數和自訂軌道樣式後，桌機與手機尺寸目視清楚。首次 Pages 失敗時，artifact 已成功上傳且部署請求已建立，但 GitHub 沒有提供更具體根因；同一工作流程重跑後成功，未需修改程式。Node 色彩環境提示不影響結果。
+- **推送／部署：** commit `72549cb991ac58239718e051959e7489df015161` 已推送至 `main`，本機 `HEAD` 與 `origin/main` 一致。GitHub Actions [run #47673089924](https://github.com/Trilobitexz/BrewLab/actions/runs/47673089924)：`quality` 成功；首次 Pages deploy 失敗，手動重跑 attempt 2 成功，`Smoke check deployed Pages assets` 通過。正式網站已顯示實驗室滴濾卡。此部署結果補記屬純維護紀錄，留在工作樹，併入下一次程式提交。
 - **未解事項／回復方式：** 無已知功能或資料風險；未以實體 iPhone Safari 檢查。
 
 ### 2026-12-06｜v0.17.2｜總覽視覺層級與捲動互動
