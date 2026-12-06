@@ -19,6 +19,17 @@
 
 ## 變更紀錄
 
+### 2026-12-07｜v0.17.6｜修正總覽實驗室入口內距
+
+- **變更範圍：** `src/styles.css`、首頁 E2E、`index.html`、`sw.js`、`VERSION`、README、`CHANGELOG.md`、`docs/RELEASE-POLICY.md` 與本檔。
+- **目的／行為變更：** 將總覽實驗室入口的三項功能文字、圓點與查看按鈕向內縮進，對齊卡片標題及說明；手機按鈕仍保留全寬可點擊區域。版本升至 `0.17.6` 並更新離線快取版本。
+- **資料相容與回復：** 未修改 localStorage、Firestore 欄位、Rules、索引或使用者資料；無資料遷移。可回復本批提交並將版本及 Service Worker 快取還原至 `0.17.5`。
+- **自我檢查：** `git diff --check`、`node --check sw.js`、`node --check tests/e2e/brew-workflows.spec.mjs` 通過；`pnpm test:unit` 161/161 通過；桌面 Chromium 與 iPhone 16 WebKit 的首頁入口 E2E 2/2 通過，確認標題、功能清單、按鈕水平對齊，以及三項文字在說明下方、按鈕上方，導覽操作成功。
+- **錯誤／警告：** E2E 執行期間 Node 顯示 `NO_COLOR`／`FORCE_COLOR` 環境提示，未影響測試結果。
+- **根因與修正：** 標題與說明沿用 `.card-head` 的水平內距，清單重設了預設清單內距，按鈕也沒有左側內距，造成兩者貼近卡片外框。為清單加上與標題相同的左內縮，按鈕對齊相同起點，並為手機寬度扣除內縮值以維持邊界。
+- **推送／部署：** 尚未提交或推送；GitHub Actions 尚未觸發。推送後待補記 Actions 結果。
+- **未解事項／回復方式：** 無已知程式或資料風險；未以實體 iPhone Safari 檢查。
+
 ### 2026-12-07｜v0.17.5｜恢復實驗室卡片比例並重排入口文字
 
 - **變更範圍：** `index.html`、`src/styles.css`、`src/theme.css`、首頁 E2E、`sw.js`、`VERSION`、README、`CHANGELOG.md`、`docs/RELEASE-POLICY.md` 與本檔。
@@ -27,7 +38,7 @@
 - **自我檢查：** `git diff --check`、`node --check sw.js`、`node --check tests/e2e/brew-workflows.spec.mjs` 通過。`pnpm test:e2e` 桌面 Chromium 與 iPhone 16 WebKit 合計 64 項：62 通過、2 項依平台條件略過；另在測試中新增的首頁入口案例於兩平台重跑均通過，確認三項文字次序、卡片 `align-self: stretch`、文字位於說明與按鈕之間及查看實驗室導覽。
 - **錯誤／警告：** 初次受限沙盒啟動 E2E 未能建立本機測試服務；執行期間另有 Node `NO_COLOR`／`FORCE_COLOR` 設定提示。Chrome 桌面控制權未授予，因此沒有以原生桌面視窗操作。
 - **根因與修正：** 受限執行環境拒絕本機 loopback 連線；在授權本機測試服務存取後重跑，E2E 全數完成。Node 色彩提示不影響測試；改以 Playwright 桌面 Chromium 與 iPhone WebKit 案例核對實際版面尺寸關係和導覽操作。
-- **推送／部署：** 尚未提交或推送；GitHub Actions 尚未觸發。推送後待補記 Actions 結果。
+- **推送／部署：** commit `ce2f48773080047d0da16d5011884d3cbf56b95b` 已推送至 `main`，本機 `HEAD` 與 `origin/main` 一致。GitHub Actions [run #47676249429](https://github.com/Trilobitexz/BrewLab/actions/runs/47676249429) 的 `quality`、Pages `deploy` 與 `Smoke check deployed Pages assets` 均成功。部署結果是純維護紀錄補記，依維護規範留在工作樹，併入下一個程式提交。
 - **未解事項／回復方式：** 無已知程式或資料風險；未以實體 iPhone Safari 檢查。
 
 ### 2026-12-07｜v0.17.4｜總覽實驗室卡片比例微調
