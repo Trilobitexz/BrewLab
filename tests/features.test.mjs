@@ -8,6 +8,7 @@ import { parseBrewSteps } from '../src/features/brew-timer.js';
 import { isBodumGrinder, parseBodumGrindLevel, renderBodumGrinderDial } from '../src/features/bodum-grinder-dial.js';
 import { resolveTemplateGrinder } from '../src/features/grinder-adaptation.js';
 import { createAccountStatusController } from '../src/features/account-status-controller.js';
+import { collectFlavorTags, formatFlavorTag, renderSavedSensoryDescriptors, renderSensoryDescriptorPicker, summarizeFlavorDescriptors } from '../src/features/sensory-descriptor-picker.js';
 
 test('brew comparison highlights parameter, rating, and flavor differences', () => {
   const rows = compareBrews({ beanName: 'A', dose: 15, water: 240, temp: 92, time: 150, rating: 4, tags: ['莓果'] }, { beanName: 'A', dose: 15, water: 250, temp: 90, time: 165, rating: 5, tags: ['柑橘'] });
@@ -57,6 +58,38 @@ test('backup parser accepts schema v1 and v2, validates shape, and includes v1 w
   assert.throws(() => parseBackupText(JSON.stringify({ app: 'Other', schemaVersion: 1, data: {} })), /支援的 BrewLab/);
 });
 
+test('backup preferences preserve advanced sensory mode and reject unsupported values', () => {
+  const valid = buildBackup({ beans: [], recipes: [], brews: [], experiments: [], preferences: { sensoryMode: 'advanced' } });
+  assert.equal(parseBackupText(JSON.stringify(valid)).data.preferences.sensoryMode, 'advanced');
+  const invalid = buildBackup({ beans: [], recipes: [], brews: [], experiments: [], preferences: { sensoryMode: 'official-cva' } });
+  assert.throws(() => parseBackupText(JSON.stringify(invalid)), /偏好欄位「sensoryMode」格式不正確/);
+});
+
+test('hierarchical flavor descriptors remain separate from free tags and summarize liking independently', () => {
+  const lemon = 'sensory:fruit/citrus/lemon';
+  const orange = 'sensory:fruit/citrus/orange';
+  const tags = collectFlavorTags({ customText: '橘皮，茉莉', descriptors: [lemon, lemon] });
+  assert.deepEqual(tags, [lemon, '橘皮', '茉莉']);
+  assert.equal(formatFlavorTag(lemon), '檸檬');
+  const picker = renderSensoryDescriptorPicker([lemon]);
+  assert.match(picker, /果香/);
+  assert.match(picker, /柑橘/);
+  assert.match(picker, new RegExp(`value="${lemon}" checked`));
+  const savedSimple = renderSavedSensoryDescriptors([lemon]);
+  assert.match(savedSimple, /已記錄的分類描述/);
+  assert.match(savedSimple, new RegExp(`name="sensoryDescriptors" value="${lemon}"`));
+
+  const summary = summarizeFlavorDescriptors([
+    { rating: 5, tags: [lemon, lemon, '橘皮'] },
+    { rating: 3, tags: [lemon, orange] },
+    { rating: 0, tags: [lemon] }
+  ]);
+  const lemonSummary = summary.find((item) => item.tag === lemon);
+  assert.equal(lemonSummary.count, 3);
+  assert.equal(lemonSummary.averagePreference, 4);
+  assert.equal(lemonSummary.preferenceCount, 2);
+});
+
 test('backup parser validates every record field and preserves actual demo backup data', async () => {
   const { initialBeans, initialRecipes, initialBrews } = await import('../src/data/demo-data.js');
   const backup = buildBackup({ beans: initialBeans, recipes: initialRecipes, brews: initialBrews, experiments: [], preferences: { locale: 'zh-TW', timezone: 'Asia/Taipei', weightUnit: 'g', temperatureUnit: 'C', dose: 15, water: 240, temp: 92, time: 165, dripper: 'Hario V60', grinder: 'Bodum Bistro 10903', grind: '6/12' } });
@@ -87,20 +120,24 @@ test('experiment compares personal ratings, sensory changes, parameters, and fla
 
 test('flavor analysis counts samples and keeps sensory trend and parameter-rating associations separate', () => {
   const brews = [
-    { id: '1', beanId: 'a', date: '2026-01-01', rating: 3, acidity: 2, sweetness: 3, bitterness: 4, body: 2, temp: 90, dose: 15, water: 240, time: 150 },
-    { id: '2', beanId: 'a', date: '2026-01-02', rating: 5, acidity: 4, sweetness: 5, bitterness: 2, body: 4, temp: 94, dose: 15, water: 255, time: 180 },
+    { id: '1', beanId: 'a', date: '2026-01-01', rating: 3, acidity: 2, sweetness: 3, bitterness: 4, body: 2, temp: 90, dose: 15, water: 240, time: 150, tags: ['sensory:fruit/citrus/lemon'] },
+    { id: '2', beanId: 'a', date: '2026-01-02', rating: 5, acidity: 4, sweetness: 5, bitterness: 2, body: 4, temp: 94, dose: 15, water: 255, time: 180, tags: ['sensory:fruit/citrus/lemon'] },
     { id: '3', beanId: 'b', date: '2026-01-03', rating: 1, temp: 88, dose: 15, water: 225, time: 120 }
   ];
   const result = analyzeFlavor(brews, 'a');
   assert.equal(result.n, 2);
   assert.deepEqual(result.sensory.find((item) => item.key === 'sweetness').values, [3, 5]);
   assert.equal(result.parameters.find((item) => item.key === 'temp').n, 2);
+  assert.equal(result.descriptors[0].label, '檸檬');
+  assert.equal(result.descriptors[0].averagePreference, 4);
   const markup = renderFlavorAnalysis(brews, [{ id: 'a', name: 'A 豆' }], 'a');
   assert.match(markup, /樣本 n=2/);
   assert.match(markup, /不是因果結論/);
   assert.match(markup, /<polyline class="analysis-series-0"/);
   assert.match(markup, /<circle class="analysis-series-0"/);
   assert.match(markup, /<span class="analysis-series-0"><i><\/i>/);
+  assert.match(markup, /風味描述分布/);
+  assert.match(markup, /喜好均值 4.0 \/ 5/);
 });
 
 test('template timer parses target water and explicit/estimated step times', () => {

@@ -1,5 +1,6 @@
 import { escapeHtml, fmtDate, fmtTime, ratio } from '../shared/format.js';
 import { formatTemperature } from '../shared/units.js';
+import { formatFlavorTag } from './sensory-descriptor-picker.js';
 import { EXPERIMENT_VARIABLES, normalizeExperiment } from '../application/brew-experiment-service.mjs';
 
 export { EXPERIMENT_VARIABLES, normalizeExperiment };
@@ -39,7 +40,7 @@ export function renderExperimentCards(experiments = [], brews = [], { timeZone =
     const summary = summarizeExperiment(experiment, brews);
     const variable = EXPERIMENT_VARIABLES.find(([key]) => key === experiment.variable)?.[1] || '單一變因';
     const rows = summary.outcomes.map(({ brew, ratingDelta, temperatureDelta, ratioDelta, timeDelta, sensoryDeltas, addedTags, removedTags }) => {
-      const tags = [...addedTags.map((tag) => `＋${tag}`), ...removedTags.map((tag) => `−${tag}`)].join('、') || '風味標籤無變化';
+      const tags = [...addedTags.map((tag) => `＋${formatFlavorTag(tag)}`), ...removedTags.map((tag) => `−${formatFlavorTag(tag)}`)].join('、') || '風味標籤無變化';
       const sensory = [['acidity','酸'],['sweetness','甜'],['bitterness','苦'],['body','醇厚']].filter(([key])=>sensoryDeltas[key]!=null).map(([key,label])=>`${label} ${delta(sensoryDeltas[key],'',0)}`).join(' · ') || '感官評分未完整';
       const temperatureDeltaDisplay = temperatureDelta == null ? '—' : delta(temperatureUnit === 'F' ? temperatureDelta * 1.8 : temperatureDelta, temperatureUnit === 'F' ? '°F' : '°C', 1);
       return `<tr class="${brew.id === summary.baseline?.id ? 'experiment-baseline' : ''}"><th>${brew.id === summary.baseline?.id ? '基準杯' : '比較杯'}<small>${escapeHtml(fmtDate(brew.date, timeZone))} ${escapeHtml(fmtTime(brew.date, timeZone))}</small></th><td>${escapeHtml(brew.beanName || '')}<small>${escapeHtml(formatTemperature(brew.temp, temperatureUnit))} · 1:${escapeHtml(ratio(brew.dose, brew.water))} · ${escapeHtml(formatDuration(brew.time))}</small></td><td>${brew.rating ? `★ ${Number(brew.rating).toFixed(1)}` : '未評分'}<small>相對喜好 ${brew.id === summary.baseline?.id ? '基準' : delta(ratingDelta, ' 分', 1)}</small></td><td>${escapeHtml(tags)}<small>感官變化 ${brew.id === summary.baseline?.id ? '基準杯' : escapeHtml(sensory)} · 水溫 ${brew.id === summary.baseline?.id ? '基準' : temperatureDeltaDisplay} · 粉水比 ${brew.id === summary.baseline?.id ? '基準' : delta(ratioDelta, '', 1)} · 時間 ${brew.id === summary.baseline?.id ? '基準' : delta(timeDelta, ' 秒')}</small></td></tr>`;

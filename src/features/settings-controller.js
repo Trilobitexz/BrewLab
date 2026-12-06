@@ -90,6 +90,7 @@ export function createSettingsController({
     const temperatureUnit = String(data.get('temperatureUnit'));
     const preferences = normalizePreferences({
       locale: 'zh-TW',
+      sensoryMode: String(data.get('sensoryMode')),
       timezone: String(data.get('timezone')),
       weightUnit,
       temperatureUnit,

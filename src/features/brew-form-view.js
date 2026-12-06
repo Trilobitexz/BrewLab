@@ -1,6 +1,7 @@
 import { escapeHtml, ratio } from '../shared/format.js';
 import { temperatureInputBounds, toTemperatureInput, toWeightInput, weightInputStep } from '../shared/units.js';
 import { renderBodumGrinderDial } from './bodum-grinder-dial.js';
+import { customFlavorTags, renderSensoryDescriptorPicker } from './sensory-descriptor-picker.js';
 
 function durationFields(totalSeconds, label = '總沖煮時間') {
   const seconds = Math.max(0, Math.floor(Number(totalSeconds) || 0));
@@ -25,6 +26,8 @@ export function renderBrewForm({ availableBeans, recipes, defaultBeanId, beanPla
   const grinder = parameters?.grinder || preferences.grinder || '';
   const grind = parameters?.grind || preferences.grind || '';
   const weightMinimum = weightUnit === 'oz' ? '0.001' : '0.1';
+  const flavorPicker = preferences.sensoryMode === 'advanced' ? renderSensoryDescriptorPicker(parameters?.tags) : '';
+  const customTags = customFlavorTags(parameters?.tags).join('，');
   const sensoryInputs = sensoryDimensions.map(([key, label]) => `<div class="field sensory-field"><label for="sensory-${key}">${label}</label><div class="sensory-input"><input id="sensory-${key}" name="${key}" type="range" min="1" max="5" step="1" value="${parameters?.[key] ?? 3}"><output>${parameters?.[key] ?? 3}</output></div></div>`).join('');
   return `<div class="modal-head"><div><h2>記錄一杯新沖煮</h2><p>沿用熟悉的設定，開始這次的風味實驗。</p></div><button class="close" data-modal-close aria-label="關閉">×</button></div><form class="form" data-brew-form><div class="form-grid">
     <div class="field full"><label>咖啡豆 <span>必填</span></label><select name="beanId" id="brew-bean" required>${beanPlaceholder}${beanOptions}<option value="__new">＋ 快速新增豆款…</option></select></div>
@@ -42,8 +45,9 @@ export function renderBrewForm({ availableBeans, recipes, defaultBeanId, beanPla
     <div class="field full grinder-dial-field" data-grinder-dial-host hidden>${renderBodumGrinderDial()}</div>
     <div class="section-label">品飲結果</div>
     <div class="field"><label>個人喜好評分 <span>1 不喜歡 · 5 很喜歡</span></label><div class="rating-control" id="rating-control">${[1, 2, 3, 4, 5].map(value => `<button type="button" class="${value <= ratingValue ? 'selected' : ''}" data-brew-rating="${value}" aria-label="${value} 分">★</button>`).join('')}</div></div>
-    <div class="section-label">感官強度 <span>自評 1（低）到 5（高）</span></div>${sensoryInputs}
-    <div class="field"><label>風味標籤 <span>選填</span></label><input name="tags" maxlength="900" placeholder="最多 10 項，例如 水蜜桃、茉莉"></div>
+    <div class="section-label">感受強度（個人自評） <span>1（低）到 5（高）</span></div>${sensoryInputs}
+    ${flavorPicker}
+    <div class="field"><label>${flavorPicker ? '其他風味描述' : '風味標籤'} <span>選填</span></label><input name="tags" maxlength="900" value="${escapeHtml(customTags)}" placeholder="最多 10 項，例如 水蜜桃、茉莉"></div>
     <div class="field full"><label>品飲筆記 <span>選填</span></label><textarea name="note" maxlength="3000" placeholder="記下這杯的風味、口感或下次想嘗試的調整…"></textarea></div>
   </div><div class="modal-actions"><button type="button" class="btn btn-light" data-modal-close>取消</button><button class="btn btn-primary">保存沖煮紀錄　→</button></div></form>`;
 }

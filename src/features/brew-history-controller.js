@@ -3,13 +3,14 @@ import { renderExperimentCards } from './brew-experiments.js';
 import { renderFlavorAnalysis } from './flavor-analysis.js';
 import { renderBrewHistoryRows } from './brew-history-view.js';
 import { escapeHtml } from '../shared/format.js';
+import { flavorTagPath, formatFlavorTag } from './sensory-descriptor-picker.js';
 
 export function filterBrewHistory(brews, { query = '', dripper = '', period = 'all', now = Date.now() } = {}) {
   const normalizedQuery = String(query).toLowerCase();
   const cutoff = period === 'all' ? 0 : now - Number(period) * 86400000;
   return brews
     .filter((brew) => (
-      (!normalizedQuery || `${brew.beanName} ${(brew.tags || []).join(' ')} ${brew.note || ''}`.toLowerCase().includes(normalizedQuery))
+      (!normalizedQuery || `${brew.beanName} ${(brew.tags || []).map((tag) => `${formatFlavorTag(tag)} ${flavorTagPath(tag)}`).join(' ')} ${brew.note || ''}`.toLowerCase().includes(normalizedQuery))
       && (!dripper || brew.dripper === dripper)
       && new Date(brew.date).getTime() >= cutoff
     ))

@@ -80,6 +80,7 @@ function validRecipe(overrides = {}) {
 function validSettings(overrides = {}) {
   return {
     locale: 'zh-TW',
+    sensoryMode: 'simple',
     timezone: 'Asia/Taipei',
     weightUnit: 'g',
     temperatureUnit: 'C',
@@ -283,13 +284,23 @@ test('settings rules accept supported time zones and display units', async () =>
   await assertSucceeds(updateDoc(reference, { timezone: 'Europe/Paris', weightUnit: 'g', temperatureUnit: 'C', updatedAt: Timestamp.now() }));
 });
 
+test('settings rules accept advanced sensory mode and legacy settings without that field', async () => {
+  const database = testEnvironment.authenticatedContext('alice').firestore();
+  const reference = doc(database, 'users/alice/settings/advanced-sensory');
+  await assertSucceeds(setDoc(reference, validSettings({ sensoryMode: 'advanced' })));
+  const legacy = validSettings();
+  delete legacy.sensoryMode;
+  await assertSucceeds(setDoc(doc(database, 'users/alice/settings/legacy-sensory'), legacy));
+});
+
 test('settings rules reject unsupported locale, time zone, and units', async () => {
   const database = testEnvironment.authenticatedContext('alice').firestore();
   const invalid = [
     { timezone: 'Mars/Olympus' },
     { weightUnit: 'lb' },
     { temperatureUnit: 'K' },
-    { locale: 'en-US' }
+    { locale: 'en-US' },
+    { sensoryMode: 'cva-official' }
   ];
   for (const [index, override] of invalid.entries()) {
     await assertFails(setDoc(doc(database, `users/alice/settings/invalid-${index}`), validSettings(override)));

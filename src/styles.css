@@ -12,6 +12,42 @@
 .nav button:focus-visible,.mobile-nav button:focus-visible,.btn:focus-visible,.close:focus-visible,.knowledge-card summary:focus-visible{outline:3px solid #9a754b;outline-offset:3px}
 .mobile-nav button{min-height:44px;min-width:48px}
 .close{width:40px;height:40px}
+
+/* Advanced sensory descriptor selection and preference-aware summaries */
+.sensory-descriptor-picker{grid-column:1/-1;border:1px solid var(--line);border-radius:12px;background:var(--white);color:var(--ink);padding:0 13px}
+.sensory-descriptor-picker>summary,.sensory-descriptor-category>summary{cursor:pointer;font-weight:700;line-height:1.5;list-style:none}
+.sensory-descriptor-picker>summary{padding:12px 0}
+.sensory-descriptor-picker>summary::-webkit-details-marker,.sensory-descriptor-category>summary::-webkit-details-marker{display:none}
+.sensory-descriptor-picker>summary::after,.sensory-descriptor-category>summary::after{content:'＋';float:right;color:var(--muted)}
+.sensory-descriptor-picker[open]>summary::after,.sensory-descriptor-category[open]>summary::after{content:'−'}
+.sensory-descriptor-picker>.field-hint{margin:0 0 10px}
+.sensory-descriptor-categories{display:grid;gap:7px;padding:0 0 12px}
+.sensory-descriptor-category{border:1px solid var(--line);border-radius:9px;background:var(--surface-muted);padding:0 10px}
+.sensory-descriptor-category>summary{padding:9px 0}
+.saved-sensory-descriptors{grid-column:1/-1;display:grid;gap:7px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--surface-muted);color:var(--ink);font-size:11px}
+.saved-sensory-descriptors .sensory-descriptor-option{min-height:30px;padding:5px 10px;border:1px solid var(--line);border-radius:999px;background:var(--white);color:var(--ink)}
+.sensory-descriptor-group{margin:0;padding:7px 0 10px;border:0;border-top:1px solid var(--line)}
+.sensory-descriptor-group legend{padding:0 5px;color:var(--muted);font-size:11px;font-weight:650}
+.sensory-descriptor-options{display:flex;flex-wrap:wrap;gap:7px}
+.sensory-descriptor-option{position:relative;display:inline-flex;align-items:center;min-height:38px;cursor:pointer}
+.sensory-descriptor-option input{position:absolute;opacity:0;inset:0}
+.sensory-descriptor-option span{display:grid;place-items:center;min-height:36px;padding:6px 10px;border:1px solid var(--line);border-radius:999px;background:var(--white);color:var(--ink);font-size:12px}
+.sensory-descriptor-option input:checked+span{border-color:var(--green);background:var(--sage);font-weight:700}
+.sensory-descriptor-option input:focus-visible+span{outline:3px solid var(--amber);outline-offset:2px}
+.descriptor-analysis{margin-top:16px;padding:14px;border:1px solid var(--line);border-radius:13px;background:var(--white);color:var(--ink)}
+.descriptor-analysis .analysis-section-title{margin:0 0 10px}
+.descriptor-analysis .analysis-section-title h3{margin:0}
+.descriptor-analysis .analysis-section-title p{margin:4px 0 0;color:var(--muted);font-size:11px}
+.descriptor-frequency-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 18px}
+.descriptor-frequency-row{min-width:0}
+.descriptor-frequency-heading{display:flex;justify-content:space-between;gap:8px;font-size:12px}
+.descriptor-frequency-heading strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.descriptor-frequency-heading>span,.descriptor-frequency-row small{color:var(--muted)}
+.descriptor-frequency-track{height:7px;margin:5px 0;border-radius:99px;background:var(--surface-muted);overflow:hidden}
+.descriptor-frequency-track span{display:block;height:100%;border-radius:inherit;background:var(--chart-series-1)}
+.descriptor-frequency-row small{font-size:10px}
+.descriptor-analysis .analysis-caption{margin:10px 0 0;max-width:none}
+@media(max-width:680px){.descriptor-frequency-list{grid-template-columns:minmax(0,1fr)}.sensory-descriptor-options{gap:6px}}
 .btn:disabled{cursor:not-allowed;opacity:.58;transform:none;box-shadow:none}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 .nav{gap:2px}.nav button{padding-left:11px;padding-right:11px}

@@ -90,6 +90,7 @@ function toCloudRecord(collectionName, values) {
   if (collectionName === "settings") {
     return {
       locale: values.locale,
+      sensoryMode: values.sensoryMode ?? 'simple',
       timezone: values.timezone,
       weightUnit: values.weightUnit,
       temperatureUnit: values.temperatureUnit,

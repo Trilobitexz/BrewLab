@@ -19,6 +19,17 @@
 
 ## 變更紀錄
 
+### 2026-12-06｜v0.16.0｜進階感官描述與個人喜好分析
+
+- **變更範圍：** 設定與品飲表單、階層式風味詞選擇器、實驗室風味分析、歷史／比較／實驗／搜尋／CSV／分享卡呈現、偏好與 Firestore 映射、JSON 備份驗證、Firestore Rules、Service Worker、README／版本文件與測試。
+- **目的／行為變更：** 可在設定切換簡易及進階品飲記錄。進階模式採 BrewLab 自訂的階層式風味描述分類，可與自由文字並用；實驗室顯示風味描述出現次數及相關沖煮紀錄的個人喜好均值，並保留喜好評分與感受強度分開記錄。這不是 SCA 官方風味輪或完整 CVA 評鑑。
+- **資料相容與回復：** 新增 `sensoryMode` 偏好值（`simple`／`advanced`），使用既有 settings 文件與 schema v2 備份偏好物件；未建立新集合或修改備份 schema。舊 Firestore 設定與舊備份沒有該欄位時，客戶端正規化為 `simple`，Rules 接受缺少該選填欄位的舊文件。已選描述以穩定 ID 存於現有 `brews.tags` 陣列，自由文字標籤原樣保留；無需轉換既有沖煮資料。回復程式可 revert 本版本提交，既有資料無須回復或遷移。
+- **自我檢查：** `pnpm test` 通過：單元／架構測試 115/115、Firestore Rules Emulator 21/21、Playwright 桌面 Chromium 與 iPhone 16 WebKit 共 56 項通過、2 項平台限定略過；定向 E2E 亦驗證感官模式設定、描述保存與詳情、風味分布、一般新增／編輯／刪除流程。所有修改／新增 JavaScript（含測試）`node --check` 通過，`git diff --check` 通過。Firestore Rules 測試使用 `demo-brewlab-rules` 本機 Emulator，未操作正式 Firestore。Graphify CLI 在目前執行環境不可用，未更新程式碼圖譜快照。
+- **錯誤／警告：** 初次定向 E2E 的分析斷言失敗；完整測試中的 Rules 負向案例輸出預期 `PERMISSION_DENIED`，Node／Playwright 顯示 `NO_COLOR` 與 `FORCE_COLOR` 提示，均未造成最終測試失敗。
+- **根因與修正：** E2E 誤以為剛加入的「檸檬」描述一定會出現在分布圖前 8 項；該豆已存在 8 種描述且視圖有意限制最多顯示 8 項。修正測試改驗證可見分布列包含個人喜好均值，並由詳情流程直接驗證檸檬標籤已保存。桌面與 iPhone 定向 E2E 及完整測試套件重跑均通過。環境提示不影響結果。
+- **推送／部署：** 尚未推送；推送後查核 `origin/main` 與 GitHub Pages Actions，並補記實際結果。Firestore Rules 尚未部署到正式專案；本次只在本機 Emulator 驗證。
+- **未解事項／回復方式：** Graphify 架構快照仍是舊程式碼快照，因目前環境找不到 Graphify CLI 未更新；不影響網站執行或 Pages 部署。BrewLab 自訂分類不是官方 SCA CVA 流程。回復方式為 revert 本版本提交；資料相容且不需遷移。
+
 ### 2026-12-06｜v0.15.1｜Graphify 架構快照納入專案
 
 - **變更範圍：** `.gitignore`、`README.md`、`graphify-out/`（Graphify 互動 HTML、報告、JSON、manifest 與分析索引）。
@@ -27,7 +38,7 @@
 - **自我檢查：** `graphify --version` 回報 0.9.127；在專案根目錄執行 `graphify query "Firebase account session cloud sync repository" --depth 1 --budget 500`，成功載入 `graphify-out/graph.json` 並找到 72 個相關節點；`graphify cycles --max-length 5 --top 10` 回報未偵測到循環匯入；確認 Pages workflow 只複製明列網站資產；掃描圖譜輸出未發現常見 API key、私鑰或 GitHub token 格式；`git diff --check` 通過。圖譜為 601 節點、1,377 關係；未執行應用程式測試，因本批只新增維護用文件與分析產物。
 - **錯誤／警告：** Git 顯示 `.gitignore` 與維護紀錄的 LF／CRLF 轉換提示，未造成檢查失敗。
 - **根因與修正：** 無程式錯誤；行尾提示來自 Git 的 Windows 行尾轉換設定，保留目前檔案內容。
-- **推送／部署：** 尚未推送；推送後確認 `origin/main` 與 GitHub Actions。此資料夾不會納入 Pages artifact。
+- **推送／部署：** commit `86cdc6071d86dae456d1221dcaae0cd76b02965a` 已推送至 `main`，本機 `HEAD` 與 `origin/main` 一致。GitHub Actions [run #58](https://github.com/Trilobitexz/BrewLab/actions/runs/47601646719) 的 `quality` 與 `deploy` 均成功；Pages workflow 僅複製明列網站資產，Graphify 資料夾不會部署。此部署結果補記留在工作樹，與後續程式版本一併提交。
 - **未解事項／回復方式：** 圖譜是 commit `67acdb5` 的快照；程式結構變更後需執行 Graphify 更新。移除 `graphify-out/` 與 README 架構圖說明即可回復，忽略規則可一併移除。
 
 ### 2026-12-06｜v0.15.0｜資料透明說明與本機 Firebase Emulator

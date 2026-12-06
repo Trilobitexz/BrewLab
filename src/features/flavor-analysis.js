@@ -1,4 +1,5 @@
 import { escapeHtml } from '../shared/format.js';
+import { summarizeFlavorDescriptors } from './sensory-descriptor-picker.js';
 
 export function analyzeFlavor(brews = [], beanId = '') {
   const filtered = brews.filter((brew) => (!beanId || String(brew.beanId) === String(beanId)) && Number.isFinite(Number(brew.rating)));
@@ -16,7 +17,18 @@ export function analyzeFlavor(brews = [], beanId = '') {
     const points = filtered.map((brew) => ({ x: parameter.value(brew), y: Number(brew.rating), date: brew.date, bean: brew.beanName })).filter((point) => Number.isFinite(point.x) && Number.isFinite(point.y));
     return { ...parameter, points, n: points.length };
   });
-  return { sensory, parameters, n: filtered.length };
+  return { sensory, parameters, descriptors: summarizeFlavorDescriptors(filtered), n: filtered.length };
+}
+
+function renderDescriptorDistribution(items) {
+  const visible = items.slice(0, 8);
+  if (!visible.length) return '<p class="analysis-empty">目前沒有風味描述標籤。新增沖煮時可用自由文字或進階分類記錄。</p>';
+  const maxCount = Math.max(...visible.map((item) => item.count));
+  return `<div class="descriptor-frequency-list">${visible.map((item) => {
+    const width = Math.max(8, Math.round(item.count / maxCount * 100));
+    const preference = item.averagePreference == null ? '尚無喜好評分' : `喜好均值 ${item.averagePreference.toFixed(1)} / 5 · n=${item.preferenceCount}`;
+    return `<div class="descriptor-frequency-row"><div class="descriptor-frequency-heading"><strong title="${escapeHtml(item.path)}">${escapeHtml(item.label)}</strong><span>${item.count} 杯</span></div><div class="descriptor-frequency-track" role="img" aria-label="${escapeHtml(item.label)} 出現 ${item.count} 杯"><span style="width:${width}%"></span></div><small>${preference}</small></div>`;
+  }).join('')}</div>`;
 }
 
 function renderSensoryTrend(items) {
@@ -51,5 +63,5 @@ export function renderFlavorAnalysis(brews = [], beans = [], selectedBeanId = ''
   if (selectedBeanId && !beans.some((bean) => String(bean.id) === String(selectedBeanId))) selectedBeanId = '';
   const selectedBean = beans.find((bean) => String(bean.id) === String(selectedBeanId));
   const analysis = analyzeFlavor(brews, selectedBeanId);
-  return `<section class="card flavor-analysis-card" aria-labelledby="flavor-analysis-title"><div class="card-head"><div><h2 id="flavor-analysis-title">風味與參數分析</h2><p>觀察同款豆的感官趨勢，以及沖煮參數和個人喜好的紀錄關聯。</p></div><label class="analysis-filter-label"><span class="sr-only">篩選咖啡豆</span><select class="control" id="analysis-bean-filter" aria-label="選擇分析咖啡豆"><option value="">所有豆款</option>${beans.map((bean) => `<option value="${escapeHtml(bean.id)}" ${bean.id === selectedBean?.id ? 'selected' : ''}>${escapeHtml(bean.name)}</option>`).join('')}</select></label></div><div class="analysis-body"><div class="analysis-section-title"><h3>${selectedBean ? `${escapeHtml(selectedBean.name)}的感官趨勢` : '感官評分趨勢'}</h3><span>樣本 n=${analysis.n}</span></div><div class="analysis-trend">${renderSensoryTrend(analysis.sensory)}</div><div class="analysis-scatter-grid">${analysis.parameters.map(renderScatter).join('')}</div><p class="analysis-disclaimer">圖表只反映目前已載入的個人沖煮紀錄。樣本數會隨條件篩選改變；相關線索不是因果結論或沖煮品質評定。</p></div></section>`;
+  return `<section class="card flavor-analysis-card" aria-labelledby="flavor-analysis-title"><div class="card-head"><div><h2 id="flavor-analysis-title">風味與參數分析</h2><p>觀察同款豆的感受強度、風味描述，以及沖煮參數和個人喜好的紀錄關聯。</p></div><label class="analysis-filter-label"><span class="sr-only">篩選咖啡豆</span><select class="control" id="analysis-bean-filter" aria-label="選擇分析咖啡豆"><option value="">所有豆款</option>${beans.map((bean) => `<option value="${escapeHtml(bean.id)}" ${bean.id === selectedBean?.id ? 'selected' : ''}>${escapeHtml(bean.name)}</option>`).join('')}</select></label></div><div class="analysis-body"><div class="analysis-section-title"><h3>${selectedBean ? `${escapeHtml(selectedBean.name)}的感官趨勢` : '感受強度趨勢'}</h3><span>樣本 n=${analysis.n}</span></div><div class="analysis-trend">${renderSensoryTrend(analysis.sensory)}</div><section class="descriptor-analysis" aria-labelledby="descriptor-analysis-title"><div class="analysis-section-title"><div><h3 id="descriptor-analysis-title">風味描述分布</h3><p>標籤出現次數與該標籤紀錄的個人喜好均值</p></div><span>最多顯示 8 項</span></div>${renderDescriptorDistribution(analysis.descriptors)}<p class="analysis-caption">喜好均值是個人紀錄的描述統計，不代表風味詞或沖煮參數造成喜好變化。</p></section><div class="analysis-scatter-grid">${analysis.parameters.map(renderScatter).join('')}</div><p class="analysis-disclaimer">圖表只反映目前已載入的個人沖煮紀錄。樣本數會隨條件篩選改變；相關線索不是因果結論或沖煮品質評定。</p></div></section>`;
 }

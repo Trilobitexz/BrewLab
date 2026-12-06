@@ -1,4 +1,5 @@
 import { escapeHtml } from '../shared/format.js';
+import { formatFlavorTag } from './sensory-descriptor-picker.js';
 import { formatTemperature, formatWeight } from '../shared/units.js';
 
 const parameterDefinitions = [
@@ -32,7 +33,7 @@ export function compareBrews(first, second, weightUnit = 'g', temperatureUnit = 
   if (!first || !second) return [];
   const fields = [['beanName', '咖啡豆'], ...parameterDefinitions.map(([key, label]) => [key, label]), ['ratio', '粉水比'], ['rating', '喜好評分'], ['acidity', '酸度'], ['sweetness', '甜度'], ['bitterness', '苦度'], ['body', '醇厚度'], ['tags', '風味標籤']];
   return fields.map(([key, label]) => {
-    const get = brew => key === 'ratio' ? ratio(brew) : key === 'tags' ? (brew.tags || []).join('、') : formatValue(key, brew[key], weightUnit, temperatureUnit);
+    const get = brew => key === 'ratio' ? ratio(brew) : key === 'tags' ? (brew.tags || []).map(formatFlavorTag).join('、') : formatValue(key, brew[key], weightUnit, temperatureUnit);
     const left = get(first);
     const right = get(second);
     return { key, label, left, right, different: left !== right };

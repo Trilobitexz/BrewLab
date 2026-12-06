@@ -139,10 +139,11 @@ service cloud.firestore {
           'water', 'temp', 'time', 'dripper', 'updatedAt'
         ])
         && data.keys().hasOnly([
-          'locale', 'timezone', 'weightUnit', 'temperatureUnit', 'dose',
+          'locale', 'sensoryMode', 'timezone', 'weightUnit', 'temperatureUnit', 'dose',
           'water', 'temp', 'time', 'dripper', 'grinder', 'grind', 'updatedAt'
         ])
         && data.locale == 'zh-TW'
+        && (!data.keys().hasAny(['sensoryMode']) || data.sensoryMode in ['simple', 'advanced'])
         && data.timezone in [
           'Asia/Taipei', 'Asia/Tokyo', 'Asia/Seoul', 'Asia/Singapore',
           'Asia/Hong_Kong', 'Australia/Sydney', 'Europe/London', 'Europe/Paris',

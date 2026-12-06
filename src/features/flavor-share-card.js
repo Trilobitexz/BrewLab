@@ -1,4 +1,5 @@
 import { formatTemperature, formatWeight } from '../shared/units.js';
+import { formatFlavorTag } from './sensory-descriptor-picker.js';
 
 function canvasForBrew(brew, weightUnit, temperatureUnit) {
   const canvas = document.createElement('canvas');
@@ -59,7 +60,7 @@ function canvasForBrew(brew, weightUnit, temperatureUnit) {
     context.font = '600 40px system-ui, sans-serif';
     context.fillText(value, 110, y + 55);
   });
-  const tags = (brew.tags || []).slice(0, 5).join('  ·  ');
+  const tags = (brew.tags || []).slice(0, 5).map(formatFlavorTag).join('  ·  ');
   context.fillStyle = '#e6c89d';
   context.font = '600 27px system-ui, sans-serif';
   context.fillText(tags ? `風味  ${tags}`.slice(0, 42) : '記錄每一杯，找到喜歡的風味', 110, 1120, 980);

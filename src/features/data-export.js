@@ -1,3 +1,5 @@
+import { formatFlavorTag } from './sensory-descriptor-picker.js';
+
 const MAX_BACKUP_LENGTH = 10_000_000;
 const MAX_RECORDS = 10_000;
 const SCHEMAS = {
@@ -31,7 +33,7 @@ const SCHEMAS = {
 };
 const PREFERENCE_SCHEMA = {
   id: 'id',
-  locale: 'locale', timezone: 'timezone', weightUnit: 'weight-unit', temperatureUnit: 'temperature-unit',
+  locale: 'locale', sensoryMode: 'sensory-mode', timezone: 'timezone', weightUnit: 'weight-unit', temperatureUnit: 'temperature-unit',
   dose: ['number', 0, 100], water: ['number', 0, 5000], temp: ['number', 50, 100], time: ['integer', 1, 7200],
   dripper: ['text', 80], grinder: ['text', 120], grind: ['text', 120]
 };
@@ -53,6 +55,7 @@ function matchesType(value, rule) {
   if (rule === 'brew-ids') return Array.isArray(value) && value.length >= 2 && value.length <= 20 && value.every(id => matchesType(id, 'id')) && new Set(value.map(String)).size === value.length;
   if (rule === 'variable') return VARIABLE_VALUES.has(value);
   if (rule === 'locale') return value === 'zh-TW';
+  if (rule === 'sensory-mode') return value === 'simple' || value === 'advanced';
   if (rule === 'timezone') return TIME_ZONES.has(value);
   if (rule === 'weight-unit') return value === 'g' || value === 'oz';
   if (rule === 'temperature-unit') return value === 'C' || value === 'F';
@@ -132,7 +135,7 @@ export function buildBrewsCsv(brews = []) {
     ['bitterness', '苦度'], ['body', '醇厚度'], ['grinder', '磨豆機'], ['grind', '研磨設定'], ['tags', '風味標籤'], ['note', '品飲筆記']
   ];
   const rows = [columns.map(([, label]) => safeCsvCell(label))];
-  for (const brew of brews) rows.push(columns.map(([key]) => safeCsvCell(key === 'tags' ? (brew.tags || []).join('、') : brew[key])));
+  for (const brew of brews) rows.push(columns.map(([key]) => safeCsvCell(key === 'tags' ? (brew.tags || []).map(formatFlavorTag).join('、') : brew[key])));
   return `\uFEFF${rows.map(row => row.join(',')).join('\r\n')}`;
 }
 

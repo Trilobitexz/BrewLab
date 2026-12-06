@@ -26,6 +26,36 @@ test('dashboard routes full flavor analysis into the brew lab', async ({ page })
   await expect(lab.locator('#lab-records')).toBeVisible();
 });
 
+test('advanced sensory mode keeps preference separate and records hierarchical flavor descriptors', async ({ page }) => {
+  await page.locator('[data-page="settings"]:visible').click();
+  await page.locator('#settings-sensory-mode').selectOption('advanced');
+  await page.locator('#settings-form').getByRole('button', { name: '儲存基本設定' }).click();
+  await expect(page.locator('#toast')).toHaveText('基本設定已儲存');
+
+  await page.locator('[data-page="history"]:visible').click();
+  await page.locator('#page-history').getByRole('button', { name: /新增沖煮紀錄/ }).click();
+  const form = page.locator('#modal form');
+  await expect(form.getByText('個人喜好評分')).toBeVisible();
+  await expect(form.getByText('感受強度（個人自評）')).toBeVisible();
+  const picker = form.locator('.sensory-descriptor-picker');
+  await expect(picker).toBeVisible();
+  await picker.locator(':scope > summary').click();
+  await picker.locator('.sensory-descriptor-category').filter({ hasText: '果香' }).locator(':scope > summary').click();
+  await picker.locator('input[name="sensoryDescriptors"][value="sensory:fruit/citrus/lemon"]').check();
+  await form.locator('input[name="tags"]').fill('橘皮');
+  await form.getByRole('button', { name: /保存沖煮紀錄/ }).click();
+  await expect(page.locator('#toast')).toHaveText('沖煮紀錄已保存');
+
+  const row = page.locator('#history-body tr.history-row').first();
+  await row.click();
+  await expect(page.locator('#modal').getByText('檸檬', { exact: true })).toBeVisible();
+  await expect(page.locator('#modal').getByText('橘皮', { exact: true })).toBeVisible();
+  await page.locator('#modal [data-modal-close]').click();
+  const analysis = page.locator('#flavor-analysis');
+  await expect(analysis.getByRole('heading', { name: '風味描述分布' })).toBeVisible();
+  await expect(analysis.locator('.descriptor-frequency-row small').filter({ hasText: /喜好均值/ }).first()).toBeVisible();
+});
+
 test('dashboard recent brews open details with click and keyboard interaction', async ({ page }) => {
   const recent = page.locator('#recent-list .brew-item').first();
   const beanName = await recent.locator('.brew-title').innerText();

@@ -15,12 +15,18 @@ test('supported preferences retain selectable time zones and display units', () 
 });
 
 test('unsupported and malformed preference values fall back to safe defaults', () => {
-  const preferences = normalizePreferences({ timezone: 'Mars/Olympus', weightUnit: 'lb', temperatureUnit: 'K', locale: 'en-US' }, defaults);
+  const preferences = normalizePreferences({ timezone: 'Mars/Olympus', weightUnit: 'lb', temperatureUnit: 'K', locale: 'en-US', sensoryMode: 'unrecognized' }, defaults);
   assert.equal(preferences.timezone, 'Asia/Taipei');
   assert.equal(preferences.weightUnit, 'g');
   assert.equal(preferences.temperatureUnit, 'C');
   assert.equal(preferences.locale, 'zh-TW');
+  assert.equal(preferences.sensoryMode, 'simple');
   assert.equal(normalizePreferences(null, defaults).dose, 15);
+});
+
+test('sensory mode preference accepts only simple or advanced and defaults for older records', () => {
+  assert.equal(normalizePreferences({ sensoryMode: 'advanced' }, defaults).sensoryMode, 'advanced');
+  assert.equal(normalizePreferences({}, defaults).sensoryMode, 'simple');
 });
 
 test('weight and temperature preference conversions round-trip canonical values', () => {

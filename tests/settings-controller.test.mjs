@@ -4,6 +4,7 @@ import { createSettingsController } from '../src/features/settings-controller.js
 
 const defaults = {
   locale: 'zh-TW',
+  sensoryMode: 'simple',
   timezone: 'Asia/Taipei',
   weightUnit: 'g',
   temperatureUnit: 'C',
@@ -18,7 +19,7 @@ const defaults = {
 
 function createFixture() {
   const elements = Object.fromEntries([
-    'locale', 'timezone', 'weightUnit', 'temperatureUnit', 'dose', 'water', 'temp',
+    'locale', 'sensoryMode', 'timezone', 'weightUnit', 'temperatureUnit', 'dose', 'water', 'temp',
     'timeMinutes', 'timeSeconds', 'dripper', 'grinder', 'grind'
   ].map(name => [name, { name, value: '', min: '', max: '', step: '' }]));
   const listeners = {};
@@ -108,6 +109,7 @@ test('submitting settings normalizes values, saves once, and refreshes the view'
   const fixture = createFixture();
   const state = createController(fixture);
   fixture.form.elements.timezone.value = 'UTC';
+  fixture.form.elements.sensoryMode.value = 'advanced';
   fixture.form.elements.weightUnit.value = 'g';
   fixture.form.elements.temperatureUnit.value = 'C';
   fixture.form.elements.dose.value = '18';
@@ -124,6 +126,7 @@ test('submitting settings normalizes values, saves once, and refreshes the view'
   assert.equal(prevented, true);
   assert.equal(state.saved.length, 1);
   assert.equal(state.getPreferences().timezone, 'UTC');
+  assert.equal(state.getPreferences().sensoryMode, 'advanced');
   assert.equal(state.getPreferences().dose, 18);
   assert.equal(state.getPreferences().water, 288);
   assert.equal(state.getPreferences().temp, 94);
