@@ -19,6 +19,17 @@
 
 ## 變更紀錄
 
+### 2026-12-06｜v0.16.9｜保留同步期間較新的資料修改
+
+- **變更範圍：** `src/application/cloud-sync-service.mjs`、`tests/cloud-sync-service.test.mjs`、`sw.js`、`VERSION`、README、CHANGELOG、版本政策與本檔。
+- **目的／行為變更：** 同步完成後只確認實際送出的操作 token；若同步期間同一筆文件已有更新版本，保留該操作並接續上傳，避免舊寫入清理掉新修改。適用於新 durable 操作、記憶體待同步操作及刪除後重新建立同一筆紀錄。
+- **資料相容與回復：** 不更改 outbox schema、localStorage key、Firestore 欄位、Rules 或 indexes，不需遷移。回復可 revert 本版修正；未同步佇列格式維持 v1。
+- **自我檢查：** `pnpm test` 完整通過：144/144 項單元／架構測試、21/21 項 Firestore Rules Emulator 測試、Playwright E2E 58 項通過、2 項依平台條件略過（桌面 Chromium 與 iPhone WebKit）。`node --check` 對 `src/application/cloud-sync-service.mjs`、`tests/cloud-sync-service.test.mjs`、`sw.js` 通過；`git diff --check` 通過。
+- **錯誤／警告：** 一般沙盒首次執行 Rules Emulator 因無法在 60 秒內啟用 127.0.0.1:4400 而失敗；允許本機測試服務後完整流程通過。測試輸出另有 `NO_COLOR`／`FORCE_COLOR` 環境變數提示及 Rules 負向案例預期的 `PERMISSION_DENIED` 記錄。
+- **根因與修正：** Emulator 需開啟本機 loopback 服務，沙盒連接埠限制導致第一次啟動逾時；在允許本機測試服務的環境重跑後 Rules 與 E2E 均成功。環境色彩提示不影響結果；Rules 權限拒絕來自預期負向測試。
+- **推送／部署：** 程式提交後更新 commit、分支同步狀態與 GitHub Actions／Pages 結果。
+- **未解事項／回復方式：** 此修正避免單一瀏覽器佇列的操作競態；尚未建立多裝置同筆資料的版本衝突提示或合併介面。Graphify 模組／匯入拓撲未變，本批不重建架構快照。
+
 ### 2026-12-06｜Graphify 架構快照與本機狀態清理
 
 - **變更範圍：** 更新 `graphify-out/graph.json`、`graphify-out/GRAPH_REPORT.md`、`graphify-out/graph.html`、`graphify-out/manifest.json`、`.gitignore` 與 `docs/GRAPHIFY.md`；`.graphifyignore` 已隨 v0.16.8 程式提交納入。
@@ -27,7 +38,7 @@
 - **自我檢查：** Graphify CLI 0.9.127；`graphify update . --force`、`graphify extract . --code-only --force` 完成，`graphify cycles --json` 為 `[]`；`graphify god-nodes --json --top 20` 產生可讀清單；確認可分享圖譜輸出無 `.github/workflows` 路徑和 Windows 絕對本機路徑。最新圖譜 626 節點、1,477 條關係、37 個社群、157 條推論關係，`Built from commit` 為 `951d39b9`。`git diff --check` 通過。
 - **錯誤／警告：** Graphify 顯示 4 個測試檔未抽取到符號，報告保留 157 條推論關係及自動社群分群；單獨執行 `cluster-only` 後報告標示 corpus file stats unavailable。Graphify 重建後的 `.graphify_root` 內容含本機絕對路徑（原追蹤檔內容僅為相對根目錄標記 `.`），已停止追蹤並加入忽略規則。
 - **根因與修正：** 測試檔未抽取到符號是 Graphify AST 抽取器限制，不能推論為測試缺失。`cluster-only` 會重產報告但不帶 corpus 統計；已將一般流程改為只在提交程式後執行 `graphify update . --force`，並記錄此限制。`.graphify_root` 和其他分析／分群狀態屬本機工具快取，加入 `.gitignore` 並從 Git 追蹤移除。社群標籤和推論關係仍須以原始程式碼確認。
-- **推送／部署：** 待圖譜提交後推送並查核 Actions；Graphify 資料夾不列入 Pages artifact。
+- **推送／部署：** Graphify 快照 commit `16c8705a501d0c00fd63c3d075f502cab232a5a9` 與程式 commit `951d39b9239633ad6cae47acd55195278f857bcb` 已推送至 `main`；本機 `HEAD` 與 `origin/main` 同為 `16c8705a501d0c00fd63c3d075f502cab232a5a9`。GitHub Actions [run #47620830562](https://github.com/Trilobitexz/BrewLab/actions/runs/47620830562) 的 `quality` 和 `deploy` 均成功。正式 Pages 首頁、`sw.js` 及三個新增模組均回應 HTTP 200；workflow 只複製 `index.html`、PWA 資產、`sw.js` 和 `src/`，Graphify 資料夾不在 Pages artifact。
 - **未解事項／回復方式：** 圖譜只作程式導航和候選線索，沒有設為 CI 品質門檻；BrewLab 仍需以既有自動測試與原始程式碼審查判定架構品質。
 
 ### 2026-12-06｜v0.16.8｜雲端協調與畫面互動控制器拆分
@@ -38,7 +49,7 @@
 - **自我檢查：** 修改 JavaScript 的 `node --check` 通過；`git diff --check` 通過；`pnpm run test:unit` 141/141 通過；`pnpm test:rules` 21/21 通過，使用隔離的 `demo-brewlab-rules` Firestore Emulator；`pnpm run test:e2e` 58 通過、2 項平台條件略過，涵蓋桌面 Chromium 和 iPhone 16 WebKit。Service Worker 測試確認新增模組列入快取，架構測試確認 application／feature 邊界。Graphify 快照更新另列維護項目。
 - **錯誤／警告：** 沙盒中的首次 Rules 測試因 Emulator hub 無法在 60 秒內開啟本機 4400 埠而逾時；一般權限下的 E2E 無法完成本機伺服器啟動，後以 Ctrl+C 終止。成功測試過程另有 `NO_COLOR`／`FORCE_COLOR` 衝突提示及 Rules 負向案例預期的 `PERMISSION_DENIED` 記錄。
 - **根因與修正：** 沙盒限制阻擋本機 Emulator／Playwright loopback 服務；在允許啟動本機測試服務的權限下重跑 Rules 與 E2E 均成功。色彩變數提示不影響測試；Rules 權限拒絕訊息來自預期的負向案例。
-- **推送／部署：** 待完成 Graphify 快照更新後提交推送，再記錄 commit、Actions 及 Pages 結果。
+- **推送／部署：** 程式 commit `951d39b9239633ad6cae47acd55195278f857bcb` 及後續 Graphify 快照 commit `16c8705a501d0c00fd63c3d075f502cab232a5a9` 已推送至 `main`；本機 `HEAD` 與 `origin/main` 一致。GitHub Actions [run #47620830562](https://github.com/Trilobitexz/BrewLab/actions/runs/47620830562) 的 `quality`、`deploy` 成功；Pages 首頁、v0.16.8 `sw.js` 和新增 application／feature modules 均回應 HTTP 200。
 - **未解事項／回復方式：** 系統仍是模組化單體；本批不做 UI 變更或資料遷移。Graphify 是架構導航線索，推論關係及自動社群標籤仍需回到程式碼核對。
 
 ### 2026-12-06｜v0.16.7｜Application 狀態協調器

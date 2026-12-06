@@ -109,16 +109,23 @@ export function createCloudSyncService({
           }
 
           const key = operationKey(operation);
-          const durableMatches = readCloudOutbox(userId, storage).filter(item => operationKey(item) === key);
-          try {
-            for (const persisted of durableMatches) completeCloudOperation(userId, persisted, storage);
-          } catch {
-            volatileQueue(userId).set(key, cloneOperation(operation));
-            state.persistenceWarning = '雲端已寫入，但瀏覽器無法清除本機同步項目；可安全重試。';
-            break;
-          }
+          const durableForKey = readCloudOutbox(userId, storage).filter(item => operationKey(item) === key);
           const queued = volatileQueue(userId).get(key);
-          if (queued?.token === operation.token) volatileQueue(userId).delete(key);
+          const latest = queued ?? durableForKey.at(-1);
+          const durableToComplete = latest?.token === operation.token
+            ? durableForKey
+            : durableForKey.filter(item => item.token === operation.token);
+          if (durableToComplete.length) {
+            try {
+              for (const persisted of durableToComplete) completeCloudOperation(userId, persisted, storage);
+            } catch {
+              if (latest?.token === operation.token) volatileQueue(userId).set(key, cloneOperation(operation));
+              state.persistenceWarning = '雲端已寫入，但瀏覽器無法清除本機同步項目；可安全重試。';
+              break;
+            }
+          }
+          const queuedAfterCleanup = volatileQueue(userId).get(key);
+          if (queuedAfterCleanup?.token === operation.token) volatileQueue(userId).delete(key);
           state.lastWriteAt = now();
         }
         if (!pendingCount(userId)) {

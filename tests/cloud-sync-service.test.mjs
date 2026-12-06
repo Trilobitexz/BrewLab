@@ -24,6 +24,104 @@ test('application service queues and synchronizes a durable cloud operation', as
   assert.deepEqual(readCloudOutbox('alice', storage), []);
 });
 
+test('a newer durable update queued during an in-flight write is flushed after the older write', async () => {
+  const storage = createStorage();
+  const service = createCloudSyncService({ storage });
+  const writes = [];
+  let signalFirstWrite;
+  let releaseFirstWrite;
+  const firstWriteStarted = new Promise((resolve) => { signalFirstWrite = resolve; });
+  const firstWriteGate = new Promise((resolve) => { releaseFirstWrite = resolve; });
+  const repository = {
+    async upsertUserRecord(_userId, _collection, _recordId, record) {
+      writes.push(record.name);
+      if (record.name === '舊值') {
+        signalFirstWrite();
+        await firstWriteGate;
+      }
+    },
+    async deleteUserRecord() {}
+  };
+
+  service.enqueue('alice', { type: 'upsert', collection: 'beans', recordId: 'bean-1', record: { id: 'bean-1', name: '舊值' } });
+  const flushing = service.flush('alice', repository);
+  await firstWriteStarted;
+  service.enqueue('alice', { type: 'upsert', collection: 'beans', recordId: 'bean-1', record: { id: 'bean-1', name: '新值' } });
+  releaseFirstWrite();
+
+  const state = await flushing;
+  assert.deepEqual(writes, ['舊值', '新值']);
+  assert.equal(state.pendingCount, 0);
+  assert.deepEqual(readCloudOutbox('alice', storage), []);
+});
+
+test('a newer in-memory update queued during an in-flight write replaces the old durable operation', async () => {
+  const entries = new Map();
+  let storageWrites = 0;
+  const storage = {
+    getItem(key) { return entries.get(key) ?? null; },
+    setItem(key, value) {
+      storageWrites += 1;
+      if (storageWrites === 2) throw new Error('quota exceeded');
+      entries.set(key, String(value));
+    }
+  };
+  const service = createCloudSyncService({ storage });
+  const writes = [];
+  let signalFirstWrite;
+  let releaseFirstWrite;
+  const firstWriteStarted = new Promise((resolve) => { signalFirstWrite = resolve; });
+  const firstWriteGate = new Promise((resolve) => { releaseFirstWrite = resolve; });
+  const repository = {
+    async upsertUserRecord(_userId, _collection, _recordId, record) {
+      writes.push(record.name);
+      if (record.name === '舊值') {
+        signalFirstWrite();
+        await firstWriteGate;
+      }
+    },
+    async deleteUserRecord() {}
+  };
+
+  service.enqueue('alice', { type: 'upsert', collection: 'beans', recordId: 'bean-1', record: { id: 'bean-1', name: '舊值' } });
+  const flushing = service.flush('alice', repository);
+  await firstWriteStarted;
+  const newer = service.enqueue('alice', { type: 'upsert', collection: 'beans', recordId: 'bean-1', record: { id: 'bean-1', name: '新值' } });
+  assert.equal(newer.durable, false);
+  releaseFirstWrite();
+
+  const state = await flushing;
+  assert.deepEqual(writes, ['舊值', '新值']);
+  assert.equal(state.pendingCount, 0);
+  assert.equal(state.volatilePendingCount, 0);
+  assert.deepEqual(readCloudOutbox('alice', storage), []);
+});
+
+test('a new upsert queued during an in-flight delete is not removed with the delete', async () => {
+  const storage = createStorage();
+  const service = createCloudSyncService({ storage });
+  const writes = [];
+  let signalDelete;
+  let releaseDelete;
+  const deleteStarted = new Promise((resolve) => { signalDelete = resolve; });
+  const deleteGate = new Promise((resolve) => { releaseDelete = resolve; });
+  const repository = {
+    async upsertUserRecord(_userId, _collection, _recordId, record) { writes.push(`upsert:${record.name}`); },
+    async deleteUserRecord() { writes.push('delete'); signalDelete(); await deleteGate; }
+  };
+
+  service.enqueue('alice', { type: 'delete', collection: 'beans', recordId: 'bean-1' });
+  const flushing = service.flush('alice', repository);
+  await deleteStarted;
+  service.enqueue('alice', { type: 'upsert', collection: 'beans', recordId: 'bean-1', record: { id: 'bean-1', name: '恢復豆' } });
+  releaseDelete();
+
+  const state = await flushing;
+  assert.deepEqual(writes, ['delete', 'upsert:恢復豆']);
+  assert.equal(state.pendingCount, 0);
+  assert.deepEqual(readCloudOutbox('alice', storage), []);
+});
+
 test('storage failures retain an in-memory operation, warn before unload, and allow retry', async () => {
   let online = true;
   let writes = 0;
