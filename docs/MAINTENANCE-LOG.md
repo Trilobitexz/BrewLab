@@ -19,6 +19,16 @@
 
 ## 變更紀錄
 
+### 2026-12-06｜v0.17.0｜Graphify 架構快照更新
+
+- **變更範圍：** `graphify-out/graph.json`、`graphify-out/GRAPH_REPORT.md`、`graphify-out/graph.html`、`graphify-out/manifest.json` 與本檔。
+- **目的／行為變更：** 依已提交的程式 commit `7a05732d` 重建可分享的架構快照；Graphify 僅用於程式導航，不加入網站執行或 Pages artifact。
+- **自我檢查：** Graphify CLI 0.9.127；`graphify update . --force` 完成，快照為 653 個節點、1,573 條關係、39 個社群，`Built from commit` 為 `7a05732d`。`graphify cycles --json` 為 `[]`；`graphify god-nodes --json --top 20` 產生可讀清單。檢查共享輸出未包含 Windows 使用者路徑；`git diff --check` 通過。
+- **錯誤／警告：** Graphify 提示 4 個測試檔無可抽取符號，社群數由已存標籤的 37 變為 39，8 個社群標籤因 hub 變更自動重命名。
+- **根因與修正：** Graphify AST 抽取器不為這 4 個測試檔產生符號；不能據此推論測試缺失。社群標籤自動變動是圖譜分群結果，未執行 LLM 重命名；節點、社群和 god-node 結果僅作導航線索，架構判斷仍以原始程式和測試為準。
+- **推送／部署：** Graphify 快照只作為開發文件，不在 Pages artifact；快照提交及其觸發的 GitHub Actions 結果待推送後補記。
+- **未解事項／回復方式：** 此快照不影響網站資料或執行；需要重建時使用 `graphify update . --force`。
+
 ### 2026-12-06｜v0.17.0｜多裝置同步衝突保護與資料刪除中繼資料
 
 - **變更範圍：** `src/core/cloud-revision.mjs`、`src/core/cloud-outbox.mjs`、`src/application/cloud-sync-service.mjs`、`src/application/account-session-service.mjs`、`src/infrastructure/firebase/user-data-repository.js`、帳號狀態控制器、刪除確認與資料隱私說明、`firestore.rules`、`sw.js`、單元／Rules／E2E 測試、README、CHANGELOG、VERSION、版本政策與本檔。
@@ -27,8 +37,7 @@
 - **自我檢查：** `pnpm test:unit` 157/157 通過；Firestore Emulator Rules 24/24 通過，涵蓋舊文件升級、stale/skipped revision 拒絕、五個集合的最小 tombstone／恢復及拒絕實體刪除；`pnpm exec playwright test --workers=1 --reporter=line` 桌面 Chromium 與 iPhone 16 WebKit 58 項通過、2 項平台條件略過；更新資料刪除說明後，對應設定 E2E 在兩個瀏覽器 2/2 通過。18 項 outbox／sync-service 定向測試亦全通過，涵蓋本機儲存讀取失敗時保留衝突。17 個修改／新增 JavaScript 檔案 `node --check` 通過，`git diff --check` 通過。Rules Emulator 使用隔離 `demo-brewlab-rules` 專案，未連接正式資料。Firestore CLI dry-run 編譯成功；正式 Rules 部署已成功。未做實體 iPhone Safari 或正式使用者資料寫入測試。
 - **錯誤／警告：** 一般沙盒兩次啟動 Rules Emulator 均因無法啟用本機 127.0.0.1:4400 而逾時；一般沙盒的一次 Playwright 重跑在測試伺服器啟動後沒有產生測試輸出，手動停止。首次完整 Playwright 並行測試另有 1 項 iPhone 模板流程逾時，預期成功 toast 未出現。Firebase Rules dry-run／部署的編譯器對五條 update 規則提示 `resource.data` 可能為 null；Rules 仍編譯成功。測試輸出另有 `NO_COLOR`／`FORCE_COLOR` 訊息和負向 Rules 測試預期的 `PERMISSION_DENIED`。
 - **根因與修正／重驗：** 一般沙盒的 loopback／本機瀏覽器服務限制造成檢查無法完成；改在允許本機服務的環境重跑後 Firestore Rules 24 項全通過，桌面與 iPhone 16 WebKit E2E 58 項通過、2 項平台條件略過。先前 iPhone 模板逾時單獨重跑通過，並行失敗原因未能證實；後續單 worker 全套未再現，視為時序波動。無輸出的沙盒 E2E 執行根因未能確認，停止後的完整重跑通過。最終檢視發現 outbox 的變更操作若本機儲存讀取失敗，舊程式可能把空佇列誤認為已清除；改為 fail closed 並增加回歸測試，保留待處理狀態。Rules 已加 `resource != null` 防禦條件，但 Firebase 靜態型別提示仍存在；不影響 Rules 編譯、Emulator 測試或部署。剩餘風險是使用舊版且仍開啟的分頁在新版 Rules 部署後可能暫時無法寫入；需重新載入新版網站，再處理保留在本機佇列的衝突。
-- **Firebase Rules 部署：** `pnpm exec firebase deploy --only firestore:rules --project brewlab-trilobitexz-2026` 回報 `Deploy complete!`，僅部署 Rules，未部署索引。Rules 已部署；網站程式提交與 GitHub Actions／Pages 結果待推送後查核並補記。
-- **Graphify：** 本次新增 `cloud-revision.mjs` 並改變模組拓撲；將在程式提交後依 `docs/GRAPHIFY.md` 重建快照。
+- **推送／部署：** 程式 commit `7a05732d385994654a02aa34121c80ef0b8869f9` 已推送至 `main`，本機與 `origin/main` 一致。GitHub Actions [run #47627212620](https://github.com/Trilobitexz/BrewLab/actions/runs/47627212620) 的 `quality`、`deploy` 均成功。正式 Pages 首頁、`sw.js` 和 `src/core/cloud-revision.mjs` 均回應 HTTP 200；線上 Service Worker cache 為 `brewlab-shell-v0.17.0`。另執行 `pnpm exec firebase deploy --only firestore:rules --project brewlab-trilobitexz-2026`，回報 `Deploy complete!`，只部署 Rules，未部署索引。
 
 ### 2026-12-06｜v0.16.9｜保留同步期間較新的資料修改
 
