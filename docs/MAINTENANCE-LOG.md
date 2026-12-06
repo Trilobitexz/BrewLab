@@ -19,6 +19,17 @@
 
 ## 變更紀錄
 
+### 2026-12-07｜v0.17.5｜恢復實驗室卡片比例並重排入口文字
+
+- **變更範圍：** `index.html`、`src/styles.css`、`src/theme.css`、首頁 E2E、`sw.js`、`VERSION`、README、`CHANGELOG.md`、`docs/RELEASE-POLICY.md` 與本檔。
+- **目的／行為變更：** 撤銷 v0.17.4 讓總覽實驗室卡片依內容定高的樣式，恢復原本在 Bento 網格中延展的比例。將「風味與參數分析」、「快速雙杯比較」、「同款豆實驗追蹤」改為說明文字後、查看按鈕前的清晰直列項目，手機版按鈕維持全寬；保留濾杯滴落動畫。版本升至 `0.17.5` 並更新離線快取版本。
+- **資料相容與回復：** 未修改 localStorage、Firestore 欄位、Rules、索引或使用者資料；無資料遷移。可回復本批提交並將版本及 Service Worker 快取還原至 `0.17.4`。
+- **自我檢查：** `git diff --check`、`node --check sw.js`、`node --check tests/e2e/brew-workflows.spec.mjs` 通過。`pnpm test:e2e` 桌面 Chromium 與 iPhone 16 WebKit 合計 64 項：62 通過、2 項依平台條件略過；另在測試中新增的首頁入口案例於兩平台重跑均通過，確認三項文字次序、卡片 `align-self: stretch`、文字位於說明與按鈕之間及查看實驗室導覽。
+- **錯誤／警告：** 初次受限沙盒啟動 E2E 未能建立本機測試服務；執行期間另有 Node `NO_COLOR`／`FORCE_COLOR` 設定提示。Chrome 桌面控制權未授予，因此沒有以原生桌面視窗操作。
+- **根因與修正：** 受限執行環境拒絕本機 loopback 連線；在授權本機測試服務存取後重跑，E2E 全數完成。Node 色彩提示不影響測試；改以 Playwright 桌面 Chromium 與 iPhone WebKit 案例核對實際版面尺寸關係和導覽操作。
+- **推送／部署：** 尚未提交或推送；GitHub Actions 尚未觸發。推送後待補記 Actions 結果。
+- **未解事項／回復方式：** 無已知程式或資料風險；未以實體 iPhone Safari 檢查。
+
 ### 2026-12-07｜v0.17.4｜總覽實驗室卡片比例微調
 
 - **變更範圍：** `src/styles.css`、`index.html`、`sw.js`、`VERSION`、README、`docs/RELEASE-POLICY.md`、CHANGELOG 與本檔。
@@ -27,7 +38,7 @@
 - **自我檢查：** `git diff --check` 與 `node --check sw.js` 通過。本機 Chromium 實際量測並截圖：桌面視窗 1365px 下卡片為 479×204px；390px 手機視窗下為 358×342px，確認動畫完整且手機版未受影響。桌面 Chromium／iPhone 16 WebKit E2E 62 項通過、2 項依平台條件略過。
 - **錯誤／警告：** 首次尺寸量測腳本錯誤查找卡片子元素而中止，未造成應用程式變更；Playwright 執行期間 Node 顯示 `NO_COLOR` 與 `FORCE_COLOR` 環境設定提示。
 - **根因與修正：** 首次量測腳本把卡片外層誤當成子元素，修正量測方式後截圖與尺寸取得成功。應用程式修正根因為 CSS Grid 預設伸展對齊；設定實驗室卡片 `align-self: start` 後，桌面高度回到內容需要的尺寸。Node 色彩提示不影響測試。
-- **推送／部署：** 尚未提交或推送；GitHub Actions 尚未觸發。
+- **推送／部署：** commit `f5b504d0ae454740be4533c3f8f02dc21ee42def` 已推送至 `main`，本機 `HEAD` 與 `origin/main` 一致。GitHub Actions [run #47674623965](https://github.com/Trilobitexz/BrewLab/actions/runs/47674623965) 的 `quality`、Pages `deploy` 及 `Smoke check deployed Pages assets` 均成功。此部署狀態補記屬純維護紀錄，留在工作樹，併入下一次程式提交。
 - **未解事項／回復方式：** 無已知功能或資料風險；實體 iPhone Safari 未檢查。
 
 ### 2026-12-07｜v0.17.3｜實驗室滴濾動畫與深色介面修整

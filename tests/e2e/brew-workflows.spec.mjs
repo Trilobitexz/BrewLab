@@ -14,6 +14,24 @@ test('dashboard routes full flavor analysis into the brew lab', async ({ page })
   await expect(chart.locator('.activity-chart-summary strong')).toHaveText(/\d+/);
   const home = page.locator('#page-home');
   await expect(home.locator('#flavor-analysis')).toHaveCount(0);
+  const labEntry = home.locator('.dashboard-lab');
+  const entryPoints = labEntry.locator('.lab-entry-points li');
+  await expect(entryPoints).toHaveText(['風味與參數分析', '快速雙杯比較', '同款豆實驗追蹤']);
+  const entryLayout = await labEntry.evaluate((card) => {
+    const description = card.querySelector('.card-head p').getBoundingClientRect();
+    const features = card.querySelector('.lab-entry-points').getBoundingClientRect();
+    const button = card.querySelector('.lab-entry-cta').getBoundingClientRect();
+    return {
+      alignSelf: getComputedStyle(card).alignSelf,
+      descriptionBottom: description.bottom,
+      featuresTop: features.top,
+      featuresBottom: features.bottom,
+      buttonTop: button.top
+    };
+  });
+  expect(entryLayout.alignSelf).toBe('stretch');
+  expect(entryLayout.featuresTop).toBeGreaterThan(entryLayout.descriptionBottom);
+  expect(entryLayout.buttonTop).toBeGreaterThan(entryLayout.featuresBottom);
   await home.getByRole('button', { name: /查看實驗室/ }).click();
   const lab = page.locator('#page-history');
   await expect(lab.getByRole('heading', { name: '沖煮實驗室' })).toBeVisible();
