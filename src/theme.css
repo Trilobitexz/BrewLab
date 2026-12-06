@@ -22,6 +22,7 @@
   --chart-series-3: #657d70;
   --chart-series-4: #80634d;
   --shadow: 0 12px 32px #26291e0b;
+  --glass-surface: rgba(247, 244, 237, .94);
 }
 
 :root[data-theme="dark"] {
@@ -47,6 +48,7 @@
   --chart-series-3: #8fc9d0;
   --chart-series-4: #d7acd1;
   --shadow: 0 12px 32px #0005;
+  --glass-surface: rgba(32, 30, 26, .94);
 }
 
 /* Theme selection in Settings */
@@ -68,7 +70,8 @@
 
 html[data-theme="dark"] body { background: var(--paper); color: var(--ink); }
 html[data-theme="dark"] .topbar,
-html[data-theme="dark"] .mobile-nav { border-color: var(--line); background: #2b2924f2; }
+html[data-theme="dark"] .mobile-nav { border-color: var(--line); background: var(--glass-surface); }
+html[data-theme="dark"] .topbar { border-color: var(--line); background: var(--glass-surface); }
 html[data-theme="dark"] .nav button,
 html[data-theme="dark"] .mobile-nav button { color: #d0c9bd; }
 html[data-theme="dark"] .nav button.active,

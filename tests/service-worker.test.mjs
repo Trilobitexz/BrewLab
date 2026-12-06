@@ -77,6 +77,11 @@ test('theme controller and theme stylesheet are loaded from the offline shell', 
   assert.ok(shellFiles.has('src/theme.css'));
 });
 
+test('scroll reveal enhancement is loaded and available in the offline shell', () => {
+  assert.match(htmlSource, /src="\.\/src\/features\/scroll-reveal\.js"/);
+  assert.ok(shellFiles.has('src/features/scroll-reveal.js'));
+});
+
 async function dispatch(handler, requestValue) {
   let responsePromise;
   handler({ request: requestValue, respondWith(value) { responsePromise = Promise.resolve(value); } });

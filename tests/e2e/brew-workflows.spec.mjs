@@ -35,6 +35,55 @@ test('dashboard routes full flavor analysis into the brew lab', async ({ page })
   await expect(lab.locator('#lab-panel-records')).toBeHidden();
 });
 
+test('dashboard Bento layout adapts to the viewport and respects reduced motion', async ({ page }) => {
+  const bento = page.locator('.dashboard-bento');
+  const dashboardCards = bento.locator('[data-scroll-reveal]');
+  await expect(dashboardCards).toHaveCount(5);
+  await expect(page.locator('.topbar')).toBeVisible();
+  for (const card of await dashboardCards.all()) {
+    await card.scrollIntoViewIfNeeded();
+    await expect(card).toHaveClass(/reveal-visible/);
+  }
+
+  const layout = await bento.evaluate((element) => {
+    const get = (selector) => {
+      const { x, y, width } = element.querySelector(selector).getBoundingClientRect();
+      return { x, y, width };
+    };
+    return {
+      activity: get('.dashboard-activity'),
+      next: get('.dashboard-next'),
+      recipes: get('.dashboard-recipes'),
+      lab: get('.dashboard-lab'),
+      recent: get('.dashboard-recent')
+    };
+  });
+  const isMobile = (page.viewportSize()?.width || 0) <= 680;
+  if (isMobile) {
+    expect(layout.activity.x).toBeCloseTo(layout.next.x, 0);
+    expect(layout.activity.x).toBeCloseTo(layout.recipes.x, 0);
+    expect(layout.activity.y).toBeLessThan(layout.next.y);
+    expect(layout.next.y).toBeLessThan(layout.recipes.y);
+    expect(layout.recipes.y).toBeLessThan(layout.lab.y);
+    expect(layout.lab.y).toBeLessThan(layout.recent.y);
+    await expect(page.locator('.mobile-nav')).toBeVisible();
+  } else {
+    expect(layout.next.x).toBeGreaterThan(layout.activity.x);
+    expect(layout.activity.width).toBeGreaterThan(layout.next.width);
+    expect(layout.recipes.y).toBeGreaterThan(layout.next.y);
+    expect(layout.lab.y).toBeGreaterThan(layout.recipes.y);
+    await expect(page.locator('.mobile-nav')).toBeHidden();
+  }
+
+  const navigationBlur = await page.locator(isMobile ? '.mobile-nav' : '.topbar').evaluate((element) => getComputedStyle(element).backdropFilter);
+  expect(navigationBlur).toContain('blur');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.reload();
+  await expect(page.locator('#page-home h1')).toBeVisible();
+  const revealClasses = await page.locator('[data-scroll-reveal]').evaluateAll((elements) => elements.map((element) => element.classList.contains('reveal-pending') || element.classList.contains('reveal-visible')));
+  expect(revealClasses.every((hasRevealClass) => !hasRevealClass)).toBe(true);
+});
+
 test('brew lab segmented views support keyboard navigation', async ({ page }) => {
   await page.locator('[data-page="history"]:visible').click();
   const records = page.locator('#lab-tab-records');

@@ -293,7 +293,7 @@ const appShellController=createAppShellController({
 });
 appShellController.bind();
 createBrewShareController({document,getBrews:()=>applicationState.brews,getPreferences:()=>applicationState.preferences,shareCard:shareBrewCard,notify:showToast,logError:error=>console.error('BrewLab flavor card failed',error)}).bind();
-document.addEventListener('focusin',event=>{if(event.target instanceof HTMLInputElement&&event.target.type==='number'){requestAnimationFrame(()=>event.target.select())}});
+document.addEventListener('click',event=>{const input=event.target;if(input instanceof HTMLInputElement&&input.type==='number'){requestAnimationFrame(()=>{if(document.activeElement===input)input.select()})}});
 function formatDuration(totalSeconds){const seconds=Math.max(0,Math.floor(Number(totalSeconds)||0));return `${Math.floor(seconds/60)}:${String(seconds%60).padStart(2,'0')}`}
 function durationFields(totalSeconds,prefix='time',label='總沖煮時間'){
   const seconds=Math.max(0,Math.floor(Number(totalSeconds)||0)),minutes=Math.floor(seconds/60),remainder=seconds%60;

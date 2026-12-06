@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { buildBrewActivitySeries, renderBrewActivityChart } from '../src/features/brew-activity-chart.js';
 import { createDashboardController } from '../src/features/dashboard-controller.js';
+import { activateScrollReveal } from '../src/features/scroll-reveal.js';
 
 test('counts the trailing seven calendar days in the selected time zone', () => {
   const series = buildBrewActivitySeries([
@@ -117,4 +118,54 @@ test('dashboard shows cloud-loading placeholders instead of empty account totals
   assert.match(elements.get('brew-activity-chart').innerHTML, /正在載入雲端沖煮紀錄/);
   assert.match(elements.get('recent-list').innerHTML, /正在載入沖煮紀錄/);
   assert.match(elements.get('mini-recipes').innerHTML, /正在載入沖煮模板/);
+});
+
+test('scroll reveal observes dashboard sections and reveals them once visible', () => {
+  const classes = new Set();
+  const target = {
+    classList: {
+      add: name => classes.add(name),
+      remove: (...names) => names.forEach(name => classes.delete(name))
+    }
+  };
+  let observerCallback;
+  const observed = [];
+  const unobserved = [];
+  class FakeIntersectionObserver {
+    constructor(callback) { observerCallback = callback; }
+    observe(element) { observed.push(element); }
+    unobserve(element) { unobserved.push(element); }
+    disconnect() {}
+  }
+  const motionPreference = { matches: false, addEventListener() {}, removeEventListener() {} };
+  const cleanup = activateScrollReveal({
+    document: { querySelectorAll: () => [target] },
+    window: { IntersectionObserver: FakeIntersectionObserver, matchMedia: () => motionPreference }
+  });
+
+  assert.deepEqual(observed, [target]);
+  assert.ok(classes.has('reveal-pending'));
+  observerCallback([{ target, isIntersecting: true }]);
+  assert.ok(classes.has('reveal-visible'));
+  assert.ok(!classes.has('reveal-pending'));
+  assert.deepEqual(unobserved, [target]);
+  cleanup();
+  assert.equal(classes.size, 0);
+});
+
+test('scroll reveal stays off when reduced motion is requested or IntersectionObserver is unavailable', () => {
+  const classes = new Set();
+  const target = { classList: { add: name => classes.add(name), remove: name => classes.delete(name) } };
+  const document = { querySelectorAll: () => [target] };
+
+  activateScrollReveal({
+    document,
+    window: {
+      IntersectionObserver: class { constructor() { assert.fail('observer should not be created'); } },
+      matchMedia: () => ({ matches: true })
+    }
+  });
+  activateScrollReveal({ document, window: { matchMedia: () => ({ matches: false }) } });
+
+  assert.equal(classes.size, 0);
 });
