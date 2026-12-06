@@ -9,5 +9,6 @@ firestore-debug.log
 *.local
 playwright-report/
 test-results/
+/graphify-out/cache/
 .DS_Store
 Thumbs.db

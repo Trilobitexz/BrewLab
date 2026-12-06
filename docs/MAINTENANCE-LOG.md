@@ -19,6 +19,17 @@
 
 ## 變更紀錄
 
+### 2026-12-06｜v0.15.1｜Graphify 架構快照納入專案
+
+- **變更範圍：** `.gitignore`、`README.md`、`graphify-out/`（Graphify 互動 HTML、報告、JSON、manifest 與分析索引）。
+- **目的／行為變更：** 將 Graphify 0.9.127 產生的 BrewLab 程式碼架構快照放入專案根目錄慣用的 `graphify-out/`，並在 README 說明分析範圍、快照來源 commit、查詢和更新方式。程式碼解析採 `--code-only`，未對文件和圖片做語意分析；新增忽略規則排除後續自動生成的本機 cache。
+- **相容與部署：** 不更動應用程式、資料模型、Firebase Rules／索引或網站操作。GitHub Pages workflow 只複製明列的網站資產，`graphify-out/` 不會進入部署 artifact。無資料遷移。
+- **自我檢查：** `graphify --version` 回報 0.9.127；在專案根目錄執行 `graphify query "Firebase account session cloud sync repository" --depth 1 --budget 500`，成功載入 `graphify-out/graph.json` 並找到 72 個相關節點；`graphify cycles --max-length 5 --top 10` 回報未偵測到循環匯入；確認 Pages workflow 只複製明列網站資產；掃描圖譜輸出未發現常見 API key、私鑰或 GitHub token 格式；`git diff --check` 通過。圖譜為 601 節點、1,377 關係；未執行應用程式測試，因本批只新增維護用文件與分析產物。
+- **錯誤／警告：** Git 顯示 `.gitignore` 與維護紀錄的 LF／CRLF 轉換提示，未造成檢查失敗。
+- **根因與修正：** 無程式錯誤；行尾提示來自 Git 的 Windows 行尾轉換設定，保留目前檔案內容。
+- **推送／部署：** 尚未推送；推送後確認 `origin/main` 與 GitHub Actions。此資料夾不會納入 Pages artifact。
+- **未解事項／回復方式：** 圖譜是 commit `67acdb5` 的快照；程式結構變更後需執行 Graphify 更新。移除 `graphify-out/` 與 README 架構圖說明即可回復，忽略規則可一併移除。
+
 ### 2026-12-06｜v0.15.0｜資料透明說明與本機 Firebase Emulator
 
 - **變更範圍：** 設定頁、Firebase 初始化、開發腳本、Emulator 模式測試、Playwright E2E、Service Worker 快取、README、CHANGELOG、VERSION 與版本政策。
@@ -27,7 +38,7 @@
 - **自我檢查：** `node --check`（Emulator runtime helper、Firebase client、Emulator 單元測試、E2E 規格）通過；`git diff --check` 通過；`pnpm test`：單元 112/112 通過、Firestore Rules Emulator 20/20 通過、Playwright 56 項中 54 通過、2 項平台限定略過。設定頁資料說明在桌面 Chromium 與 iPhone 16 WebKit 的 E2E 都通過。Emulator host／flag／demo project guard 單元測試全通過；未在本批使用真實帳號執行 Emulator 登入。
 - **錯誤／警告：** 第一次在預設沙盒執行時，Firestore Emulator 的本機 4400 埠等待逾時；第一次 Playwright 執行也因本機 socket 權限限制沒有產生測試結果。成功重跑時，Playwright 顯示執行器 `NO_COLOR` 與 `FORCE_COLOR` 設定警告；Rules 負向測試輸出預期的 `PERMISSION_DENIED` 診斷，未造成測試失敗。
 - **根因與修正：** 預設沙盒不允許測試程序綁定 localhost socket；使用允許本機測試服務的執行方式重跑後，Rules Emulator 與兩個瀏覽器專案均完成。色彩環境警告不影響結果。
-- **推送／部署：** 尚未推送；推送後核對 `origin/main` 與 GitHub Pages Actions，並補記實際結果。
+- **推送／部署：** commit `67acdb54fc87339db3f58a0de5cbd507302b04b2` 已推送至 `main`，本機 `HEAD` 與 `origin/main` 一致。GitHub Actions [run #57](https://github.com/Trilobitexz/BrewLab/actions/runs/47544969043) 的 `quality`、`deploy` 均成功；正式 Pages 已提供資料儲存與隱私面板，Service Worker 回應 `brewlab-shell-v0.15.0`。未部署 Firestore Rules，因本批未修改 Rules、索引或資料欄位。
 - **未解事項／回復方式：** 尚無 App 內整體 Firebase 帳號及全部雲端資料刪除流程；需要具備伺服端全集合刪除與 Authentication 帳號刪除能力的安全設計。此批未刪除或修改任何正式帳號資料。
 
 ### 2026-12-06｜v0.14.2｜深色可讀性與吧台控制介面
