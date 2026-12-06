@@ -1,6 +1,40 @@
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { readdir, readFile } from 'node:fs/promises';
+import { dirname, extname, relative, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import test from 'node:test';
+
+const sourceRoot = fileURLToPath(new URL('../src/', import.meta.url));
+
+async function collectSourceFiles(directory = sourceRoot) {
+  const entries = await readdir(directory, { withFileTypes: true });
+  const nested = await Promise.all(entries.map(async (entry) => {
+    const path = resolve(directory, entry.name);
+    if (entry.isDirectory()) return collectSourceFiles(path);
+    return /\.(?:js|mjs)$/.test(entry.name) ? [path] : [];
+  }));
+  return nested.flat();
+}
+
+function moduleSpecifiers(source) {
+  const specifiers = new Set();
+  for (const match of source.matchAll(/\b(?:import|export)\s+(?:[^'"]*?\sfrom\s*)?['"]([^'"]+)['"]/g)) specifiers.add(match[1]);
+  for (const match of source.matchAll(/\bimport\s*\(\s*['"]([^'"]+)['"]\s*\)/g)) specifiers.add(match[1]);
+  return [...specifiers];
+}
+
+async function resolveSourceImport(fromPath, specifier) {
+  if (!specifier.startsWith('.')) return null;
+  const target = resolve(dirname(fromPath), specifier);
+  const candidates = extname(target) ? [target] : [`${target}.js`, `${target}.mjs`, resolve(target, 'index.js')];
+  for (const candidate of candidates) {
+    try {
+      await readFile(candidate);
+      return candidate;
+    } catch {}
+  }
+  return target;
+}
 
 test('account application service is independent from Firebase SDK and browser DOM', async () => {
   const source = await readFile(new URL('../src/application/account-session-service.mjs', import.meta.url), 'utf8');
@@ -261,4 +295,53 @@ test('data management controller owns backup and local import interactions', asy
   const localImport = html.match(/<button[^>]*\bdata-local-import[^>]*>/)?.[0] || '';
   assert.ok(localImport, 'expected local import action to be controller-bound');
   assert.doesNotMatch(localImport, /\bonclick\s*=/i);
+});
+
+test('local data repository owns browser storage reads, migrations, and persistence', async () => {
+  const source = await readFile(new URL('../src/infrastructure/browser/local-data-repository.js', import.meta.url), 'utf8');
+  assert.match(source, /export function createLocalDataRepository/);
+  assert.match(source, /curated-recipes-v1/);
+  assert.match(source, /readSavedLocalData/);
+  assert.doesNotMatch(source, /\b(?:window|document|navigator)\b/);
+
+  const app = await readFile(new URL('../src/app.js', import.meta.url), 'utf8');
+  assert.match(app, /createLocalDataRepository\(window\.localStorage\)/);
+  assert.doesNotMatch(app, /function\s+(?:loadRecipes|readSavedLocalData)\s*\(/);
+  assert.doesNotMatch(app, /from\s+['"][^'"]*core\/storage\.js['"]/);
+});
+
+test('source imports resolve, respect layer direction, and contain no cycles', async () => {
+  const files = await collectSourceFiles();
+  const graph = new Map(files.map((file) => [file, []]));
+
+  for (const file of files) {
+    const source = await readFile(file, 'utf8');
+    for (const specifier of moduleSpecifiers(source)) {
+      const target = await resolveSourceImport(file, specifier);
+      if (!target) continue;
+      assert.ok(graph.has(target), `${relative(sourceRoot, file)} imports missing source module ${specifier}`);
+      graph.get(file).push(target);
+
+      const fromLayer = relative(sourceRoot, file).split(/[\\/]/)[0];
+      const toLayer = relative(sourceRoot, target).split(/[\\/]/)[0];
+      if (fromLayer === 'shared') assert.equal(toLayer, 'shared', `${relative(sourceRoot, file)} must not depend on ${toLayer}`);
+      if (fromLayer === 'core') assert.ok(['core', 'shared'].includes(toLayer), `${relative(sourceRoot, file)} must not depend on ${toLayer}`);
+      if (fromLayer === 'application') assert.ok(!['features', 'infrastructure', 'data'].includes(toLayer), `${relative(sourceRoot, file)} must not depend on ${toLayer}`);
+      if (fromLayer === 'infrastructure') assert.ok(!['application', 'features', 'data'].includes(toLayer), `${relative(sourceRoot, file)} must not depend on ${toLayer}`);
+      if (fromLayer === 'features') assert.notEqual(toLayer, 'infrastructure', `${relative(sourceRoot, file)} must receive infrastructure ports through composition`);
+      if (fromLayer === 'data') assert.ok(!['application', 'features', 'infrastructure'].includes(toLayer), `${relative(sourceRoot, file)} must not depend on ${toLayer}`);
+    }
+  }
+
+  const visited = new Set();
+  const active = [];
+  function visit(file) {
+    assert.ok(!active.includes(file), `cyclic source dependency: ${[...active.slice(active.indexOf(file)), file].map((path) => relative(sourceRoot, path)).join(' -> ')}`);
+    if (visited.has(file)) return;
+    active.push(file);
+    for (const dependency of graph.get(file)) visit(dependency);
+    active.pop();
+    visited.add(file);
+  }
+  for (const file of files) if (!visited.has(file)) visit(file);
 });

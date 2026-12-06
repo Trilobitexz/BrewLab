@@ -1,5 +1,5 @@
 import { initialBeans, initialRecipes, initialBrews } from './data/demo-data.js';
-import { loadValue, saveValue } from './core/storage.js';
+import { createLocalDataRepository } from './infrastructure/browser/local-data-repository.js';
 import { escapeHtml, fmtDate, fmtLong, fmtTime } from './shared/format.js';
 import { formatTemperature, formatWeight } from './shared/units.js';
 import { normalizePreferences } from './shared/preferences.js';
@@ -10,7 +10,6 @@ import { createBrewRecordService } from './application/brew-record-service.mjs';
 import { createBrewExperimentService } from './application/brew-experiment-service.mjs';
 import { createCatalogService } from './application/catalog-service.mjs';
 import { createCatalogController } from './features/catalog-controller.js';
-import { mergeCuratedRecipes } from './core/recipe-library.mjs';
 import { coffeeKnowledge, coffeeComparisons, coffeeGlossary, knowledgeBasisByTitle, knowledgeCategories, learningPath, knowledgeReviewedDate, knowledgeSources } from './data/coffee-knowledge.js';
 import { BODUM_GRINDER_NAME, DEFAULT_BODUM_GRIND_LEVEL, isBodumGrinder } from './features/bodum-grinder-dial.js';
 import { shareBrewCard } from './features/flavor-share-card.js';
@@ -25,23 +24,13 @@ import { createAccountStatusController } from './features/account-status-control
 import { createDataManagementController } from './features/data-management-controller.js';
 import { createAccountSessionController } from './features/account-session-controller.js';
 
-const hasSavedLocalData=(()=>{try{return ['beans','recipes','brews','experiments'].some(key=>localStorage.getItem(`brewlab-${key}`)!==null)}catch{return true}})();
-function loadRecipes(){
-  const saved=loadValue('recipes',initialRecipes);
-  try{
-    const migrationKey='brewlab-curated-recipes-v1';
-    if(localStorage.getItem(migrationKey)==='complete')return Array.isArray(saved)?saved:initialRecipes;
-    const migrated=mergeCuratedRecipes(saved,initialRecipes.filter(recipe=>recipe.sourceUrl));
-    if(!Array.isArray(saved)||migrated.length!==(Array.isArray(saved)?saved.length:0))saveValue('recipes',migrated);
-    localStorage.setItem(migrationKey,'complete');
-    return migrated;
-  }catch{return Array.isArray(saved)?saved:initialRecipes}
-}
-function readSavedLocalData(){const read=(key,fallback)=>{try{const raw=localStorage.getItem(`brewlab-${key}`);return raw===null?fallback:JSON.parse(raw)}catch{return fallback}};const beans=read('beans',[]),recipes=read('recipes',[]),brews=read('brews',[]),experiments=read('experiments',[]),preferences=read('settings',null);return{beans:Array.isArray(beans)?beans:[],recipes:Array.isArray(recipes)?recipes:[],brews:Array.isArray(brews)?brews:[],experiments:Array.isArray(experiments)?experiments:[],preferences:preferences&&typeof preferences==='object'&&!Array.isArray(preferences)?preferences:null}}
-let beans=loadValue('beans',initialBeans),recipes=loadRecipes(),brews=loadValue('brews',initialBrews),experiments=loadValue('experiments',[]),ratingValue=5,localDemoPreview=!hasSavedLocalData;
+const localDataRepository=createLocalDataRepository(window.localStorage);
+const hasSavedLocalData=localDataRepository.hasSavedData();
+const savedCollections=localDataRepository.loadCollections({initialBeans,initialRecipes,initialBrews});
+let beans=savedCollections.beans,recipes=savedCollections.recipes,brews=savedCollections.brews,experiments=savedCollections.experiments,ratingValue=5,localDemoPreview=!hasSavedLocalData;
 const DEFAULT_PREFERENCES={locale:'zh-TW',sensoryMode:'simple',timezone:'Asia/Taipei',weightUnit:'g',temperatureUnit:'C',dose:15,water:240,temp:92,time:165,dripper:'Hario V60',grinder:BODUM_GRINDER_NAME,grind:`${DEFAULT_BODUM_GRIND_LEVEL}/12`};
 function normalizeBrewPreferences(values){const normalized=normalizePreferences(values,DEFAULT_PREFERENCES);normalized.grinder=String(normalized.grinder||'').trim()||DEFAULT_PREFERENCES.grinder;if(!String(normalized.grind||'').trim()&&isBodumGrinder(normalized.grinder))normalized.grind=DEFAULT_PREFERENCES.grind;return normalized}
-let preferences=normalizeBrewPreferences(loadValue('settings',DEFAULT_PREFERENCES));
+let preferences=normalizeBrewPreferences(localDataRepository.loadValue('settings',DEFAULT_PREFERENCES));
 function getAccountContext(){return accountSessionService.getSessionContext()}
 const knowledgeController=createKnowledgeController({
   document,
@@ -58,27 +47,39 @@ const knowledgeController=createKnowledgeController({
   getPreferences:()=>preferences,
   formatWeight,
   escapeHtml,
-  readValue:loadValue,
-  saveValue
+  readValue:localDataRepository.loadValue,
+  saveValue:localDataRepository.saveValue
 });
 knowledgeController.bind();
 let localSnapshot=null,authInitError=false,authInitialized=false;
 let timerCleanup=null,simulationCleanup=null,grinderDialCleanup=null;
 let brewRecordController=null,brewExperimentController=null,accountSessionController=null;
-const cloudSyncService=createCloudSyncService({storage:localStorage,onStateChange(userId){if(getAccountContext().user?.uid!==userId)return;updateAuthUI()}});
+const cloudSyncService=createCloudSyncService({storage:window.localStorage,onStateChange(userId){if(getAccountContext().user?.uid!==userId)return;updateAuthUI()}});
 const accountSessionService=createAccountSessionService({
   loadRepository:()=>import('./infrastructure/firebase/user-data-repository.js'),
-  loadAuthController:()=>import('./features/auth/auth-controller.js'),
+  loadAuthController:async()=>{
+    const [controller,config]=await Promise.all([
+      import('./features/auth/auth-controller.js'),
+      import('./core/firebase-config.js')
+    ]);
+    const authService=config.isFirebaseConfigured()?await import('./infrastructure/firebase/auth-service.js'):null;
+    return {createAuthController:onUserChange=>controller.createAuthController(onUserChange,{
+      configured:Boolean(authService),
+      observeAuthState:authService?.observeAuthState,
+      signInWithGoogle:authService?.signInWithGoogle,
+      signOutUser:authService?.signOutUser
+    })};
+  },
   syncService:cloudSyncService,
   buildImportPlan:buildLocalImportPlan,
   captureLocalSnapshot(){if(!localSnapshot)localSnapshot=cloneLocalSnapshot()},
-  getLocalImportData:()=>localSnapshot?.localImportData??readSavedLocalData(),
+  getLocalImportData:()=>localSnapshot?.localImportData??localDataRepository.readSavedLocalData(),
   getInitialData:()=>({beans:initialBeans,recipes:initialRecipes,brews:initialBrews}),
   onStateChange:(state,event)=>accountSessionController?.applyState(state,event)
 });
 window.addEventListener('beforeunload',event=>{if(cloudSyncService.hasEphemeralPending()){event.preventDefault();event.returnValue=''}});
 const seedIds={beans:new Set(initialBeans.map(x=>x.id)),recipes:new Set(initialRecipes.map(x=>x.id)),brews:new Set(initialBrews.map(x=>x.id))};
-function persist(){if(getAccountContext().user)return;saveValue('beans',beans);saveValue('recipes',recipes);saveValue('brews',brews);saveValue('experiments',experiments);localDemoPreview=false;updateDemoPrompts()}
+function persist(){if(getAccountContext().user)return;localDataRepository.saveCollections({beans,recipes,brews,experiments});localDemoPreview=false;updateDemoPrompts()}
 const brewRecordService=createBrewRecordService({
   getBrews:()=>brews,
   setBrews:value=>{brews=value},
@@ -150,7 +151,7 @@ const settingsController=createSettingsController({
   writeDuration,
   savePreferences:value=>{
     preferences=value;
-    saveValue('settings',preferences);
+    localDataRepository.saveValue('settings',preferences);
     void syncCloudRecord('settings',{id:'preferences',...preferences});
     renderAll();
   },
@@ -191,8 +192,8 @@ const dataManagementController=createDataManagementController({
     return {...session,cloudLoadState:session.status,localDemoPreview};
   },
   getLocalRecords:()=>{
-    const localData=readSavedLocalData();
-    return {...localData,settings:localStorage.getItem('brewlab-settings')?[preferences]:[]};
+    const localData=localDataRepository.readSavedLocalData();
+    return {...localData,settings:localDataRepository.hasValue('settings')?[preferences]:[]};
   },
   listCloudRecords:()=>accountSessionService.listCloudRecords(),
   buildImportPlan:(data,existing)=>buildLocalImportPlan(data,existing,{}),
@@ -205,7 +206,7 @@ const dataManagementController=createDataManagementController({
     }
     beans=[...beans,...plan.beans];recipes=[...recipes,...plan.recipes];brews=[...brews,...plan.brews];experiments=[...experiments,...plan.experiments];
     if(plan.preferences)preferences=normalizeBrewPreferences(plan.preferences,DEFAULT_PREFERENCES);
-    persist();if(plan.preferences)saveValue('settings',preferences);
+    persist();if(plan.preferences)localDataRepository.saveValue('settings',preferences);
   },
   importLocalRecords:plan=>accountSessionService.importLocalData(plan),
   confirmDialog:message=>window.confirm(message),
@@ -310,7 +311,7 @@ window.BrewLab=Object.freeze({
   confirmRestoreBackup:dataManagementController.confirmRestoreBackup,cancelBackupPreview:dataManagementController.cancelBackupPreview
 });for(const [name,handler] of Object.entries(window.BrewLab))window[name]=handler;
 
-function cloneLocalSnapshot(){return JSON.parse(JSON.stringify({beans,recipes,brews,experiments,preferences,localDemoPreview,localImportData:readSavedLocalData()}))}
+function cloneLocalSnapshot(){return JSON.parse(JSON.stringify({beans,recipes,brews,experiments,preferences,localDemoPreview,localImportData:localDataRepository.readSavedLocalData()}))}
 function restoreLocalSnapshot(){if(!localSnapshot)return;beans=localSnapshot.beans;recipes=localSnapshot.recipes;brews=localSnapshot.brews;experiments=localSnapshot.experiments||[];preferences=normalizeBrewPreferences(localSnapshot.preferences,DEFAULT_PREFERENCES);localDemoPreview=localSnapshot.localDemoPreview;localSnapshot=null;renderAll();settingsController.render()}
 function describeCloudLoadError(error){
   const code=String(error?.code||'');

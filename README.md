@@ -4,7 +4,7 @@
 
 - **正式網站：** <https://trilobitexz.github.io/BrewLab/>
 - **GitHub：** <https://github.com/Trilobitexz/BrewLab>
-- **目前版本：** `0.16.3`（版本規則見 [`docs/RELEASE-POLICY.md`](docs/RELEASE-POLICY.md)）
+- **目前版本：** `0.16.4`（版本規則見 [`docs/RELEASE-POLICY.md`](docs/RELEASE-POLICY.md)）
 - **維護與錯誤紀錄：** [`docs/MAINTENANCE-LOG.md`](docs/MAINTENANCE-LOG.md)
 
 ## 功能一覽
@@ -70,7 +70,8 @@ flowchart TD
   UI[index.html + src/styles.css]
   App[src/app.js：依賴組裝與尚未拆分的跨頁協調]
   SW[sw.js：靜態 App Shell 快取]
-  Core[src/core：本機儲存、Firebase 設定、沖煮預設]
+  Core[src/core：Firebase 設定、沖煮預設與模板規則]
+  BrowserRepo[src/infrastructure/browser：本機資料 Repository]
   Data[src/data：示範資料、咖啡知識]
   Shared[src/shared：日期、比例、單位換算、偏好驗證與 HTML escaping]
   Application[src/application：帳號工作階段、匯入、豆款／模板管理與同步用例]
@@ -94,7 +95,7 @@ flowchart TD
   Application --> Auth
   Auth --> Firebase
   Repo --> Firebase
-  Core --> Local
+  App --> BrowserRepo --> Local
   Pages --> UI
 ```
 
@@ -127,8 +128,7 @@ BrewLab 採用**模組化單體前端**，以原生 JavaScript ES Modules 載入
 │   │   ├── cloud-outbox.mjs           # 依帳號隔離的本機待同步佇列及雲端資料覆蓋
 │   │   ├── recipe-library.mjs          # 將新增內建模板合併到舊版本機模板清單
 │   │   ├── firebase-config.js         # Firebase Web App 公開用戶端設定
-│   │   ├── local-import.mjs           # 本機資料匯入預覽、去重及關聯重編號
-│   │   └── storage.js                 # localStorage JSON 讀寫
+│   │   └── local-import.mjs           # 本機資料匯入預覽、去重及關聯重編號
 │   ├── data/
 │   │   ├── coffee-knowledge.js        # 靜態知識、來源、比較表和學習內容
 │   │   └── demo-data.js               # 首次預覽用咖啡豆、模板和沖煮範例
@@ -156,11 +156,13 @@ BrewLab 採用**模組化單體前端**，以原生 JavaScript ES Modules 載入
 │   │   ├── knowledge-controller.js   # 咖啡知識瀏覽、收藏、推薦和學習互動
 │   │   ├── data-export.js             # JSON 備份、CSV 產生及下載
 │   │   ├── accessibility.js           # 對話框焦點、Esc/Tab、導覽語意與背景 inert
-│   │   └── auth/auth-controller.js    # Firebase Auth 的 UI 控制介面
+│   │   └── auth/auth-controller.js    # 透過注入介面控制登入互動
 │   ├── infrastructure/firebase/
 │   │   ├── auth-service.js            # Google 登入、登出與登入狀態監聽
 │   │   ├── client.js                  # Firebase App/Auth/Firestore 延遲初始化
 │   │   └── user-data-repository.js    # Firestore 路徑、欄位映射與 CRUD
+│   ├── infrastructure/browser/
+│   │   └── local-data-repository.js   # localStorage、舊模板遷移與本機資料快照
 │   └── shared/
 │       ├── format.js                  # 日期、時間、粉水比與 HTML escaping
 │       ├── units.js                   # 公克／盎司、攝氏／華氏換算與輸入限制
@@ -178,7 +180,9 @@ BrewLab 採用**模組化單體前端**，以原生 JavaScript ES Modules 載入
 │   ├── cloud-outbox.test.mjs          # 待同步佇列、帳號隔離及離線覆蓋測試
 │   ├── cloud-sync-service.test.mjs    # 同步服務與本機儲存失敗邊界測試
 │   ├── account-session-service.test.mjs # 帳號生命週期、競態、匯入及重試測試
-│   ├── architecture.test.mjs          # application 與 Firebase／DOM 邊界測試
+│   ├── architecture.test.mjs          # 全目錄依賴解析、分層邊界與循環檢查
+│   ├── local-data-repository.test.mjs # 本機資料載入、遷移與相容性測試
+│   ├── auth-controller.test.mjs       # 注入式 Firebase Auth 介面測試
 │   ├── knowledge-controller.test.mjs  # 知識控制器互動與安全呈現測試
 │   ├── brew-record-service.test.mjs    # 沖煮新增／更新／刪除及實驗關聯用例
 │   ├── brew-experiment-service.test.mjs # 實驗儲存、驗證、刪除與舊資料正規化
@@ -261,9 +265,9 @@ pnpm test:e2e
 
 ## 部署
 
-`.github/workflows/deploy-pages.yml` 在 PR 和推送到 `main` 時先安裝鎖定的測試工具、Chromium 和 WebKit，執行單元測試、Firestore Rules Emulator 測試及桌面／iPhone 瀏覽器測試；只有非 PR 工作流程會部署 Pages。部署工作把 `index.html`、`manifest.json`、`coffee-bean.jpg`、`coffee-bean.svg`、`sw.js` 和 `src/` 放進 Pages artifact。規劃書、維護紀錄、Firebase Rules 和其他根目錄文件不會放入網站 artifact。
+`.github/workflows/deploy-pages.yml` 在 PR 和推送到 `main` 時先安裝鎖定的測試工具、Chromium 和 WebKit，執行單元測試、Firestore Rules Emulator 測試及桌面／iPhone 瀏覽器測試；只有非 PR 工作流程會部署 Pages。部署工作把 `index.html`、`manifest.json`、`coffee-bean.jpg`、`coffee-bean.svg`、`sw.js` 和 `src/` 放進 Pages artifact。部署完成後，workflow 會以 HTTP smoke check 確認正式站的首頁、manifest、Service Worker、主程式及本機資料 repository 都可取得。規劃書、維護紀錄、Firebase Rules 和其他根目錄文件不會放入網站 artifact。
 
-每次推送後應確認 Actions 的 `Deploy BrewLab to GitHub Pages` 工作成功，並在正式網址檢視頁面。操作規則與故障處理請看 [`docs/RELEASE-POLICY.md`](docs/RELEASE-POLICY.md) 及 [`docs/MAINTENANCE-LOG.md`](docs/MAINTENANCE-LOG.md)。
+`architecture.test.mjs` 會解析 `src/` 內的相對 import、檢查模組存在、限制 shared／core／application／features／infrastructure／data 的依賴方向，並拒絕循環依賴。每次推送後仍應確認 Actions 的 `Deploy BrewLab to GitHub Pages` 工作成功；部署工作本身會檢查正式站必要資產的 HTTP 回應。操作規則與故障處理請看 [`docs/RELEASE-POLICY.md`](docs/RELEASE-POLICY.md) 及 [`docs/MAINTENANCE-LOG.md`](docs/MAINTENANCE-LOG.md)。
 
 ## 開發者自我檢核
 

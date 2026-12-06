@@ -19,16 +19,27 @@
 
 ## 變更紀錄
 
+### 2026-12-06｜v0.16.4｜架構邊界與部署 smoke check
+
+- **變更範圍：** `src/infrastructure/browser/local-data-repository.js`、`src/app.js`、Firebase Auth UI port、`src/core/storage.js` 移除、`sw.js` 快取版本、架構／資料 repository／Auth 測試、Pages workflow、README、CHANGELOG、VERSION 與本檔。
+- **目的／行為變更：** 將本機資料載入、保存、舊模板一次性遷移及匯入快照集中至 browser repository；Auth controller 改用組裝層注入的介面；加入 import 完整性、分層方向與循環依賴檢查，並在 Pages 部署後確認網站必要資產可用。
+- **資料相容與回復：** 保留既有 `brewlab-*` localStorage key、集合內容、JSON 格式和 `brewlab-curated-recipes-v1` 遷移標記；沒有 Firestore schema、Rules 或 index 變更。可 revert 本次提交回復程式，不需還原使用者資料。
+- **自我檢查：** `git diff --check` 通過；所有修改 JavaScript 的 `node --check` 通過；定向架構／資料 repository／Auth／Service Worker 測試 33/33 通過；`pnpm run test:unit` 123/123 通過；Python PyYAML 成功解析 workflow，`package.json` JSON 解析成功。`pnpm test` 完成單元測試後，Firestore Emulator 未能啟動，因此 Rules 與其後 E2E 未由該命令執行。另行啟動 `pnpm test:e2e` 及單一桌面流程，但執行端未回傳完成摘要，已中止，結果不列為通過。推送後以 GitHub Actions 做完整驗證。
+- **錯誤／警告：** 本機 Rules Emulator 報 `TIMEOUT: Port 4400 on 127.0.0.1 was not active`；第一輪另有 Firebase CLI 對 `C:\Users\ASUS\.config` 寫入遭 `EPERM`。將 `XDG_CONFIG_HOME` 改至暫存目錄後，設定檔權限訊息消失，但 4400 loopback hub 仍無法啟動。瀏覽器工具有 `NO_COLOR`／`FORCE_COLOR` 環境提示；未取得 E2E 完成結果。
+- **根因與修正：** Java 21 已被 Firebase CLI 正確辨識。可確認的阻礙是目前隔離執行環境無法啟動 emulator hub 的 loopback listener，並非 Rules 用例失敗；改用可寫的暫存設定目錄排除 CLI configstore 權限干擾。E2E 結果尚未確認，交由 GitHub-hosted quality workflow 執行。
+- **推送／部署：** 待提交推送；Pages smoke check 與 GitHub Actions 結果待推送後確認。
+- **未解事項／回復方式：** Graphify CLI 不在本次環境，既有 Graphify 圖譜快照未更新。若需回復可 revert 本次版本提交；資料格式不變，毋須遷移或備份回復。
+
 ### 2026-12-06｜CI 維護｜GitHub Actions Node.js 24 相容升級
 
 - **變更範圍：** `.github/workflows/deploy-pages.yml`、`CHANGELOG.md` 與本檔。
 - **目的／行為變更：** 將 checkout、pnpm setup、Node setup、Java setup、artifact 上傳及 GitHub Pages 設定／部署 Action 更新至支援 Node.js 24 的版本，以消除舊 Node.js 20 執行環境警告及 `setup-java@v4` 棄用警告。BrewLab 執行的 Node.js 24、Java 21、pnpm 11.25.0 和網站產物內容均未變更。
 - **相容與回復：** 僅更新 GitHub-hosted Actions workflow 依賴，不更動應用程式、使用者資料、Firestore Rules 或 Pages artifact 組成。若 CI／部署不相容，可 revert 本次 workflow 更新並重跑上一組 action 版本。
-- **自我檢查：** `git diff --check` 通過；workflow YAML 結構與 Action 版本逐項檢視。推送後以 GitHub Actions `quality`、`deploy` 工作及 Node.js 20／setup-java 棄用警告狀態作最終驗證。
-- **錯誤／警告：** 修改前 Actions 有 Node.js 20 相容性警告，且 `actions/setup-java@v4` 標示棄用；修改後執行結果待推送驗證。
-- **根因與修正：** workflow 仍固定使用舊版 GitHub Actions。更新至當前 Node.js 24 相容版本；實際是否完全消除警告以新 Actions run 為準。
-- **推送／部署：** 待推送後查核。
-- **未解事項／回復方式：** 待 GitHub Actions 驗證；CI 僅在 GitHub-hosted runner 執行，未於本機模擬 Action 執行環境。
+- **自我檢查：** `git diff --check` 通過；Python PyYAML 成功解析 workflow，確認 `quality`、`deploy` jobs 存在；逐項核對 Action 版本。GitHub Actions [run #47608409601](https://github.com/Trilobitexz/BrewLab/actions/runs/47608409601) 的完整 `pnpm test` 品質工作通過（2 分 47 秒），Pages 部署通過（16 秒）；摘要頁無警告註記。
+- **錯誤／警告：** 修改前有 Node.js 20 相容性提醒及 `actions/setup-java@v4` 棄用警告；本次 run 未出現 workflow 警告或錯誤。
+- **根因與修正：** workflow 固定使用仍以 Node.js 20 執行的舊版 Actions。升級到支援 Node.js 24 的 Actions，完整 CI 與 Pages 部署通過，警告已消除。
+- **推送／部署：** commit `9514ab94190d7aa4df7611c7cf4fc1619bd2e879` 已推送至 `main`；本機 `HEAD` 與 `origin/main` 相同。GitHub Actions [run #63](https://github.com/Trilobitexz/BrewLab/actions/runs/47608409601) 的 `quality`、`deploy` 均成功。
+- **未解事項／回復方式：** 無。若需回復 workflow Action 版本，可 revert commit `9514ab9`；不影響使用者資料或網站功能。
 
 ### 2026-12-06｜v0.16.0｜進階感官描述與個人喜好分析
 
@@ -70,8 +81,8 @@
 - **自我檢查：** `git diff --check`、`node --check tests/e2e/brew-workflows.spec.mjs`、`node --check sw.js` 通過；定向 `pnpm exec playwright test ... -g "dashboard routes full flavor analysis|compare two brews and highlight different parameters"` 在桌面 Chromium 與 iPhone 16 WebKit 共 4/4 通過，驗證未選取時捷徑隱藏、選取後可比較。
 - **錯誤／警告：** 無程式錯誤。Playwright 顯示 `NO_COLOR` 與 `FORCE_COLOR` 設定提示，不影響測試。
 - **根因與修正：** 正式網站檢視發現 `.btn` 設定 `display:inline-flex` 覆蓋瀏覽器預設的 `[hidden]` 樣式，使 0/2 選取狀態仍顯示比較捷徑。新增 `.lab-compare-action[hidden]{display:none!important}`，並加入 E2E 回歸斷言；桌面與 iPhone 測試均通過。
-- **推送／部署：** 待推送後查核 GitHub Actions 與 Pages。
-- **未解事項／回復方式：** 待測試與部署確認。
+- **推送／部署：** commit `4216bef62a17f6555e01a2a3e79648d6906a2b32` 已推送至 `main`。GitHub Actions [run #47607619896](https://github.com/Trilobitexz/BrewLab/actions/runs/47607619896) 的 `quality`、`deploy` 均成功；本次 workflow 更新後的 Pages 部署亦成功。
+- **未解事項／回復方式：** v0.16.3 部署後曾在瀏覽器檢查到舊 CSS，快取／正式站內容的確認仍待另行完成；本次只確認 workflow 與 Pages 部署成功。回復程式可 revert v0.16.3 修正提交。
 
 ### 2026-12-06｜v0.15.1｜Graphify 架構快照納入專案
 

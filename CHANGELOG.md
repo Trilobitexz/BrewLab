@@ -6,6 +6,16 @@
 
 ### Development
 
+## [0.16.4] - 2026-12-06
+
+### Improved
+
+- 將本機資料載入、保存、舊模板遷移和匯入快照集中到 browser repository；保留既有 `brewlab-*` localStorage 鍵與資料格式。
+- 為來源模組加入相對匯入完整性、分層依賴方向與循環依賴檢查；Firebase 登入功能改由組裝入口注入 Auth 介面。
+- Pages 部署後增加正式網站 HTTP smoke check，驗證首頁、PWA manifest、Service Worker、主程式與本機資料 repository 可取得。
+
+### Development
+
 - 更新 GitHub Actions 與 Pages 部署 Action 至支援 Node.js 24 的版本；不變更 BrewLab 執行環境或網站功能。
 
 ## [0.16.3] - 2026-12-06

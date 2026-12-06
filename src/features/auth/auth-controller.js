@@ -1,9 +1,6 @@
-import { isFirebaseConfigured } from '../../core/firebase-config.js';
+export function createAuthController(onUserChange, authService) {
+  if (!authService?.configured) return { configured: false };
 
-export async function createAuthController(onUserChange) {
-  if (!isFirebaseConfigured()) return { configured: false };
-
-  const authService = await import('../../infrastructure/firebase/auth-service.js');
   const unsubscribe = authService.observeAuthState((user) => {
     void onUserChange(user);
   });

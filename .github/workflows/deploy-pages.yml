@@ -84,3 +84,13 @@ jobs:
       - name: Deploy static site
         id: deployment
         uses: actions/deploy-pages@v5
+      - name: Smoke check deployed Pages assets
+        env:
+          PAGE_URL: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          set -euo pipefail
+          for path in index.html manifest.json sw.js src/app.js src/infrastructure/browser/local-data-repository.js; do
+            echo "Checking ${PAGE_URL%/}/${path}"
+            curl --fail --silent --show-error --location --retry 5 --retry-all-errors --retry-delay 5 \
+              "${PAGE_URL%/}/${path}" --output /dev/null
+          done

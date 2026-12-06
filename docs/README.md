@@ -8,10 +8,11 @@
 |---|---|
 | 專案根目錄 | 網站入口 index.html、PWA manifest.json、Service Worker sw.js、VERSION、README／變更紀錄，以及部署和套件設定。這些檔案被 GitHub Pages workflow、相對網址或 Service Worker scope 直接引用。 |
 | src/application/ | 跨模組的應用用例，例如帳號生命週期與匯入協調、雲端同步、豆款／模板驗證與狀態更新，以及沖煮紀錄和實驗分組的驗證、本機保存和雲端同步協調。此層透過資料與注入的儲存／同步介面執行，不直接依賴 Firebase SDK 或瀏覽器 DOM。 |
-| src/core/ | 本機儲存、Firebase client 設定、預設值、匯入規劃、待同步佇列等核心規則。 |
+| src/core/ | Firebase client 設定、預設值、匯入規劃、模板資料合併及待同步佇列等核心規則；不直接存取瀏覽器儲存空間。 |
 | src/data/ | 隨網站發佈的靜態內容：咖啡知識、比較資料、示範豆款／模板／沖煮。這些是產品內容與體驗資料，不是使用者的私人紀錄。 |
 | src/features/ | 使用者可操作的功能和畫面模組，例如儀表板、設定偏好、帳號工作階段與同步狀態、資料備份管理、沖煮表單／詳情／編輯、實驗分組、歷史／目錄／知識頁控制器、階層式風味描述、計時、比較、匯出、圖表、驗證和無障礙控制。控制器透過注入介面讀取目前狀態或呼叫用例。 |
 | src/infrastructure/firebase/ | Firebase 初始化、Google Authentication 和 Firestore Repository 欄位映射。 |
+| src/infrastructure/browser/ | 瀏覽器儲存 Repository；管理 localStorage 的資料讀寫、既有模板遷移和本機匯入快照。 |
 | src/shared/ | 日期、單位、偏好正規化等跨功能共用工具。 |
 | tests/ | 單元測試、Firestore Rules 測試及 Playwright 端對端流程；測試資料留在測試檔或測試專用輔助檔。 |
 | 根目錄 Firebase 設定 | firestore.rules、firestore.indexes.json、firebase.json 及 Firebase 專案設定。和應用程式資料分開版本管理。 |
