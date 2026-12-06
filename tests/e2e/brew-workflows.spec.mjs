@@ -17,13 +17,38 @@ test('dashboard routes full flavor analysis into the brew lab', async ({ page })
   await home.getByRole('button', { name: /查看實驗室/ }).click();
   const lab = page.locator('#page-history');
   await expect(lab.getByRole('heading', { name: '沖煮實驗室' })).toBeVisible();
+  await expect(lab.locator('#lab-panel-records')).toBeVisible();
+  await expect(lab.locator('#lab-panel-compare')).toBeHidden();
+  await expect(lab.locator('#lab-panel-charts')).toBeHidden();
+  await expect(lab.locator('#lab-tab-records')).toHaveAttribute('aria-selected', 'true');
+  await lab.getByRole('tab', { name: /風味圖表/ }).click();
   const analysis = page.locator('#flavor-analysis');
+  await expect(lab.locator('#lab-panel-charts')).toBeVisible();
   await expect(analysis.getByRole('heading', { name: '風味與參數分析' })).toBeVisible();
   await expect(analysis.locator('.analysis-chart')).toHaveCount(3);
   await expect(analysis).toContainText('不是因果結論');
-  await expect(lab.locator('#lab-workbench')).toContainText('雙杯對比');
-  await expect(lab.locator('#lab-workbench')).toContainText('追蹤中的實驗');
-  await expect(lab.locator('#lab-records')).toBeVisible();
+  await lab.getByRole('tab', { name: /比較與實驗/ }).click();
+  await expect(lab.locator('#lab-panel-compare')).toBeVisible();
+  await expect(lab.locator('#brew-compare-slot')).toContainText('雙杯對比');
+  await expect(lab.locator('#lab-panel-compare')).toContainText('已保存的實驗');
+  await expect(lab.locator('#lab-panel-records')).toBeHidden();
+});
+
+test('brew lab segmented views support keyboard navigation', async ({ page }) => {
+  await page.locator('[data-page="history"]:visible').click();
+  const records = page.locator('#lab-tab-records');
+  const compare = page.locator('#lab-tab-compare');
+  const charts = page.locator('#lab-tab-charts');
+  await records.focus();
+  await page.keyboard.press('End');
+  await expect(charts).toHaveAttribute('aria-selected', 'true');
+  await expect(page.locator('#lab-panel-charts')).toBeVisible();
+  await page.keyboard.press('ArrowLeft');
+  await expect(compare).toHaveAttribute('aria-selected', 'true');
+  await expect(page.locator('#lab-panel-compare')).toBeVisible();
+  await page.keyboard.press('Home');
+  await expect(records).toHaveAttribute('aria-selected', 'true');
+  await expect(page.locator('#lab-panel-records')).toBeVisible();
 });
 
 test('advanced sensory mode keeps preference separate and records hierarchical flavor descriptors', async ({ page }) => {
@@ -52,6 +77,7 @@ test('advanced sensory mode keeps preference separate and records hierarchical f
   await expect(page.locator('#modal').getByText('橘皮', { exact: true })).toBeVisible();
   await page.locator('#modal [data-modal-close]').click();
   const analysis = page.locator('#flavor-analysis');
+  await page.locator('#lab-tab-charts').click();
   await expect(analysis.getByRole('heading', { name: '風味描述分布' })).toBeVisible();
   await expect(analysis.locator('.descriptor-frequency-row small').filter({ hasText: /喜好均值/ }).first()).toBeVisible();
 });
@@ -192,6 +218,7 @@ test('catalog service creates and removes a custom recipe from the recipe form',
 
 test('create an experiment from same-bean brews and show baseline deltas', async ({ page }) => {
   await page.locator('[data-page="history"]:visible').click();
+  await page.locator('#lab-tab-compare').click();
   await page.getByRole('button', { name: '＋ 建立實驗' }).click();
   const modal = page.locator('#modal');
   await modal.locator('[name="name"]').fill('同豆水溫比較');
@@ -469,14 +496,20 @@ test('compare two brews and highlight different parameters', async ({ page }) =>
   const selections = page.locator('.brew-compare-select');
   await selections.nth(0).check();
   await selections.nth(1).check();
+  await expect(page.locator('#lab-open-compare')).toBeVisible();
+  await expect(page.locator('#lab-open-compare')).toContainText('2/2');
+  await page.locator('#lab-open-compare').click();
   const comparison = page.locator('#brew-compare-slot');
   await expect(comparison.getByText('雙杯對比')).toBeVisible();
   await expect(comparison.locator('tr.is-different').first()).toBeVisible();
   await expect(comparison.locator('.brew-compare-table')).toContainText('喜好評分');
   await expect(comparison.locator('.brew-compare-table')).toContainText('風味標籤');
+  await page.locator('#lab-back-records').click();
   await selections.nth(2).check();
   await expect(selections.nth(0)).not.toBeChecked();
   await expect(selections.nth(1)).toBeChecked();
+  await page.locator('#lab-open-compare').click();
+  await expect(comparison.locator('.brew-compare-table')).toBeVisible();
   await expect(selections.nth(2)).toBeChecked();
 });
 
@@ -760,14 +793,14 @@ test('appearance follows the device, remembers manual themes, and meets AA text 
       const values = [luminance(foreground), luminance(background)].sort((a, b) => b - a);
       return (values[0] + 0.05) / (values[1] + 0.05);
     };
-    const link = getComputedStyle(document.querySelector('.lab-jump-links a'));
+    const link = getComputedStyle(document.querySelector('.lab-view-tab'));
     const cell = getComputedStyle(document.querySelector('#history-body tr.history-row td:nth-child(2)'));
     return {
-      jumpLink: ratio(link.color, link.backgroundColor),
+      tab: ratio(link.color, link.backgroundColor),
       hoveredRecord: ratio(cell.color, cell.backgroundColor)
     };
   });
-  expect(darkInteractionContrast.jumpLink).toBeGreaterThanOrEqual(4.5);
+  expect(darkInteractionContrast.tab).toBeGreaterThanOrEqual(4.5);
   expect(darkInteractionContrast.hoveredRecord).toBeGreaterThanOrEqual(4.5);
   await page.locator('[data-page="settings"]:visible').click();
 

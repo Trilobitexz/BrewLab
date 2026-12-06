@@ -52,10 +52,25 @@
     </section>
     <section id="page-history" class="page">
       <div class="heading-row"><div><div class="eyebrow">BREW LAB</div><h1>沖煮實驗室</h1><p class="sub">分析風味趨勢、比較沖煮條件，追蹤每次調整的結果。</p></div><button class="btn btn-primary" onclick="openBrew()">＋ 新增沖煮紀錄</button></div>
-      <nav class="lab-jump-links" aria-label="實驗室內容導覽"><a href="#flavor-analysis">風味分析</a><a href="#lab-workbench">比較與實驗</a><a href="#lab-records">沖煮清單</a></nav>
-      <div id="flavor-analysis"></div>
-      <section class="lab-workbench" id="lab-workbench" aria-labelledby="lab-workbench-title"><div class="lab-workbench-heading"><div><div class="eyebrow">COMPARE &amp; TRACK</div><h2 id="lab-workbench-title">比較與實驗追蹤</h2><p>快速比較兩杯紀錄，或保存同款豆的實驗組，日後回看風味變化。</p></div></div><div id="brew-compare-slot"></div><section class="experiments-section" aria-labelledby="experiments-title"><div class="experiments-heading"><div><div class="eyebrow">SAVED EXPERIMENTS</div><h3 id="experiments-title">追蹤中的實驗</h3><p>以基準杯觀察主要變因、個人喜好和感官變化。</p></div><button class="btn btn-light" type="button" onclick="openExperiment()">＋ 建立實驗</button></div><div id="experiment-list" class="experiment-list"></div></section></section>
-      <section class="lab-records" id="lab-records" aria-labelledby="lab-records-title"><div class="lab-records-heading"><div><h2 id="lab-records-title">沖煮紀錄</h2><p>勾選兩筆紀錄後，可在上方查看參數與風味差異。</p></div></div><div class="toolbar"><div class="filters"><input class="control search" id="history-search" placeholder="搜尋豆款或風味…"><select class="control" id="filter-dripper"><option value="">所有濾杯</option></select><select class="control" id="filter-time"><option value="all">所有時間</option><option value="30">近 30 天</option><option value="90">近 3 個月</option></select></div><span class="pill" id="record-count"></span></div><div class="card table-card"><table class="history-table"><thead><tr><th><span class="sr-only">選取比較紀錄</span></th><th>沖煮日期</th><th>咖啡豆</th><th>濾杯與參數</th><th>評分</th></tr></thead><tbody id="history-body"></tbody></table></div></section>
+      <div class="lab-view-switcher" id="lab-view-switcher" role="tablist" aria-label="沖煮實驗室檢視">
+        <button class="lab-view-tab" id="lab-tab-records" type="button" role="tab" aria-selected="true" aria-controls="lab-panel-records" tabindex="0" data-lab-view="records">紀錄清單</button>
+        <button class="lab-view-tab" id="lab-tab-compare" type="button" role="tab" aria-selected="false" aria-controls="lab-panel-compare" tabindex="-1" data-lab-view="compare">比較與實驗 <span class="lab-tab-count" id="lab-selection-count" aria-label="已選紀錄數">0/2</span></button>
+        <button class="lab-view-tab" id="lab-tab-charts" type="button" role="tab" aria-selected="false" aria-controls="lab-panel-charts" tabindex="-1" data-lab-view="charts">風味圖表</button>
+      </div>
+      <section class="lab-view-panel lab-records" id="lab-panel-records" role="tabpanel" aria-labelledby="lab-tab-records" tabindex="0" data-lab-panel="records">
+        <div class="lab-records-heading"><div><h2 id="lab-records-title">沖煮紀錄</h2><p>搜尋、篩選紀錄，勾選最多兩筆後前往雙杯比較。</p></div><button class="btn btn-light btn-small lab-compare-action" id="lab-open-compare" type="button" data-lab-view-target="compare" hidden>比較已選紀錄 <span id="lab-open-compare-count">0/2</span>　→</button></div>
+        <div class="toolbar"><div class="filters"><input class="control search" id="history-search" placeholder="搜尋豆款或風味…"><select class="control" id="filter-dripper"><option value="">所有濾杯</option></select><select class="control" id="filter-time"><option value="all">所有時間</option><option value="30">近 30 天</option><option value="90">近 3 個月</option></select></div><span class="pill" id="record-count"></span></div>
+        <div class="card table-card"><table class="history-table"><thead><tr><th><span class="sr-only">選取比較紀錄</span></th><th>沖煮日期</th><th>咖啡豆</th><th>濾杯與參數</th><th>評分</th></tr></thead><tbody id="history-body"></tbody></table></div>
+      </section>
+      <section class="lab-view-panel lab-compare-panel" id="lab-panel-compare" role="tabpanel" aria-labelledby="lab-tab-compare" tabindex="0" data-lab-panel="compare" hidden>
+        <div class="lab-panel-heading"><div><div class="eyebrow">COMPARE &amp; TRACK</div><h2>比較與實驗</h2><p>先快速比較兩杯，再把 2–20 杯相同豆款的紀錄保存為實驗組，持續追蹤變因和結果。</p></div><button class="btn btn-quiet btn-small" id="lab-back-records" type="button" data-lab-view-target="records">← 回到紀錄清單</button></div>
+        <div id="brew-compare-slot"></div>
+        <section class="lab-workbench" id="lab-workbench" aria-labelledby="experiments-title"><div class="experiments-section"><div class="experiments-heading"><div><div class="eyebrow">SAVED EXPERIMENTS</div><h3 id="experiments-title">已保存的實驗</h3><p>指定基準杯與主要變因，回看喜好、感官評分及風味標籤的變化。</p></div><button class="btn btn-light" type="button" onclick="openExperiment()">＋ 建立實驗</button></div><div id="experiment-list" class="experiment-list"></div></div></section>
+      </section>
+      <section class="lab-view-panel lab-charts-panel" id="lab-panel-charts" role="tabpanel" aria-labelledby="lab-tab-charts" tabindex="0" data-lab-panel="charts" hidden>
+        <div class="lab-panel-heading"><div><div class="eyebrow">FLAVOR &amp; PARAMETER CHARTS</div><h2>風味圖表</h2><p>查看個人感官趨勢與參數關聯線索；圖表描述紀錄，不代表沖煮因果。</p></div></div>
+        <div id="flavor-analysis"></div>
+      </section>
     </section>
     <section id="page-beans" class="page">
       <div class="heading-row"><div><div class="eyebrow">BEAN LIBRARY</div><h1>我的咖啡豆</h1><p class="sub">整理豆款資料，追蹤每款豆子的沖煮表現；養豆與賞味提示只供參考，實際狀態依烘焙及包裝而異。</p></div><button class="btn btn-primary" data-catalog-action="open-bean">＋ 新增咖啡豆</button></div>

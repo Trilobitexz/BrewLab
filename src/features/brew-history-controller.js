@@ -33,6 +33,37 @@ export function createBrewHistoryController({
 }) {
   let selectedBrewIds = [];
   let bound = false;
+  const labViews = ['records', 'compare', 'charts'];
+
+  function setLabView(view, focus = false) {
+    if (!labViews.includes(view)) return;
+    for (const name of labViews) {
+      const active = name === view;
+      const tab = document.getElementById(`lab-tab-${name}`);
+      const panel = document.getElementById(`lab-panel-${name}`);
+      tab?.setAttribute('aria-selected', String(active));
+      tab?.setAttribute('tabindex', active ? '0' : '-1');
+      if (panel) panel.hidden = !active;
+    }
+    if (focus) document.getElementById(`lab-tab-${view}`)?.focus();
+  }
+
+  function renderSelectionStatus() {
+    const count = selectedBrewIds.length;
+    const label = `${count}/2`;
+    const badge = document.getElementById('lab-selection-count');
+    if (badge) {
+      badge.textContent = label;
+      badge.setAttribute('aria-label', `${count} 筆紀錄已選`);
+    }
+    const compareAction = document.getElementById('lab-open-compare');
+    if (compareAction) {
+      compareAction.hidden = count === 0;
+      compareAction.setAttribute('aria-label', `比較已選紀錄，${count} / 2 筆`);
+    }
+    const actionCount = document.getElementById('lab-open-compare-count');
+    if (actionCount) actionCount.textContent = label;
+  }
 
   function selectedIds() {
     return [...selectedBrewIds];
@@ -58,6 +89,7 @@ export function createBrewHistoryController({
     const experiments = getExperiments();
     const preferences = getPreferences();
     selectedBrewIds = selectedBrewIds.filter((id) => brews.some((brew) => String(brew.id) === id)).slice(-2);
+    renderSelectionStatus();
     renderAnalysis();
 
     const dripperFilter = document.getElementById('filter-dripper');
@@ -83,6 +115,27 @@ export function createBrewHistoryController({
   function bind() {
     if (bound) return;
     bound = true;
+    const viewSwitcher = document.getElementById('lab-view-switcher');
+    viewSwitcher?.addEventListener('click', (event) => {
+      const target = event.target.closest('[data-lab-view], [data-lab-view-target]');
+      if (!target) return;
+      setLabView(target.dataset.labView || target.dataset.labViewTarget);
+    });
+    viewSwitcher?.addEventListener('keydown', (event) => {
+      const current = event.target.closest('[role="tab"][data-lab-view]');
+      if (!current) return;
+      const currentIndex = labViews.indexOf(current.dataset.labView);
+      let nextIndex = currentIndex;
+      if (event.key === 'ArrowRight') nextIndex = (currentIndex + 1) % labViews.length;
+      else if (event.key === 'ArrowLeft') nextIndex = (currentIndex - 1 + labViews.length) % labViews.length;
+      else if (event.key === 'Home') nextIndex = 0;
+      else if (event.key === 'End') nextIndex = labViews.length - 1;
+      else return;
+      event.preventDefault();
+      setLabView(labViews[nextIndex], true);
+    });
+    document.getElementById('lab-open-compare')?.addEventListener('click', () => setLabView('compare'));
+    document.getElementById('lab-back-records')?.addEventListener('click', () => setLabView('records'));
     document.getElementById('history-search')?.addEventListener('input', render);
     document.getElementById('filter-dripper')?.addEventListener('change', render);
     document.getElementById('filter-time')?.addEventListener('change', render);
@@ -102,5 +155,5 @@ export function createBrewHistoryController({
     });
   }
 
-  return { bind, render, renderAnalysis, selectedIds };
+  return { bind, render, renderAnalysis, selectedIds, setLabView };
 }
