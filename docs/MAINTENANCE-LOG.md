@@ -19,15 +19,25 @@
 
 ## 變更紀錄
 
+### 2026-12-06｜v0.16.4｜Graphify CLI 修復與架構圖重評
+
+- **變更範圍：** `graphify-out/` 架構快照、Graphify 暫存輸出忽略規則、README、CHANGELOG 與本檔；未修改 BrewLab 執行程式、資料模型或 Firebase 設定。
+- **目的／行為變更：** 使用已安裝的 Graphify 0.9.127 重建架構圖，更新快照統計與 CLI 說明。Graphify 位於 `%USERPROFILE%\.local\bin\graphify.exe`，此路徑已在使用者 PATH；目前 Codex 程序仍繼承舊 PATH，因此用完整路徑執行成功。重新啟動 Codex 後，新終端應可直接辨識 `graphify`。
+- **自我檢查：** `graphify --version` 回報 0.9.127；`graphify extract . --code-only --force --no-cluster` 掃描 85 個程式檔並產生 632 個節點；其中 4 個測試檔無可抽取符號。`graphify cluster-only . --no-label` 完成快照，報告為 632 節點、1,476 條關係、29 個社群；`graphify cycles --json` 回傳空陣列；`graphify god-nodes --json --top 20` 與定向 `query` 可讀取圖譜；`importers` 顯示帳號 session service 由 `src/app.js` 與其測試匯入，Firebase client 只由 Auth service 和 Firestore repository 匯入。圖譜來源檔共 81 個且都存在，已確認沒有 `src/core/storage.js` 的舊節點。`git diff --check` 通過（檔案系統另顯示維護紀錄行尾轉換提示，不是 diff 格式錯誤）。
+- **錯誤／警告：** 舊 Codex PowerShell 找不到 `graphify` 短命令；Graphify cluster 顯示社群標籤需要 LLM 才能重新命名；4 個測試檔未產生符號。
+- **根因與修正：** 使用者 PATH 已含 Graphify 工具目錄，但目前 Codex 程序啟動時尚未載入該 PATH；在執行程序暫時加入該目錄後 CLI 正常。未執行 LLM 命名，避免把語意社群名稱當作驗證結果；以循環掃描、節點、importers 和架構測試作為評估依據。四個無符號檔皆為測試檔，Graphify AST 抽取器限制，不代表測試未執行。完整抽取使用 `--code-only`，未納入文件／圖片、未呼叫 LLM；工具保留既有 138 條推論關係。
+- **推送／部署：** 尚未提交或推送；GitHub Actions／Pages 部署未執行。本批不影響部署產物。
+- **未解事項／回復方式：** Graphify 社群自動標籤可讀性普通，138 條推論關係仍需以原始程式碼核對；圖譜僅作導航線索。可還原本批 Graphify 輸出與文件差異，不涉及使用者資料。
+
 ### 2026-12-06｜v0.16.4｜架構邊界與部署 smoke check
 
 - **變更範圍：** `src/infrastructure/browser/local-data-repository.js`、`src/app.js`、Firebase Auth UI port、`src/core/storage.js` 移除、`sw.js` 快取版本、架構／資料 repository／Auth 測試、Pages workflow、README、CHANGELOG、VERSION 與本檔。
 - **目的／行為變更：** 將本機資料載入、保存、舊模板一次性遷移及匯入快照集中至 browser repository；Auth controller 改用組裝層注入的介面；加入 import 完整性、分層方向與循環依賴檢查，並在 Pages 部署後確認網站必要資產可用。
 - **資料相容與回復：** 保留既有 `brewlab-*` localStorage key、集合內容、JSON 格式和 `brewlab-curated-recipes-v1` 遷移標記；沒有 Firestore schema、Rules 或 index 變更。可 revert 本次提交回復程式，不需還原使用者資料。
-- **自我檢查：** `git diff --check` 通過；所有修改 JavaScript 的 `node --check` 通過；定向架構／資料 repository／Auth／Service Worker 測試 33/33 通過；`pnpm run test:unit` 123/123 通過；Python PyYAML 成功解析 workflow，`package.json` JSON 解析成功。`pnpm test` 完成單元測試後，Firestore Emulator 未能啟動，因此 Rules 與其後 E2E 未由該命令執行。另行啟動 `pnpm test:e2e` 及單一桌面流程，但執行端未回傳完成摘要，已中止，結果不列為通過。推送後以 GitHub Actions 做完整驗證。
-- **錯誤／警告：** 本機 Rules Emulator 報 `TIMEOUT: Port 4400 on 127.0.0.1 was not active`；第一輪另有 Firebase CLI 對 `C:\Users\ASUS\.config` 寫入遭 `EPERM`。將 `XDG_CONFIG_HOME` 改至暫存目錄後，設定檔權限訊息消失，但 4400 loopback hub 仍無法啟動。瀏覽器工具有 `NO_COLOR`／`FORCE_COLOR` 環境提示；未取得 E2E 完成結果。
-- **根因與修正：** Java 21 已被 Firebase CLI 正確辨識。可確認的阻礙是目前隔離執行環境無法啟動 emulator hub 的 loopback listener，並非 Rules 用例失敗；改用可寫的暫存設定目錄排除 CLI configstore 權限干擾。E2E 結果尚未確認，交由 GitHub-hosted quality workflow 執行。
-- **推送／部署：** 待提交推送；Pages smoke check 與 GitHub Actions 結果待推送後確認。
+- **自我檢查：** `git diff --check` 通過；所有修改 JavaScript 的 `node --check` 通過；定向架構／資料 repository／Auth／Service Worker 測試 33/33 通過；`pnpm run test:unit` 123/123 通過；Python PyYAML 成功解析 workflow，`package.json` JSON 解析成功。`pnpm test` 完成單元測試後，本機 Firestore Emulator 未能啟動。推送後 GitHub Actions [run #47609745686](https://github.com/Trilobitexz/BrewLab/actions/runs/47609745686) 的完整 `pnpm test` 品質工作成功，並完成 Pages 部署及 smoke check。
+- **錯誤／警告：** 本機 Rules Emulator 報 `TIMEOUT: Port 4400 on 127.0.0.1 was not active`；第一輪另有 Firebase CLI 對 `C:\Users\ASUS\.config` 寫入遭 `EPERM`。將 `XDG_CONFIG_HOME` 改至暫存目錄後，設定檔權限訊息消失，但 4400 loopback hub 仍無法啟動。瀏覽器工具顯示 `NO_COLOR`／`FORCE_COLOR` 提示；本機 E2E 未取得完成摘要。GitHub Actions run 的 quality、deploy 和 smoke check steps 均成功。
+- **根因與修正：** Java 21 已被 Firebase CLI 正確辨識。可確認的本機阻礙是隔離執行環境無法啟動 emulator hub 的 loopback listener，並非 Rules 測試失敗。GitHub-hosted runner 已成功執行完整 Rules 與瀏覽器測試，故本機限制不影響此次 CI 驗證。
+- **推送／部署：** commit `58fa9610f5b062ac6c59968f690b5ca3a803315d` 已推送至 `main`；`HEAD` 與 `origin/main` 相同。GitHub Actions [run #47609745686](https://github.com/Trilobitexz/BrewLab/actions/runs/47609745686) 的 `quality`、`deploy` 及 `Smoke check deployed Pages assets` 均成功。
 - **未解事項／回復方式：** Graphify CLI 不在本次環境，既有 Graphify 圖譜快照未更新。若需回復可 revert 本次版本提交；資料格式不變，毋須遷移或備份回復。
 
 ### 2026-12-06｜CI 維護｜GitHub Actions Node.js 24 相容升級
