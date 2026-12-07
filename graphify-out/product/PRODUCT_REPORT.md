@@ -1,8 +1,8 @@
 # BrewLab Product Code Graph
 
-- Source snapshot commit: `c0d3956d76b8f2f7805ea6a9f0f01fa9f78bc392`
+- Source snapshot commit: `f6a31e827c7de255191539b0214f4faefca63c14`
 - Scope: runtime shell and production modules under `src/`; tests, docs and tooling are excluded.
-- 65 represented files · 501 nodes · 1292 edges
+- 66 represented files · 509 nodes · 1302 edges
 - Node colors are assigned by source layer for navigation; they describe file placement, not inferred runtime ownership.
 
 ## Nodes by layer
@@ -12,7 +12,7 @@
 | Composition Root | 36 |
 | Domain | 8 |
 | Application | 76 |
-| Features | 262 |
+| Features | 270 |
 | Infrastructure | 36 |
 | Core | 41 |
 | Shared | 25 |
