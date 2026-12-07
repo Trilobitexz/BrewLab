@@ -19,6 +19,16 @@
 
 ## 變更紀錄
 
+### 2026-12-07｜v0.17.11｜深色介面與實驗室文字微調
+
+- **變更範圍：** `src/theme.css`、`src/features/brew-lab.css`、外觀 E2E 檢查、Service Worker 快取版本、About／README、`VERSION`、`CHANGELOG.md`、`docs/RELEASE-POLICY.md` 與本檔。
+- **目的／行為變更：** 深色模式卡片邊界改為柔和暖灰，卡片與底色的對比達 3:1；手機沖煮實驗室分頁文字調至 11px、計數標籤與圖表圖例調至 10／11px，實驗表格細節字放大至 10px。縮小手機分頁內距以維持三欄標籤完整、不溢出。沒有變更資料格式或 Firebase 行為。
+- **自我檢查：** `pnpm run test:unit` 通過，175 項全過；`pnpm exec playwright test --grep "appearance follows"` 桌面 Chromium 與 iPhone 16 WebKit 各 1 項通過，檢查深色文字／卡片邊界對比、分頁和圖例字級、設定卡置中及手機分頁無溢出；`node --check sw.js`、`node --check tests/e2e/brew-workflows.spec.mjs`、`git diff --check` 通過。未執行 Firestore／Firebase Emulator，因本次沒有修改資料路徑、欄位或規則；未在實體 iPhone Safari 檢視。
+- **錯誤／警告：** 一般隔離執行第一次啟動 E2E 預覽後未能完成，需中止並改用可啟動本機 loopback 預覽的執行方式。首次 E2E 邊界檢查失敗，兩瀏覽器皆回報 2.20:1。
+- **根因與修正：** E2E 首次查詢到隱藏首頁的第一張 `.card`，其背景不是本次要量測的設定卡；改為明確檢查 `.appearance-panel`。更新深色 `--line` 後，桌面與 iPhone 重跑均通過 3:1 邊界檢查及其餘外觀斷言。Playwright 顯示 `NO_COLOR`／`FORCE_COLOR` 提示，Git 顯示行尾轉換提示，均不影響結果。
+- **推送／部署：** 尚未推送，GitHub Pages Actions 尚未觸發；推送後補記實際 run 結果。
+- **未解事項／回復方式：** 無資料遷移或 Firebase 變更；尚未用實體 iPhone 檢查。可 revert 本批程式提交回復。
+
 ### 2026-12-07｜v0.17.10｜深色風味圖表可讀性微調
 
 - **變更範圍：** `src/theme.css`、`src/styles.css`、`src/features/brew-lab.css`、外觀 E2E 檢查、Service Worker 快取版本、About／README、`VERSION`、`CHANGELOG.md` 與本檔。

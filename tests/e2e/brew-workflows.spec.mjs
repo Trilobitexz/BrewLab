@@ -849,10 +849,12 @@ test('appearance follows the device, remembers manual themes, and meets AA text 
     const bodyText = getComputedStyle(document.body).color;
     const mutedText = getComputedStyle(document.querySelector('.sub')).color;
     const action = getComputedStyle(document.querySelector('#settings-form .btn-primary'));
+    const card = getComputedStyle(document.querySelector('.appearance-panel'));
     return {
       body: ratio(bodyText, pageBackground),
       muted: ratio(mutedText, pageBackground),
       action: ratio(action.color, action.backgroundColor),
+      boundary: ratio(card.borderTopColor, card.backgroundColor),
       control: (() => {
         const field = getComputedStyle(document.querySelector('#settings-form input[type="number"]'));
         return ratio(field.color, field.backgroundColor);
@@ -878,6 +880,7 @@ test('appearance follows the device, remembers manual themes, and meets AA text 
   expect(contrast.muted).toBeGreaterThanOrEqual(4.5);
   expect(contrast.action).toBeGreaterThanOrEqual(4.5);
   expect(contrast.control).toBeGreaterThanOrEqual(4.5);
+  expect(contrast.boundary).toBeGreaterThanOrEqual(3);
   expect(contrast.layout.headingCentered).toBe(true);
   expect(contrast.layout.cardsCentered).toBe(true);
   expect(contrast.layout.stackWidth).toBeLessThanOrEqual(900);
@@ -932,13 +935,25 @@ test('appearance follows the device, remembers manual themes, and meets AA text 
     };
     const link = getComputedStyle(document.querySelector('.lab-view-tab'));
     const cell = getComputedStyle(document.querySelector('#history-body tr.history-row td:nth-child(2)'));
+    const legend = getComputedStyle(document.querySelector('.analysis-legend span'));
+    const count = getComputedStyle(document.querySelector('.lab-tab-count'));
+    const switcher = document.querySelector('.lab-view-switcher');
     return {
       tab: ratio(link.color, link.backgroundColor),
-      hoveredRecord: ratio(cell.color, cell.backgroundColor)
+      hoveredRecord: ratio(cell.color, cell.backgroundColor),
+      tabFontSize: Number.parseFloat(link.fontSize),
+      countFontSize: Number.parseFloat(count.fontSize),
+      legendFontSize: Number.parseFloat(legend.fontSize),
+      viewport: window.innerWidth,
+      tabOverflow: switcher.scrollWidth > switcher.clientWidth
     };
   });
   expect(darkInteractionContrast.tab).toBeGreaterThanOrEqual(4.5);
   expect(darkInteractionContrast.hoveredRecord).toBeGreaterThanOrEqual(4.5);
+  expect(darkInteractionContrast.tabFontSize).toBeGreaterThanOrEqual(darkInteractionContrast.viewport <= 680 ? 11 : 12);
+  expect(darkInteractionContrast.countFontSize).toBeGreaterThanOrEqual(10);
+  expect(darkInteractionContrast.legendFontSize).toBeGreaterThanOrEqual(11);
+  expect(darkInteractionContrast.tabOverflow).toBe(false);
   await page.locator('[data-page="settings"]:visible').click();
 
   await lightChoice.check();
