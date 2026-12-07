@@ -4,6 +4,16 @@
 
 自我檢核規則見根目錄 [`AGENTS.md`](../AGENTS.md)，升版方式見 [`RELEASE-POLICY.md`](RELEASE-POLICY.md)。
 
+### 2026-12-07｜v0.17.13｜放大首頁實驗室入口卡
+
+- **變更範圍：** `src/features/brew-lab.css`、`src/theme.css`、`docs/UI-GUIDELINES.md`、首頁版本資訊、README、Service Worker、E2E 檢查、`VERSION`、`CHANGELOG.md` 與本檔。
+- **目的／行為變更：** 放大首頁沖煮實驗室入口卡標題至 18px、說明與功能項目至 14px、操作按鈕字級至 14px 並提高至 44px；放大濾杯滴落動畫及提示文字，桌面與手機保持原有閱讀順序和文字對齊。新增區塊標題語意 token。資料格式和 Firebase 行為未變。
+- **自我檢查：** `pnpm run test:unit` 通過，175 項全過；`pnpm exec playwright test --grep "dashboard routes full flavor analysis into the brew lab|appearance follows"` 桌面 Chromium 與 iPhone 16 WebKit 共 4 項通過，確認字級、觸控高度、插畫尺寸、卡片內對齊、窄螢幕無橫向溢出及淺／深色可讀性。`node --check tests/e2e/brew-workflows.spec.mjs`、`node --check sw.js` 和 `git diff --check` 通過。未執行 Firebase Emulator，因無資料路徑、欄位、Rules 或 indexes 變更；未使用實體 iPhone Safari。
+- **錯誤／警告：** 首次 E2E 發現標題仍為 16px，桌面與 iPhone 各失敗 1 項。一般隔離執行的 E2E 啟動未產生測試結果，經中止後改用允許本機 loopback 的執行方式。Node 顯示 `NO_COLOR`／`FORCE_COLOR` 提示，Git 顯示 LF／CRLF 轉換提醒。
+- **根因與修正：** 共用 `theme.css` 的 `.card-head h2` 與卡片原選擇器同等優先且在後載入，覆蓋 18px 標題設定。提高至 `.lab-entry-card .card-head h2` 後重跑，桌面與 iPhone 測試均通過；環境色彩和行尾提示不影響結果。
+- **推送／部署：** 程式變更檢查通過，推送及 GitHub Actions 部署結果待提交後補記。
+- **未解事項／回復方式：** 無資料遷移和 Firebase 變更。可 revert 本批程式提交回復字級、插畫和樣式調整。
+
 ## 紀錄格式
 
 ```text
@@ -24,10 +34,10 @@
 - **變更範圍：** 新增 `docs/UI-GUIDELINES.md`；更新 `AGENTS.md`、`src/theme.css`、外觀 E2E 檢查、Service Worker 快取版本、About／README、`VERSION`、`CHANGELOG.md`、`docs/RELEASE-POLICY.md` 與本檔。
 - **目的／行為變更：** 建立間距、圓角、卡片內距、字級和可讀性規範；新增語意 CSS tokens，先套用至共用卡片、設定面板、卡片標題、按鈕、表單控制項、對話框、主頁標題與表單標籤。桌面卡片／設定面板內距設為 20／24px，手機收至 16px；首頁實驗室功能清單與入口按鈕跟標題共用內距。資料格式、操作流程和 Firebase 行為未改。
 - **自我檢查：** `pnpm run test:unit` 通過，175 項全過；最終 `pnpm run test:e2e` 桌面 Chromium／iPhone 16 WebKit 共 62 項通過、2 項依平台條件略過；定向外觀流程兩種瀏覽器各 1 項通過。檢查設定面板內距符合 token、按鈕／輸入框圓角吻合 token、標題和標籤字級正確、深色文字／邊界對比通過且手機無橫向溢出。`node --check sw.js`、`node --check tests/e2e/brew-workflows.spec.mjs`、`git diff --check` 通過。未執行 Firebase Emulator，因本次沒有資料路徑、欄位或 Rules 改動；未以實體 iPhone Safari 檢查。
-- **錯誤／警告：** 首次完整 E2E 中，首頁實驗室入口卡片的文字對齊測試在桌面和 iPhone 各失敗 1 次。Playwright 顯示 `NO_COLOR`／`FORCE_COLOR` 設定提示；Git 顯示 LF／CRLF 行尾轉換提醒，均不影響最終檢查。
+- **錯誤／警告：** 首次完整 E2E 中，首頁實驗室入口卡片的文字對齊測試在桌面和 iPhone 各失敗 1 次。正式站檢查時，PowerShell `Invoke-WebRequest` 對首頁回報 404，但同一網址的 `curl` GET 回報 200；GitHub Pages workflow 的 smoke check 亦通過。Pages 上的 `docs/UI-GUIDELINES.md` 回報 404，因部署流程刻意只複製網站執行所需資產，不包含文件目錄。Playwright 顯示 `NO_COLOR`／`FORCE_COLOR`，Git 顯示 LF／CRLF 行尾轉換提醒。
 - **根因與修正：** 共用卡片標題區改用新內距後，首頁實驗室卡的功能清單與按鈕仍保留舊 21px 偏移，手機版因此比標題多縮排 5px。改用 `--inset-card` 後，完整 E2E 重跑通過；外觀和流程沒有其他失敗。
-- **推送／部署：** 尚未推送；本次通過檢查後才建立提交，GitHub Actions 結果待推送後補記。
-- **未解事項／回復方式：** UI 規範已建立並開始套用共用元件；其他頁面專屬元件將在後續修改時漸進接入，不做全站無差別取代。無資料遷移；回復可 revert 本批程式提交。
+- **推送／部署：** commit `0450eebfe95c95d7fb4532251d1ece79fd36d512` 已推送至 `main`，本機 `HEAD` 與 `origin/main` 相同。GitHub Actions [run #87](https://github.com/Trilobitexz/BrewLab/actions/runs/47783944722) 的 `quality` 與 `deploy` 均成功。正式 Pages 首頁、`sw.js`、`src/theme.css` 以 curl GET 均回應 HTTP 200；首頁 About 顯示 `v0.17.12`，Service Worker 使用 `brewlab-shell-v0.17.12`。
+- **未解事項／回復方式：** UI 規範已建立並開始套用共用元件；其他頁面專屬元件將在後續修改時漸進接入，不做全站無差別取代。UI 指南保留在 GitHub 儲存庫文件中，不屬網站靜態部署資產。無資料遷移；回復可 revert 本批程式提交。PowerShell 首頁檢查與 curl／workflow smoke check 回應不一致，curl 與 Actions 均確認目前部署資產可讀，未發現站點使用者影響。
 
 ### 2026-12-07｜v0.17.11｜深色介面與實驗室文字微調
 

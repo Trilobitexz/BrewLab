@@ -31,6 +31,7 @@
 | 表單標籤 | `--text-label` | 12px |
 | 正文 | `--text-body` | 14px |
 | 卡片標題 | `--text-card-title` | 16px |
+| 區塊標題 | `--text-section-title` | 18px |
 | 頁面標題 | `--text-page-title` | 桌面 29px、手機 25px |
 
 主要說明和操作文字不得降到 caption 尺寸。長內容優先調整換行、欄位排列或留白，不以縮小字級塞進單行。

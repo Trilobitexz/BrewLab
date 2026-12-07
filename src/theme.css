@@ -19,6 +19,7 @@
   --text-label: 12px;
   --text-body: 14px;
   --text-card-title: 16px;
+  --text-section-title: 18px;
   --text-page-title: 29px;
   --radius: var(--radius-card);
 }

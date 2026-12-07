@@ -27,6 +27,15 @@ test('dashboard routes full flavor analysis into the brew lab', async ({ page })
     return {
       alignSelf: getComputedStyle(card).alignSelf,
       descriptionBottom: description.bottom,
+      titleFontSize: parseFloat(getComputedStyle(card.querySelector('#lab-entry-title')).fontSize),
+      descriptionFontSize: parseFloat(getComputedStyle(card.querySelector('.card-head p')).fontSize),
+      featureFontSizes: [...card.querySelectorAll('.lab-entry-points li')].map((item) => parseFloat(getComputedStyle(item).fontSize)),
+      buttonFontSize: parseFloat(getComputedStyle(card.querySelector('.lab-entry-cta')).fontSize),
+      buttonHeight: button.height,
+      visual: card.querySelector('.lab-entry-visual').getBoundingClientRect().toJSON(),
+      illustration: card.querySelector('.lab-drip-svg').getBoundingClientRect().toJSON(),
+      documentWidth: document.documentElement.scrollWidth,
+      viewportWidth: document.documentElement.clientWidth,
       titleLeft: title.left,
       featuresTop: features.top,
       featureTextInset: features.left + featureInset,
@@ -40,6 +49,15 @@ test('dashboard routes full flavor analysis into the brew lab', async ({ page })
   expect(entryLayout.buttonTop).toBeGreaterThan(entryLayout.featuresBottom);
   expect(entryLayout.featureTextInset).toBeCloseTo(entryLayout.titleLeft, 0);
   expect(entryLayout.buttonLeft).toBeCloseTo(entryLayout.titleLeft, 0);
+  expect(entryLayout.titleFontSize).toBeGreaterThanOrEqual(18);
+  expect(entryLayout.descriptionFontSize).toBeGreaterThanOrEqual(14);
+  expect(entryLayout.featureFontSizes.every((size) => size >= 14)).toBe(true);
+  expect(entryLayout.buttonFontSize).toBeGreaterThanOrEqual(14);
+  expect(entryLayout.buttonHeight).toBeGreaterThanOrEqual(44);
+  expect(entryLayout.illustration.width).toBeGreaterThanOrEqual(page.viewportSize().width <= 680 ? 200 : 175);
+  expect(entryLayout.illustration.left).toBeGreaterThanOrEqual(entryLayout.visual.left);
+  expect(entryLayout.illustration.right).toBeLessThanOrEqual(entryLayout.visual.right);
+  expect(entryLayout.documentWidth).toBeLessThanOrEqual(entryLayout.viewportWidth);
   await home.getByRole('button', { name: /查看實驗室/ }).click();
   const lab = page.locator('#page-history');
   await expect(lab.getByRole('heading', { name: '沖煮實驗室' })).toBeVisible();
