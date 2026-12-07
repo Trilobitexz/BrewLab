@@ -1,6 +1,6 @@
 import { defineConfig, devices } from '@playwright/test';
 
-const port = Number(process.env.PLAYWRIGHT_PORT || 4173);
+const port = Number(process.env.PLAYWRIGHT_PORT || 43817);
 
 export default defineConfig({
   testDir: './tests/e2e',
@@ -23,7 +23,8 @@ export default defineConfig({
     command: 'node tests/e2e/server.mjs',
     url: `http://127.0.0.1:${port}`,
     env: { PORT: String(port) },
-    reuseExistingServer: !process.env.CI,
+    // Never silently run BrewLab E2E against an unrelated server on this port.
+    reuseExistingServer: false,
     timeout: 30_000
   }
 });

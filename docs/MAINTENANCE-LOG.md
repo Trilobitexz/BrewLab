@@ -19,15 +19,25 @@
 
 ## 變更紀錄
 
+### 2026-12-07｜開發工具｜Playwright 測試埠隔離（產品版本維持 v0.17.9）
+
+- **變更範圍：** `playwright.config.mjs`、`tests/e2e/server.mjs`、README、本機架設說明與本維護紀錄。
+- **目的／行為變更：** E2E 預設使用 BrewLab 專用埠 `43817`，並停用重用已存在伺服器；埠號可透過 `PLAYWRIGHT_PORT` 覆寫。手動靜態預覽移至 `43818`，Firebase Emulator 預覽連結改用 `43817`。應用程式功能、資料格式和部署內容沒有變更，故不提升產品版本或修改使用者變更紀錄。
+- **自我檢查：** `node --check playwright.config.mjs`、`node --check tests/e2e/server.mjs`、`git diff --check` 通過。清除 `PLAYWRIGHT_PORT` 後，使用新預設埠執行 `pnpm exec playwright test --grep "appearance follows"`，桌面 Chromium 與 iPhone 16 WebKit 共 2 項通過。未執行完整測試；未修改 Firebase 資料路徑、欄位、Rules 或 indexes。
+- **錯誤／警告：** Playwright／Node 顯示 `NO_COLOR` 與 `FORCE_COLOR` 同時設定提示，未影響測試。
+- **根因與修正：** 既有測試預設 `4173` 且本機允許重用該埠上已存在的服務；該埠被另一個「旅途指南」網站占用，會造成測試連到非 BrewLab 內容的風險。改用 BrewLab 專用預設埠、每次啟動自己的 E2E server，並在預設埠被占用時直接失敗而不重用外站；另提供環境變數更換空閒埠。
+- **推送／部署：** 本次程式設定尚待提交與推送；GitHub Actions／Pages 尚未觸發。
+- **未解事項／回復方式：** 若 `43817` 也被占用，設定 `$env:PLAYWRIGHT_PORT` 為其他空閒埠後重跑。回復方式為 revert 本次測試設定與文件提交；不涉及使用者資料。
+
 ### 2026-12-07｜v0.17.9｜拆分知識呈現並調整手機深色模式
 
 - **變更範圍：** 新增 `src/features/knowledge-view.js`，讓 `knowledge-controller.js` 專注於分類、收藏、學習進度和事件；把知識 view 加入 Service Worker；調整沖煮歷史深色卡片、表單標籤和未選取評分按鈕的深色樣式；同步版本、About、README、CHANGELOG 與版本政策。
 - **目的／行為變更：** 將文章、沖煮建議、個人推薦、學習路徑、術語與比較內容的 DOM 呈現移入 view 模組，頁面資料和使用操作維持不變。手機深色模式的歷史卡片由純白改為深色表面，評分按鈕和表單標籤改用主題色。資料格式、Firebase 路徑、Rules 與索引沒有更動。
-- **自我檢查：** `node --check src/features/knowledge-controller.js`、`node --check src/features/knowledge-view.js`、`node --check sw.js` 與 `git diff --check` 通過。未執行單元、Rules 或 E2E 測試。部署後的手機深色畫面檢視待完成。
-- **錯誤／警告：** 目前未發現程式錯誤；Git 的 LF／CRLF 轉換提示沒有造成差異檢查失敗。
-- **根因與修正：** 知識頁面的狀態／事件與 DOM 建構集中在單一控制器；已分離呈現邏輯。手機深色主題中，歷史列和未選取評分按鈕沿用白色底色；已改用深色主題表面。
-- **推送／部署：** 本次程式提交與 GitHub Actions／Pages 結果待完成後補記。
-- **未解事項／回復方式：** 手機深色模式的實際頁面檢視待部署後確認。回復程式可 revert 本次提交並還原 Service Worker、版本及變更紀錄；沒有資料遷移。
+- **自我檢查：** `node --check src/features/knowledge-controller.js`、`node --check src/features/knowledge-view.js`、`node --check sw.js` 與 `git diff --check` 通過。定向 E2E `pnpm exec playwright test --grep "appearance follows"` 通過：桌面 Chromium 與 iPhone 16 WebKit 各 1 項；檢查深色模式歷史列互動後文字對比、顯示偏好切換及手機版版面。以 390px 寬度目視確認正式網站首頁的深色主題；歷史頁面的互動與對比由 iPhone WebKit E2E 驗證。未執行完整單元、Rules 或 E2E 測試；本次沒有 Firebase 資料路徑、欄位、Rules 或索引變更。
+- **錯誤／警告：** 一般權限啟動 Playwright 時，測試伺服器未回報啟動結果並持續等待；允許本機測試伺服器後，桌面與 iPhone 測試均成功。Node 顯示 `NO_COLOR`／`FORCE_COLOR` 設定提示，Git 顯示 LF／CRLF 轉換提醒；均未影響檢查結果。
+- **根因與修正：** 知識頁面的狀態／事件與 DOM 建構集中在單一控制器；已分離呈現邏輯。手機深色主題中，歷史列和未選取評分按鈕沿用白色底色；已改用深色主題表面。Playwright webServer 需要綁定本機 loopback；一般執行環境未能完成伺服器啟動，於允許本機測試伺服器的執行方式重跑後，2 項測試通過。
+- **推送／部署：** 程式提交 `f6a31e8` 與 Graphify／維護紀錄提交 `2d156a3` 已推送至 `main`；本機 `HEAD` 與 `origin/main` 均為 `2d156a32b67ec2a2d4433ad479048941b9381989`。GitHub Actions [run #82](https://github.com/Trilobitexz/BrewLab/actions/runs/47764702428) 的 `quality` 與 Pages `deploy` 均成功；部署 15 秒，`Smoke check deployed Pages assets` 通過。
+- **未解事項／回復方式：** 無已知程式或資料風險；未以實體 iPhone Safari 檢查。回復程式可 revert 本次提交並還原 Service Worker、版本及變更紀錄；沒有資料遷移。
 
 ### 2026-12-07｜v0.17.9｜Graphify 快照更新
 

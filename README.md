@@ -258,10 +258,10 @@ Firestore Repository 將畫面欄位轉成雲端欄位（例如 `dose` → `dose
 專案沒有前端 bundler 或建置步驟。由專案根目錄啟動任一靜態 HTTP 伺服器即可預覽；不要以 `file://` 直接開啟 ES Modules。
 
 ```powershell
-python -m http.server 4173
+python -m http.server 43818
 ```
 
-因為伺服器從專案根目錄啟動，請瀏覽 `http://localhost:4173/`。若改從專案的上一層目錄啟動，則瀏覽 `http://localhost:4173/BrewLab/`。停止伺服器按 `Ctrl+C`。純靜態預覽不保證 Google 登入可用；Firebase 登入還需要網路、正確 Firebase 設定，以及已授權的網域。
+因為伺服器從專案根目錄啟動，請瀏覽 `http://localhost:43818/`。若改從專案的上一層目錄啟動，則瀏覽 `http://localhost:43818/BrewLab/`。停止伺服器按 `Ctrl+C`。純靜態預覽不保證 Google 登入可用；Firebase 登入還需要網路、正確 Firebase 設定，以及已授權的網域。
 
 執行完整測試需 Node.js 24、pnpm 11.25.0、Java 21（Firestore Emulator），以及 Playwright Chromium 和 WebKit：
 
@@ -275,13 +275,15 @@ pnpm test:e2e
 
 `pnpm test` 依序執行單元測試、Firestore Rules Emulator 測試，以及桌面 Chromium／iPhone 16 WebKit 瀏覽器流程。iPhone 設定模擬 Safari 的 WebKit、螢幕尺寸與觸控能力，不等同實體 iPhone。E2E 涵蓋近七日活動圖、風味分析、實驗建立與刪除、手沖模擬、沖煮紀錄新增／查看／編輯／確認刪除、分秒輸入、雙杯比較、模板分段計時器、惡意記錄 ID 的安全渲染、JSON 備份預覽還原、分享卡下載、JSON／CSV 匯出、設定保存、首頁導覽和手機底部導覽。瀏覽器安裝只需執行一次；CI 會在 PR 和部署前執行品質檢查，僅非 PR 工作流程會部署 Pages。
 
+Playwright 專用測試埠為 `43817`，設定會自行啟動 BrewLab E2E server，且不會重用任何已存在的服務，避免把其他專案誤當成測試網站。若該埠確實已被占用，可在 PowerShell 先設定另一個空閒埠，例如 `$env:PLAYWRIGHT_PORT = '43819'`，再執行 `pnpm test:e2e`。本機靜態預覽使用 `43818`，與 E2E 埠分開。
+
 ## Firebase 與安全
 
 - Firebase 專案：`brewlab-trilobitexz-2026`；Firestore Standard，區域 `asia-east1`。
 - Google 登入由 Firebase Authentication 提供；Firestore 規則與索引分別位於 `firestore.rules`、`firestore.indexes.json`。
 - Web App config 位於 `src/core/firebase-config.js`。其中 Firebase Web API key 是瀏覽器識別設定，必須在 Google Cloud 設定 HTTP referrer/API 限制；**不要放入 Admin SDK 私密金鑰、服務帳號或伺服器 API secret**。
 - 網站正式網域需加入 Firebase Authentication 的 Authorized domains。
-- 開發者可用 `pnpm dev:emulators` 啟動本機 Auth 與 Firestore Emulator，再於另一個終端執行 `node tests/e2e/server.mjs`，並開啟 `http://127.0.0.1:4173/?firebaseEmulator=1`。只有 `localhost`、`127.0.0.1` 或 `::1` 搭配精確參數 `firebaseEmulator=1` 才會連至 `demo-brewlab-rules` 與本機 Emulator；正式網域忽略該參數。Rules CI 測試仍是獨立測試流程。
+- 開發者可用 `pnpm dev:emulators` 啟動本機 Auth 與 Firestore Emulator，再於另一個終端執行 `node tests/e2e/server.mjs`，並開啟 `http://127.0.0.1:43817/?firebaseEmulator=1`。該伺服器預設使用 BrewLab 專用 E2E 埠 `43817`，可用 `PORT` 環境變數覆寫。只有 `localhost`、`127.0.0.1` 或 `::1` 搭配精確參數 `firebaseEmulator=1` 才會連至 `demo-brewlab-rules` 與本機 Emulator；正式網域忽略該參數。Rules CI 測試仍是獨立測試流程。
 - AI／Gemini 尚未整合，沒有前端 AI 金鑰或 Cloud Functions 部署流程。
 
 規劃與設計文件集中於 [`docs/planning/`](docs/planning/README.md)，閱讀順序和文件權責見該資料夾索引。
