@@ -4,9 +4,10 @@
   "type": "module",
   "packageManager": "pnpm@11.25.0",
   "scripts": {
-    "test": "pnpm run test:unit && pnpm run test:rules && pnpm run test:e2e",
+    "test": "pnpm run test:unit && pnpm run test:rules && pnpm run test:firebase-session && pnpm run test:e2e",
     "test:unit": "node --test tests/local-import.test.mjs tests/local-data-repository.test.mjs tests/recipe-library.test.mjs tests/features.test.mjs tests/knowledge-controller.test.mjs tests/brew-record-service.test.mjs tests/brew-experiment-service.test.mjs tests/catalog-service.test.mjs tests/brew-history-controller.test.mjs tests/dashboard.test.mjs tests/settings-controller.test.mjs tests/preferences.test.mjs tests/cloud-outbox.test.mjs tests/cloud-sync-service.test.mjs tests/cloud-revision.test.mjs tests/cloud-record-coordinator.test.mjs tests/update-bean.test.mjs tests/account-session-service.test.mjs tests/account-session-controller.test.mjs tests/auth-controller.test.mjs tests/app-shell-controller.test.mjs tests/application-state-coordinator.test.mjs tests/cloud-edit-guard.test.mjs tests/brew-share-controller.test.mjs tests/modal-controller.test.mjs tests/architecture.test.mjs tests/service-worker.test.mjs tests/theme-controller.test.mjs tests/firebase-emulator-mode.test.mjs tests/domain.test.mjs tests/catalog-view.test.mjs",
     "test:rules": "firebase emulators:exec --project demo-brewlab-rules --only firestore \"node --test tests/firestore-rules.test.mjs\"",
+    "test:firebase-session": "firebase emulators:exec --project demo-brewlab-rules --only auth,firestore \"pnpm exec playwright test --config=playwright.firebase.config.mjs\"",
     "test:e2e": "playwright test",
     "dev:emulators": "firebase emulators:start --project demo-brewlab-rules --only auth,firestore",
     "graphify:product": "node scripts/build-graphify-product-view.mjs"

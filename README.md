@@ -194,6 +194,7 @@ BrewLab 採用**模組化單體前端**，以原生 JavaScript ES Modules 載入
 ├── package.json                       # 本機與 CI 測試命令
 ├── pnpm-lock.yaml                     # 開發測試工具鎖定版本
 ├── playwright.config.mjs              # 桌面 Chromium 與 iPhone 16 WebKit E2E 設定
+├── playwright.firebase.config.mjs     # Auth／Firestore Emulator 帳號整合測試設定
 ├── tests/
 │   ├── domain.test.mjs                # 領域規則與純資料轉換測試
 │   ├── catalog-view.test.mjs          # 豆款／模板畫面呈現與輸出跳脫測試
@@ -218,6 +219,7 @@ BrewLab 採用**模組化單體前端**，以原生 JavaScript ES Modules 載入
 │   ├── service-worker.test.mjs        # 離線快取與模組依賴完整性測試
 │   └── e2e/
 │       ├── brew-workflows.spec.mjs     # 桌面／手機主要使用流程瀏覽器測試
+│       ├── firebase-account-session.spec.mjs # Auth／Firestore Emulator 帳號隔離流程
 │       └── server.mjs                  # E2E 使用的本機靜態 HTTP 伺服器
 ├── VERSION                           # 版本號來源
 ├── CHANGELOG.md                      # 對使用者可見的版本變更
@@ -270,10 +272,11 @@ pnpm install --frozen-lockfile
 pnpm test:unit
 pnpm test:rules
 pnpm exec playwright install chromium webkit
+pnpm test:firebase-session
 pnpm test:e2e
 ```
 
-`pnpm test` 依序執行單元測試、Firestore Rules Emulator 測試，以及桌面 Chromium／iPhone 16 WebKit 瀏覽器流程。iPhone 設定模擬 Safari 的 WebKit、螢幕尺寸與觸控能力，不等同實體 iPhone。E2E 涵蓋近七日活動圖、風味分析、實驗建立與刪除、手沖模擬、沖煮紀錄新增／查看／編輯／確認刪除、分秒輸入、雙杯比較、模板分段計時器、惡意記錄 ID 的安全渲染、JSON 備份預覽還原、分享卡下載、JSON／CSV 匯出、設定保存、首頁導覽和手機底部導覽。瀏覽器安裝只需執行一次；CI 會在 PR 和部署前執行品質檢查，僅非 PR 工作流程會部署 Pages。
+`pnpm test` 依序執行單元測試、Firestore Rules Emulator 測試、桌面 Chromium 帳號工作階段整合測試，以及桌面 Chromium／iPhone 16 WebKit 瀏覽器流程。帳號整合測試使用一次性 Email/Password 測試帳號，透過明確啟用的 Firebase Emulator 模式連到隔離的 `demo-brewlab-rules` 專案，驗證帳號登入、Firestore 寫入、直接切換帳號、登出清除畫面，以及 Rules 阻止跨帳號讀取；不連正式 Firebase。此測試使用獨立的 `playwright.firebase.config.mjs`，不會被沒有 Emulator 的一般瀏覽器 E2E 重複執行。iPhone 設定模擬 Safari 的 WebKit、螢幕尺寸與觸控能力，不等同實體 iPhone。一般 E2E 涵蓋近七日活動圖、風味分析、實驗建立與刪除、手沖模擬、沖煮紀錄新增／查看／編輯／確認刪除、分秒輸入、雙杯比較、模板分段計時器、惡意記錄 ID 的安全渲染、JSON 備份預覽還原、分享卡下載、JSON／CSV 匯出、設定保存、首頁導覽和手機底部導覽。瀏覽器安裝只需執行一次；CI 會在 PR 和部署前執行品質檢查，僅非 PR 工作流程會部署 Pages。
 
 Playwright 專用測試埠為 `43817`，設定會自行啟動 BrewLab E2E server，且不會重用任何已存在的服務，避免把其他專案誤當成測試網站。若該埠確實已被占用，可在 PowerShell 先設定另一個空閒埠，例如 `$env:PLAYWRIGHT_PORT = '43819'`，再執行 `pnpm test:e2e`。本機靜態預覽使用 `43818`，與 E2E 埠分開。
 
@@ -290,7 +293,7 @@ Playwright 專用測試埠為 `43817`，設定會自行啟動 BrewLab E2E server
 
 ## 部署
 
-`.github/workflows/deploy-pages.yml` 在 PR 和推送到 `main` 時先安裝鎖定的測試工具、Chromium 和 WebKit，執行單元測試、Firestore Rules Emulator 測試及桌面／iPhone 瀏覽器測試；只有非 PR 工作流程會部署 Pages。部署工作把 `index.html`、`manifest.json`、`coffee-bean.jpg`、`coffee-bean.svg`、`sw.js` 和 `src/` 放進 Pages artifact。部署完成後，workflow 會以 HTTP smoke check 確認正式站的首頁、manifest、Service Worker、主程式及本機資料 repository 都可取得。規劃書、維護紀錄、Firebase Rules 和其他根目錄文件不會放入網站 artifact。
+`.github/workflows/deploy-pages.yml` 在 PR 和推送到 `main` 時先安裝鎖定的測試工具、Chromium 和 WebKit，執行單元測試、Firestore Rules Emulator、Auth／Firestore 帳號工作階段 Emulator 測試及桌面／iPhone 瀏覽器測試；只有非 PR 工作流程會部署 Pages。部署工作把 `index.html`、`manifest.json`、`coffee-bean.jpg`、`coffee-bean.svg`、`sw.js` 和 `src/` 放進 Pages artifact。部署完成後，workflow 會以 HTTP smoke check 確認正式站的首頁、manifest、Service Worker、主程式及本機資料 repository 都可取得。規劃書、維護紀錄、Firebase Rules 和其他根目錄文件不會放入網站 artifact。
 
 `architecture.test.mjs` 會解析 `src/` 內的相對 import、檢查模組存在、限制 shared／core／application／features／infrastructure／data 的依賴方向，並拒絕循環依賴。每次推送後仍應確認 Actions 的 `Deploy BrewLab to GitHub Pages` 工作成功；部署工作本身會檢查正式站必要資產的 HTTP 回應。操作規則與故障處理請看 [`docs/RELEASE-POLICY.md`](docs/RELEASE-POLICY.md) 及 [`docs/MAINTENANCE-LOG.md`](docs/MAINTENANCE-LOG.md)。
 

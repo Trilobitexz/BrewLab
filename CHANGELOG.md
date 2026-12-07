@@ -4,6 +4,10 @@
 
 ## [Unreleased]
 
+### Maintenance
+
+- 加入 Auth／Firestore Emulator 帳號工作階段瀏覽器驗證，覆蓋帳號切換、登出清除與跨 UID 讀取拒絕；只使用隔離的 demo 專案，不改變正式登入方式或資料格式。
+
 ## [0.17.9] - 2026-12-07
 
 ### Fixed

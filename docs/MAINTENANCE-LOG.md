@@ -19,6 +19,16 @@
 
 ## 變更紀錄
 
+### 2026-12-07｜開發工具｜Firebase 帳號工作階段 Emulator 整合驗證（產品版本維持 v0.17.9）
+
+- **變更範圍：** 新增 `tests/e2e/firebase-account-session.spec.mjs` 與 `playwright.firebase.config.mjs`；調整一般 Playwright 設定、`package.json` 測試命令、README 和 CHANGELOG。未修改產品登入方式、Firebase 資料欄位、Rules 或 indexes。
+- **目的／行為變更：** 以隔離的 `demo-brewlab-rules` Auth／Firestore Emulator 和一次性 Email/Password 帳號，從瀏覽器實際驗證登入、應用程式新增豆款並寫入使用者 Firestore 路徑、由 A 直接切換至 B、載入既有資料、登出清除帳號雲端內容，以及 Rules 拒絕跨 UID 讀取。測試只在本機 loopback 搭配 `?firebaseEmulator=1` 啟動，正式 Firebase 不受測試觸及。這是測試基礎設施更新，不改產品版本。
+- **自我檢查：** `node --check tests/e2e/firebase-account-session.spec.mjs`、`node --check playwright.config.mjs`、`node --check playwright.firebase.config.mjs`、`package.json` JSON 解析與 `git diff --check` 通過；一般 Playwright 列出 64 個桌面／iPhone 測試，不含 Emulator 案例，專用設定列出 1 個桌面整合測試。`pnpm test` 完整通過：175 項單元、24 項 Firestore Rules Emulator、1 項 Auth／Firestore Emulator 整合、桌面／iPhone E2E 62 項通過、2 項平台條件略過。測試未連正式 Firebase；本次沒有改資料路徑或規則，故沒有部署 Rules。
+- **錯誤／警告：** 初次一般權限執行 Emulator 時，Firebase CLI 等待 `127.0.0.1:4400` 超時，未進入測試；初次整合全測時，專用 Emulator 案例被一般 E2E 一併收錄，該執行流程沒有啟動 Emulator，因此案例失敗並中止首次全測。全程另有 `NO_COLOR`／`FORCE_COLOR` 提示；Rules 負向案例產生預期的 `PERMISSION_DENIED` 訊息。
+- **根因與修正：** Emulator 和 Playwright 需要 loopback 監聽權限；改用允許本機測試埠的執行方式後重跑。將 Auth／Firestore 案例指定獨立 `playwright.firebase.config.mjs`，一般設定排除該案例，並由 `pnpm test:firebase-session` 在 `emulators:exec` 中執行。修正後單獨整合測試和完整 `pnpm test` 均通過；色彩提示與 Rules 預期拒絕不影響結果。
+- **推送／部署：** 程式與文件差異已檢查，待提交至 `main`；GitHub Actions／Pages 尚未觸發，推送後補記結果。
+- **未解事項／回復方式：** Emulator 用 Email/Password 測試帳號驗證 Firebase 身分工作階段及資料隔離，未實測 Google OAuth 彈窗／供應商設定，也未操作正式帳號資料。可 revert 本批程式／測試及對應文件提交；無資料遷移或雲端資料需回復。
+
 ### 2026-12-07｜開發工具｜Playwright 測試埠隔離（產品版本維持 v0.17.9）
 
 - **變更範圍：** `playwright.config.mjs`、`tests/e2e/server.mjs`、README、本機架設說明與本維護紀錄。
@@ -26,7 +36,7 @@
 - **自我檢查：** `node --check playwright.config.mjs`、`node --check tests/e2e/server.mjs`、`git diff --check` 通過。清除 `PLAYWRIGHT_PORT` 後，使用新預設埠執行 `pnpm exec playwright test --grep "appearance follows"`，桌面 Chromium 與 iPhone 16 WebKit 共 2 項通過。未執行完整測試；未修改 Firebase 資料路徑、欄位、Rules 或 indexes。
 - **錯誤／警告：** Playwright／Node 顯示 `NO_COLOR` 與 `FORCE_COLOR` 同時設定提示，未影響測試。
 - **根因與修正：** 既有測試預設 `4173` 且本機允許重用該埠上已存在的服務；該埠被另一個「旅途指南」網站占用，會造成測試連到非 BrewLab 內容的風險。改用 BrewLab 專用預設埠、每次啟動自己的 E2E server，並在預設埠被占用時直接失敗而不重用外站；另提供環境變數更換空閒埠。
-- **推送／部署：** 本次程式設定尚待提交與推送；GitHub Actions／Pages 尚未觸發。
+- **推送／部署：** commit `5f5ca397296184e22d08a477c322d63bfa5af983` 已推送至 `main`，本機 `HEAD` 與 `origin/main` 相同。GitHub Actions [run #83](https://github.com/Trilobitexz/BrewLab/actions/runs/47772985272) 的 `quality` 與 Pages `deploy` 均成功；`quality` 3 分 26 秒、部署 15 秒，`Smoke check deployed Pages assets` 通過。
 - **未解事項／回復方式：** 若 `43817` 也被占用，設定 `$env:PLAYWRIGHT_PORT` 為其他空閒埠後重跑。回復方式為 revert 本次測試設定與文件提交；不涉及使用者資料。
 
 ### 2026-12-07｜v0.17.9｜拆分知識呈現並調整手機深色模式

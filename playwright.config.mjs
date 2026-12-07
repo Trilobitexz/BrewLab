@@ -4,6 +4,7 @@ const port = Number(process.env.PLAYWRIGHT_PORT || 43817);
 
 export default defineConfig({
   testDir: './tests/e2e',
+  testIgnore: ['**/firebase-account-session.spec.mjs'],
   fullyParallel: true,
   workers: 2,
   reporter: [['list'], ['html', { outputFolder: 'playwright-report', open: 'never' }]],
