@@ -1,4 +1,4 @@
-const SHELL_CACHE = 'brewlab-shell-v0.17.7';
+const SHELL_CACHE = 'brewlab-shell-v0.17.8';
 const SHELL_FILES = [
   './',
   './index.html',
@@ -15,6 +15,7 @@ const SHELL_FILES = [
   './src/features/app-shell-controller.js',
   './src/features/brew-share-controller.js',
   './src/features/cloud-edit-guard.js',
+  './src/features/modal-controller.js',
   './src/application/cloud-sync-service.mjs',
   './src/application/application-state-coordinator.mjs',
   './src/application/cloud-record-coordinator.mjs',

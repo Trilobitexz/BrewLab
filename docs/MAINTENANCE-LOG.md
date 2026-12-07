@@ -19,6 +19,16 @@
 
 ## 變更紀錄
 
+### 2026-12-07｜v0.17.8｜抽出彈窗生命週期控制器
+
+- **變更範圍：** 新增 `src/features/modal-controller.js` 與其單元測試；調整 `src/app.js`、`sw.js`、`package.json`、架構測試、README、專案導覽、About 版本摘要、CHANGELOG、VERSION、版本政策及本檔。
+- **目的／行為變更：** 將彈窗開啟／關閉、背景點擊關閉、重量單位欄位限制，以及計時器／手沖模擬／磨豆機轉盤的卸載清理集中到 feature controller；`app.js` 只組裝控制器並把它注入功能模組。既有彈窗操作及表單限制不變；沒有變更使用者資料格式或 Firebase 路徑。
+- **自我檢查：** `node --check` 對 `src/app.js`、`src/features/modal-controller.js`、修改的架構／控制器測試及 `sw.js` 通過；`git diff --check` 通過；`pnpm run test:unit` 175/175 通過；完整 `pnpm test` 通過，Rules Emulator 24/24、桌面 Chromium／iPhone WebKit E2E 62 項通過、2 項依平台條件略過。定向覆蓋彈窗清理、表單單位限制、計時器、手沖模擬與新增／編輯沖煮流程。Service Worker 依賴測試確認新控制器列入離線快取。未部署 Firestore Rules，因本批未改資料路徑、欄位、規則或索引。
+- **錯誤／警告：** 首次一般權限執行完整測試時，Firestore Emulator 因 `127.0.0.1:4400` 未能監聽而逾時，該次流程未進入 E2E。成功重跑期間 Rules 負向案例輸出預期 `PERMISSION_DENIED`，Node／Playwright 另輸出 `NO_COLOR` 與 `FORCE_COLOR` 提示。
+- **根因與修正：** Emulator 與 Playwright 需要本機連接埠；以允許 localhost 測試伺服器的執行方式重跑後，單元、Rules 與 E2E 均通過。Rules 拒絕訊息屬預期負向測試結果；色彩環境提示沒有影響測試。未發現應用程式錯誤。
+- **推送／部署：** 程式提交和 Pages Actions 尚待本次推送後確認；先前 v0.17.7 的部署狀態補記隨本次程式提交一併提交。
+- **未解事項／回復方式：** 無已知功能或資料風險；未改 schema／Rules／索引。若需回復，revert 本批提交即可，不需還原資料。
+
 ### 2026-12-07｜v0.17.7｜抽出 Domain、目錄 view 與頁面樣式
 
 - **變更範圍：** 新增 `src/domain/` 沖煮紀錄與實驗規則；新增 `src/features/catalog-view.js`、`brew-lab.css`、`dashboard.css`；縮小目錄控制器；同步調整 `index.html`、Service Worker 快取、架構測試、README、版本與變更紀錄。
@@ -26,7 +36,7 @@
 - **自我檢查：** 所有修改的 JS／MJS 檔案 `node --check` 通過；`git diff --check` 通過；`pnpm test:unit` 171/171 通過（最後一次含 Service Worker 快取版本對版檢查）；Firestore Rules Emulator 24/24 通過；完整 `pnpm test` 通過，包含單元／架構 171 項、Rules 24 項、桌面 Chromium 與 iPhone WebKit E2E 62 項通過、2 項平台條件略過。另以桌面與 iPhone 各重跑 About 版本顯示案例，2/2 通過。E2E 覆蓋總覽 Bento、實驗室導覽與圖表、豆款／模板新增編輯、沖煮、計時器、深淺主題及 iPhone 版面；Service Worker 測試確認新模組與 CSS 均列入離線快取。
 - **錯誤／警告：** 首次一般權限執行 Rules Emulator 未能監聽 `127.0.0.1:4400`；第一次 E2E 發現 About 區仍顯示舊版 `v0.17.6`。首次 staged diff check 找到新 `dashboard.css` 檔尾多一空白行。測試輸出另有 Node `NO_COLOR`／`FORCE_COLOR` 提示及 Rules 負向案例預期的 `PERMISSION_DENIED` 日誌。
 - **根因與修正：** Emulator 與 Playwright web server 需要本機連接埠權限；改在允許 localhost 測試伺服器的執行方式重跑後通過。版號升至 `0.17.7` 後同步更新 `index.html` About 版本與摘要；定向 E2E 及其後完整測試均通過。CSS 檔案抽取時保留了多餘結尾空行，移除後重新暫存，`git diff --cached --check` 通過。Node 色彩提示不影響結果；Rules 的拒絕日誌是測試安全規則的預期輸出。
-- **推送／部署：** 本紀錄撰寫時尚未提交或推送，GitHub Actions 尚未觸發；推送後補記實際 commit、`origin/main` 比對與 Pages workflow 結果。
+- **推送／部署：** commit `4206f5af9c4377413e6b697981a06dffb7b0ceaf` 已推送至 `main`；GitHub Actions [run #47679798923](https://github.com/Trilobitexz/BrewLab/actions/runs/47679798923) 的 `quality` 與 Pages `deploy` 均成功（總計 3 分 33 秒）。此部署狀態補記已隨 v0.17.8 程式提交一併推送。
 - **未解事項／回復方式：** 無已知執行或資料風險；本批沒有 schema／Rules／索引遷移。若需回復，revert 本次提交即可；資料不需還原。
 
 ### 2026-12-07｜v0.17.6｜修正總覽實驗室入口內距

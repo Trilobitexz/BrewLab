@@ -4,7 +4,7 @@
 
 - **正式網站：** <https://trilobitexz.github.io/BrewLab/>
 - **GitHub：** <https://github.com/Trilobitexz/BrewLab>
-- **目前版本：** `0.17.7`（版本規則見 [`docs/RELEASE-POLICY.md`](docs/RELEASE-POLICY.md)）
+- **目前版本：** `0.17.8`（版本規則見 [`docs/RELEASE-POLICY.md`](docs/RELEASE-POLICY.md)）
 - **維護與錯誤紀錄：** [`docs/MAINTENANCE-LOG.md`](docs/MAINTENANCE-LOG.md)
 
 ## 功能一覽
@@ -108,7 +108,7 @@ flowchart TD
   Pages --> UI
 ```
 
-BrewLab 採用**模組化單體前端**，以原生 JavaScript ES Modules 載入，不使用 bundler、執行階段 npm 套件或伺服端應用程式。pnpm 僅管理開發與測試工具。GitHub Pages 提供靜態網站；Firebase 是登入和雲端資料服務。`src/domain/` 放置不依賴瀏覽器、Firebase 或其他模組的純業務規則；`src/application/` 編排帳號生命週期、雲端載入、匯入、同步、目錄和沖煮／實驗用例。`application-state-coordinator.mjs` 集中管理資料集合、偏好、表單評分和示範狀態，並處理登入前快照與帳號資料替換。Firebase SDK 與 Firestore 欄位映射留在 infrastructure。雲端同步的儲存與網路狀態由 `src/app.js` 注入，application/core 不直接讀取瀏覽器全域物件。`src/features/` 的控制器管理頁面事件與操作；純 HTML 呈現由 view 模組負責，例如 `catalog-view.js`。`app-shell-controller.js` 負責頁面導覽和跨頁 render 協調。共用基礎樣式留在 `src/styles.css`，總覽與沖煮實驗室的專屬樣式分別在 `src/features/dashboard.css` 和 `src/features/brew-lab.css`；`src/theme.css` 最後載入主題覆寫。`src/app.js` 負責依賴組裝，系統仍是漸進式分層的模組化單體，而非完整 Clean Architecture。
+BrewLab 採用**模組化單體前端**，以原生 JavaScript ES Modules 載入，不使用 bundler、執行階段 npm 套件或伺服端應用程式。pnpm 僅管理開發與測試工具。GitHub Pages 提供靜態網站；Firebase 是登入和雲端資料服務。`src/domain/` 放置不依賴瀏覽器、Firebase 或其他模組的純業務規則；`src/application/` 編排帳號生命週期、雲端載入、匯入、同步、目錄和沖煮／實驗用例。`application-state-coordinator.mjs` 集中管理資料集合、偏好、表單評分和示範狀態，並處理登入前快照與帳號資料替換。Firebase SDK 與 Firestore 欄位映射留在 infrastructure。雲端同步的儲存與網路狀態由 `src/app.js` 注入，application/core 不直接讀取瀏覽器全域物件。`src/features/` 的控制器管理頁面事件與操作；純 HTML 呈現由 view 模組負責，例如 `catalog-view.js`。`app-shell-controller.js` 負責頁面導覽和跨頁 render 協調，`modal-controller.js` 封裝彈窗開關、表單單位限制與計時器／模擬／磨豆機互動的清理生命週期。共用基礎樣式留在 `src/styles.css`，總覽與沖煮實驗室的專屬樣式分別在 `src/features/dashboard.css` 和 `src/features/brew-lab.css`；`src/theme.css` 最後載入主題覆寫。`src/app.js` 負責依賴組裝，系統仍是漸進式分層的模組化單體，而非完整 Clean Architecture。
 
 `graphify-out/` 保存可在 GitHub 檢視的程式碼架構快照；其 Graphify 版本、範圍、重建方式和判讀限制記錄在 [`docs/GRAPHIFY.md`](docs/GRAPHIFY.md)。Graphify 是開發分析工具，不是 BrewLab 建置／執行依賴；GitHub Pages workflow 不會部署此資料夾。
 
@@ -146,6 +146,7 @@ BrewLab 採用**模組化單體前端**，以原生 JavaScript ES Modules 載入
 │   │   ├── coffee-knowledge.js        # 靜態知識、來源、比較表和學習內容
 │   │   └── demo-data.js               # 首次預覽用咖啡豆、模板和沖煮範例
 │   ├── features/
+│   │   ├── modal-controller.js        # 彈窗生命週期及動態互動元件清理
 │   │   ├── brew-lab.css               # 實驗室、比較／實驗及滴濾動畫樣式
 │   │   ├── dashboard.css              # 總覽 Bento Grid、玻璃導覽與淡入樣式
 │   │   ├── catalog-view.js            # 豆款／模板卡片與表單欄位呈現

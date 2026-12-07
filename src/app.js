@@ -28,6 +28,7 @@ import { createAccountSessionController } from './features/account-session-contr
 import { createAppShellController } from './features/app-shell-controller.js';
 import { createBrewShareController } from './features/brew-share-controller.js';
 import { createCloudEditGuard } from './features/cloud-edit-guard.js';
+import { createModalController } from './features/modal-controller.js';
 
 const localDataRepository=createLocalDataRepository(window.localStorage);
 const hasSavedLocalData=localDataRepository.hasSavedData();
@@ -36,6 +37,8 @@ const DEFAULT_PREFERENCES={locale:'zh-TW',sensoryMode:'simple',timezone:'Asia/Ta
 function normalizeBrewPreferences(values){const normalized=normalizePreferences(values,DEFAULT_PREFERENCES);normalized.grinder=String(normalized.grinder||'').trim()||DEFAULT_PREFERENCES.grinder;if(!String(normalized.grind||'').trim()&&isBodumGrinder(normalized.grinder))normalized.grind=DEFAULT_PREFERENCES.grind;return normalized}
 const applicationState=createApplicationStateCoordinator({...savedCollections,ratingValue:5,localDemoPreview:!hasSavedLocalData});
 applicationState.preferences=normalizeBrewPreferences(localDataRepository.loadValue('settings',DEFAULT_PREFERENCES));
+const modalController=createModalController({document,getWeightUnit:()=>applicationState.preferences.weightUnit});
+const openModal=modalController.open,closeModal=modalController.close,backdropClose=modalController.backdropClose;
 function getAccountContext(){return accountSessionService.getSessionContext()}
 const knowledgeController=createKnowledgeController({
   document,
@@ -57,7 +60,6 @@ const knowledgeController=createKnowledgeController({
 });
 knowledgeController.bind();
 let authInitError=false,authInitialized=false;
-let timerCleanup=null,simulationCleanup=null,grinderDialCleanup=null;
 let brewRecordController=null,brewExperimentController=null,accountSessionController=null;
 const cloudSyncService=createCloudSyncService({storage:window.localStorage,isOnline:()=>navigator.onLine!==false,onStateChange(userId){if(getAccountContext().user?.uid!==userId)return;updateAuthUI()}});
 const accountSessionService=createAccountSessionService({
@@ -255,8 +257,8 @@ brewRecordController=createBrewRecordController({
   toast:showToast,
   confirmDialog:message=>window.confirm(message),
   promptText:message=>window.prompt(message),
-  setTimerCleanup:cleanup=>{timerCleanup=cleanup},
-  setDialCleanup:cleanup=>{grinderDialCleanup=cleanup}
+  setTimerCleanup:modalController.setTimerCleanup,
+  setDialCleanup:modalController.setGrinderDialCleanup
 });
 brewRecordController.bind();
 brewExperimentController=createBrewExperimentController({
@@ -301,8 +303,7 @@ function durationFields(totalSeconds,prefix='time',label='總沖煮時間'){
 }
 function readDuration(form,prefix='time'){return Number(form.elements[`${prefix}Minutes`]?.value||0)*60+Number(form.elements[`${prefix}Seconds`]?.value||0)}
 function writeDuration(form,totalSeconds,prefix='time'){if(!form)return;const seconds=Math.max(0,Math.floor(Number(totalSeconds)||0));if(form.elements[`${prefix}Minutes`])form.elements[`${prefix}Minutes`].value=Math.floor(seconds/60);if(form.elements[`${prefix}Seconds`])form.elements[`${prefix}Seconds`].value=seconds%60}
-function openModal(content){timerCleanup?.();timerCleanup=null;simulationCleanup?.();simulationCleanup=null;grinderDialCleanup?.();grinderDialCleanup=null;const modal=document.getElementById('modal');modal.classList.remove('brew-simulation-modal');modal.innerHTML=content;modal.querySelectorAll('form').forEach(form=>{if(form.elements.dose)form.elements.dose.min=applicationState.preferences.weightUnit==='oz'?'0.001':'0.1';if(form.elements.water)form.elements.water.min=applicationState.preferences.weightUnit==='oz'?'0.001':'1'});document.getElementById('modal-backdrop').classList.add('open')}function closeModal(){timerCleanup?.();timerCleanup=null;simulationCleanup?.();simulationCleanup=null;grinderDialCleanup?.();grinderDialCleanup=null;document.getElementById('modal').classList.remove('brew-simulation-modal');document.getElementById('modal-backdrop').classList.remove('open')}function backdropClose(e){if(e.target.id==='modal-backdrop')closeModal()}
-function openBrewSimulation(recipeId){const recipe=applicationState.recipes.find(item=>String(item.id)===String(recipeId));if(!recipe)return;openModal(renderBrewSimulation(recipe));document.getElementById('modal').classList.add('brew-simulation-modal');simulationCleanup=mountBrewSimulation(document.getElementById('brew-simulation'),recipe)}
+function openBrewSimulation(recipeId){const recipe=applicationState.recipes.find(item=>String(item.id)===String(recipeId));if(!recipe)return;openModal(renderBrewSimulation(recipe),{simulation:true});modalController.setSimulationCleanup(mountBrewSimulation(document.getElementById('brew-simulation'),recipe))}
 let toastTimer;function showToast(msg){let t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2400)}renderAll();
 // The HTML prototype uses declarative handlers; expose only those handlers through one named bridge.
 window.BrewLab=Object.freeze({

@@ -432,3 +432,17 @@ test('source imports resolve, respect layer direction, and contain no cycles', a
   }
   for (const file of files) if (!visited.has(file)) visit(file);
 });
+
+test('modal lifecycle and mounted-control cleanup are isolated in a feature controller', async () => {
+  const controller = await readFile(new URL('../src/features/modal-controller.js', import.meta.url), 'utf8');
+  const app = await readFile(new URL('../src/app.js', import.meta.url), 'utf8');
+  assert.match(controller, /export function createModalController/);
+  assert.match(controller, /setTimerCleanup/);
+  assert.match(controller, /setSimulationCleanup/);
+  assert.match(controller, /setGrinderDialCleanup/);
+  assert.doesNotMatch(controller, /from\s+['"][^'"]*(?:firebase|\.\.\/app\.js)['"]/i);
+  assert.doesNotMatch(controller, /\b(?:window|localStorage|navigator)\b/);
+  assert.match(app, /createModalController/);
+  assert.doesNotMatch(app, /function\s+(?:openModal|closeModal|backdropClose)\s*\(/);
+  assert.doesNotMatch(app, /let\s+(?:timerCleanup|simulationCleanup|grinderDialCleanup)/);
+});
