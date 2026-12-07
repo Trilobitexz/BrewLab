@@ -21,6 +21,8 @@
   --chart-series-2: #9a6327;
   --chart-series-3: #657d70;
   --chart-series-4: #80634d;
+  --chart-point-fill: #fffdfa;
+  --chart-gridline: #dfd8cc;
   --shadow: 0 12px 32px #26291e0b;
   --glass-surface: rgba(247, 244, 237, .94);
 }
@@ -47,6 +49,8 @@
   --chart-series-2: #f0c27b;
   --chart-series-3: #8fc9d0;
   --chart-series-4: #d7acd1;
+  --chart-point-fill: #dfd3c0;
+  --chart-gridline: #4d4942;
   --shadow: 0 12px 32px #0005;
   --glass-surface: rgba(32, 30, 26, .94);
 }

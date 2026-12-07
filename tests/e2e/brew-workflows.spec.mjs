@@ -885,6 +885,39 @@ test('appearance follows the device, remembers manual themes, and meets AA text 
   expect(contrast.layout.noOverflow).toBe(true);
 
   await page.locator('[data-page="history"]:visible').click();
+  await page.locator('#lab-tab-charts').click();
+  const darkChartAppearance = await page.evaluate(() => {
+    const luminance = color => {
+      const values = color.match(/[\d.]+/g).slice(0, 3).map(Number).map(value => value / 255)
+        .map(value => value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4);
+      return 0.2126 * values[0] + 0.7152 * values[1] + 0.0722 * values[2];
+    };
+    const ratio = (foreground, background) => {
+      const values = [luminance(foreground), luminance(background)].sort((a, b) => b - a);
+      return (values[0] + 0.05) / (values[1] + 0.05);
+    };
+    const point = document.querySelector('.analysis-point');
+    const chart = point.closest('.analysis-chart');
+    const axis = document.querySelector('.analysis-chart .analysis-axis-label');
+    const caption = document.querySelector('.analysis-chart .analysis-caption');
+    const grid = document.querySelector('.analysis-scatter-grid');
+    return {
+      pointFill: getComputedStyle(point).fill,
+      pointContrast: ratio(getComputedStyle(point).fill, getComputedStyle(chart).backgroundColor),
+      axisContrast: ratio(getComputedStyle(axis).fill, getComputedStyle(axis.closest('.analysis-chart')).backgroundColor),
+      axisFontSize: Number.parseFloat(getComputedStyle(axis).fontSize),
+      captionFontSize: Number.parseFloat(getComputedStyle(caption).fontSize),
+      scatterColumns: getComputedStyle(grid).gridTemplateColumns.split(' ').length,
+      viewport: window.innerWidth
+    };
+  });
+  expect(darkChartAppearance.pointFill).not.toBe('rgb(255, 255, 255)');
+  expect(darkChartAppearance.pointContrast).toBeGreaterThanOrEqual(3);
+  expect(darkChartAppearance.axisContrast).toBeGreaterThanOrEqual(4.5);
+  expect(darkChartAppearance.axisFontSize).toBeGreaterThanOrEqual(11);
+  expect(darkChartAppearance.captionFontSize).toBeGreaterThanOrEqual(11);
+  expect(darkChartAppearance.scatterColumns).toBe(darkChartAppearance.viewport <= 680 ? 1 : darkChartAppearance.viewport <= 900 ? 2 : 3);
+  await page.locator('#lab-tab-records').click();
   const firstRecord = page.locator('#history-body tr.history-row').first();
   await firstRecord.hover();
   const darkInteractionContrast = await page.evaluate(() => {

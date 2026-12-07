@@ -19,6 +19,16 @@
 
 ## 變更紀錄
 
+### 2026-12-07｜v0.17.10｜深色風味圖表可讀性微調
+
+- **變更範圍：** `src/theme.css`、`src/styles.css`、`src/features/brew-lab.css`、外觀 E2E 檢查、Service Worker 快取版本、About／README、`VERSION`、`CHANGELOG.md` 與本檔。
+- **目的／行為變更：** 深色圖表散佈點改用柔和暖米色，網格線改用低強度主題色；座標與圖表說明文字從 9px 提高至 11px、圖例提高至 10px，增大散佈圖間距。既有響應式欄位排列維持手機單欄、平板兩欄、桌面三欄。資料格式、Firebase 路徑、Rules 與索引未更改。
+- **自我檢查：** `git diff --check`、`node --check sw.js`、`node --check tests/e2e/brew-workflows.spec.mjs` 通過；`pnpm run test:unit` 175 項通過。`pnpm exec playwright test --grep "appearance follows"` 桌面 Chromium 與 iPhone 16 WebKit 各 1 項通過；新增檢查確認深色散佈點對比至少 3:1、座標文字至少 4.5:1、文字尺寸至少 11px，且視窗寬度對應 1／2／3 欄。右側本機瀏覽器目視檢查深色與淺色圖表；iPhone 以 WebKit 模擬器驗證，未用實體手機。
+- **錯誤／警告：** 一般沙箱首次啟動 Playwright 本機預覽時沒有建立 loopback listener，測試未開始；Node 顯示 `NO_COLOR` 與 `FORCE_COLOR` 同時設定提示。Git 顯示 LF／CRLF 轉換提醒。均未發現應用程式錯誤。
+- **根因與修正：** E2E 預覽需監聽本機 `127.0.0.1:43817`，一般沙箱未提供所需 loopback 權限；改在已授權的本機預覽權限下執行後，桌面與 iPhone 兩項測試通過。色彩環境變數與行尾提醒不影響測試或檔案內容。
+- **推送／部署：** 本機檢查完成；提交與 GitHub Pages Actions 結果待推送後補記。
+- **未解事項／回復方式：** 無資料遷移或 Firebase 變更；尚未用實體 iPhone Safari 檢視。回復時 revert 此版本提交即可。
+
 ### 2026-12-07｜開發工具｜Firebase 帳號工作階段 Emulator 整合驗證（產品版本維持 v0.17.9）
 
 - **變更範圍：** 新增 `tests/e2e/firebase-account-session.spec.mjs` 與 `playwright.firebase.config.mjs`；調整一般 Playwright 設定、`package.json` 測試命令、README 和 CHANGELOG。未修改產品登入方式、Firebase 資料欄位、Rules 或 indexes。
@@ -26,7 +36,7 @@
 - **自我檢查：** `node --check tests/e2e/firebase-account-session.spec.mjs`、`node --check playwright.config.mjs`、`node --check playwright.firebase.config.mjs`、`package.json` JSON 解析與 `git diff --check` 通過；一般 Playwright 列出 64 個桌面／iPhone 測試，不含 Emulator 案例，專用設定列出 1 個桌面整合測試。`pnpm test` 完整通過：175 項單元、24 項 Firestore Rules Emulator、1 項 Auth／Firestore Emulator 整合、桌面／iPhone E2E 62 項通過、2 項平台條件略過。測試未連正式 Firebase；本次沒有改資料路徑或規則，故沒有部署 Rules。
 - **錯誤／警告：** 初次一般權限執行 Emulator 時，Firebase CLI 等待 `127.0.0.1:4400` 超時，未進入測試；初次整合全測時，專用 Emulator 案例被一般 E2E 一併收錄，該執行流程沒有啟動 Emulator，因此案例失敗並中止首次全測。全程另有 `NO_COLOR`／`FORCE_COLOR` 提示；Rules 負向案例產生預期的 `PERMISSION_DENIED` 訊息。
 - **根因與修正：** Emulator 和 Playwright 需要 loopback 監聽權限；改用允許本機測試埠的執行方式後重跑。將 Auth／Firestore 案例指定獨立 `playwright.firebase.config.mjs`，一般設定排除該案例，並由 `pnpm test:firebase-session` 在 `emulators:exec` 中執行。修正後單獨整合測試和完整 `pnpm test` 均通過；色彩提示與 Rules 預期拒絕不影響結果。
-- **推送／部署：** 程式與文件差異已檢查，待提交至 `main`；GitHub Actions／Pages 尚未觸發，推送後補記結果。
+- **推送／部署：** commit `cac1042` 已推送至 `main`，本機 `HEAD` 與 `origin/main` 相同。GitHub Actions [run #47775674736](https://github.com/Trilobitexz/BrewLab/actions/runs/47775674736) 的 `quality` 與 Pages `deploy` 均成功，`Smoke check deployed Pages assets` 通過。此項部署結果是純維護紀錄補記，留待下一次程式提交一併推送。
 - **未解事項／回復方式：** Emulator 用 Email/Password 測試帳號驗證 Firebase 身分工作階段及資料隔離，未實測 Google OAuth 彈窗／供應商設定，也未操作正式帳號資料。可 revert 本批程式／測試及對應文件提交；無資料遷移或雲端資料需回復。
 
 ### 2026-12-07｜開發工具｜Playwright 測試埠隔離（產品版本維持 v0.17.9）

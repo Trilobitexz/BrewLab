@@ -22,7 +22,7 @@
 .analysis-trend{padding:10px 14px;border:0;background:#f8f8f5}
 .analysis-trend>.analysis-svg{max-width:760px;margin-inline:auto}
 .analysis-legend{justify-content:center;gap:7px 17px}
-.analysis-scatter-grid{gap:12px;margin-top:14px}
+.analysis-scatter-grid{gap:14px;margin-top:14px}
 .analysis-chart{padding:13px 14px;border:0;background:#f8f8f5}
 .analysis-chart .analysis-svg{margin:4px auto 0}
 .analysis-caption{max-width:42ch}
