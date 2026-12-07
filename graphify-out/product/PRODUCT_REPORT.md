@@ -1,30 +1,30 @@
 # BrewLab Product Code Graph
 
-- Source snapshot commit: `7a355ef58fd702001d591c30ff4dca8839404879`
+- Source snapshot commit: `c0d3956d76b8f2f7805ea6a9f0f01fa9f78bc392`
 - Scope: runtime shell and production modules under `src/`; tests, docs and tooling are excluded.
-- 63 represented files · 506 nodes · 1269 edges
+- 65 represented files · 501 nodes · 1292 edges
 - Node colors are assigned by source layer for navigation; they describe file placement, not inferred runtime ownership.
 
 ## Nodes by layer
 
 | Layer | Nodes |
 | Runtime Shell | 3 |
-| Composition Root | 40 |
+| Composition Root | 36 |
 | Domain | 8 |
 | Application | 76 |
-| Features | 268 |
+| Features | 262 |
 | Infrastructure | 36 |
 | Core | 41 |
-| Shared | 20 |
+| Shared | 25 |
 | Data | 14 |
 
 ## Most connected nodes in this view
 
 | Node | Edges |
-| app.js | 121 |
+| app.js | 123 |
 | escapeHtml() | 60 |
-| brew-record-controller.js | 48 |
-| createBrewRecordController() | 38 |
+| brew-record-controller.js | 50 |
+| createBrewRecordController() | 41 |
 | catalog-view.js | 25 |
 | user-data-repository.js | 25 |
 | format.js | 24 |

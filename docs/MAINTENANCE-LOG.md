@@ -32,10 +32,10 @@
 ### 2026-12-07｜v0.17.8｜Graphify 架構快照與產品視圖
 
 - **變更範圍：** 更新完整 Graphify 快照；新增 `graphify-out/product/graph.html`、`PRODUCT_REPORT.md`、`scripts/build-graphify-product-view.mjs` 和 `pnpm graphify:product`；更新 `.gitignore`、`docs/GRAPHIFY.md` 與本檔。未修改 BrewLab 網站執行碼或資料格式。
-- **目的／行為變更：** 以 Graphify 0.9.127 對照目前 `HEAD`（`7a355ef5`），更新完整圖譜；另從 `src/`、`index.html`、`sw.js` 篩出按程式分層上色的產品視圖，排除測試、文件和工具節點。中間 JSON 匯出 HTML 後即刪除，避免重複保存大型圖資料。
-- **自我檢查：** `graphify --version` 確認 0.9.127；`graphify update . --force` 完成；`graphify cycles --json` 回傳空陣列；`graphify god-nodes --json --top 20` 完成；新腳本 `node --check` 通過；執行 `pnpm graphify:product` 產生 63 個代表檔案、506 個節點、1,269 條邊的視圖，Graphify HTML 匯出成功；`git diff --check` 通過。未執行應用測試或 E2E，因本次沒有修改網站程式。
-- **錯誤／警告：** 完整圖譜有 5 個測試檔未抽取出符號、162 條推論關係，且社群標籤提示可用 LLM 更新；產品圖匯出第一次從專案根目錄執行時提示完整圖的分析 sidecar 與篩選後節點數不符，Graphify 已改從篩選圖重建社群並成功輸出。以上不是已確認的 BrewLab 執行缺陷。
-- **根因與修正：** 舊快照建立於 `7a05732d`，未包含 `7a355ef5` 的近期模組變更。產品匯出改在產品圖目錄執行，避免讀取完整圖的分析 sidecar；社群顏色依來源層級設定，不送出程式碼要求 LLM 命名。
+- **目的／行為變更：** 以 Graphify 0.9.127 對照程式提交 `c0d3956d76b8f2f7805ea6a9f0f01fa9f78bc392` 更新完整圖譜；另從 `src/`、`index.html`、`sw.js` 篩出按程式分層上色的產品視圖，排除測試、文件和工具節點。完整視圖涵蓋 110 個檔案、705 個節點、1,698 條關係；產品視圖涵蓋 65 個代表檔案、501 個節點、1,292 條關係。中間 JSON 匯出 HTML 後即刪除，避免重複保存大型圖資料。
+- **自我檢查：** `graphify --version` 確認 0.9.127；在 `c0d3956d` 提交後執行 `graphify update . --force`；`graphify cycles --json` 回傳空陣列；`graphify god-nodes --json --top 20` 完成；`node --check scripts/build-graphify-product-view.mjs` 通過；執行 `pnpm graphify:product` 成功產生分層圖例與報告；`git diff --check` 通過。未執行應用測試或 E2E，因本次只有架構盤點與開發期圖譜產物更新。
+- **錯誤／警告：** Graphify 有 5 個測試檔未抽取出符號，完整快照含 164 條推論關係；社群標籤提示可用 LLM 更新。這是圖譜覆蓋與命名限制，不是已確認的 BrewLab 執行缺陷。
+- **根因與修正：** 前一份快照未反映 `c0d3956d` 的時間工具模組化。依維護流程在程式提交後重建完整圖及產品視圖；產品層級圖例依來源路徑離線產生，沒有將程式碼送往 LLM。
 - **推送／部署：** 本次未推送，GitHub Actions／Pages 未觸發。圖譜與本維護紀錄留在工作樹，依偏好併入下一次程式提交；沒有宣稱部署成功。
 - **未解事項／回復方式：** 圖譜只支援導航和依賴檢視，不能替代測試或完整執行追蹤。若需撤回本次快照，可還原上述四個 Graphify 產物與本紀錄段落。
 
