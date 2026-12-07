@@ -1,3 +1,28 @@
+/* Shared layout, shape, and type tokens. See docs/UI-GUIDELINES.md. */
+:root {
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 32px;
+  --radius-small: 8px;
+  --radius-control: 10px;
+  --radius-button: 12px;
+  --radius-card: 18px;
+  --radius-dialog: 20px;
+  --radius-pill: 999px;
+  --inset-card: 20px;
+  --inset-panel: 24px;
+  --text-caption: 11px;
+  --text-label: 12px;
+  --text-body: 14px;
+  --text-card-title: 16px;
+  --text-page-title: 29px;
+  --radius: var(--radius-card);
+}
+
 /* Appearance tokens. Text and action pairs are checked to WCAG 2.1 AA. */
 :root[data-theme="light"] {
   color-scheme: light;
@@ -341,3 +366,27 @@ html[data-theme="dark"] .history-table tr { border-color:var(--line);background:
 html[data-theme="dark"] .field label { color:var(--ink); }
 html[data-theme="dark"] .field label span { color:var(--muted); }
 html[data-theme="dark"] .rating-control button:not(.selected) { border-color:var(--control-border);background:var(--surface-muted);color:var(--muted); }
+
+/* Apply shared tokens to the main component primitives. */
+.card,.stat { border-radius:var(--radius-card); }
+.btn { border-radius:var(--radius-button); }
+.control,.field input,.field select,.field textarea,.settings-static-value { border-radius:var(--radius-control); }
+.modal { border-radius:var(--radius-dialog); }
+.theme-option { border-radius:var(--radius-button); }
+.theme-preview { border-radius:var(--radius-small); }
+.pill,.tag,.lab-jump-links a,.lab-tab-count { border-radius:var(--radius-pill); }
+.card-head { padding:var(--space-5) var(--inset-card) var(--space-4); }
+.card-head p,.settings-panel-heading p { font-size:var(--text-caption); }
+.heading-row h1 { font-size:var(--text-page-title); }
+.card-head h2,.settings-panel-heading h2 { font-size:var(--text-card-title); }
+.field label { font-size:var(--text-label); }
+.settings-panel,.appearance-panel { padding:var(--inset-panel); }
+body { font-size:var(--text-body); }
+
+@media(max-width:680px) {
+  :root {
+    --inset-card: 16px;
+    --inset-panel: 16px;
+    --text-page-title: 25px;
+  }
+}

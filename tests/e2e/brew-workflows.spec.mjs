@@ -850,11 +850,27 @@ test('appearance follows the device, remembers manual themes, and meets AA text 
     const mutedText = getComputedStyle(document.querySelector('.sub')).color;
     const action = getComputedStyle(document.querySelector('#settings-form .btn-primary'));
     const card = getComputedStyle(document.querySelector('.appearance-panel'));
+    const rootStyle = getComputedStyle(document.documentElement);
+    const settingPanels = [...document.querySelectorAll('.appearance-panel, .settings-panel')].map(element => getComputedStyle(element));
+    const standardControl = getComputedStyle(document.querySelector('#settings-form input[type="number"]'));
+    const pageTitle = getComputedStyle(document.querySelector('#page-settings h1'));
     return {
       body: ratio(bodyText, pageBackground),
       muted: ratio(mutedText, pageBackground),
       action: ratio(action.color, action.backgroundColor),
       boundary: ratio(card.borderTopColor, card.backgroundColor),
+      designTokens: {
+        cardRadius: rootStyle.getPropertyValue('--radius-card').trim(),
+        buttonRadius: rootStyle.getPropertyValue('--radius-button').trim(),
+        controlRadius: rootStyle.getPropertyValue('--radius-control').trim(),
+        panelInset: rootStyle.getPropertyValue('--inset-panel').trim(),
+        settingPanelInsets: settingPanels.map(panel => panel.paddingLeft),
+        cardRadiusApplied: card.borderTopLeftRadius,
+        buttonRadiusApplied: action.borderTopLeftRadius,
+        controlRadiusApplied: standardControl.borderTopLeftRadius,
+        pageTitleSize: pageTitle.fontSize,
+        labelSize: getComputedStyle(document.querySelector('#settings-form .field label')).fontSize
+      },
       control: (() => {
         const field = getComputedStyle(document.querySelector('#settings-form input[type="number"]'));
         return ratio(field.color, field.backgroundColor);
@@ -881,6 +897,12 @@ test('appearance follows the device, remembers manual themes, and meets AA text 
   expect(contrast.action).toBeGreaterThanOrEqual(4.5);
   expect(contrast.control).toBeGreaterThanOrEqual(4.5);
   expect(contrast.boundary).toBeGreaterThanOrEqual(3);
+  expect(contrast.designTokens.cardRadiusApplied).toBe(contrast.designTokens.cardRadius);
+  expect(contrast.designTokens.settingPanelInsets.every(inset => inset === contrast.designTokens.panelInset)).toBe(true);
+  expect(contrast.designTokens.buttonRadiusApplied).toBe(contrast.designTokens.buttonRadius);
+  expect(contrast.designTokens.controlRadiusApplied).toBe(contrast.designTokens.controlRadius);
+  expect(contrast.designTokens.pageTitleSize).toBe(contrast.layout.viewport <= 680 ? '25px' : '29px');
+  expect(contrast.designTokens.labelSize).toBe('12px');
   expect(contrast.layout.headingCentered).toBe(true);
   expect(contrast.layout.cardsCentered).toBe(true);
   expect(contrast.layout.stackWidth).toBeLessThanOrEqual(900);
