@@ -19,6 +19,26 @@
 
 ## 變更紀錄
 
+### 2026-12-07｜v0.17.8｜集中沖煮時間輸入與格式化
+
+- **變更範圍：** 新增 `src/shared/duration.js`、`src/features/duration-field-view.js`；調整 `src/app.js`、沖煮紀錄／表單／歷史／比較／實驗模組與 `sw.js`。
+- **目的／行為變更：** 將時間秒數正規化、分秒格式化、表單讀寫集中到 shared；將分／秒欄位 HTML 集中到 feature view。新增、編輯、設定、歷史、比較與實驗沿用同一實作，欄位名稱、標籤、驗證範圍和資料仍以秒儲存，不改變使用者操作或資料格式。新增模組列入離線 App Shell 快取。
+- **自我檢查：** 對全部 9 個修改／新增 JavaScript 檔案及 `sw.js` 執行 `node --check`，全部通過；`git diff --check` 通過；以程式碼差異確認分秒欄位的名稱、標籤及 `min`／`max` 屬性維持原值。未執行單元、Rules、E2E 或瀏覽器操作檢查；未修改 Firebase 路徑、欄位、規則或索引。
+- **錯誤／警告：** 無已知程式錯誤；Git 顯示既有 LF／CRLF 轉換提醒，未造成 diff check 失敗。
+- **根因與修正：** 沖煮時間格式和輸入 HTML 曾在入口、控制器及多個視圖重複實作；抽成共用模組，減少規則分散。無其他錯誤需要修正。
+- **推送／部署：** 尚未推送；待本批提交後查核 GitHub Actions。尚無部署結果。
+- **未解事項／回復方式：** 本批只整理時間相關責任；知識控制器與共用樣式仍可分批拆分。若需回復，revert 本批提交並移除兩個新模組及其 Service Worker 清單項目。
+
+### 2026-12-07｜v0.17.8｜Graphify 架構快照與產品視圖
+
+- **變更範圍：** 更新完整 Graphify 快照；新增 `graphify-out/product/graph.html`、`PRODUCT_REPORT.md`、`scripts/build-graphify-product-view.mjs` 和 `pnpm graphify:product`；更新 `.gitignore`、`docs/GRAPHIFY.md` 與本檔。未修改 BrewLab 網站執行碼或資料格式。
+- **目的／行為變更：** 以 Graphify 0.9.127 對照目前 `HEAD`（`7a355ef5`），更新完整圖譜；另從 `src/`、`index.html`、`sw.js` 篩出按程式分層上色的產品視圖，排除測試、文件和工具節點。中間 JSON 匯出 HTML 後即刪除，避免重複保存大型圖資料。
+- **自我檢查：** `graphify --version` 確認 0.9.127；`graphify update . --force` 完成；`graphify cycles --json` 回傳空陣列；`graphify god-nodes --json --top 20` 完成；新腳本 `node --check` 通過；執行 `pnpm graphify:product` 產生 63 個代表檔案、506 個節點、1,269 條邊的視圖，Graphify HTML 匯出成功；`git diff --check` 通過。未執行應用測試或 E2E，因本次沒有修改網站程式。
+- **錯誤／警告：** 完整圖譜有 5 個測試檔未抽取出符號、162 條推論關係，且社群標籤提示可用 LLM 更新；產品圖匯出第一次從專案根目錄執行時提示完整圖的分析 sidecar 與篩選後節點數不符，Graphify 已改從篩選圖重建社群並成功輸出。以上不是已確認的 BrewLab 執行缺陷。
+- **根因與修正：** 舊快照建立於 `7a05732d`，未包含 `7a355ef5` 的近期模組變更。產品匯出改在產品圖目錄執行，避免讀取完整圖的分析 sidecar；社群顏色依來源層級設定，不送出程式碼要求 LLM 命名。
+- **推送／部署：** 本次未推送，GitHub Actions／Pages 未觸發。圖譜與本維護紀錄留在工作樹，依偏好併入下一次程式提交；沒有宣稱部署成功。
+- **未解事項／回復方式：** 圖譜只支援導航和依賴檢視，不能替代測試或完整執行追蹤。若需撤回本次快照，可還原上述四個 Graphify 產物與本紀錄段落。
+
 ### 2026-12-07｜v0.17.8｜抽出彈窗生命週期控制器
 
 - **變更範圍：** 新增 `src/features/modal-controller.js` 與其單元測試；調整 `src/app.js`、`sw.js`、`package.json`、架構測試、README、專案導覽、About 版本摘要、CHANGELOG、VERSION、版本政策及本檔。
@@ -26,7 +46,7 @@
 - **自我檢查：** `node --check` 對 `src/app.js`、`src/features/modal-controller.js`、修改的架構／控制器測試及 `sw.js` 通過；`git diff --check` 通過；`pnpm run test:unit` 175/175 通過；完整 `pnpm test` 通過，Rules Emulator 24/24、桌面 Chromium／iPhone WebKit E2E 62 項通過、2 項依平台條件略過。定向覆蓋彈窗清理、表單單位限制、計時器、手沖模擬與新增／編輯沖煮流程。Service Worker 依賴測試確認新控制器列入離線快取。未部署 Firestore Rules，因本批未改資料路徑、欄位、規則或索引。
 - **錯誤／警告：** 首次一般權限執行完整測試時，Firestore Emulator 因 `127.0.0.1:4400` 未能監聽而逾時，該次流程未進入 E2E。成功重跑期間 Rules 負向案例輸出預期 `PERMISSION_DENIED`，Node／Playwright 另輸出 `NO_COLOR` 與 `FORCE_COLOR` 提示。
 - **根因與修正：** Emulator 與 Playwright 需要本機連接埠；以允許 localhost 測試伺服器的執行方式重跑後，單元、Rules 與 E2E 均通過。Rules 拒絕訊息屬預期負向測試結果；色彩環境提示沒有影響測試。未發現應用程式錯誤。
-- **推送／部署：** 程式提交和 Pages Actions 尚待本次推送後確認；先前 v0.17.7 的部署狀態補記隨本次程式提交一併提交。
+- **推送／部署：** commit `7a355ef58fd702001d591c30ff4dca8839404879` 已推送至 `main`；本機 `HEAD` 與 `origin/main` 一致。GitHub Actions [run #47759489946](https://github.com/Trilobitexz/BrewLab/actions/runs/47759489946) 的 `quality` 與 Pages `deploy` 均成功（總計約 2 分 55 秒）。部署紀錄補記僅修改維護文件，留待下一次程式提交一併推送。先前 v0.17.7 部署補記已隨本次提交推送。
 - **未解事項／回復方式：** 無已知功能或資料風險；未改 schema／Rules／索引。若需回復，revert 本批提交即可，不需還原資料。
 
 ### 2026-12-07｜v0.17.7｜抽出 Domain、目錄 view 與頁面樣式

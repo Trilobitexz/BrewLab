@@ -1,10 +1,6 @@
 import { escapeHtml, fmtLong, fmtTime } from '../shared/format.js';
 import { formatTemperature, formatWeight } from '../shared/units.js';
-
-function formatDuration(totalSeconds) {
-  const seconds = Math.max(0, Math.floor(Number(totalSeconds) || 0));
-  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
-}
+import { formatDuration } from '../shared/duration.js';
 
 export function renderBrewHistoryRows(rows, selectedIds, timezone, weightUnit = 'g', temperatureUnit = 'C') {
   if (!rows.length) return '<tr><td colspan="5"><div class="empty">找不到符合條件的紀錄</div></td></tr>';

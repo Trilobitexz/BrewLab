@@ -1,12 +1,11 @@
 import { escapeHtml, fmtDate, fmtTime, ratio } from '../shared/format.js';
 import { formatTemperature } from '../shared/units.js';
+import { formatDuration } from '../shared/duration.js';
 import { formatFlavorTag } from './sensory-descriptor-picker.js';
 import { normalizeExperiment } from '../domain/brew-experiment.mjs';
 import { EXPERIMENT_VARIABLE_OPTIONS } from './experiment-variable-options.js';
 
 export { EXPERIMENT_VARIABLE_OPTIONS, normalizeExperiment };
-
-function formatDuration(seconds) { const value = Math.max(0, Math.floor(Number(seconds) || 0)); return `${Math.floor(value / 60)}:${String(value % 60).padStart(2, '0')}`; }
 
 export function summarizeExperiment(experiment, brews = []) {
   const selected = new Set((experiment?.brewIds || []).map(String));

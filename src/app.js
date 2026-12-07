@@ -2,6 +2,7 @@ import { initialBeans, initialRecipes, initialBrews } from './data/demo-data.js'
 import { createLocalDataRepository } from './infrastructure/browser/local-data-repository.js';
 import { escapeHtml, fmtDate, fmtLong, fmtTime } from './shared/format.js';
 import { formatTemperature, formatWeight } from './shared/units.js';
+import { formatDuration, readDuration, writeDuration } from './shared/duration.js';
 import { normalizePreferences } from './shared/preferences.js';
 import { buildLocalImportPlan } from './core/local-import.mjs';
 import { createAccountSessionService } from './application/account-session-service.mjs';
@@ -29,6 +30,7 @@ import { createAppShellController } from './features/app-shell-controller.js';
 import { createBrewShareController } from './features/brew-share-controller.js';
 import { createCloudEditGuard } from './features/cloud-edit-guard.js';
 import { createModalController } from './features/modal-controller.js';
+import { renderDurationFields } from './features/duration-field-view.js';
 
 const localDataRepository=createLocalDataRepository(window.localStorage);
 const hasSavedLocalData=localDataRepository.hasSavedData();
@@ -127,7 +129,7 @@ const catalogController=createCatalogController({
   openModal,
   closeModal,
   renderAll,
-  renderDurationFields:durationFields,
+  renderDurationFields,
   readDuration,
   formatDate:fmtDate,
   toast:showToast,
@@ -296,13 +298,6 @@ const appShellController=createAppShellController({
 appShellController.bind();
 createBrewShareController({document,getBrews:()=>applicationState.brews,getPreferences:()=>applicationState.preferences,shareCard:shareBrewCard,notify:showToast,logError:error=>console.error('BrewLab flavor card failed',error)}).bind();
 document.addEventListener('click',event=>{const input=event.target;if(input instanceof HTMLInputElement&&input.type==='number'){requestAnimationFrame(()=>{if(document.activeElement===input)input.select()})}});
-function formatDuration(totalSeconds){const seconds=Math.max(0,Math.floor(Number(totalSeconds)||0));return `${Math.floor(seconds/60)}:${String(seconds%60).padStart(2,'0')}`}
-function durationFields(totalSeconds,prefix='time',label='總沖煮時間'){
-  const seconds=Math.max(0,Math.floor(Number(totalSeconds)||0)),minutes=Math.floor(seconds/60),remainder=seconds%60;
-  return `<div class="field duration-field"><label>${label}</label><div class="duration-inputs"><label><input name="${prefix}Minutes" type="number" min="0" max="999" value="${minutes}" required aria-label="${label}分鐘"><span>分</span></label><label><input name="${prefix}Seconds" type="number" min="0" max="59" value="${remainder}" required aria-label="${label}秒"><span>秒</span></label></div></div>`;
-}
-function readDuration(form,prefix='time'){return Number(form.elements[`${prefix}Minutes`]?.value||0)*60+Number(form.elements[`${prefix}Seconds`]?.value||0)}
-function writeDuration(form,totalSeconds,prefix='time'){if(!form)return;const seconds=Math.max(0,Math.floor(Number(totalSeconds)||0));if(form.elements[`${prefix}Minutes`])form.elements[`${prefix}Minutes`].value=Math.floor(seconds/60);if(form.elements[`${prefix}Seconds`])form.elements[`${prefix}Seconds`].value=seconds%60}
 function openBrewSimulation(recipeId){const recipe=applicationState.recipes.find(item=>String(item.id)===String(recipeId));if(!recipe)return;openModal(renderBrewSimulation(recipe),{simulation:true});modalController.setSimulationCleanup(mountBrewSimulation(document.getElementById('brew-simulation'),recipe))}
 let toastTimer;function showToast(msg){let t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2400)}renderAll();
 // The HTML prototype uses declarative handlers; expose only those handlers through one named bridge.

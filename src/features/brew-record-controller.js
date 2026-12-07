@@ -1,29 +1,15 @@
 import { escapeHtml, fmtLong, fmtTime, ratio } from '../shared/format.js';
 import { formatTemperature, fromTemperatureInput, fromWeightInput, temperatureInputBounds, toTemperatureInput, toWeightInput, weightInputStep } from '../shared/units.js';
+import { formatDuration, readDuration, writeDuration } from '../shared/duration.js';
 import { brewParameters, latestBrewForBean, resolveBrewDefaults } from '../core/brew-defaults.js';
 import { BODUM_GRINDER_NAME, DEFAULT_BODUM_GRIND_LEVEL, isBodumGrinder, mountBodumGrinderDial } from './bodum-grinder-dial.js';
 import { resolveTemplateGrinder } from './grinder-adaptation.js';
 import { hasSensoryRatings, sensoryDimensions, brewRadarSvg } from './brew-insights.js';
 import { renderBrewForm } from './brew-form-view.js';
+import { renderDurationFields } from './duration-field-view.js';
 import { renderBrewDetail } from './brew-detail-view.js';
 import { mountBrewTimer } from './brew-timer.js';
 import { collectFlavorTags, customFlavorTags, flavorTagPath, formatFlavorTag, renderSavedSensoryDescriptors, renderSensoryDescriptorPicker } from './sensory-descriptor-picker.js';
-
-function durationFields(seconds) {
-  const total = Math.max(0, Math.floor(Number(seconds) || 0));
-  return `<div class="field duration-field"><label>總沖煮時間</label><div class="duration-inputs"><label><input name="timeMinutes" type="number" min="0" max="999" value="${Math.floor(total / 60)}" required aria-label="總沖煮時間分鐘"><span>分</span></label><label><input name="timeSeconds" type="number" min="0" max="59" value="${total % 60}" required aria-label="總沖煮時間秒"><span>秒</span></label></div></div>`;
-}
-
-function durationValue(form) { return Number(form.elements.timeMinutes?.value || 0) * 60 + Number(form.elements.timeSeconds?.value || 0); }
-function writeDuration(form, totalSeconds) {
-  const seconds = Math.max(0, Math.floor(Number(totalSeconds) || 0));
-  if (form.elements.timeMinutes) form.elements.timeMinutes.value = Math.floor(seconds / 60);
-  if (form.elements.timeSeconds) form.elements.timeSeconds.value = seconds % 60;
-}
-function formattedDuration(totalSeconds) {
-  const seconds = Math.max(0, Math.floor(Number(totalSeconds) || 0));
-  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
-}
 
 function renderEditForm(brew, beans, preferences, rating) {
   const weightUnit = preferences.weightUnit;
@@ -37,7 +23,7 @@ function renderEditForm(brew, beans, preferences, rating) {
   }).join('');
   const flavorPicker = preferences.sensoryMode === 'advanced' ? renderSensoryDescriptorPicker(brew.tags) : renderSavedSensoryDescriptors(brew.tags);
   const customTags = customFlavorTags(brew.tags).join('，');
-  return `<div class="modal-head"><div><h2>編輯沖煮紀錄</h2><p>${fmtLong(brew.date, preferences.timezone)}・${fmtTime(brew.date, preferences.timezone)}（原紀錄時間保留）</p></div><button class="close" data-modal-close aria-label="關閉">×</button></div><form class="form" data-edit-brew-id="${escapeHtml(brew.id)}"><div class="form-grid"><div class="field full"><label>咖啡豆</label><select name="beanId" required>${beanOptions}</select></div><div class="section-label">沖煮參數</div><div class="field"><label>咖啡粉量 <span>${weightUnit}</span></label><input name="dose" type="number" min="0.01" step="${weightInputStep(weightUnit, 'dose')}" value="${toWeightInput(brew.dose, weightUnit)}" required></div><div class="field"><label>總水量 <span>${weightUnit}</span></label><input name="water" type="number" min="0.01" step="${weightInputStep(weightUnit, 'water')}" value="${toWeightInput(brew.water, weightUnit)}" required></div><div class="field"><label>水溫 <span>°${temperatureUnit}</span></label><input name="temp" type="number" min="${temperatureBounds.min}" max="${temperatureBounds.max}" step="${temperatureBounds.step}" value="${toTemperatureInput(brew.temp, temperatureUnit)}" required></div><div class="field"><label>濾杯</label><input name="dripper" maxlength="80" value="${escapeHtml(brew.dripper || '')}" required></div>${durationFields(brew.time)}<div class="field"><label>磨豆機 <span>選填</span></label><input name="grinder" maxlength="120" value="${escapeHtml(brew.grinder || '')}"></div><div class="field"><label>研磨設定 <span>選填</span></label><input name="grind" maxlength="120" value="${escapeHtml(brew.grind || '')}"></div><div class="section-label">品飲結果</div><div class="field"><label>個人喜好評分 <span>1 不喜歡 · 5 很喜歡</span></label><div class="rating-control" id="rating-control">${[1, 2, 3, 4, 5].map((value) => `<button type="button" class="${value <= rating ? 'selected' : ''}" data-brew-rating="${value}" aria-label="${value} 分">★</button>`).join('')}</div></div><div class="section-label">感受強度（個人自評） <span>1（低）到 5（高）</span></div>${sensory}${flavorPicker}<div class="field"><label>${flavorPicker ? '其他風味描述' : '風味描述'} <span>選填</span></label><input name="tags" maxlength="900" value="${escapeHtml(customTags)}" placeholder="以逗號分隔；最多 10 項"></div><div class="field full"><label>品飲筆記 <span>選填</span></label><textarea name="note" maxlength="3000">${escapeHtml(brew.note || '')}</textarea></div></div><div class="modal-actions"><button type="button" class="btn btn-light" data-modal-close>取消</button><button class="btn btn-primary">儲存修改</button></div></form>`;
+  return `<div class="modal-head"><div><h2>編輯沖煮紀錄</h2><p>${fmtLong(brew.date, preferences.timezone)}・${fmtTime(brew.date, preferences.timezone)}（原紀錄時間保留）</p></div><button class="close" data-modal-close aria-label="關閉">×</button></div><form class="form" data-edit-brew-id="${escapeHtml(brew.id)}"><div class="form-grid"><div class="field full"><label>咖啡豆</label><select name="beanId" required>${beanOptions}</select></div><div class="section-label">沖煮參數</div><div class="field"><label>咖啡粉量 <span>${weightUnit}</span></label><input name="dose" type="number" min="0.01" step="${weightInputStep(weightUnit, 'dose')}" value="${toWeightInput(brew.dose, weightUnit)}" required></div><div class="field"><label>總水量 <span>${weightUnit}</span></label><input name="water" type="number" min="0.01" step="${weightInputStep(weightUnit, 'water')}" value="${toWeightInput(brew.water, weightUnit)}" required></div><div class="field"><label>水溫 <span>°${temperatureUnit}</span></label><input name="temp" type="number" min="${temperatureBounds.min}" max="${temperatureBounds.max}" step="${temperatureBounds.step}" value="${toTemperatureInput(brew.temp, temperatureUnit)}" required></div><div class="field"><label>濾杯</label><input name="dripper" maxlength="80" value="${escapeHtml(brew.dripper || '')}" required></div>${renderDurationFields(brew.time)}<div class="field"><label>磨豆機 <span>選填</span></label><input name="grinder" maxlength="120" value="${escapeHtml(brew.grinder || '')}"></div><div class="field"><label>研磨設定 <span>選填</span></label><input name="grind" maxlength="120" value="${escapeHtml(brew.grind || '')}"></div><div class="section-label">品飲結果</div><div class="field"><label>個人喜好評分 <span>1 不喜歡 · 5 很喜歡</span></label><div class="rating-control" id="rating-control">${[1, 2, 3, 4, 5].map((value) => `<button type="button" class="${value <= rating ? 'selected' : ''}" data-brew-rating="${value}" aria-label="${value} 分">★</button>`).join('')}</div></div><div class="section-label">感受強度（個人自評） <span>1（低）到 5（高）</span></div>${sensory}${flavorPicker}<div class="field"><label>${flavorPicker ? '其他風味描述' : '風味描述'} <span>選填</span></label><input name="tags" maxlength="900" value="${escapeHtml(customTags)}" placeholder="以逗號分隔；最多 10 項"></div><div class="field full"><label>品飲筆記 <span>選填</span></label><textarea name="note" maxlength="3000">${escapeHtml(brew.note || '')}</textarea></div></div><div class="modal-actions"><button type="button" class="btn btn-light" data-modal-close>取消</button><button class="btn btn-primary">儲存修改</button></div></form>`;
 }
 
 export function createBrewRecordController({
@@ -147,7 +133,7 @@ export function createBrewRecordController({
       : '<div class="radar-empty">這筆較早的紀錄沒有完整的四項感官分數；後續新增的紀錄會提供風味雷達圖。</div>';
     const sensoryValues = hasCurrentRatings ? sensoryDimensions.map(([key, label]) => `<div><span>${label}</span><strong>${Number(brew[key])} <small>/ 5</small></strong></div>`).join('') : '';
     const tags = (brew.tags || []).map((tag) => `<span class="tag" title="${escapeHtml(flavorTagPath(tag))}">${escapeHtml(formatFlavorTag(tag))}</span>`).join('');
-    openModal(renderBrewDetail({ brew, date: fmtLong(brew.date, getPreferences().timezone), clockTime: fmtTime(brew.date, getPreferences().timezone), ratio: ratio(brew.dose, brew.water), duration: formattedDuration(brew.time), radar: comparison, sensoryValues, tags, hasPreviousComparison: Boolean(previous && hasPreviousRatings && hasCurrentRatings), weightUnit: getPreferences().weightUnit, temperatureUnit: getPreferences().temperatureUnit }));
+    openModal(renderBrewDetail({ brew, date: fmtLong(brew.date, getPreferences().timezone), clockTime: fmtTime(brew.date, getPreferences().timezone), ratio: ratio(brew.dose, brew.water), duration: formatDuration(brew.time), radar: comparison, sensoryValues, tags, hasPreviousComparison: Boolean(previous && hasPreviousRatings && hasCurrentRatings), weightUnit: getPreferences().weightUnit, temperatureUnit: getPreferences().temperatureUnit }));
   }
   function save(event, id = '') {
     event.preventDefault();
@@ -157,7 +143,7 @@ export function createBrewRecordController({
     const bean = getBeans().find((item) => item.id === data.get('beanId'));
     const tags = collectFlavorTags({ customText: data.get('tags') || '', descriptors: data.getAll?.('sensoryDescriptors') || [] });
     const preferences = getPreferences();
-    const record = { ...(existing || {}), id: existing?.id || `x${Date.now()}`, beanId: bean?.id || '', beanName: bean?.name || '', date: existing?.date || new Date().toISOString(), dose: fromWeightInput(data.get('dose'), preferences.weightUnit), water: fromWeightInput(data.get('water'), preferences.weightUnit), temp: fromTemperatureInput(data.get('temp'), preferences.temperatureUnit), grinder: String(data.get('grinder') || ''), grind: String(data.get('grind') || ''), dripper: String(data.get('dripper') || ''), time: durationValue(form), rating: getRating(), acidity: Number(data.get('acidity')), sweetness: Number(data.get('sweetness')), bitterness: Number(data.get('bitterness')), body: Number(data.get('body')), tags, note: String(data.get('note') || '') };
+    const record = { ...(existing || {}), id: existing?.id || `x${Date.now()}`, beanId: bean?.id || '', beanName: bean?.name || '', date: existing?.date || new Date().toISOString(), dose: fromWeightInput(data.get('dose'), preferences.weightUnit), water: fromWeightInput(data.get('water'), preferences.weightUnit), temp: fromTemperatureInput(data.get('temp'), preferences.temperatureUnit), grinder: String(data.get('grinder') || ''), grind: String(data.get('grind') || ''), dripper: String(data.get('dripper') || ''), time: readDuration(form), rating: getRating(), acidity: Number(data.get('acidity')), sweetness: Number(data.get('sweetness')), bitterness: Number(data.get('bitterness')), body: Number(data.get('body')), tags, note: String(data.get('note') || '') };
     const result = brewRecordService.save(record, { bean, existing });
     if (!result.ok) { if (result.reason === 'flavor-tags-limit') toast('風味標籤最多 10 項，每項請控制在 80 字內'); return; }
     void result.syncPromise;

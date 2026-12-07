@@ -1,6 +1,7 @@
 import { escapeHtml } from '../shared/format.js';
 import { formatFlavorTag } from './sensory-descriptor-picker.js';
 import { formatTemperature, formatWeight } from '../shared/units.js';
+import { formatDuration } from '../shared/duration.js';
 
 const parameterDefinitions = [
   ['dose', '粉量', (value, weightUnit) => formatWeight(value, weightUnit)],
@@ -11,11 +12,6 @@ const parameterDefinitions = [
   ['grinder', '磨豆機', value => value],
   ['grind', '研磨設定', value => value]
 ];
-
-function formatDuration(value) {
-  const seconds = Math.max(0, Math.floor(Number(value) || 0));
-  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
-}
 
 function ratio(brew) {
   const dose = Number(brew.dose);
