@@ -19,6 +19,16 @@
 
 ## 變更紀錄
 
+### 2026-12-07｜v0.17.9｜拆分知識呈現並調整手機深色模式
+
+- **變更範圍：** 新增 `src/features/knowledge-view.js`，讓 `knowledge-controller.js` 專注於分類、收藏、學習進度和事件；把知識 view 加入 Service Worker；調整沖煮歷史深色卡片、表單標籤和未選取評分按鈕的深色樣式；同步版本、About、README、CHANGELOG 與版本政策。
+- **目的／行為變更：** 將文章、沖煮建議、個人推薦、學習路徑、術語與比較內容的 DOM 呈現移入 view 模組，頁面資料和使用操作維持不變。手機深色模式的歷史卡片由純白改為深色表面，評分按鈕和表單標籤改用主題色。資料格式、Firebase 路徑、Rules 與索引沒有更動。
+- **自我檢查：** `node --check src/features/knowledge-controller.js`、`node --check src/features/knowledge-view.js`、`node --check sw.js` 與 `git diff --check` 通過。未執行單元、Rules 或 E2E 測試。部署後的手機深色畫面檢視待完成。
+- **錯誤／警告：** 目前未發現程式錯誤；Git 的 LF／CRLF 轉換提示沒有造成差異檢查失敗。
+- **根因與修正：** 知識頁面的狀態／事件與 DOM 建構集中在單一控制器；已分離呈現邏輯。手機深色主題中，歷史列和未選取評分按鈕沿用白色底色；已改用深色主題表面。
+- **推送／部署：** 本次程式提交與 GitHub Actions／Pages 結果待完成後補記。
+- **未解事項／回復方式：** 手機深色模式的實際頁面檢視待部署後確認。回復程式可 revert 本次提交並還原 Service Worker、版本及變更紀錄；沒有資料遷移。
+
 ### 2026-12-07｜v0.17.8｜集中沖煮時間輸入與格式化
 
 - **變更範圍：** 新增 `src/shared/duration.js`、`src/features/duration-field-view.js`；調整 `src/app.js`、沖煮紀錄／表單／歷史／比較／實驗模組與 `sw.js`。
@@ -26,7 +36,7 @@
 - **自我檢查：** 對全部 9 個修改／新增 JavaScript 檔案及 `sw.js` 執行 `node --check`，全部通過；`git diff --check` 通過；以程式碼差異確認分秒欄位的名稱、標籤及 `min`／`max` 屬性維持原值。未執行單元、Rules、E2E 或瀏覽器操作檢查；未修改 Firebase 路徑、欄位、規則或索引。
 - **錯誤／警告：** 無已知程式錯誤；Git 顯示既有 LF／CRLF 轉換提醒，未造成 diff check 失敗。
 - **根因與修正：** 沖煮時間格式和輸入 HTML 曾在入口、控制器及多個視圖重複實作；抽成共用模組，減少規則分散。無其他錯誤需要修正。
-- **推送／部署：** 尚未推送；待本批提交後查核 GitHub Actions。尚無部署結果。
+- **推送／部署：** 程式提交 `c0d3956` 與圖譜提交 `ab13812` 已推送至 `main`，本機與 `origin/main` 同為 `ab138128a8aba191ba083b5b98df19d45b34dfca`。GitHub Actions [run #81](https://github.com/Trilobitexz/BrewLab/actions/runs/47762827671) 的 `quality` 與 Pages `deploy` 均成功；部署流程約 4 分 13 秒，deploy job 14 秒。
 - **未解事項／回復方式：** 本批只整理時間相關責任；知識控制器與共用樣式仍可分批拆分。若需回復，revert 本批提交並移除兩個新模組及其 Service Worker 清單項目。
 
 ### 2026-12-07｜v0.17.8｜Graphify 架構快照與產品視圖
@@ -36,7 +46,7 @@
 - **自我檢查：** `graphify --version` 確認 0.9.127；在 `c0d3956d` 提交後執行 `graphify update . --force`；`graphify cycles --json` 回傳空陣列；`graphify god-nodes --json --top 20` 完成；`node --check scripts/build-graphify-product-view.mjs` 通過；執行 `pnpm graphify:product` 成功產生分層圖例與報告；`git diff --check` 通過。未執行應用測試或 E2E，因本次只有架構盤點與開發期圖譜產物更新。
 - **錯誤／警告：** Graphify 有 5 個測試檔未抽取出符號，完整快照含 164 條推論關係；社群標籤提示可用 LLM 更新。這是圖譜覆蓋與命名限制，不是已確認的 BrewLab 執行缺陷。
 - **根因與修正：** 前一份快照未反映 `c0d3956d` 的時間工具模組化。依維護流程在程式提交後重建完整圖及產品視圖；產品層級圖例依來源路徑離線產生，沒有將程式碼送往 LLM。
-- **推送／部署：** 本次未推送，GitHub Actions／Pages 未觸發。圖譜與本維護紀錄留在工作樹，依偏好併入下一次程式提交；沒有宣稱部署成功。
+- **推送／部署：** 圖譜更新與本維護紀錄提交 `ab13812` 已推送至 `main`，本機與 `origin/main` 一致。GitHub Actions [run #81](https://github.com/Trilobitexz/BrewLab/actions/runs/47762827671) 的 `quality` 與 Pages `deploy` 均成功；deploy job 14 秒。
 - **未解事項／回復方式：** 圖譜只支援導航和依賴檢視，不能替代測試或完整執行追蹤。若需撤回本次快照，可還原上述四個 Graphify 產物與本紀錄段落。
 
 ### 2026-12-07｜v0.17.8｜抽出彈窗生命週期控制器

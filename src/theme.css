@@ -331,3 +331,9 @@ html[data-theme="dark"] #brew-compare-slot .brew-compare-panel { border-color:va
 html[data-theme="dark"] .lab-workbench .experiments-section { border-color:var(--line);background:var(--white);color:var(--ink);box-shadow:var(--shadow); }
 html[data-theme="dark"] .lab-workbench .experiment-empty { border-color:var(--line);background:var(--surface-hover);color:var(--muted); }
 html[data-theme="dark"] .lab-drip-svg { --drip-outline:#b2c0ac;--drip-ceramic:#343b32;--drip-filter:#d6ccb9;--drip-coffee:#4a3527;--drip-glass:#b7c6b0;--drip-liquid:#e0aa70; }
+
+/* Soften white surfaces in the mobile brew history and record form. */
+html[data-theme="dark"] .history-table tr { border-color:var(--line);background:var(--white); }
+html[data-theme="dark"] .field label { color:var(--ink); }
+html[data-theme="dark"] .field label span { color:var(--muted); }
+html[data-theme="dark"] .rating-control button:not(.selected) { border-color:var(--control-border);background:var(--surface-muted);color:var(--muted); }
