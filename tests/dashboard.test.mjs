@@ -38,7 +38,9 @@ test('falls back to UTC when the saved time zone is invalid', () => {
 test('renders an accessible seven-column chart and an empty-state hint', () => {
   const html = renderBrewActivityChart([], { now: new Date('2026-12-01T00:00:00.000Z') });
 
-  assert.match(html, /role="img"/);
+  assert.match(html, /role="group"/);
+  assert.equal((html.match(/role="button" tabindex="0"/g) || []).length, 7);
+  assert.match(html, /data-activity-detail aria-live="polite"/);
   assert.equal((html.match(/data-activity-date=/g) || []).length, 7);
   assert.match(html, /近 7 天還沒有沖煮紀錄/);
   assert.match(html, /aria-live="polite"/);

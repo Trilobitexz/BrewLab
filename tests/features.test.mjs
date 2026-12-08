@@ -5,6 +5,7 @@ import { buildBackup, buildBrewsCsv, parseBackupText } from '../src/features/dat
 import { summarizeExperiment, renderExperimentCards } from '../src/features/brew-experiments.js';
 import { analyzeFlavor, renderFlavorAnalysis } from '../src/features/flavor-analysis.js';
 import { parseBrewSteps } from '../src/features/brew-timer.js';
+import { roastAge, roastFreshnessGroup } from '../src/features/brew-insights.js';
 import { isBodumGrinder, parseBodumGrindLevel, renderBodumGrinderDial } from '../src/features/bodum-grinder-dial.js';
 import { resolveTemplateGrinder } from '../src/features/grinder-adaptation.js';
 import { createAccountStatusController } from '../src/features/account-status-controller.js';
@@ -16,6 +17,15 @@ test('brew comparison highlights parameter, rating, and flavor differences', () 
   assert.equal(rows.find(row => row.key === 'water').different, true);
   assert.equal(rows.find(row => row.key === 'time').left, '2:30');
   assert.equal(rows.find(row => row.key === 'tags').right, '柑橘');
+});
+
+test('roast date guidance uses calendar-day groups and keeps uncertain dates separate', () => {
+  const now = new Date(2026, 11, 9, 12);
+  assert.deepEqual(roastAge({ roastDate: '2026-12-08' }, now), { label: '養豆中・第 1 天', tone: 'rest' });
+  assert.equal(roastFreshnessGroup(roastAge({ roastDate: '2026-12-05' }, now).tone), 'resting');
+  assert.equal(roastFreshnessGroup(roastAge({ roastDate: '2026-11-20' }, now).tone), 'fresh');
+  assert.equal(roastFreshnessGroup(roastAge({ roastDate: '2026-10-01' }, now).tone), 'priority');
+  assert.equal(roastFreshnessGroup(roastAge({ roastDate: '' }, now).tone), 'unknown');
 });
 
 test('account status announces cloud hydration instead of hiding the status banner', () => {

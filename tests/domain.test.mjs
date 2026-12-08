@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { removeBrewRecord, upsertBrewRecord, validateBrewRecord } from '../src/domain/brew-record.mjs';
 import { normalizeExperiment, validateBrewExperiment } from '../src/domain/brew-experiment.mjs';
+import { waterForTargetRatio } from '../src/domain/brew-ratio.mjs';
 
 test('brew record domain rules validate bean availability and bounded flavor tags', () => {
   const record = { tags: ['citrus'] };
@@ -47,4 +48,11 @@ test('experiment validation requires 2–20 existing brews from one bean and a v
 test('legacy experiment normalization filters unavailable brews and defaults unsupported variables', () => {
   const result = normalizeExperiment({ id: 'e1', name: ' x ', variable: 'unsupported', brewIds: ['b1', 'missing', 'b2'], baselineBrewId: 'missing' }, [{ id: 'b1' }, { id: 'b2' }]);
   assert.deepEqual(result, { id: 'e1', name: 'x', variable: 'other', brewIds: ['b1', 'b2'], baselineBrewId: 'b1', notes: '' });
+});
+
+test('target brew ratio calculates a rounded gram water amount and rejects invalid input', () => {
+  assert.equal(waterForTargetRatio(15, 16), 240);
+  assert.equal(waterForTargetRatio(15.2, 16), 243);
+  assert.equal(waterForTargetRatio(0, 16), null);
+  assert.equal(waterForTargetRatio(15, Number.NaN), null);
 });

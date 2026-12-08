@@ -1,4 +1,4 @@
-import { roastAge } from './brew-insights.js';
+import { roastAge, roastFreshnessGroup } from './brew-insights.js';
 import { readRecipeForm, renderBeanCards, renderBeanFields, renderRecipeCards, renderRecipeFormFields } from './catalog-view.js';
 import { escapeHtml } from '../shared/format.js';
 
@@ -21,14 +21,28 @@ export function createCatalogController({
   simulateRecipe
 }) {
   let showArchivedBeans = false;
+  let freshnessFilter = 'all';
   let bound = false;
 
   function renderBeans() {
     const beans = getBeans();
     const preferences = getPreferences();
     const query = (document.getElementById('bean-search')?.value || '').toLowerCase();
-    const list = beans.filter(bean => Boolean(bean.archivedAt) === showArchivedBeans
+    const matching = beans.filter(bean => Boolean(bean.archivedAt) === showArchivedBeans
       && `${bean.name} ${bean.origin || ''} ${bean.process || ''}`.toLowerCase().includes(query));
+    const freshness = document.getElementById('bean-freshness-filter');
+    const groupFor = bean => roastFreshnessGroup(roastAge(bean).tone);
+    const filterOptions = [['all', '全部狀態'], ['resting', '養豆中'], ['fresh', '賞味期'], ['priority', '建議優先品飲'], ['unknown', '日期未記錄／待確認']];
+    if (freshness) {
+      const selected = freshness.value || freshnessFilter;
+      const counts = Object.fromEntries(filterOptions.slice(1).map(([key]) => [key, matching.filter(bean => groupFor(bean) === key).length]));
+      freshness.innerHTML = filterOptions.map(([key, label]) => `<option value="${key}">${label}（${key === 'all' ? matching.length : counts[key]}）</option>`).join('');
+      freshness.value = filterOptions.some(([key]) => key === selected) ? selected : 'all';
+      const filterLabel = freshness.closest('.bean-freshness-filter');
+      if (filterLabel) filterLabel.hidden = showArchivedBeans;
+      freshnessFilter = freshness.value;
+    }
+    const list = matching.filter(bean => showArchivedBeans || freshnessFilter === 'all' || groupFor(bean) === freshnessFilter);
     const count = document.getElementById('bean-count');
     const toggle = document.getElementById('show-archived-beans');
     if (count) count.textContent = `${list.length} 款${showArchivedBeans ? '已封存' : '豆子'}`;
@@ -40,7 +54,10 @@ export function createCatalogController({
     }
     const grid = document.getElementById('bean-grid');
     if (!grid) return;
-    grid.innerHTML = renderBeanCards({ beans: list, showArchivedBeans, brews: getBrews(), preferences, formatDate, getRoastAge: roastAge });
+    const emptyMessage = matching.length || query || freshnessFilter !== 'all'
+      ? '目前沒有符合條件的豆款；請調整搜尋或烘焙狀態。'
+      : '';
+    grid.innerHTML = renderBeanCards({ beans: list, showArchivedBeans, brews: getBrews(), preferences, formatDate, getRoastAge: roastAge, emptyMessage });
   }
 
   function renderRecipes() {
@@ -118,6 +135,7 @@ export function createCatalogController({
     if (!result.ok) return;
     void result.syncPromise;
     showArchivedBeans = false;
+    freshnessFilter = 'all';
     renderAll();
     toast('咖啡豆已恢復');
   }
@@ -133,6 +151,7 @@ export function createCatalogController({
 
   function toggleArchivedBeans() {
     showArchivedBeans = !showArchivedBeans;
+    if (!showArchivedBeans) freshnessFilter = 'all';
     renderBeans();
   }
 
@@ -152,6 +171,10 @@ export function createCatalogController({
     if (bound) return;
     bound = true;
     document.getElementById('bean-search')?.addEventListener('input', renderBeans);
+    document.getElementById('bean-freshness-filter')?.addEventListener('change', event => {
+      freshnessFilter = event.currentTarget.value;
+      renderBeans();
+    });
     document.getElementById('show-archived-beans')?.addEventListener('click', toggleArchivedBeans);
     document.addEventListener('click', event => {
       const closeButton = event.target.closest('[data-catalog-action="close-modal"]');

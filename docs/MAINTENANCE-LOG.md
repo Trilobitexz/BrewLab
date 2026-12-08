@@ -4,6 +4,17 @@
 
 自我檢核規則見根目錄 [`AGENTS.md`](../AGENTS.md)，升版方式見 [`RELEASE-POLICY.md`](RELEASE-POLICY.md)。
 
+### 2026-12-09｜v0.18.0｜沖煮互動與基礎領域規則
+
+- **變更範圍：** 首頁活動圖、沖煮計時器、咖啡豆烘焙狀態篩選、粉水比快速試算；新增 `src/domain/brew-ratio.mjs` 與 `docs/DOMAIN-RULES.md`；更新 UI／維護規範、README、CHANGELOG、版本資訊、Service Worker 與單元／E2E 測試。
+- **目的／行為變更：** 活動圖可用滑鼠或鍵盤選取日期並讀取杯數；計時器呈現模板階段、下段倒數和進度；豆款可依養豆／賞味狀態篩選；沖煮表單可依 1:15、1:16、1:17 試算總水量。烘焙日數改用曆日差避免夏令時間造成偏差。新增跨功能規則，規範標準單位、時間／時區、豆款快照、封存語意、評分口徑、驗證／同步安全與互動可及性。
+- **資料相容與回復：** 沖煮紀錄仍以 g、°C 和秒保存；沒有變更 localStorage／Firestore 欄位、文件路徑、Rules 或 indexes，不需遷移。回復可 revert 本次程式提交。
+- **自我檢查：** 修改 JavaScript 檔案均通過 `node --check`，`git diff --check` 通過；`pnpm run test:unit` 177 項全通過。定向 Playwright 在桌面 Chromium 與 iPhone 16 WebKit 共 12 項通過，檢查活動圖鍵盤選取、計時器階段、豆款篩選、比例快捷、深色模式與窄螢幕溢出。未執行 Firestore Emulator，因本批未修改資料欄位、Rules 或 indexes；未使用實體 iPhone Safari。
+- **錯誤／警告：** 首次定向 E2E 的舊測試選擇器仍預期活動圖為 `img`，且選項文字斷言未涵蓋全形括號，造成測試失敗；一般隔離執行亦無法建立 Playwright 本機 loopback 伺服器。Node／Playwright 顯示 `NO_COLOR`／`FORCE_COLOR` 提示，Git 顯示 LF／CRLF 轉換提醒。
+- **根因與修正：** 活動圖改為可互動的 SVG `group`，測試改查其語意標題與鍵盤按鈕；豆款篩選選項使用全形括號，更新測試定位方式。以允許本機測試伺服器的執行方式重跑後，桌面與 iPhone 16 WebKit 共 12 項通過。色彩及行尾提示未影響結果。Graphify 產物本批未重建；依既有安排，與下次圖譜更新一併處理。
+- **推送／部署：** 本地檢查通過；程式提交及 GitHub Actions／Pages 部署結果待本次推送後查核，屆時補記實際提交與 workflow 結果。
+- **未解事項／回復方式：** 日期／時區工具仍分散於圖表、格式化和烘焙提示；前端、備份匯入與 Firestore Rules 的驗證契約需持續以規則測試防止漂移；部分表單錯誤仍直接由控制器組成中文訊息。未做實體 iPhone Safari 驗證。無資料遷移；revert 本批程式提交即可回復。
+
 ### 2026-12-07｜v0.17.13｜放大首頁實驗室入口卡
 
 - **變更範圍：** `src/features/brew-lab.css`、`src/theme.css`、`docs/UI-GUIDELINES.md`、首頁版本資訊、README、Service Worker、E2E 檢查、`VERSION`、`CHANGELOG.md` 與本檔。
@@ -11,7 +22,7 @@
 - **自我檢查：** `pnpm run test:unit` 通過，175 項全過；`pnpm exec playwright test --grep "dashboard routes full flavor analysis into the brew lab|appearance follows"` 桌面 Chromium 與 iPhone 16 WebKit 共 4 項通過，確認字級、觸控高度、插畫尺寸、卡片內對齊、窄螢幕無橫向溢出及淺／深色可讀性。`node --check tests/e2e/brew-workflows.spec.mjs`、`node --check sw.js` 和 `git diff --check` 通過。未執行 Firebase Emulator，因無資料路徑、欄位、Rules 或 indexes 變更；未使用實體 iPhone Safari。
 - **錯誤／警告：** 首次 E2E 發現標題仍為 16px，桌面與 iPhone 各失敗 1 項。一般隔離執行的 E2E 啟動未產生測試結果，經中止後改用允許本機 loopback 的執行方式。Node 顯示 `NO_COLOR`／`FORCE_COLOR` 提示，Git 顯示 LF／CRLF 轉換提醒。
 - **根因與修正：** 共用 `theme.css` 的 `.card-head h2` 與卡片原選擇器同等優先且在後載入，覆蓋 18px 標題設定。提高至 `.lab-entry-card .card-head h2` 後重跑，桌面與 iPhone 測試均通過；環境色彩和行尾提示不影響結果。
-- **推送／部署：** 程式變更檢查通過，推送及 GitHub Actions 部署結果待提交後補記。
+- **推送／部署：** commit `169f27fa46ea700e95a66adffe29ccaa83ac9ccc` 已推送至 `main`，本機 `HEAD` 與 `origin/main` 一致。GitHub Actions [run #47786477879](https://github.com/Trilobitexz/BrewLab/actions/runs/47786477879) 首次 `deploy` 因部署步驟找不到同次執行已上傳的 `github-pages-1` artifact 而失敗，重新執行失敗 job 後 `quality`、`deploy` 均成功；正式 Pages 首頁、`sw.js`、`src/features/brew-lab.css` 均回應 HTTP 200，確認網站版本與快取為 `v0.17.13`。artifact metadata 查詢失敗未重現，未修改 workflow。
 - **未解事項／回復方式：** 無資料遷移和 Firebase 變更。可 revert 本批程式提交回復字級、插畫和樣式調整。
 
 ## 紀錄格式

@@ -81,7 +81,7 @@ export function readRecipeForm(form, preferences, readDuration) {
   };
 }
 
-export function renderBeanCards({ beans, showArchivedBeans, brews, preferences, formatDate, getRoastAge }) {
+export function renderBeanCards({ beans, showArchivedBeans, brews, preferences, formatDate, getRoastAge, emptyMessage = '' }) {
   return beans.map(bean => {
     const age = getRoastAge(bean);
     const action = showArchivedBeans
@@ -89,7 +89,7 @@ export function renderBeanCards({ beans, showArchivedBeans, brews, preferences, 
       : `<button class="btn btn-quiet btn-small" aria-label="編輯 ${escapeHtml(bean.name)}" data-brewlab-action="edit-bean" data-record-id="${escapeHtml(bean.id)}">•••</button>`;
     const brewCount = brews.filter(brew => String(brew.beanId) === String(bean.id)).length;
     return `<article class="card bean-card ${showArchivedBeans ? 'bean-card-archived' : ''}"><div class="bean-card-top"><div class="bean-status-group"><span class="pill">${showArchivedBeans ? '已封存' : escapeHtml(bean.roastLevel || '尚未設定烘焙度')}</span>${showArchivedBeans ? '' : `<span class="roast-status ${escapeHtml(age.tone)}">${escapeHtml(age.label)}</span>`}</div>${action}</div><div class="bean-avatar" style="margin-top:14px">☕</div><div class="bean-title">${escapeHtml(bean.name)}</div><div class="bean-origin">${escapeHtml(bean.roaster || '')}　${escapeHtml(bean.origin || '產區未填寫')}</div><div class="bean-tags">${[bean.process, bean.flavorNotes].filter(Boolean).map(tag => `<span class="tag">${escapeHtml(tag)}</span>`).join('') || '<span class="tag">可補充風味資料</span>'}</div><div class="bean-foot"><span>烘焙日期　${bean.roastDate ? formatDate(bean.roastDate, preferences.timezone) : '未記錄'}</span><span>${brewCount} 次沖煮</span></div></article>`;
-  }).join('') || `<div class="empty">${showArchivedBeans ? '目前沒有已封存的咖啡豆' : '還沒有咖啡豆資料'}</div>`;
+  }).join('') || `<div class="empty">${emptyMessage || (showArchivedBeans ? '目前沒有已封存的咖啡豆' : '還沒有咖啡豆資料')}</div>`;
 }
 
 export function renderRecipeCards({ recipes, beans, preferences }) {

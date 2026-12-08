@@ -18,6 +18,7 @@
 ## 資料、安全和文件
 
 - 修改資料模型前先追蹤 localStorage、Firestore Repository、`firestore.rules` 和 indexes 的欄位映射；需要遷移時記錄舊／新格式、備份及回復方式。
+- 跨功能的單位、時間、烘焙日、評分、資料快照與同步業務規則依 [`docs/DOMAIN-RULES.md`](docs/DOMAIN-RULES.md)；若改變口徑，連同程式、測試及使用者說明一併更新。
 - 不把 Firebase Admin SDK、服務帳號憑證、access token 或其他秘密寫入程式碼、README、截圖或維護紀錄。錯誤紀錄需移除使用者識別與敏感資料。
 - README 描述目前已實作行為；規劃中的 AI、Functions、Emulator 整合不可寫成已完成。
 - 一個維護紀錄項目對應一個有明確範圍的變更／提交；錯誤須記錄發現位置、根因、修正、重驗結果與剩餘風險。

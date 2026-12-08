@@ -1,4 +1,5 @@
 import { escapeHtml } from '../shared/format.js';
+import { formatDuration } from '../shared/duration.js';
 
 export function parseBrewSteps(text = '', totalTimeSeconds = 180) {
   const lines = String(text).split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
@@ -44,14 +45,14 @@ export function parseBrewSteps(text = '', totalTimeSeconds = 180) {
     return { at, water, label: step.label, estimated: step.estimated, index };
   });
 }
-function formatTimer(seconds) {
-  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
-}
-
 export function mountBrewTimer(root, form, recipe = null, recipeLibrary = []) {
   if (!root || !form) return () => {};
   const display = root.querySelector('[data-timer-display]');
   const status = root.querySelector('[data-timer-status]');
+  const stageLabel = root.querySelector('[data-timer-stage-label]');
+  const stageCountdown = root.querySelector('[data-timer-stage-countdown]');
+  const stageProgress = root.querySelector('[data-timer-stage-progress]');
+  const stageFill = root.querySelector('[data-timer-stage-fill]');
   const startButton = root.querySelector('[data-timer-start]');
   const stopButton = root.querySelector('[data-timer-stop]');
   const resetButton = root.querySelector('[data-timer-reset]');
@@ -63,16 +64,34 @@ export function mountBrewTimer(root, form, recipe = null, recipeLibrary = []) {
   const actionIcon = root.querySelector('[data-timer-icon]');
   const timerState = root.querySelector('[data-timer-state]');
   const ringCircumference = 2 * Math.PI * 48;
-  let steps = parseBrewSteps(recipe?.brewSteps || '', recipe?.time);
+  let selectedRecipe = recipe;
+  let steps = parseBrewSteps(selectedRecipe?.brewSteps || '', selectedRecipe?.time);
   let startedAt = 0, elapsedBeforePause = 0, intervalId = 0, running = false, finished = false, wakeLock = null, lastStep = -1;
   if (stepsList && recipe?.brewSteps) {
-    stepsList.innerHTML = steps.map((step, index) => `<li data-timer-step="${index}"><span>${formatTimer(step.at)}${step.estimated ? ' 約' : ''}</span><span>${step.water == null ? '依步驟' : `累計 ${step.water} g`} · ${escapeHtml(step.label)}</span></li>`).join('');
+    stepsList.innerHTML = steps.map((step, index) => `<li data-timer-step="${index}"><span>${formatDuration(step.at)}${step.estimated ? ' 約' : ''}</span><span>${step.water == null ? '依步驟' : `累計 ${step.water} g`} · ${escapeHtml(step.label)}</span></li>`).join('');
     stepsList.hidden = false;
   }
   stopButton.disabled = true;
 
   const elapsedSeconds = () => Math.floor((elapsedBeforePause + (running ? performance.now() - startedAt : 0)) / 1000);
   const currentStepIndex = (seconds) => steps.reduce((found, step, index) => seconds >= step.at ? index : found, -1);
+  function stageSnapshot(seconds) {
+    const stepIndex = currentStepIndex(seconds);
+    const nextIndex = steps.findIndex((step) => step.at > seconds);
+    const current = stepIndex >= 0 ? steps[stepIndex] : null;
+    const next = nextIndex >= 0 ? steps[nextIndex] : null;
+    const total = Math.max(0, Number(selectedRecipe?.time) || 0);
+    const endAt = next?.at ?? (total > (current?.at ?? 0) ? total : null);
+    if (!current) {
+      const first = next || steps[0];
+      const remaining = Math.max(0, first.at - seconds);
+      return { label: seconds ? '準備下一段注水' : '等待開始', detail: `下一段提醒 ${formatDuration(remaining)} 後`, progress: 0 };
+    }
+    const span = endAt == null ? 0 : Math.max(0, endAt - current.at);
+    const progress = span ? Math.min(100, Math.max(0, (seconds - current.at) / span * 100)) : 100;
+    const detail = next ? `距下一段 ${formatDuration(Math.max(0, next.at - seconds))}` : endAt ? `預計完成 ${formatDuration(Math.max(0, endAt - seconds))} 後` : '最後一段・可依流速完成';
+    return { label: current.label, detail, progress };
+  }
   async function holdScreenAwake() {
     if (!running || document.visibilityState === 'hidden' || wakeLock) return;
     if (!navigator.wakeLock?.request) { if (wakeButton) wakeButton.textContent = '此瀏覽器不支援防休眠'; return; }
@@ -87,8 +106,15 @@ export function mountBrewTimer(root, form, recipe = null, recipeLibrary = []) {
   function releaseScreenLock() { if (wakeLock) { void wakeLock.release().catch(() => {}); wakeLock = null; } }
   const paint = () => {
     const seconds = elapsedSeconds();
-    display.textContent = formatTimer(seconds);
+    display.textContent = formatDuration(seconds);
     if (ring) ring.style.strokeDashoffset = String(ringCircumference * (1 - (seconds % 60) / 60));
+    if (stageLabel && stageCountdown && stageProgress && stageFill) {
+      const snapshot = stageSnapshot(seconds);
+      stageLabel.textContent = snapshot.label;
+      stageCountdown.textContent = snapshot.detail;
+      stageProgress.setAttribute('aria-valuenow', String(Math.round(snapshot.progress)));
+      stageFill.style.width = `${snapshot.progress}%`;
+    }
     if (lapDisplay) lapDisplay.textContent = `第 ${Math.floor(seconds / 60) + 1} 圈 · 60 秒／圈`;
     if (actionLabel) actionLabel.textContent = running ? '暫停計時' : seconds > 0 ? '繼續計時' : '開始計時';
     if (actionIcon) actionIcon.textContent = running ? 'Ⅱ' : '▶';
@@ -109,7 +135,7 @@ export function mountBrewTimer(root, form, recipe = null, recipeLibrary = []) {
       const step = steps[stepIndex];
       status.textContent = `${step.water == null ? '' : `目標累計 ${step.water} g · `}${step.label}${step.estimated ? '（時間為估算）' : ''}`;
       if (navigator.vibrate) navigator.vibrate(35);
-    } else if (!running && seconds === 0) status.textContent = recipe?.brewSteps ? '開始後依模板步驟提示；結束時會將時間填入紀錄草稿。' : '30 秒提醒悶蒸完成；結束後會將時間填入紀錄草稿。';
+    } else if (!running && seconds === 0) status.textContent = selectedRecipe?.brewSteps ? '開始後依模板步驟提示；結束時會將時間填入紀錄草稿。' : '30 秒提醒悶蒸完成；結束後會將時間填入紀錄草稿。';
     else if (running && stepIndex < 0) status.textContent = '計時中；準備開始模板第一段。';
     if (wakeButton) wakeButton.textContent = wakeLock ? '螢幕保持亮起' : navigator.wakeLock?.request ? '計時時避免休眠' : '此瀏覽器不支援防休眠';
   };
@@ -134,7 +160,7 @@ export function mountBrewTimer(root, form, recipe = null, recipeLibrary = []) {
       minutes.dispatchEvent(new Event('input', { bubbles: true })); remainder.dispatchEvent(new Event('input', { bubbles: true }));
     }
     elapsedBeforePause = seconds * 1000; paint();
-    status.textContent = `已把 ${formatTimer(seconds)} 填入沖煮紀錄草稿；檢查內容後即可保存。`;
+    status.textContent = `已把 ${formatDuration(seconds)} 填入沖煮紀錄草稿；檢查內容後即可保存。`;
     form.dispatchEvent(new CustomEvent('brew-timer-finish', { bubbles: true, detail: { seconds } }));
   };
   const reset = () => {
@@ -146,10 +172,11 @@ export function mountBrewTimer(root, form, recipe = null, recipeLibrary = []) {
     if (running) return;
     const selected = recipeSelect?.value;
     const nextRecipe = selected && selected !== '__last' ? recipeLibrary.find((item) => String(item.id) === selected) : null;
-    steps = parseBrewSteps(nextRecipe?.brewSteps || '', nextRecipe?.time);
+    selectedRecipe = nextRecipe;
+    steps = parseBrewSteps(selectedRecipe?.brewSteps || '', selectedRecipe?.time);
     lastStep = -1;
     if (stepsList) {
-      stepsList.innerHTML = nextRecipe?.brewSteps ? steps.map((step, index) => `<li data-timer-step="${index}"><span>${formatTimer(step.at)}${step.estimated ? ' 約' : ''}</span><span>${step.water == null ? '依步驟' : `累計 ${step.water} g`} · ${escapeHtml(step.label)}</span></li>`).join('') : '';
+      stepsList.innerHTML = nextRecipe?.brewSteps ? steps.map((step, index) => `<li data-timer-step="${index}"><span>${formatDuration(step.at)}${step.estimated ? ' 約' : ''}</span><span>${step.water == null ? '依步驟' : `累計 ${step.water} g`} · ${escapeHtml(step.label)}</span></li>`).join('') : '';
       stepsList.hidden = !nextRecipe?.brewSteps;
     }
     paint();

@@ -9,9 +9,15 @@ test.beforeEach(async ({ page }) => {
 
 test('dashboard routes full flavor analysis into the brew lab', async ({ page }) => {
   const chart = page.locator('#brew-activity-card');
-  await expect(chart.getByRole('img', { name: '近 7 天每日沖煮杯數' })).toBeVisible();
+  await expect(chart.locator('svg[role="group"]')).toBeVisible();
+  await expect(chart.locator('#brew-activity-svg-title')).toHaveText('近 7 天每日沖煮杯數');
   await expect(chart.locator('[data-activity-date]')).toHaveCount(7);
   await expect(chart.locator('.activity-chart-summary strong')).toHaveText(/\d+/);
+  const activityColumns = chart.locator('[data-activity-date]');
+  await activityColumns.first().focus();
+  await expect(chart.locator('[data-activity-detail]')).toContainText(/\d+ 杯/);
+  await page.keyboard.press('Enter');
+  await expect(activityColumns.first()).toHaveClass(/is-selected/);
   const home = page.locator('#page-home');
   await expect(home.locator('#flavor-analysis')).toHaveCount(0);
   const labEntry = home.locator('.dashboard-lab');
@@ -666,6 +672,8 @@ test('timer reminds at bloom and fills elapsed time into the brew form', async (
   await timer.getByRole('button', { name: '開始計時' }).click();
   await page.clock.fastForward(30_000);
   await expect(timer.locator('[data-timer-status]')).toContainText('悶蒸完成');
+  await expect(timer.locator('[data-timer-stage-label]')).toContainText('悶蒸完成');
+  await expect(timer.locator('[data-timer-stage-progress]')).toHaveAttribute('aria-valuenow', '100');
   await timer.getByRole('button', { name: '結束並帶入時間' }).click();
   await expect(modal.locator('input[name="timeMinutes"]')).toHaveValue('0');
   const recordedSeconds = Number(await modal.locator('input[name="timeSeconds"]').inputValue());
@@ -673,6 +681,52 @@ test('timer reminds at bloom and fills elapsed time into the brew form', async (
   // Keep a small tolerance for timer interaction and scheduling on mobile WebKit.
   expect(recordedSeconds).toBeLessThanOrEqual(35);
   await expect(timer.locator('[data-timer-status]')).toContainText('填入沖煮紀錄草稿');
+});
+
+test('bean roast-date filter narrows and restores the active bean list', async ({ page }) => {
+  await page.clock.install({ time: new Date('2026-12-09T04:00:00.000Z') });
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.reload();
+  await page.locator('[data-page="beans"]:visible').click();
+  const filter = page.locator('#bean-freshness-filter');
+  await expect(filter).toBeVisible();
+  const allBeans = page.locator('#bean-grid .bean-card');
+  const initialCount = await allBeans.count();
+  const choice = await filter.locator('option').evaluateAll(options => {
+    const option = options.find(item => item.value !== 'all' && Number(item.textContent.match(/（(\d+)）/)?.[1]) > 0);
+    return option?.value || '';
+  });
+  expect(choice).not.toBe('');
+  await filter.selectOption(choice);
+  const filteredCount = await allBeans.count();
+  expect(filteredCount).toBeGreaterThan(0);
+  expect(filteredCount).toBeLessThan(initialCount);
+  await filter.selectOption('all');
+  await expect(allBeans).toHaveCount(initialCount);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+});
+
+test('brew form ratio shortcuts recalculate and apply water amount', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.reload();
+  await page.locator('#page-home').getByRole('button', { name: /新增沖煮紀錄/ }).click();
+  const form = page.locator('#modal form[data-brew-form]');
+  await form.locator('[name="dose"]').fill('18');
+  await expect(form.locator('[data-apply-ratio="16"] [data-ratio-water]')).toHaveText('總水量 288 g');
+  await form.locator('[data-apply-ratio="16"]').click();
+  await expect(form.locator('[name="water"]')).toHaveValue('288');
+  await expect(form.locator('#ratio-value')).toHaveText('1 : 16.0');
+  await expect(form.locator('.timer-stage-feedback')).toBeVisible();
+  const interactionLayout = await form.evaluate(element => ({
+    documentWidth: document.documentElement.scrollWidth,
+    viewportWidth: document.documentElement.clientWidth,
+    presetHeight: element.querySelector('[data-apply-ratio="16"]').getBoundingClientRect().height,
+    stageWidth: element.querySelector('.timer-stage-feedback').getBoundingClientRect().width
+  }));
+  expect(interactionLayout.documentWidth).toBeLessThanOrEqual(interactionLayout.viewportWidth);
+  expect(interactionLayout.presetHeight).toBeGreaterThanOrEqual(44);
+  expect(interactionLayout.stageWidth).toBeGreaterThan(0);
+  await form.getByRole('button', { name: '取消' }).click();
 });
 
 test('brew timer reads template stages and provides wake-lock control', async ({ page }) => {

@@ -24,14 +24,22 @@ export function roastAge(bean, now = new Date()) {
     return { label: '烘焙日未記錄', tone: 'unknown' };
   }
 
-  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  const days = Math.floor((today - roasted) / 86400000);
+  const todayOrdinal = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+  const roastOrdinal = Date.UTC(year, month - 1, day);
+  const days = Math.round((todayOrdinal - roastOrdinal) / 86400000);
   if (days < 0) return { label: `距烘焙日 ${Math.abs(days)} 天`, tone: 'future' };
   if (days === 0) return { label: '烘焙當天', tone: 'rest' };
   if (days <= 7) return { label: `養豆中・第 ${days} 天`, tone: 'rest' };
   if (days <= 30) return { label: `賞味期・第 ${days} 天`, tone: 'fresh' };
   if (days <= 60) return { label: `建議優先品飲・第 ${days} 天`, tone: 'priority' };
   return { label: `烘焙後 ${days} 天・留意保存`, tone: 'aged' };
+}
+
+export function roastFreshnessGroup(tone) {
+  if (tone === 'rest') return 'resting';
+  if (tone === 'fresh') return 'fresh';
+  if (tone === 'priority' || tone === 'aged') return 'priority';
+  return 'unknown';
 }
 
 export function brewRadarSvg(current, previous = null) {

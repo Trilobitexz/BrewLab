@@ -98,7 +98,7 @@
     </section>
     <section id="page-beans" class="page">
       <div class="heading-row"><div><div class="eyebrow">BEAN LIBRARY</div><h1>我的咖啡豆</h1><p class="sub">整理豆款資料，追蹤每款豆子的沖煮表現；養豆與賞味提示只供參考，實際狀態依烘焙及包裝而異。</p></div><button class="btn btn-primary" data-catalog-action="open-bean">＋ 新增咖啡豆</button></div>
-      <div class="toolbar"><div class="filters"><input class="control search" id="bean-search" placeholder="搜尋豆款、產區…"><button class="btn btn-light btn-small" id="show-archived-beans" type="button" aria-pressed="false">查看已封存</button></div><span class="pill" id="bean-count"></span></div><div class="grid cards-grid" id="bean-grid"></div>
+      <div class="toolbar"><div class="filters"><input class="control search" id="bean-search" placeholder="搜尋豆款、產區…"><label class="bean-freshness-filter">烘焙狀態<select class="control" id="bean-freshness-filter" aria-label="依烘焙日期篩選豆款"><option value="all">全部狀態</option></select></label><button class="btn btn-light btn-small" id="show-archived-beans" type="button" aria-pressed="false">查看已封存</button></div><span class="pill" id="bean-count"></span></div><div class="grid cards-grid" id="bean-grid"></div>
     </section>
     <section id="page-recipes" class="page">
       <div class="heading-row"><div><div class="eyebrow">BREW RECIPES</div><h1>沖煮模板</h1><p class="sub">保存測試過的參數，下一杯一鍵套用。</p></div><button class="btn btn-primary" data-catalog-action="open-recipe">＋ 建立模板</button></div>
@@ -176,8 +176,8 @@
       </div></section>
       <section class="card settings-panel about-panel" aria-labelledby="about-title">
         <div class="settings-panel-heading"><div class="eyebrow">ABOUT BREWLAB</div><h2 id="about-title">關於 BrewLab</h2><p>認識目前版本、更新內容與專案支援方式。</p></div>
-        <div class="about-identity"><img src="./coffee-bean.svg" alt="" width="42" height="42"><div><strong>BrewLab 手沖咖啡實驗室</strong><p>用紀錄和小實驗，找到自己喜歡的沖煮方式。</p></div><span class="about-version"><small>目前版本</small><strong id="app-version">v0.17.13</strong></span></div>
-        <section class="about-release" aria-labelledby="about-release-title"><div><div class="eyebrow" id="about-release-title">最新更新 · v0.17.13</div><p>更新摘要：放大首頁實驗室入口卡的文字、操作按鈕和濾杯滴落動畫，改善桌面與手機的辨識度。</p></div><a href="https://github.com/Trilobitexz/BrewLab/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer">完整更新紀錄<span aria-hidden="true">↗</span></a></section>
+        <div class="about-identity"><img src="./coffee-bean.svg" alt="" width="42" height="42"><div><strong>BrewLab 手沖咖啡實驗室</strong><p>用紀錄和小實驗，找到自己喜歡的沖煮方式。</p></div><span class="about-version"><small>目前版本</small><strong id="app-version">v0.18.0</strong></span></div>
+        <section class="about-release" aria-labelledby="about-release-title"><div><div class="eyebrow" id="about-release-title">最新更新 · v0.18.0</div><p>更新摘要：新增活動圖單日互動、計時器階段進度、豆款賞味篩選與粉水比快速試算，並整理跨功能領域規則。</p></div><a href="https://github.com/Trilobitexz/BrewLab/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer">完整更新紀錄<span aria-hidden="true">↗</span></a></section>
         <nav class="about-links" aria-label="BrewLab 資訊與支援"><a href="#data-privacy-title" data-open-data-privacy>資料儲存與隱私說明<span aria-hidden="true">›</span></a><a href="https://github.com/Trilobitexz/BrewLab/issues/new" target="_blank" rel="noopener noreferrer">回報問題<span aria-hidden="true">↗</span></a></nav>
       </section>
       </div>

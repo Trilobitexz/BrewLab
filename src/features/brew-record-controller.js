@@ -1,5 +1,5 @@
 import { escapeHtml, fmtLong, fmtTime, ratio } from '../shared/format.js';
-import { formatTemperature, fromTemperatureInput, fromWeightInput, temperatureInputBounds, toTemperatureInput, toWeightInput, weightInputStep } from '../shared/units.js';
+import { formatTemperature, formatWeight, fromTemperatureInput, fromWeightInput, temperatureInputBounds, toTemperatureInput, toWeightInput, weightInputStep } from '../shared/units.js';
 import { formatDuration, readDuration, writeDuration } from '../shared/duration.js';
 import { brewParameters, latestBrewForBean, resolveBrewDefaults } from '../core/brew-defaults.js';
 import { BODUM_GRINDER_NAME, DEFAULT_BODUM_GRIND_LEVEL, isBodumGrinder, mountBodumGrinderDial } from './bodum-grinder-dial.js';
@@ -10,6 +10,7 @@ import { renderDurationFields } from './duration-field-view.js';
 import { renderBrewDetail } from './brew-detail-view.js';
 import { mountBrewTimer } from './brew-timer.js';
 import { collectFlavorTags, customFlavorTags, flavorTagPath, formatFlavorTag, renderSavedSensoryDescriptors, renderSensoryDescriptorPicker } from './sensory-descriptor-picker.js';
+import { waterForTargetRatio } from '../domain/brew-ratio.mjs';
 
 function renderEditForm(brew, beans, preferences, rating) {
   const weightUnit = preferences.weightUnit;
@@ -56,6 +57,16 @@ export function createBrewRecordController({
     if (!form?.elements.dose || !form.elements.water) return;
     const value = document.getElementById('ratio-value');
     if (value) value.textContent = `1 : ${ratio(fromWeightInput(form.elements.dose.value, getPreferences().weightUnit), fromWeightInput(form.elements.water.value, getPreferences().weightUnit))}`;
+    const preferences = getPreferences();
+    const doseGrams = fromWeightInput(form.elements.dose.value, preferences.weightUnit);
+    form.querySelectorAll('[data-apply-ratio]').forEach(button => {
+      const target = Number(button.dataset.applyRatio);
+      const water = waterForTargetRatio(doseGrams, target);
+      const label = button.querySelector('[data-ratio-water]');
+      if (label) label.textContent = water == null ? '輸入粉量' : `總水量 ${formatWeight(water, preferences.weightUnit)}`;
+      button.disabled = water == null;
+      button.setAttribute('aria-label', water == null ? `粉水比 1 比 ${target}，請先輸入粉量` : `套用粉水比 1 比 ${target}，總水量 ${formatWeight(water, preferences.weightUnit)}`);
+    });
   }
   function applyBrewParameters(source) {
     const form = document.querySelector('#modal form');
@@ -120,6 +131,7 @@ export function createBrewRecordController({
       if (notice) document.getElementById('brew-default-hint').textContent = notice;
     }
     mountForm(recipe);
+    updateRatio();
   }
   function openDetails(id) {
     const brew = getBrews().find((item) => String(item.id) === String(id));
@@ -191,6 +203,19 @@ export function createBrewRecordController({
     const modal = document.getElementById('modal');
     modal?.addEventListener('click', (event) => {
       if (event.target.closest('[data-modal-close]')) { closeModal(); return; }
+      const ratioButton = event.target.closest('[data-apply-ratio]');
+      const ratioForm = ratioButton?.closest('[data-brew-form]');
+      if (ratioButton && ratioForm?.elements.water && ratioForm.elements.dose) {
+        const preferences = getPreferences();
+        const targetWater = waterForTargetRatio(fromWeightInput(ratioForm.elements.dose.value, preferences.weightUnit), ratioButton.dataset.applyRatio);
+        if (targetWater != null) {
+          ratioForm.elements.water.value = toWeightInput(targetWater, preferences.weightUnit);
+          ratioForm.elements.water.dispatchEvent(new Event('input', { bubbles: true }));
+          ratioForm.elements.water.dispatchEvent(new Event('change', { bubbles: true }));
+          updateRatio();
+        }
+        return;
+      }
       const rating = event.target.closest('[data-brew-rating]');
       if (rating) setRating(rating.dataset.brewRating);
       const action = event.target.closest('[data-brewlab-action]');
