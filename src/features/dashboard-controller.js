@@ -68,7 +68,6 @@ export function createDashboardController({
     if (bound) return;
     bound = true;
     const recentList = document.getElementById('recent-list');
-    const chart = document.getElementById('brew-activity-chart');
     if (recentList) {
       recentList.addEventListener('click', event => {
         const item = event.target.closest('[data-brew-id]');
@@ -82,23 +81,6 @@ export function createDashboardController({
         }
       });
     }
-    const selectActivityDay = event => {
-      const item = event.target.closest('[data-activity-date]');
-      if (!item || !chart.contains(item)) return;
-      const detail = chart.querySelector('[data-activity-detail]');
-      if (!detail) return;
-      const today = item.dataset.activityToday === 'true' ? '・今天' : '';
-      detail.textContent = `${item.dataset.activityLabel}${today}：${item.dataset.activityCount} 杯`;
-      chart.querySelectorAll('[data-activity-date]').forEach((column) => column.classList.toggle('is-selected', column === item));
-    };
-    chart?.addEventListener('click', selectActivityDay);
-    chart?.addEventListener('focusin', selectActivityDay);
-    chart?.addEventListener('keydown', event => {
-      const item = event.target.closest('[data-activity-date]');
-      if (!item || !chart.contains(item) || !['Enter', ' '].includes(event.key)) return;
-      event.preventDefault();
-      selectActivityDay(event);
-    });
   }
 
   return Object.freeze({ bind, render });

@@ -9,15 +9,11 @@ test.beforeEach(async ({ page }) => {
 
 test('dashboard routes full flavor analysis into the brew lab', async ({ page }) => {
   const chart = page.locator('#brew-activity-card');
-  await expect(chart.locator('svg[role="group"]')).toBeVisible();
+  await expect(chart.locator('svg[role="img"]')).toBeVisible();
   await expect(chart.locator('#brew-activity-svg-title')).toHaveText('近 7 天每日沖煮杯數');
-  await expect(chart.locator('[data-activity-date]')).toHaveCount(7);
+  await expect(chart.locator('.activity-column')).toHaveCount(7);
   await expect(chart.locator('.activity-chart-summary strong')).toHaveText(/\d+/);
-  const activityColumns = chart.locator('[data-activity-date]');
-  await activityColumns.first().focus();
-  await expect(chart.locator('[data-activity-detail]')).toContainText(/\d+ 杯/);
-  await page.keyboard.press('Enter');
-  await expect(activityColumns.first()).toHaveClass(/is-selected/);
+  await expect(chart.locator('[data-activity-date], [data-activity-detail], [role="button"]')).toHaveCount(0);
   const home = page.locator('#page-home');
   await expect(home.locator('#flavor-analysis')).toHaveCount(0);
   const labEntry = home.locator('.dashboard-lab');
@@ -703,30 +699,48 @@ test('bean roast-date filter narrows and restores the active bean list', async (
   expect(filteredCount).toBeLessThan(initialCount);
   await filter.selectOption('all');
   await expect(allBeans).toHaveCount(initialCount);
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
-});
-
-test('brew form ratio shortcuts recalculate and apply water amount', async ({ page }) => {
-  await page.emulateMedia({ colorScheme: 'dark' });
-  await page.reload();
-  await page.locator('#page-home').getByRole('button', { name: /新增沖煮紀錄/ }).click();
-  const form = page.locator('#modal form[data-brew-form]');
-  await form.locator('[name="dose"]').fill('18');
-  await expect(form.locator('[data-apply-ratio="16"] [data-ratio-water]')).toHaveText('總水量 288 g');
-  await form.locator('[data-apply-ratio="16"]').click();
-  await expect(form.locator('[name="water"]')).toHaveValue('288');
-  await expect(form.locator('#ratio-value')).toHaveText('1 : 16.0');
-  await expect(form.locator('.timer-stage-feedback')).toBeVisible();
-  const interactionLayout = await form.evaluate(element => ({
-    documentWidth: document.documentElement.scrollWidth,
-    viewportWidth: document.documentElement.clientWidth,
-    presetHeight: element.querySelector('[data-apply-ratio="16"]').getBoundingClientRect().height,
-    stageWidth: element.querySelector('.timer-stage-feedback').getBoundingClientRect().width
+  const toolbarLayout = await page.locator('.bean-toolbar').evaluate(element => {
+    const box = element.getBoundingClientRect();
+    const search = element.querySelector('#bean-search').getBoundingClientRect();
+    const select = element.querySelector('#bean-freshness-filter').getBoundingClientRect();
+    const archive = element.querySelector('#show-archived-beans').getBoundingClientRect();
+    const count = element.querySelector('#bean-count').getBoundingClientRect();
+    return {
+      cornerRadii: ['borderTopLeftRadius', 'borderTopRightRadius', 'borderBottomRightRadius', 'borderBottomLeftRadius']
+        .map(property => parseFloat(getComputedStyle(element)[property])),
+      countRadius: parseFloat(getComputedStyle(element.querySelector('#bean-count')).borderTopLeftRadius),
+      searchBottom: search.bottom,
+      selectBottom: select.bottom,
+      archiveBottom: archive.bottom,
+      rightInset: box.right - count.right,
+      mobileLayout: document.documentElement.clientWidth <= 760,
+      documentWidth: document.documentElement.scrollWidth,
+      viewportWidth: document.documentElement.clientWidth
+    };
+  });
+  expect(toolbarLayout.cornerRadii[0]).toBeGreaterThanOrEqual(16);
+  expect(new Set(toolbarLayout.cornerRadii).size).toBe(1);
+  expect(toolbarLayout.countRadius).toBeGreaterThanOrEqual(99);
+  if (toolbarLayout.mobileLayout) {
+    expect(toolbarLayout.searchBottom).toBeLessThan(toolbarLayout.selectBottom);
+    expect(toolbarLayout.archiveBottom).toBeGreaterThan(toolbarLayout.selectBottom);
+  } else {
+    expect(Math.abs(toolbarLayout.searchBottom - toolbarLayout.selectBottom)).toBeLessThanOrEqual(1);
+    expect(Math.abs(toolbarLayout.archiveBottom - toolbarLayout.selectBottom)).toBeLessThanOrEqual(1);
+  }
+  expect(toolbarLayout.rightInset).toBeGreaterThanOrEqual(10);
+  expect(toolbarLayout.documentWidth).toBeLessThanOrEqual(toolbarLayout.viewportWidth);
+  const darkSurface = await page.locator('.bean-toolbar').evaluate(element => getComputedStyle(element).backgroundColor);
+  await page.emulateMedia({ colorScheme: 'light' });
+  const lightLayout = await page.locator('.bean-toolbar').evaluate(element => ({
+    surface: getComputedStyle(element).backgroundColor,
+    cornerRadii: ['borderTopLeftRadius', 'borderTopRightRadius', 'borderBottomRightRadius', 'borderBottomLeftRadius']
+      .map(property => parseFloat(getComputedStyle(element)[property])),
+    noOverflow: document.documentElement.scrollWidth <= document.documentElement.clientWidth
   }));
-  expect(interactionLayout.documentWidth).toBeLessThanOrEqual(interactionLayout.viewportWidth);
-  expect(interactionLayout.presetHeight).toBeGreaterThanOrEqual(44);
-  expect(interactionLayout.stageWidth).toBeGreaterThan(0);
-  await form.getByRole('button', { name: '取消' }).click();
+  expect(lightLayout.surface).not.toBe(darkSurface);
+  expect(lightLayout.cornerRadii).toEqual(toolbarLayout.cornerRadii);
+  expect(lightLayout.noOverflow).toBe(true);
 });
 
 test('brew timer reads template stages and provides wake-lock control', async ({ page }) => {

@@ -1,33 +1,35 @@
 import { formatFlavorTag } from './sensory-descriptor-picker.js';
+import { DATA_CONTRACT, EXPERIMENT_VARIABLE_KEYS } from '../domain/data-contract.mjs';
+import { isValidDateOnly } from '../shared/date-time.js';
 
 const MAX_BACKUP_LENGTH = 10_000_000;
 const MAX_RECORDS = 10_000;
 const SCHEMAS = {
   beans: {
-    required: { id: 'id', name: ['text', 120] },
+    required: { id: 'id', name: ['text', DATA_CONTRACT.bean.name] },
     optional: {
-      roaster: ['text', 120], origin: ['text', 160], process: ['text', 120], roastLevel: ['text', 30],
-      roastDate: 'date-or-empty', flavorNotes: ['text', 500], note: ['text', 2000], archivedAt: 'date-or-null'
+      roaster: ['text', DATA_CONTRACT.bean.roaster], origin: ['text', DATA_CONTRACT.bean.origin], process: ['text', DATA_CONTRACT.bean.process], roastLevel: ['text', DATA_CONTRACT.bean.roastLevel],
+      roastDate: 'date-or-empty', flavorNotes: ['text', DATA_CONTRACT.bean.flavorNotes], note: ['text', DATA_CONTRACT.bean.note], archivedAt: 'date-or-null'
     }
   },
   recipes: {
-    required: { id: 'id', name: ['text', 120], dose: ['number', 0, 100], water: ['number', 0, 5000], temp: ['number', 50, 100], dripper: ['text-nonempty', 80], time: ['integer', 1, 7200] },
+    required: { id: 'id', name: ['text', DATA_CONTRACT.recipe.name], dose: ['number', DATA_CONTRACT.recipe.doseMinExclusive, DATA_CONTRACT.recipe.doseMax], water: ['number', DATA_CONTRACT.recipe.waterMinExclusive, DATA_CONTRACT.recipe.waterMax], temp: ['number', DATA_CONTRACT.recipe.temperatureMin, DATA_CONTRACT.recipe.temperatureMax], dripper: ['text-nonempty', DATA_CONTRACT.recipe.dripper], time: ['integer', DATA_CONTRACT.recipe.timeMin, DATA_CONTRACT.recipe.timeMax] },
     optional: {
-      beanId: 'id-optional', grinder: ['text', 120], grind: ['text', 120], brewSteps: ['text', 2400],
-      sourceTitle: ['text', 160], sourceUrl: 'https-url', relatedSourceTitle: ['text', 160],
-      relatedSourceUrl: 'https-url', sourceNote: ['text', 2000]
+      beanId: 'id-optional', grinder: ['text', DATA_CONTRACT.recipe.grinder], grind: ['text', DATA_CONTRACT.recipe.grind], brewSteps: ['text', DATA_CONTRACT.recipe.brewSteps],
+      sourceTitle: ['text', DATA_CONTRACT.recipe.sourceTitle], sourceUrl: 'https-url', relatedSourceTitle: ['text', DATA_CONTRACT.recipe.relatedSourceTitle],
+      relatedSourceUrl: 'https-url', sourceNote: ['text', DATA_CONTRACT.recipe.sourceNote]
     }
   },
   brews: {
-    required: { id: 'id', beanName: ['text-nonempty', 120], date: 'date', dose: ['number', 0, 100], water: ['number', 0, 5000], temp: ['number', 50, 100], dripper: ['text-nonempty', 80], time: ['integer', 1, 7200], rating: ['integer', 1, 5] },
+    required: { id: 'id', beanName: ['text-nonempty', DATA_CONTRACT.brew.name], date: 'date', dose: ['number', DATA_CONTRACT.brew.doseMinExclusive, DATA_CONTRACT.brew.doseMax], water: ['number', DATA_CONTRACT.brew.waterMinExclusive, DATA_CONTRACT.brew.waterMax], temp: ['number', DATA_CONTRACT.brew.temperatureMin, DATA_CONTRACT.brew.temperatureMax], dripper: ['text-nonempty', DATA_CONTRACT.recipe.dripper], time: ['integer', DATA_CONTRACT.brew.timeMin, DATA_CONTRACT.brew.timeMax], rating: ['integer', DATA_CONTRACT.brew.ratingMin, DATA_CONTRACT.brew.ratingMax] },
     optional: {
-      beanId: 'id-optional', recipeId: 'id-optional', ratio: ['number', 0, 500], grinder: ['text', 120], grind: ['text', 120],
-      acidity: ['integer', 1, 5], sweetness: ['integer', 1, 5], bitterness: ['integer', 1, 5], body: ['integer', 1, 5],
-      tags: 'tags', note: ['text', 3000]
+      beanId: 'id-optional', recipeId: 'id-optional', ratio: ['number', 0, 500], grinder: ['text', DATA_CONTRACT.recipe.grinder], grind: ['text', DATA_CONTRACT.recipe.grind],
+      acidity: ['integer', DATA_CONTRACT.brew.ratingMin, DATA_CONTRACT.brew.ratingMax], sweetness: ['integer', DATA_CONTRACT.brew.ratingMin, DATA_CONTRACT.brew.ratingMax], bitterness: ['integer', DATA_CONTRACT.brew.ratingMin, DATA_CONTRACT.brew.ratingMax], body: ['integer', DATA_CONTRACT.brew.ratingMin, DATA_CONTRACT.brew.ratingMax],
+      tags: 'tags', note: ['text', DATA_CONTRACT.brew.notes]
     }
   },
   experiments: {
-    required: { id: 'id', name: ['text-nonempty', 120], variable: 'variable', baselineBrewId: 'id', brewIds: 'brew-ids', notes: ['text', 2000] },
+    required: { id: 'id', name: ['text-nonempty', DATA_CONTRACT.experiment.name], variable: 'variable', baselineBrewId: 'id', brewIds: 'brew-ids', notes: ['text', DATA_CONTRACT.experiment.notes] },
     optional: {}
   }
 };
@@ -37,7 +39,7 @@ const PREFERENCE_SCHEMA = {
   dose: ['number', 0, 100], water: ['number', 0, 5000], temp: ['number', 50, 100], time: ['integer', 1, 7200],
   dripper: ['text', 80], grinder: ['text', 120], grind: ['text', 120]
 };
-const VARIABLE_VALUES = new Set(['temperature', 'ratio', 'time', 'grind', 'pour', 'other']);
+const VARIABLE_VALUES = new Set(EXPERIMENT_VARIABLE_KEYS);
 const TIME_ZONES = new Set(['Asia/Taipei', 'Asia/Tokyo', 'Asia/Seoul', 'Asia/Singapore', 'Asia/Hong_Kong', 'Australia/Sydney', 'Europe/London', 'Europe/Paris', 'America/Los_Angeles', 'America/New_York', 'UTC']);
 
 function isDate(value) {
@@ -49,10 +51,10 @@ function matchesType(value, rule) {
   if (rule === 'id-optional') return value === '' || matchesType(value, 'id');
   if (rule === 'date') return isDate(value);
   if (rule === 'date-or-null') return value === null || isDate(value);
-  if (rule === 'date-or-empty') return value === '' || (typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) && isDate(value));
+  if (rule === 'date-or-empty') return value === '' || isValidDateOnly(value);
   if (rule === 'https-url') return value === '' || (typeof value === 'string' && value.length <= 500 && /^https:\/\/[^\s]+$/i.test(value));
-  if (rule === 'tags') return Array.isArray(value) && value.length <= 100 && value.every(tag => typeof tag === 'string' && tag.length <= 80);
-  if (rule === 'brew-ids') return Array.isArray(value) && value.length >= 2 && value.length <= 20 && value.every(id => matchesType(id, 'id')) && new Set(value.map(String)).size === value.length;
+  if (rule === 'tags') return Array.isArray(value) && value.length <= DATA_CONTRACT.flavorTags.maxRestorable && value.every(tag => typeof tag === 'string' && [...tag].length <= DATA_CONTRACT.flavorTags.maxLength);
+  if (rule === 'brew-ids') return Array.isArray(value) && value.length >= DATA_CONTRACT.experiment.minBrews && value.length <= DATA_CONTRACT.experiment.maxBrews && value.every(id => matchesType(id, 'id')) && new Set(value.map(String)).size === value.length;
   if (rule === 'variable') return VARIABLE_VALUES.has(value);
   if (rule === 'locale') return value === 'zh-TW';
   if (rule === 'sensory-mode') return value === 'simple' || value === 'advanced';

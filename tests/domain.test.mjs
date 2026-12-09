@@ -2,13 +2,15 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { removeBrewRecord, upsertBrewRecord, validateBrewRecord } from '../src/domain/brew-record.mjs';
 import { normalizeExperiment, validateBrewExperiment } from '../src/domain/brew-experiment.mjs';
-import { waterForTargetRatio } from '../src/domain/brew-ratio.mjs';
 
 test('brew record domain rules validate bean availability and bounded flavor tags', () => {
   const record = { tags: ['citrus'] };
   assert.deepEqual(validateBrewRecord({ record, bean: null }), { valid: false, reason: 'bean-unavailable' });
   assert.deepEqual(validateBrewRecord({ record, bean: { archivedAt: 'yesterday' } }), { valid: false, reason: 'bean-unavailable' });
   assert.deepEqual(validateBrewRecord({ record: { tags: Array(11).fill('tag') }, bean: {} }), { valid: false, reason: 'flavor-tags-limit' });
+  const legacyTags = Array.from({ length: 100 }, (_, index) => `tag-${index}`);
+  assert.deepEqual(validateBrewRecord({ record: { tags: legacyTags }, bean: {}, existing: { tags: legacyTags } }), { valid: true, reason: '' });
+  assert.deepEqual(validateBrewRecord({ record: { tags: legacyTags.slice(1) }, bean: {}, existing: { tags: legacyTags } }), { valid: false, reason: 'flavor-tags-limit' });
   assert.deepEqual(validateBrewRecord({ record, bean: { archivedAt: 'yesterday' }, existing: { tags: record.tags } }), { valid: true, reason: '' });
 });
 
@@ -43,16 +45,11 @@ test('experiment validation requires 2–20 existing brews from one bean and a v
     ok: true,
     record: { id: 'e1', name: '水溫', variable: 'temperature', brewIds: ['b1', 'b2'], baselineBrewId: 'b2', notes: '' }
   });
+  const oversized = Array.from({ length: 21 }, (_, index) => ({ id: `many-${index}`, beanId: 'same-bean' }));
+  assert.equal(validateBrewExperiment({ name: 'too many', brewIds: oversized.map(({ id }) => id), baselineBrewId: oversized[0].id }, oversized).reason, 'brew-count');
 });
 
 test('legacy experiment normalization filters unavailable brews and defaults unsupported variables', () => {
   const result = normalizeExperiment({ id: 'e1', name: ' x ', variable: 'unsupported', brewIds: ['b1', 'missing', 'b2'], baselineBrewId: 'missing' }, [{ id: 'b1' }, { id: 'b2' }]);
   assert.deepEqual(result, { id: 'e1', name: 'x', variable: 'other', brewIds: ['b1', 'b2'], baselineBrewId: 'b1', notes: '' });
-});
-
-test('target brew ratio calculates a rounded gram water amount and rejects invalid input', () => {
-  assert.equal(waterForTargetRatio(15, 16), 240);
-  assert.equal(waterForTargetRatio(15.2, 16), 243);
-  assert.equal(waterForTargetRatio(0, 16), null);
-  assert.equal(waterForTargetRatio(15, Number.NaN), null);
 });

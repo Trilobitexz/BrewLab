@@ -49,6 +49,8 @@ test('bean creation rejects invalid names, oversized fields, and duplicate IDs w
 
   assert.equal(service.createBean({ id: 'bean-2', name: '   ' }).reason, 'bean-name-required');
   assert.equal(service.createBean({ id: 'bean-2', name: 'Valid', origin: 'x'.repeat(161) }).reason, 'bean-field-invalid');
+  assert.equal(service.createBean({ id: 'bean-2', name: 'Valid', roastLevel: 'x'.repeat(31) }).reason, 'bean-field-invalid');
+  assert.equal(service.createBean({ id: 'bean-2', name: 'Valid', roastDate: '2026-02-30' }).reason, 'bean-roast-date-invalid');
   assert.equal(service.createBean({ id: 'bean-1', name: 'Duplicate' }).reason, 'bean-id-exists');
   assert.deepEqual(state.beans.map(bean => bean.name), ['Existing']);
   assert.deepEqual(calls, []);

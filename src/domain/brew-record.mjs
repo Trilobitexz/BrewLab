@@ -1,3 +1,5 @@
+import { DATA_CONTRACT } from './data-contract.mjs';
+
 export function upsertBrewRecord(brews, record) {
   const exists = brews.some((brew) => String(brew.id) === String(record.id));
   return exists
@@ -13,7 +15,8 @@ export function validateBrewRecord({ record, bean, existing }) {
   const tagsUnchanged = previousTags
     && tags.length === previousTags.length
     && tags.every((tag, index) => tag === String(previousTags[index] ?? '').trim());
-  const tagsWithinLimits = tags.length <= 10 && tags.every((tag) => [...String(tag)].length <= 80);
+  const tagsWithinLimits = tags.length <= DATA_CONTRACT.flavorTags.maxEditable
+    && tags.every((tag) => [...String(tag)].length <= DATA_CONTRACT.flavorTags.maxLength);
   if (!tagsWithinLimits && !tagsUnchanged) return { valid: false, reason: 'flavor-tags-limit' };
 
   return { valid: true, reason: '' };

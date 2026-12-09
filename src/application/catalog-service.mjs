@@ -1,28 +1,20 @@
 import { updateBean as applyBeanUpdate } from './update-bean.mjs';
+import { DATA_CONTRACT } from '../domain/data-contract.mjs';
+import { isValidDateOnly } from '../shared/date-time.js';
 
-const BEAN_TEXT_LIMITS = Object.freeze({
-  name: 120,
-  roaster: 120,
-  origin: 160,
-  process: 120,
-  roastLevel: 40,
-  roastDate: 10,
-  flavorNotes: 500,
-  note: 2000
-});
-
+const BEAN_TEXT_LIMITS = DATA_CONTRACT.bean;
 const RECIPE_TEXT_LIMITS = Object.freeze({
-  name: 120,
-  beanId: 128,
-  grinder: 120,
-  grind: 120,
-  dripper: 80,
-  brewSteps: 2400,
-  sourceTitle: 160,
-  sourceUrl: 500,
-  relatedSourceTitle: 160,
-  relatedSourceUrl: 500,
-  sourceNote: 2000
+  name: DATA_CONTRACT.recipe.name,
+  beanId: DATA_CONTRACT.recipe.beanId,
+  grinder: DATA_CONTRACT.recipe.grinder,
+  grind: DATA_CONTRACT.recipe.grind,
+  dripper: DATA_CONTRACT.recipe.dripper,
+  brewSteps: DATA_CONTRACT.recipe.brewSteps,
+  sourceTitle: DATA_CONTRACT.recipe.sourceTitle,
+  sourceUrl: DATA_CONTRACT.recipe.sourceUrl,
+  relatedSourceTitle: DATA_CONTRACT.recipe.relatedSourceTitle,
+  relatedSourceUrl: DATA_CONTRACT.recipe.relatedSourceUrl,
+  sourceNote: DATA_CONTRACT.recipe.sourceNote
 });
 
 function validateBeanRecord(bean) {
@@ -35,6 +27,7 @@ function validateBeanRecord(bean) {
     if (value == null) continue;
     if (typeof value !== 'string' || value.length > limit) return 'bean-field-invalid';
   }
+  if (bean.roastDate && !isValidDateOnly(bean.roastDate)) return 'bean-roast-date-invalid';
 
   return '';
 }
@@ -71,10 +64,10 @@ function validateRecipeRecord({ recipe, beans, existing }) {
   const water = Number(recipe.water);
   const temperature = Number(recipe.temp);
   const time = Number(recipe.time);
-  if (!Number.isFinite(dose) || dose <= 0 || dose > 100) return 'recipe-dose-invalid';
-  if (!Number.isFinite(water) || water <= 0 || water > 5000) return 'recipe-water-invalid';
-  if (!Number.isFinite(temperature) || temperature < 50 || temperature > 100) return 'recipe-temperature-invalid';
-  if (!Number.isInteger(time) || time < 1 || time > 7200) return 'recipe-time-invalid';
+  if (!Number.isFinite(dose) || dose <= DATA_CONTRACT.recipe.doseMinExclusive || dose > DATA_CONTRACT.recipe.doseMax) return 'recipe-dose-invalid';
+  if (!Number.isFinite(water) || water <= DATA_CONTRACT.recipe.waterMinExclusive || water > DATA_CONTRACT.recipe.waterMax) return 'recipe-water-invalid';
+  if (!Number.isFinite(temperature) || temperature < DATA_CONTRACT.recipe.temperatureMin || temperature > DATA_CONTRACT.recipe.temperatureMax) return 'recipe-temperature-invalid';
+  if (!Number.isInteger(time) || time < DATA_CONTRACT.recipe.timeMin || time > DATA_CONTRACT.recipe.timeMax) return 'recipe-time-invalid';
 
   for (const field of ['sourceUrl', 'relatedSourceUrl']) {
     const value = String(recipe[field] ?? '').trim();
@@ -130,7 +123,7 @@ export function createCatalogService({
     try {
       result = applyBeanUpdate({ beans: getBeans(), beanId, changes });
     } catch (error) {
-      return { ok: false, reason: 'bean-update-invalid', error };
+      return { ok: false, reason: error?.code || 'bean-update-invalid' };
     }
 
     setBeans(result.beans);

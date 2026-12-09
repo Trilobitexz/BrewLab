@@ -4,16 +4,27 @@
 
 自我檢核規則見根目錄 [`AGENTS.md`](../AGENTS.md)，升版方式見 [`RELEASE-POLICY.md`](RELEASE-POLICY.md)。
 
+### 2026-12-09｜v0.18.1｜驗證規則收斂與介面整理
+
+- **變更範圍：** 新增共用資料契約、日期時間工具與領域錯誤碼；同步整理 application／domain／feature 驗證、備份還原與 Firestore Rules；移除粉水比固定快捷和首頁單日活動圖互動；整理豆款搜尋／烘焙篩選工具列；更新版本、CHANGELOG、README、Service Worker 與測試。
+- **目的／行為變更：** 新紀錄和備份還原統一最多 10 個風味標籤，超額備份紀錄會略過該筆且不截斷原資料；既有雲端超額標籤保持不變時仍可更新其他欄位。日期／時區集中使用共用工具，application 回傳穩定領域錯誤碼並由共用訊息表轉成繁體中文。粉水比仍自動顯示，但不再提供固定比例快捷；首頁保留近 7 天靜態趨勢圖，不再點選單日查看杯數。豆款工具列桌面欄位對齊、iPhone 改堆疊，面板四角採卡片圓角 token，右側數量採膠囊圓角且保留內距。
+- **資料相容與回復：** 沿用既有 localStorage／Firestore 欄位、路徑及文件格式，沒有資料遷移。Rules 只在隔離 Emulator 驗證，未部署正式 Firebase。回復可 revert 本批程式提交。
+- **自我檢查：** `pnpm test` 通過：184 項單元測試、24 項 Firestore Rules Emulator 測試、1 項 Auth／Firestore Emulator 工作階段 E2E；桌面 Chromium／iPhone 16 WebKit E2E 共 64 項通過、2 項依平台條件略過。豆款篩選定向 E2E 另在兩種瀏覽器確認篩選、桌面與手機排列、淺／深色四角半徑一致、數量膠囊圓角、右側間距與無橫向溢出，共 2 項通過。28 個修改／新增 JavaScript 檔案 `node --check` 通過；`git diff --check` 通過。未使用實體 iPhone Safari。
+- **錯誤／警告：** 一般沙箱首次啟動 Playwright 本機預覽時未能完成，沒有產生測試結果；測試輸出包含 Rules 負向案例預期的 `PERMISSION_DENIED`、Node `NO_COLOR`／`FORCE_COLOR` 提示，以及 Git LF／CRLF 行尾轉換提示。
+- **根因與修正：** Playwright 預覽需要本機 loopback 連接埠；改用允許本機測試埠的方式後，定向及完整 E2E 均通過。Rules 的拒絕訊息來自刻意測試無效資料，24 項結果全通過；色彩環境與行尾提示不影響結果。
+- **推送／部署：** 待本批提交與 GitHub Actions 完成後補記 commit、遠端同步狀態及 Pages workflow 結果。沒有部署 Firestore Rules。
+- **未解事項／回復方式：** 未做實體 iPhone Safari 檢查；正式 Firestore Rules 未部署。無資料遷移；若需回復，revert 本批程式提交。
+
 ### 2026-12-09｜v0.18.0｜沖煮互動與基礎領域規則
 
-- **變更範圍：** 首頁活動圖、沖煮計時器、咖啡豆烘焙狀態篩選、粉水比快速試算；新增 `src/domain/brew-ratio.mjs` 與 `docs/DOMAIN-RULES.md`；更新 UI／維護規範、README、CHANGELOG、版本資訊、Service Worker 與單元／E2E 測試。
+- **變更範圍：** 首頁活動圖、沖煮計時器、咖啡豆烘焙狀態篩選、粉水比快速試算；新增 `src/domain/brew-ratio.mjs` 與 `docs/DOMAIN-RULES.md`（包含預設來源、實驗分組及待對齊的資料驗證口徑）；更新 UI／維護規範、README、CHANGELOG、版本資訊、Service Worker 與單元／E2E 測試。
 - **目的／行為變更：** 活動圖可用滑鼠或鍵盤選取日期並讀取杯數；計時器呈現模板階段、下段倒數和進度；豆款可依養豆／賞味狀態篩選；沖煮表單可依 1:15、1:16、1:17 試算總水量。烘焙日數改用曆日差避免夏令時間造成偏差。新增跨功能規則，規範標準單位、時間／時區、豆款快照、封存語意、評分口徑、驗證／同步安全與互動可及性。
 - **資料相容與回復：** 沖煮紀錄仍以 g、°C 和秒保存；沒有變更 localStorage／Firestore 欄位、文件路徑、Rules 或 indexes，不需遷移。回復可 revert 本次程式提交。
-- **自我檢查：** 修改 JavaScript 檔案均通過 `node --check`，`git diff --check` 通過；`pnpm run test:unit` 177 項全通過。定向 Playwright 在桌面 Chromium 與 iPhone 16 WebKit 共 12 項通過，檢查活動圖鍵盤選取、計時器階段、豆款篩選、比例快捷、深色模式與窄螢幕溢出。未執行 Firestore Emulator，因本批未修改資料欄位、Rules 或 indexes；未使用實體 iPhone Safari。
-- **錯誤／警告：** 首次定向 E2E 的舊測試選擇器仍預期活動圖為 `img`，且選項文字斷言未涵蓋全形括號，造成測試失敗；一般隔離執行亦無法建立 Playwright 本機 loopback 伺服器。Node／Playwright 顯示 `NO_COLOR`／`FORCE_COLOR` 提示，Git 顯示 LF／CRLF 轉換提醒。
-- **根因與修正：** 活動圖改為可互動的 SVG `group`，測試改查其語意標題與鍵盤按鈕；豆款篩選選項使用全形括號，更新測試定位方式。以允許本機測試伺服器的執行方式重跑後，桌面與 iPhone 16 WebKit 共 12 項通過。色彩及行尾提示未影響結果。Graphify 產物本批未重建；依既有安排，與下次圖譜更新一併處理。
-- **推送／部署：** 本地檢查通過；程式提交及 GitHub Actions／Pages 部署結果待本次推送後查核，屆時補記實際提交與 workflow 結果。
-- **未解事項／回復方式：** 日期／時區工具仍分散於圖表、格式化和烘焙提示；前端、備份匯入與 Firestore Rules 的驗證契約需持續以規則測試防止漂移；部分表單錯誤仍直接由控制器組成中文訊息。未做實體 iPhone Safari 驗證。無資料遷移；revert 本批程式提交即可回復。
+- **自我檢查：** 修改 JavaScript 檔案均通過 `node --check`，`git diff --check` 通過；`pnpm run test:unit` 177 項全通過。定向 Playwright 在桌面 Chromium 與 iPhone 16 WebKit 共 12 項通過，檢查活動圖鍵盤選取、計時器階段、豆款篩選、比例快捷、深色模式與窄螢幕溢出。未在本機執行 Firebase Emulator（本批未修改欄位、Rules 或 indexes）；GitHub Actions `quality` 全量 Rules／瀏覽器檢查成功。未使用實體 iPhone Safari。
+- **錯誤／警告：** 首次定向 E2E 的舊測試選擇器仍預期活動圖為 `img`，且豆款篩選測試未涵蓋全形括號，造成測試失敗；一般隔離執行亦無法建立 Playwright 本機 loopback 伺服器。正式站首次檢查命令使用 `$home` 作變數名，與 PowerShell 唯讀內建變數衝突。Node／Playwright 顯示 `NO_COLOR`／`FORCE_COLOR` 提示，Git 顯示 LF／CRLF 轉換提醒。
+- **根因與修正：** 活動圖改為可互動 SVG `group`，測試改查語意標題與鍵盤按鈕；豆款篩選選項使用全形括號，更新測試定位方式。以允許本機測試伺服器的執行方式重跑後，桌面與 iPhone 16 WebKit 共 12 項通過。正式站檢查改用 `$pageResponse` 後通過。色彩及行尾提示未影響結果。Graphify 產物本批未重建；依既有安排，與下次圖譜更新一併處理。
+- **推送／部署：** commit `05a0ca80069e47ce53f773c287c6a92d7c044759` 已推送至 `main`，本機 `HEAD` 與 `origin/main` 一致。GitHub Actions [run #48110283145](https://github.com/Trilobitexz/BrewLab/actions/runs/48110283145) 的 `quality`、`deploy` 均成功。正式 Pages 首頁、`sw.js` 和 `src/domain/brew-ratio.mjs` 均回應 HTTP 200；首頁顯示 `v0.18.0`，Service Worker 快取為 `brewlab-shell-v0.18.0`。未部署 Firestore Rules，因本批未修改 Rules 或 indexes。此部署結果補記為純文件更新，留在工作樹等下次程式提交一併推送。
+- **未解事項／回復方式：** 日期／時區工具仍分散於圖表、格式化和烘焙提示；風味標籤的備份驗證目前容許 100 個，但 domain／Firestore 對新資料限 10 個且保留舊超額資料不變例外，需先訂舊資料匯入相容政策再統一；其他欄位範圍也應以契約 fixture 對照 Rules 與匯入驗證。部分表單錯誤仍直接由控制器組成中文訊息。未做實體 iPhone Safari 驗證。無資料遷移；revert 本批程式提交即可回復。
 
 ### 2026-12-07｜v0.17.13｜放大首頁實驗室入口卡
 

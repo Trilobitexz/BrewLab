@@ -1,4 +1,5 @@
 import { escapeHtml } from '../shared/format.js';
+import { calendarDaysBetween, dateKeyFromLocalDate, isValidDateOnly } from '../shared/date-time.js';
 
 export const sensoryDimensions = [
   ['acidity', '酸度'],
@@ -15,18 +16,13 @@ export function hasSensoryRatings(brew) {
 }
 
 export function roastAge(bean, now = new Date()) {
-  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(bean?.roastDate ?? '');
-  if (!match) return { label: '烘焙日未記錄', tone: 'unknown' };
-
-  const [, year, month, day] = match.map(Number);
-  const roasted = new Date(year, month - 1, day);
-  if (roasted.getFullYear() !== year || roasted.getMonth() !== month - 1 || roasted.getDate() !== day) {
+  const roastDate = bean?.roastDate ?? '';
+  if (!isValidDateOnly(roastDate)) {
     return { label: '烘焙日未記錄', tone: 'unknown' };
   }
 
-  const todayOrdinal = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
-  const roastOrdinal = Date.UTC(year, month - 1, day);
-  const days = Math.round((todayOrdinal - roastOrdinal) / 86400000);
+  const days = calendarDaysBetween(roastDate, dateKeyFromLocalDate(now));
+  if (days == null) return { label: '烘焙日未記錄', tone: 'unknown' };
   if (days < 0) return { label: `距烘焙日 ${Math.abs(days)} 天`, tone: 'future' };
   if (days === 0) return { label: '烘焙當天', tone: 'rest' };
   if (days <= 7) return { label: `養豆中・第 ${days} 天`, tone: 'rest' };

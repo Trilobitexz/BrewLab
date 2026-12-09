@@ -301,7 +301,7 @@ test('brew sensory ratings reject values outside 1–5 and non-integers', async 
   }
 });
 
-test('brew grinder notes and every flavor tag have type and length limits', async () => {
+test('brew enforces the shared 10-tag limit for new records', async () => {
   const database = testEnvironment.authenticatedContext('alice').firestore();
   await assertSucceeds(setDoc(doc(database, 'users/alice/brews/max-fields'), validBrew({
     grinderName: 'g'.repeat(120),
@@ -313,8 +313,7 @@ test('brew grinder notes and every flavor tag have type and length limits', asyn
     { tastingNotes: 'x'.repeat(3001) },
     { flavorTags: ['莓果', 3] },
     { flavorTags: ['x'.repeat(81)] },
-    { flavorTags: Array.from({ length: 11 }, () => '風味') },
-    { flavorTags: Array.from({ length: 31 }, () => '風味') }
+    { flavorTags: Array.from({ length: 11 }, () => '風味') }
   ];
   for (const [index, override] of invalid.entries()) {
     await assertFails(setDoc(doc(database, `users/alice/brews/invalid-fields-${index}`), validBrew(override)));

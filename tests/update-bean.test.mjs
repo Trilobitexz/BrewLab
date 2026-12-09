@@ -33,7 +33,12 @@ test('bean updates report when the name is unchanged', () => {
 });
 
 test('bean updates reject blank names, unknown beans, and archived beans', () => {
-  assert.throws(() => updateBean({ beans, beanId: 'bean-1', changes: { name: '  ' } }), /不能空白/);
-  assert.throws(() => updateBean({ beans, beanId: 'missing', changes: { name: '新名稱' } }), /找不到/);
-  assert.throws(() => updateBean({ beans: [{ id: 'old', name: '封存豆', archivedAt: '2026-01-01' }], beanId: 'old', changes: { name: '新名稱' } }), /找不到/);
+  assert.throws(() => updateBean({ beans, beanId: 'bean-1', changes: { name: '  ' } }), error => error.code === 'bean-name-required');
+  assert.throws(() => updateBean({ beans, beanId: 'missing', changes: { name: '新名稱' } }), error => error.code === 'bean-not-found');
+  assert.throws(() => updateBean({ beans: [{ id: 'old', name: '封存豆', archivedAt: '2026-01-01' }], beanId: 'old', changes: { name: '新名稱' } }), error => error.code === 'bean-not-found');
+});
+
+test('bean updates reject invalid calendar dates and keep shared field bounds', () => {
+  assert.throws(() => updateBean({ beans, beanId: 'bean-1', changes: { name: '名稱', roastDate: '2026-02-30' } }), error => error.code === 'bean-roast-date-invalid');
+  assert.throws(() => updateBean({ beans, beanId: 'bean-1', changes: { name: '名稱', roastLevel: 'x'.repeat(31) } }), error => error.code === 'bean-field-invalid');
 });

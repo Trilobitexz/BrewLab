@@ -158,9 +158,14 @@ test('brew record application use cases delegate pure business rules to the doma
 test('domain modules contain pure business rules without platform or infrastructure dependencies', async () => {
   const files = await collectSourceFiles(resolve(sourceRoot, 'domain'));
   assert.ok(files.length > 0);
+  const pureDomainDependencies = new Map([
+    ['brew-record.mjs', ['./data-contract.mjs']],
+    ['brew-experiment.mjs', ['./data-contract.mjs']]
+  ]);
   for (const file of files) {
     const source = await readFile(file, 'utf8');
-    assert.deepEqual(moduleSpecifiers(source), [], `${relative(sourceRoot, file)} should remain framework and platform independent`);
+    const expectedDependencies = pureDomainDependencies.get(file.split(/[\\/]/).at(-1)) ?? [];
+    assert.deepEqual(moduleSpecifiers(source), expectedDependencies, `${relative(sourceRoot, file)} should depend only on the pure shared contract`);
     assert.doesNotMatch(source, /\b(?:document|window|HTMLElement|localStorage|navigator|indexedDB|fetch)\b/);
   }
 });

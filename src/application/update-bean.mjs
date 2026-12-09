@@ -1,13 +1,8 @@
-const beanTextFields = Object.freeze({
-  name: 120,
-  roaster: 120,
-  origin: 160,
-  process: 120,
-  roastLevel: 40,
-  roastDate: 10,
-  flavorNotes: 500,
-  note: 2000
-});
+import { DATA_CONTRACT } from '../domain/data-contract.mjs';
+import { DomainError } from '../domain/domain-error.mjs';
+import { isValidDateOnly } from '../shared/date-time.js';
+
+const beanTextFields = DATA_CONTRACT.bean;
 
 /**
  * Apply a bean edit to the bean collection.
@@ -15,24 +10,25 @@ const beanTextFields = Object.freeze({
  * snapshot of the name used at the time of brewing.
  */
 export function updateBean({ beans, beanId, changes }) {
-  if (!Array.isArray(beans)) throw new TypeError('豆款資料格式不正確。');
+  if (!Array.isArray(beans)) throw new DomainError('bean-collection-invalid');
   if (!changes || typeof changes !== 'object' || Array.isArray(changes)) {
-    throw new TypeError('豆款修改內容格式不正確。');
+    throw new DomainError('bean-changes-invalid');
   }
 
   const current = beans.find(bean => String(bean.id) === String(beanId));
-  if (!current || current.archivedAt) throw new Error('找不到可編輯的使用中豆款。');
+  if (!current || current.archivedAt) throw new DomainError('bean-not-found');
 
   const updatedBean = { ...current };
   for (const [field, maxLength] of Object.entries(beanTextFields)) {
     if (!(field in changes)) continue;
     const value = String(changes[field] ?? '').trim();
-    if (field === 'name' && !value) throw new Error('咖啡豆名稱不能空白。');
-    if (value.length > maxLength) throw new Error(`${field === 'name' ? '咖啡豆名稱' : '豆款資料'}超過可輸入長度。`);
+    if (field === 'name' && !value) throw new DomainError('bean-name-required');
+    if (value.length > maxLength) throw new DomainError('bean-field-invalid');
+    if (field === 'roastDate' && value && !isValidDateOnly(value)) throw new DomainError('bean-roast-date-invalid');
     updatedBean[field] = value;
   }
 
-  if (!('name' in changes)) throw new Error('咖啡豆名稱為必填欄位。');
+  if (!('name' in changes)) throw new DomainError('bean-name-required');
 
   return Object.freeze({
     beans: beans.map(bean => bean === current ? updatedBean : bean),

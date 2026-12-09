@@ -95,14 +95,13 @@ service cloud.firestore {
         || (tags[index] is string && tags[index].size() <= 80);
     }
 
+    function validFlavorTagGroup0(tags) {
+      return validFlavorTag(tags, 0) && validFlavorTag(tags, 1) && validFlavorTag(tags, 2) && validFlavorTag(tags, 3) && validFlavorTag(tags, 4) && validFlavorTag(tags, 5) && validFlavorTag(tags, 6) && validFlavorTag(tags, 7) && validFlavorTag(tags, 8) && validFlavorTag(tags, 9);
+    }
+
     function validFlavorTags(data, previousData) {
       return data.flavorTags is list
-        && ((data.flavorTags.size() <= 10
-          && validFlavorTag(data.flavorTags, 0) && validFlavorTag(data.flavorTags, 1)
-          && validFlavorTag(data.flavorTags, 2) && validFlavorTag(data.flavorTags, 3)
-          && validFlavorTag(data.flavorTags, 4) && validFlavorTag(data.flavorTags, 5)
-          && validFlavorTag(data.flavorTags, 6) && validFlavorTag(data.flavorTags, 7)
-          && validFlavorTag(data.flavorTags, 8) && validFlavorTag(data.flavorTags, 9))
+        && ((data.flavorTags.size() <= 10 && validFlavorTagGroup0(data.flavorTags))
         || (previousData != null && previousData.keys().hasAny(['flavorTags'])
           && previousData.flavorTags is list && previousData.flavorTags.size() > 10
           && data.flavorTags == previousData.flavorTags));

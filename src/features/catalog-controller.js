@@ -1,6 +1,7 @@
 import { roastAge, roastFreshnessGroup } from './brew-insights.js';
 import { readRecipeForm, renderBeanCards, renderBeanFields, renderRecipeCards, renderRecipeFormFields } from './catalog-view.js';
 import { escapeHtml } from '../shared/format.js';
+import { businessErrorMessage } from '../shared/business-error-message.js';
 
 export function createCatalogController({
   document,
@@ -94,7 +95,7 @@ export function createCatalogController({
     const fields = Object.fromEntries(['name', 'roaster', 'origin', 'process', 'roastLevel', 'roastDate', 'flavorNotes', 'note'].map(field => [field, data.get(field) ?? '']));
     const result = id ? catalogService.updateBean(id, fields) : catalogService.createBean({ id: `b${Date.now()}`, ...fields });
     if (!result.ok) {
-      toast(result.error?.message || '咖啡豆資料無法保存，請確認必填欄位與資料長度');
+      toast(businessErrorMessage(result.reason, '咖啡豆資料無法保存，請確認必填欄位與資料長度。'));
       return;
     }
     void result.syncPromise;
@@ -110,7 +111,7 @@ export function createCatalogController({
     const recipe = { ...(existing || {}), id: existing?.id || `r${Date.now()}`, ...readRecipeForm(event.target, getPreferences(), readDuration) };
     const result = catalogService.saveRecipe(recipe);
     if (!result.ok) {
-      toast('沖煮模板資料無法保存，請檢查豆款、數值和來源網址');
+      toast(businessErrorMessage(result.reason, '沖煮模板資料無法保存，請檢查豆款、數值和來源網址。'));
       return;
     }
     void result.syncPromise;

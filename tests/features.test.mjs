@@ -5,6 +5,7 @@ import { buildBackup, buildBrewsCsv, parseBackupText } from '../src/features/dat
 import { summarizeExperiment, renderExperimentCards } from '../src/features/brew-experiments.js';
 import { analyzeFlavor, renderFlavorAnalysis } from '../src/features/flavor-analysis.js';
 import { parseBrewSteps } from '../src/features/brew-timer.js';
+import { resolveBrewDefaults } from '../src/core/brew-defaults.js';
 import { roastAge, roastFreshnessGroup } from '../src/features/brew-insights.js';
 import { isBodumGrinder, parseBodumGrindLevel, renderBodumGrinderDial } from '../src/features/bodum-grinder-dial.js';
 import { resolveTemplateGrinder } from '../src/features/grinder-adaptation.js';
@@ -161,12 +162,31 @@ test('backup parser validates every record field and preserves actual demo backu
   const parsed = parseBackupText(JSON.stringify(backup));
   assert.equal(parsed.data.recipes.length, initialRecipes.length);
   assert.equal(parsed.data.brews[0].tags[0], initialBrews[0].tags[0]);
+  const legacyTagsBackup = buildBackup({ beans: [], recipes: [], brews: [{ ...initialBrews[0], tags: Array.from({ length: 10 }, (_, index) => `legacy-${index}`) }], preferences: {} });
+  assert.equal(parseBackupText(JSON.stringify(legacyTagsBackup)).data.brews[0].tags.length, 10);
+  const overLimitBackup = buildBackup({ beans: [], recipes: [], brews: [{ ...initialBrews[0], tags: Array.from({ length: 11 }, (_, index) => `legacy-${index}`) }], preferences: {} });
+  assert.throws(() => parseBackupText(JSON.stringify(overLimitBackup)), /欄位「tags」格式不正確/);
 
   const malformed = buildBackup({ beans: [{ id: 'bean-1', name: '惡意', note: 42 }], recipes: [], brews: [], preferences: {} });
   assert.throws(() => parseBackupText(JSON.stringify(malformed)), /note.*格式不正確/);
+  const invalidCalendarDate = buildBackup({ beans: [{ id: 'bean-1', name: '無效日期', roastDate: '2026-02-30' }], recipes: [], brews: [], preferences: {} });
+  assert.throws(() => parseBackupText(JSON.stringify(invalidCalendarDate)), /roastDate.*格式不正確/);
   const polluted = buildBackup({ beans: [{ id: 'bean-1', name: '咖啡', executable: '<img src=x onerror=alert(1)>' }], recipes: [], brews: [], preferences: {} });
   assert.throws(() => parseBackupText(JSON.stringify(polluted)), /不支援的欄位/);
   assert.throws(() => parseBackupText(JSON.stringify(buildBackup({ beans: [], recipes: [], brews: [], experiments: [{ id: 'e1', name: '錯誤基準', variable: 'temperature', baselineBrewId: 'missing', brewIds: ['b1', 'b2'], notes: '' }], preferences: {} }))), /基準紀錄不在實驗清單/);
+});
+
+test('new brew defaults prefer a selected recipe, then latest same-bean brew, then preferences', () => {
+  const brews = [
+    { beanId: 'bean-a', date: '2026-12-01T10:00:00.000Z', dose: 18, water: 288 },
+    { beanId: 'bean-a', date: '2026-12-03T10:00:00.000Z', dose: 20, water: 320 },
+    { beanId: 'bean-b', date: '2026-12-04T10:00:00.000Z', dose: 22, water: 352 }
+  ];
+  const preferences = { dose: 15, water: 240 };
+  const recipe = { dose: 16, water: 256 };
+  assert.equal(resolveBrewDefaults({ brews, beanId: 'bean-a', preferences, recipe }), recipe);
+  assert.deepEqual(resolveBrewDefaults({ brews, beanId: 'bean-a', preferences }), brews[1]);
+  assert.equal(resolveBrewDefaults({ brews, beanId: 'bean-missing', preferences }), preferences);
 });
 
 test('experiment compares personal ratings, sensory changes, parameters, and flavor tags to its baseline', () => {

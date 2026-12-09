@@ -35,15 +35,14 @@ test('falls back to UTC when the saved time zone is invalid', () => {
   assert.equal(series.at(-1).count, 1);
 });
 
-test('renders an accessible seven-column chart and an empty-state hint', () => {
+test('renders a static accessible seven-column chart and an empty-state hint', () => {
   const html = renderBrewActivityChart([], { now: new Date('2026-12-01T00:00:00.000Z') });
 
-  assert.match(html, /role="group"/);
-  assert.equal((html.match(/role="button" tabindex="0"/g) || []).length, 7);
-  assert.match(html, /data-activity-detail aria-live="polite"/);
-  assert.equal((html.match(/data-activity-date=/g) || []).length, 7);
+  assert.match(html, /role="img"/);
+  assert.doesNotMatch(html, /role="button"|tabindex=|data-activity-detail|data-activity-date/);
+  assert.match(html, /<desc id="brew-activity-svg-desc">/);
+  assert.equal((html.match(/class="activity-column/g) || []).length, 7);
   assert.match(html, /近 7 天還沒有沖煮紀錄/);
-  assert.match(html, /aria-live="polite"/);
 });
 
 test('dashboard controller renders current metrics, recent brews, and recipe shortcuts', () => {

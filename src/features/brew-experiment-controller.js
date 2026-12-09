@@ -1,6 +1,7 @@
 import { escapeHtml, fmtDate, fmtTime } from '../shared/format.js';
 import { formatTemperature } from '../shared/units.js';
 import { EXPERIMENT_VARIABLE_OPTIONS } from './experiment-variable-options.js';
+import { businessErrorMessage } from '../shared/business-error-message.js';
 
 export function createBrewExperimentController({
   document,
@@ -78,7 +79,7 @@ export function createBrewExperimentController({
       notes: String(data.get('notes') || '').trim()
     });
     if (!result.ok) {
-      toast(result.reason === 'brew-count' ? '請選擇 2 到 20 筆沖煮紀錄' : result.reason === 'same-bean-required' ? '實驗紀錄必須屬於同一款咖啡豆' : result.reason === 'baseline-required' ? '請選擇實驗基準杯' : '請填寫實驗名稱');
+      toast(businessErrorMessage(result.reason, '沖煮實驗資料不正確，請檢查選取項目。'));
       return;
     }
     void result.syncPromise;
