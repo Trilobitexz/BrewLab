@@ -23,7 +23,7 @@ const SCHEMAS = {
   brews: {
     required: { id: 'id', beanName: ['text-nonempty', DATA_CONTRACT.brew.name], date: 'date', dose: ['number', DATA_CONTRACT.brew.doseMinExclusive, DATA_CONTRACT.brew.doseMax], water: ['number', DATA_CONTRACT.brew.waterMinExclusive, DATA_CONTRACT.brew.waterMax], temp: ['number', DATA_CONTRACT.brew.temperatureMin, DATA_CONTRACT.brew.temperatureMax], dripper: ['text-nonempty', DATA_CONTRACT.recipe.dripper], time: ['integer', DATA_CONTRACT.brew.timeMin, DATA_CONTRACT.brew.timeMax], rating: ['integer', DATA_CONTRACT.brew.ratingMin, DATA_CONTRACT.brew.ratingMax] },
     optional: {
-      beanId: 'id-optional', recipeId: 'id-optional', ratio: ['number', 0, 500], grinder: ['text', DATA_CONTRACT.recipe.grinder], grind: ['text', DATA_CONTRACT.recipe.grind],
+      beanId: 'id-optional', recipeId: 'id-optional', ratio: ['number', DATA_CONTRACT.brew.ratioMinExclusive, DATA_CONTRACT.brew.ratioMax], grinder: ['text', DATA_CONTRACT.recipe.grinder], grind: ['text', DATA_CONTRACT.recipe.grind],
       acidity: ['integer', DATA_CONTRACT.brew.ratingMin, DATA_CONTRACT.brew.ratingMax], sweetness: ['integer', DATA_CONTRACT.brew.ratingMin, DATA_CONTRACT.brew.ratingMax], bitterness: ['integer', DATA_CONTRACT.brew.ratingMin, DATA_CONTRACT.brew.ratingMax], body: ['integer', DATA_CONTRACT.brew.ratingMin, DATA_CONTRACT.brew.ratingMax],
       tags: 'tags', note: ['text', DATA_CONTRACT.brew.notes]
     }

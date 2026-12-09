@@ -24,7 +24,7 @@ service cloud.firestore {
         || (data.keys().hasAll(['name', 'createdAt', 'updatedAt', 'syncRevision'])
         && data.keys().hasOnly([
           'name', 'roaster', 'origin', 'process', 'roastLevel', 'roastDate',
-          'flavorNotes', 'notes', 'createdAt', 'updatedAt', 'archivedAt', 'syncRevision', 'deletedAt'
+          'flavorNotes', 'notes', 'createdAt', 'updatedAt', 'archivedAt', 'syncRevision'
         ])
         && data.name is string && data.name.size() > 0 && data.name.size() <= 120
         && data.createdAt is timestamp && data.updatedAt is timestamp
@@ -42,6 +42,11 @@ service cloud.firestore {
     function validOptionalRating(data, fieldName) {
       return !data.keys().hasAny([fieldName])
         || (data[fieldName] is int && data[fieldName] >= 1 && data[fieldName] <= 5);
+    }
+
+    function validOptionalRatio(data) {
+      return !data.keys().hasAny(['ratio'])
+        || (data.ratio is number && data.ratio > 0 && data.ratio <= 500);
     }
 
     function validOptionalText(data, fieldName, maxLength, previousData) {
@@ -65,8 +70,7 @@ service cloud.firestore {
       return data.syncRevision is int && data.syncRevision >= 1 && data.syncRevision <= 2147483647
         && (previousData == null
           ? data.syncRevision == 1
-          : data.syncRevision == (previousData.keys().hasAny(['syncRevision']) ? previousData.syncRevision : 0) + 1)
-        && (!data.keys().hasAny(['deletedAt']) || data.deletedAt is timestamp);
+          : data.syncRevision == (previousData.keys().hasAny(['syncRevision']) ? previousData.syncRevision : 0) + 1);
     }
 
     // Keep only revision metadata after deletion so old devices cannot
@@ -118,7 +122,7 @@ service cloud.firestore {
           'grinderName', 'grindSetting', 'dripper', 'totalTimeSeconds',
           'brewSteps', 'sourceTitle', 'sourceUrl', 'relatedSourceTitle',
           'relatedSourceUrl', 'sourceNote',
-          'createdAt', 'updatedAt', 'syncRevision', 'deletedAt'
+          'createdAt', 'updatedAt', 'syncRevision'
         ])
         && data.name is string && data.name.size() > 0 && data.name.size() <= 120
         && data.doseGrams is number && data.doseGrams > 0 && data.doseGrams <= 100
@@ -151,7 +155,7 @@ service cloud.firestore {
           'ratio', 'temperatureC', 'grinderName', 'grindSetting', 'dripper',
           'totalTimeSeconds', 'overallRating', 'acidityRating', 'sweetnessRating',
           'bitternessRating', 'bodyRating', 'flavorTags', 'tastingNotes',
-          'brewedAt', 'createdAt', 'updatedAt', 'syncRevision', 'deletedAt'
+          'brewedAt', 'createdAt', 'updatedAt', 'syncRevision'
         ])
         && data.beanNameSnapshot is string && data.beanNameSnapshot.size() > 0
         && data.beanNameSnapshot.size() <= 120
@@ -163,6 +167,7 @@ service cloud.firestore {
         && data.overallRating is int && data.overallRating >= 1 && data.overallRating <= 5
         && validOptionalText(data, 'beanId', 128, previousData)
         && validOptionalText(data, 'recipeId', 128, previousData)
+        && validOptionalRatio(data)
         && validOptionalText(data, 'grinderName', 120, previousData)
         && validOptionalText(data, 'grindSetting', 120, previousData)
         && validOptionalText(data, 'tastingNotes', 3000, previousData)
@@ -183,7 +188,7 @@ service cloud.firestore {
         ])
         && data.keys().hasOnly([
           'locale', 'sensoryMode', 'timezone', 'weightUnit', 'temperatureUnit', 'dose',
-          'water', 'temp', 'time', 'dripper', 'grinder', 'grind', 'updatedAt', 'syncRevision', 'deletedAt'
+          'water', 'temp', 'time', 'dripper', 'grinder', 'grind', 'updatedAt', 'syncRevision'
         ])
         && data.locale == 'zh-TW'
         && (!data.keys().hasAny(['sensoryMode']) || data.sensoryMode in ['simple', 'advanced'])
@@ -227,7 +232,7 @@ service cloud.firestore {
     function validExperiment(data, previousData) {
       return validTombstone(data, previousData, true)
         || (data.keys().hasAll(['name', 'variable', 'baselineBrewId', 'brewIds', 'notes', 'createdAt', 'updatedAt', 'syncRevision'])
-        && data.keys().hasOnly(['name', 'variable', 'baselineBrewId', 'brewIds', 'notes', 'createdAt', 'updatedAt', 'syncRevision', 'deletedAt'])
+        && data.keys().hasOnly(['name', 'variable', 'baselineBrewId', 'brewIds', 'notes', 'createdAt', 'updatedAt', 'syncRevision'])
         && data.name is string && data.name.size() > 0 && data.name.size() <= 120
         && data.variable in ['temperature', 'ratio', 'time', 'grind', 'pour', 'other']
         && data.baselineBrewId is string && data.baselineBrewId.size() > 0 && data.baselineBrewId.size() <= 128

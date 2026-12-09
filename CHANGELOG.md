@@ -8,6 +8,13 @@
 
 - 加入 Auth／Firestore Emulator 帳號工作階段瀏覽器驗證，覆蓋帳號切換、登出清除與跨 UID 讀取拒絕；只使用隔離的 demo 專案，不改變正式登入方式或資料格式。
 
+## [0.18.2] - 2026-12-10
+
+### Security & Validation
+
+- Firestore Rules 僅接受純同步中繼資料 tombstone；一般有效紀錄不得帶 `deletedAt`。舊版粉水比快照限定為數字、大於 0 且不超過 500，新寫入不再儲存衍生粉水比，編輯舊紀錄時會移除舊欄位。
+- 補強 Firestore Rules Emulator 案例，涵蓋誤帶刪除標記、刪除與還原、粉水比邊界，以及未登入和跨帳號寫入拒絕。
+
 ## [0.18.1] - 2026-12-09
 
 ### Improved

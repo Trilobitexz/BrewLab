@@ -4,16 +4,37 @@
 
 自我檢核規則見根目錄 [`AGENTS.md`](../AGENTS.md)，升版方式見 [`RELEASE-POLICY.md`](RELEASE-POLICY.md)。
 
+### 2026-12-10｜v0.18.2｜Firestore tombstone 與粉水比驗證
+
+- **變更範圍：** `firestore.rules`、共用資料契約、Firebase Repository、JSON 備份驗證、Rules／資料契約／Emulator E2E 測試，以及版本、CHANGELOG、README、DOMAIN-RULES、Release Policy、Service Worker 和設定頁更新摘要。
+- **目的／行為變更：** 有效豆款、模板、沖煮、偏好與實驗文件不再允許帶 `deletedAt`；刪除只接受純同步中繼資料 tombstone，並測試還原流程。舊版沖煮文件的選填 `ratio` 若存在，必須是數字且 `0 < ratio <= 500`；新雲端寫入不保存衍生比例，編輯舊紀錄會移除舊欄位。新增未登入與跨 UID 寫入拒絕案例。
+- **資料相容與回復：** 無集合路徑或索引變更，沒有批次資料遷移。現有合法舊 `ratio` 文件可讀取，還原備份依同一數值界線驗證；本機舊紀錄仍可計算顯示比例。程式回復可 revert 本批提交，不會清除使用者資料。Rules 只在 `demo-brewlab-rules` Emulator 驗證，未部署正式 Firebase Rules。
+- **自我檢查：** 完整 `pnpm test` 通過：184 項單元測試、26 項 Firestore Rules Emulator 測試、1 項 Auth／Firestore Emulator 工作階段 E2E、桌面 Chromium／iPhone WebKit E2E 64 項通過及 2 項平台條件略過。Rules 覆蓋有效文件誤帶 `deletedAt`、純 tombstone 建立／還原、ratio 型別與邊界、未登入及跨帳號建立／更新拒絕；Auth Emulator 案例驗證新紀錄不儲存 ratio、編輯舊紀錄移除 ratio。7 個修改的 JavaScript／MJS 檔案 `node --check` 通過，`git diff --check` 通過。套件弱點查詢未完成：npm registry 無法連線，未取得 audit 結果。
+- **錯誤／警告：** 首次一般隔離執行無法啟動需要本機連接埠的 Emulator；測試期間另發現並修正 Service Worker 快取版本未更新、Emulator fixture 缺少 timestamp，以及設定頁仍顯示舊版號。重跑時 Rules 預期拒絕案例輸出 `PERMISSION_DENIED`，Node 顯示 `NO_COLOR`／`FORCE_COLOR` 提示，Git 顯示 LF／CRLF 轉換提示，均未造成測試失敗。
+- **根因與修正：** Emulator 和 Playwright 需要 loopback 本機連接埠，改在允許本機埠的執行環境跑完整套件後通過。同步 Service Worker 版本、補齊 fixture timestamp、更新設定頁版本摘要，完整套件重新驗證成功。套件弱點查詢受 npm registry 連線限制，仍待網路可用時執行。
+- **推送／部署：** 待本批提交與 GitHub Actions 結果確認；未部署正式 Firestore Rules。
+- **未解事項／回復方式：** npm registry 可連線後補跑套件弱點查詢。正式 Rules 未部署，雲端安全規則仍維持目前 Firebase 專案中的已部署版本；推送只觸發 GitHub Pages／CI workflow。
+
 ### 2026-12-09｜v0.18.1｜驗證規則收斂與介面整理
 
 - **變更範圍：** 新增共用資料契約、日期時間工具與領域錯誤碼；同步整理 application／domain／feature 驗證、備份還原與 Firestore Rules；移除粉水比固定快捷和首頁單日活動圖互動；整理豆款搜尋／烘焙篩選工具列；更新版本、CHANGELOG、README、Service Worker 與測試。
 - **目的／行為變更：** 新紀錄和備份還原統一最多 10 個風味標籤，超額備份紀錄會略過該筆且不截斷原資料；既有雲端超額標籤保持不變時仍可更新其他欄位。日期／時區集中使用共用工具，application 回傳穩定領域錯誤碼並由共用訊息表轉成繁體中文。粉水比仍自動顯示，但不再提供固定比例快捷；首頁保留近 7 天靜態趨勢圖，不再點選單日查看杯數。豆款工具列桌面欄位對齊、iPhone 改堆疊，面板四角採卡片圓角 token，右側數量採膠囊圓角且保留內距。
 - **資料相容與回復：** 沿用既有 localStorage／Firestore 欄位、路徑及文件格式，沒有資料遷移。Rules 只在隔離 Emulator 驗證，未部署正式 Firebase。回復可 revert 本批程式提交。
-- **自我檢查：** `pnpm test` 通過：184 項單元測試、24 項 Firestore Rules Emulator 測試、1 項 Auth／Firestore Emulator 工作階段 E2E；桌面 Chromium／iPhone 16 WebKit E2E 共 64 項通過、2 項依平台條件略過。豆款篩選定向 E2E 另在兩種瀏覽器確認篩選、桌面與手機排列、淺／深色四角半徑一致、數量膠囊圓角、右側間距與無橫向溢出，共 2 項通過。28 個修改／新增 JavaScript 檔案 `node --check` 通過；`git diff --check` 通過。未使用實體 iPhone Safari。
+- **自我檢查：** `pnpm test` 本機通過：184 項單元測試、24 項 Firestore Rules Emulator 測試、1 項 Auth／Firestore Emulator 工作階段 E2E；桌面 Chromium／iPhone 16 WebKit E2E 共 64 項通過、2 項依平台條件略過。豆款篩選定向 E2E 在兩種瀏覽器確認篩選、桌面與手機排列、淺／深色四角半徑一致、數量膠囊圓角、右側間距與無橫向溢出，共 2 項通過；完整遠端 CI 在後續測試穩定性提交後通過。28 個修改／新增 JavaScript 檔案 `node --check` 通過；`git diff --check` 通過。未使用實體 iPhone Safari。
 - **錯誤／警告：** 一般沙箱首次啟動 Playwright 本機預覽時未能完成，沒有產生測試結果。推送後 GitHub Actions #90 的 quality 因豆款篩選 E2E 在桌面和 iPhone 各 1 項失敗，deploy 因相依檢查失敗而略過；其餘 63 項瀏覽器測試通過。另有 Rules 負向案例預期的 `PERMISSION_DENIED`、Node `NO_COLOR`／`FORCE_COLOR` 提示，以及 Git LF／CRLF 行尾轉換提示。
 - **根因與修正：** Playwright 預覽需要本機 loopback 連接埠；改用允許本機測試埠的方式後，本機定向測試及首次完整套件均通過。Actions 執行器中，測試用 `emulateMedia` 切換淺色後應用仍呈現深色，導致背景色斷言失敗；將 E2E 改成明確設定儲存的主題偏好並重新載入，桌面 Chromium／iPhone WebKit 定向重驗 2 項通過。這是測試主題狀態假設，不是產品介面缺陷；Rules 拒絕訊息是預期負向案例，環境與行尾提示不影響結果。
-- **推送／部署：** 程式提交 `4a40e3861ae9dff7ebfca281bca16ec270965b7b` 已推送至 `main`，本機 `HEAD` 與 `origin/main` 相同。GitHub Actions [run #90](https://github.com/Trilobitexz/BrewLab/actions/runs/48338871435) 的 quality 失敗、deploy 略過，故 v0.18.1 尚未部署；測試穩定性修正待下一個提交觸發重跑。沒有部署 Firestore Rules。
+- **推送／部署：** 程式提交 `4a40e3861ae9dff7ebfca281bca16ec270965b7b` 與測試修正提交 `95df36e8d922c55d072cf8efc68f9f0a90607837` 均已推送至 `main`，本機 `HEAD` 與 `origin/main` 相同。首次 GitHub Actions [run #90](https://github.com/Trilobitexz/BrewLab/actions/runs/48338871435) 的 quality 失敗、deploy 略過；修正後 [run #91](https://github.com/Trilobitexz/BrewLab/actions/runs/48340670016) 的 quality、deploy 及 Pages 資產 Smoke check 均成功，v0.18.1 已部署。此環境的直接網站 curl 因 DNS 無法解析而未能確認 HTTP 回應；沒有部署 Firestore Rules。
 - **未解事項／回復方式：** 未做實體 iPhone Safari 檢查；正式 Firestore Rules 未部署。無資料遷移；若需回復，revert 本批程式提交。
+
+### 2026-12-09｜v0.18.1｜CI 主題檢查穩定性修正
+
+- **變更範圍：** `tests/e2e/brew-workflows.spec.mjs`、本維護紀錄。
+- **目的／行為變更：** 讓豆款篩選的淺／深色樣式 E2E 明確設定已保存的主題偏好並重新載入，消除 GitHub Actions 中顏色模式事件不同步的測試假設；不改變網站程式、資料、版本或使用者功能。
+- **自我檢查：** 修改檔案 `node --check` 通過；`git diff --check` 通過；`pnpm exec playwright test tests/e2e/brew-workflows.spec.mjs --grep "bean roast-date filter"` 桌面 Chromium 與 iPhone 16 WebKit 共 2 項通過。完整 `pnpm test` 遠端執行通過，含 184 項單元、24 項 Rules Emulator、1 項 Auth／Firestore 工作階段 E2E、64 項瀏覽器測試通過及 2 項平台條件略過。
+- **錯誤／警告：** 前一版 Actions run #90 的這個測試曾於桌面和 iPhone 各失敗 1 項，其他 63 項瀏覽器測試通過；另有 Node 色彩環境及 Git 行尾提示，均未造成此修正後失敗。
+- **根因與修正：** Actions 中 `emulateMedia` 切換至淺色後頁面仍讀到深色背景。改為寫入 `brewlab-theme` 偏好並重新載入，使兩種測試色彩狀態由應用初始化明確決定；本機定向 E2E 和遠端完整測試均通過，確認是測試同步方式問題，不是產品 UI 故障。
+- **推送／部署：** commit `95df36e8d922c55d072cf8efc68f9f0a90607837` 已推送至 `main`，本機與 `origin/main` 相同。GitHub Actions [run #91](https://github.com/Trilobitexz/BrewLab/actions/runs/48340670016) 的 quality、deploy、Pages Smoke check 均成功。未部署 Firestore Rules；直接 curl 受本機 DNS 解析限制，Pages workflow 的站點 Smoke check 成功。
+- **未解事項／回復方式：** 無產品程式變更；若要回復 E2E 測試邏輯，可 revert 此測試提交並重新驗證 CI。
 
 ### 2026-12-09｜v0.18.0｜沖煮互動與基礎領域規則
 

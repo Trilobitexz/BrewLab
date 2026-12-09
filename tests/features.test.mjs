@@ -164,6 +164,12 @@ test('backup parser validates every record field and preserves actual demo backu
   assert.equal(parsed.data.brews[0].tags[0], initialBrews[0].tags[0]);
   const legacyTagsBackup = buildBackup({ beans: [], recipes: [], brews: [{ ...initialBrews[0], tags: Array.from({ length: 10 }, (_, index) => `legacy-${index}`) }], preferences: {} });
   assert.equal(parseBackupText(JSON.stringify(legacyTagsBackup)).data.brews[0].tags.length, 10);
+  const ratioBackup = buildBackup({ beans: [], recipes: [], brews: [{ ...initialBrews[0], ratio: 500 }], preferences: {} });
+  assert.equal(parseBackupText(JSON.stringify(ratioBackup)).data.brews[0].ratio, 500);
+  for (const ratio of [0, 501, '16']) {
+    const invalidRatioBackup = buildBackup({ beans: [], recipes: [], brews: [{ ...initialBrews[0], ratio }], preferences: {} });
+    assert.throws(() => parseBackupText(JSON.stringify(invalidRatioBackup)), /欄位「ratio」格式不正確/);
+  }
   const overLimitBackup = buildBackup({ beans: [], recipes: [], brews: [{ ...initialBrews[0], tags: Array.from({ length: 11 }, (_, index) => `legacy-${index}`) }], preferences: {} });
   assert.throws(() => parseBackupText(JSON.stringify(overLimitBackup)), /欄位「tags」格式不正確/);
 

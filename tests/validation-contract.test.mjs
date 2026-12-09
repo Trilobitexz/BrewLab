@@ -12,6 +12,10 @@ test('shared validation contract matches Firestore numeric, rating, tag, and exp
   assert.match(rules, new RegExp(`data\\.temperatureC is number && data\\.temperatureC >= ${DATA_CONTRACT.brew.temperatureMin} && data\\.temperatureC <= ${DATA_CONTRACT.brew.temperatureMax}`));
   assert.match(rules, new RegExp(`data\\.totalTimeSeconds is int && data\\.totalTimeSeconds > 0 && data\\.totalTimeSeconds <= ${DATA_CONTRACT.brew.timeMax}`));
   assert.match(rules, new RegExp(`data\\.overallRating is int && data\\.overallRating >= ${DATA_CONTRACT.brew.ratingMin} && data\\.overallRating <= ${DATA_CONTRACT.brew.ratingMax}`));
+  assert.equal(DATA_CONTRACT.brew.ratioMinExclusive, 0);
+  assert.equal(DATA_CONTRACT.brew.ratioMax, 500);
+  assert.match(rules, new RegExp(`function validOptionalRatio\\(data\\)[\\s\\S]*?data\\.ratio is number && data\\.ratio > ${DATA_CONTRACT.brew.ratioMinExclusive} && data\\.ratio <= ${DATA_CONTRACT.brew.ratioMax}`));
+  assert.match(rules, /validOptionalRatio\(data\)/);
   assert.match(rules, new RegExp(`data\\.flavorTags\\.size\\(\\) <= ${DATA_CONTRACT.flavorTags.maxRestorable}`));
   assert.match(rules, new RegExp(`tags\\[index\\]\\.size\\(\\) <= ${DATA_CONTRACT.flavorTags.maxLength}`));
   assert.match(rules, new RegExp(`ids\\.size\\(\\) >= ${DATA_CONTRACT.experiment.minBrews} && ids\\.size\\(\\) <= ${DATA_CONTRACT.experiment.maxBrews}`));

@@ -85,7 +85,6 @@ function toCloudRecord(collectionName, values) {
       beanNameSnapshot: values.beanName,
       doseGrams: Number(values.dose),
       waterGrams: Number(values.water),
-      ratio: Number(values.water) / Number(values.dose),
       temperatureC: Number(values.temp),
       grinderName: values.grinder ?? "",
       grindSetting: values.grind ?? "",
@@ -190,6 +189,7 @@ export async function upsertUserRecord(userId, collectionName, recordId, values,
     const data = toCloudRecord(collectionName, values);
     const metadata = { updatedAt: serverTimestamp(), syncRevision: nextRevision };
     if (!existing.exists()) metadata.createdAt = serverTimestamp();
+    if (collectionName === 'brews' && existing.exists()) data.ratio = deleteField();
     if (existingData?.deletedAt) data.deletedAt = deleteField();
     if (collectionName === 'recipes' && existing.exists()
       && !attributionFields.some((field) => String(values[field] ?? '').trim())) {
@@ -223,6 +223,7 @@ export async function importStarterData(userId, groups) {
       const revision = existing.exists() ? getSyncRevision(existing.data()) + 1 : 1;
       transaction.set(reference, {
         ...data,
+        ...(entries[index].collectionName === 'brews' && existing.exists() ? { ratio: deleteField() } : {}),
         ...(existing.exists() ? {} : { createdAt: now }),
         updatedAt: now,
         syncRevision: revision,
@@ -275,6 +276,7 @@ export async function importLocalData(userId, plan) {
         };
         transaction.set(reference, {
           ...toCloudRecord(collectionName, record),
+          ...(collectionName === 'brews' && existing.exists() ? { ratio: deleteField() } : {}),
           ...metadata,
           ...(existing.exists() ? { deletedAt: deleteField() } : {})
         }, { merge: existing.exists() });

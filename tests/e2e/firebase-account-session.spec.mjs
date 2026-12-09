@@ -42,6 +42,46 @@ async function cloudBeanNames(page, uid) {
   }, { uid, firestoreSdk: FIRESTORE_SDK });
 }
 
+async function assertBrewRatioStorageContract(page, uid) {
+  return page.evaluate(async ({ uid, firestoreSdk }) => {
+    const { createUserRecord, updateUserRecord } = await import('/src/infrastructure/firebase/user-data-repository.js');
+    const { getFirebaseServices } = await import('/src/infrastructure/firebase/client.js');
+    const { db } = getFirebaseServices();
+    const { doc, getDoc, setDoc, Timestamp } = await import(firestoreSdk);
+    const record = {
+      beanName: 'Emulator ratio fixture', dose: 15, water: 240, temp: 92,
+      dripper: 'Hario V60', time: 180, rating: 5, tags: [], note: '',
+      date: new Date().toISOString()
+    };
+
+    const createdReference = await createUserRecord(uid, 'brews', record);
+    const createdData = (await getDoc(createdReference)).data();
+    const legacyReference = doc(db, 'users', uid, 'brews', 'legacy-ratio-fixture');
+    const timestamp = Timestamp.now();
+    await setDoc(legacyReference, {
+      beanNameSnapshot: record.beanName,
+      doseGrams: record.dose,
+      waterGrams: record.water,
+      ratio: 16,
+      temperatureC: record.temp,
+      dripper: record.dripper,
+      totalTimeSeconds: record.time,
+      overallRating: record.rating,
+      flavorTags: [],
+      brewedAt: timestamp,
+      createdAt: timestamp,
+      updatedAt: timestamp,
+      syncRevision: 1
+    });
+    await updateUserRecord(uid, 'brews', 'legacy-ratio-fixture', record, 1);
+    const updatedData = (await getDoc(legacyReference)).data();
+    return {
+      newRecordHasRatio: Object.hasOwn(createdData, 'ratio'),
+      legacyRecordHasRatioAfterEdit: Object.hasOwn(updatedData, 'ratio')
+    };
+  }, { uid, firestoreSdk: FIRESTORE_SDK });
+}
+
 async function assertCannotReadAccount(page, uid) {
   const code = await page.evaluate(async ({ uid, firestoreSdk }) => {
     const { getFirebaseServices } = await import('/src/infrastructure/firebase/client.js');
@@ -86,6 +126,10 @@ test('Auth and Firestore Emulator keep reads and writes isolated through account
   await expect(page.locator('#bean-grid')).not.toContainText(beanA);
   await addBeanThroughApp(page, beanA);
   await expect.poll(() => cloudBeanNames(page, uidA)).toEqual([beanA]);
+  expect(await assertBrewRatioStorageContract(page, uidA)).toEqual({
+    newRecordHasRatio: false,
+    legacyRecordHasRatioAfterEdit: false
+  });
 
   // Creating B while A is signed in deliberately exercises an in-place Auth user switch.
   const uidB = await createAccount(page, emailB, password);

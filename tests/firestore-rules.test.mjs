@@ -173,7 +173,12 @@ test('versioned tombstones can be restored across every user data collection', a
 
   for (const [collectionName, id, data] of cases) {
     const reference = doc(database, `users/alice/${collectionName}/${id}`);
+    await assertFails(setDoc(doc(database, `users/alice/${collectionName}/${id}-live-with-deleted-at`), {
+      ...data,
+      deletedAt: Timestamp.now()
+    }));
     await assertSucceeds(setDoc(reference, data));
+    await assertFails(updateDoc(reference, { deletedAt: Timestamp.now() }));
     const tombstone = {
       updatedAt: Timestamp.now(),
       syncRevision: 2,
@@ -222,6 +227,31 @@ test('unchanged legacy bean fields remain editable while invalid changes are rej
 test('users cannot read another account bean', async () => {
   const database = testEnvironment.authenticatedContext('bob').firestore();
   await assertFails(getDoc(doc(database, 'users/alice/beans/bean-1')));
+});
+
+test('unauthenticated and other users cannot create or update any account data collection', async () => {
+  const owner = testEnvironment.authenticatedContext('alice').firestore();
+  const otherUser = testEnvironment.authenticatedContext('bob').firestore();
+  const anonymous = testEnvironment.unauthenticatedContext().firestore();
+  const cases = [
+    ['beans', 'bean-write-check', validBean(), { name: '更新測試豆' }],
+    ['recipes', 'recipe-write-check', validRecipe(), { name: '更新測試模板' }],
+    ['brews', 'brew-write-check', validBrew(), { tastingNotes: '更新測試筆記' }],
+    ['settings', 'settings-write-check', validSettings(), { temp: 93 }],
+    ['experiments', 'experiment-write-check', validExperiment(), { notes: '更新測試實驗' }]
+  ];
+
+  for (const [collectionName, id, data, changes] of cases) {
+    const path = `users/alice/${collectionName}/${id}`;
+    await assertFails(setDoc(doc(otherUser, path), data), `${collectionName}: another user cannot create`);
+    await assertFails(setDoc(doc(anonymous, path), data), `${collectionName}: unauthenticated create is denied`);
+    const ownerReference = doc(owner, path);
+    await assertSucceeds(setDoc(ownerReference, data));
+
+    const update = { ...changes, updatedAt: Timestamp.now(), syncRevision: 2 };
+    await assertFails(sdkUpdateDoc(doc(otherUser, path), update), `${collectionName}: another user cannot update`);
+    await assertFails(sdkUpdateDoc(doc(anonymous, path), update), `${collectionName}: unauthenticated update is denied`);
+  }
 });
 
 test('recipe rules accept legacy records and optional attributed method data', async () => {
@@ -298,6 +328,19 @@ test('brew sensory ratings reject values outside 1–5 and non-integers', async 
       const reference = doc(database, `users/alice/brews/${fieldName}-${index}`);
       await assertFails(setDoc(reference, validBrew({ [fieldName]: value })));
     }
+  }
+});
+
+test('brew legacy ratio snapshots must be numeric and between 0 and 500', async () => {
+  const database = testEnvironment.authenticatedContext('alice').firestore();
+  const valid = doc(database, 'users/alice/brews/valid-ratio');
+  await assertSucceeds(setDoc(valid, validBrew({ ratio: 500 })));
+  await assertSucceeds(setDoc(doc(database, 'users/alice/brews/valid-small-ratio'), validBrew({ ratio: 0.01 })));
+  await assertFails(updateDoc(valid, { ratio: 501 }));
+
+  const invalidRatios = [0, -1, 501, '16', null, { value: 16 }];
+  for (const [index, ratio] of invalidRatios.entries()) {
+    await assertFails(setDoc(doc(database, `users/alice/brews/invalid-ratio-${index}`), validBrew({ ratio })));
   }
 });
 
@@ -383,10 +426,17 @@ test('settings rules reject unsupported locale, time zone, and units', async () 
 test('owner can create, update, and read a brew experiment; deletion is versioned', async () => {
   const database = testEnvironment.authenticatedContext('alice').firestore();
   const reference = doc(database, 'users/alice/experiments/experiment-1');
-  await assertSucceeds(setDoc(reference, validExperiment()));
+  const experiment = validExperiment();
+  await assertSucceeds(setDoc(reference, experiment));
   await assertSucceeds(updateDoc(reference, { notes: '固定粉量與濾杯，只改變水溫', updatedAt: Timestamp.now() }));
   await assertSucceeds(getDoc(reference));
-  await assertSucceeds(updateDoc(reference, { deletedAt: Timestamp.now(), updatedAt: Timestamp.now() }));
+  await assertFails(updateDoc(reference, { deletedAt: Timestamp.now(), updatedAt: Timestamp.now() }));
+  await assertSucceeds(setDoc(reference, {
+    createdAt: experiment.createdAt,
+    updatedAt: Timestamp.now(),
+    syncRevision: 3,
+    deletedAt: Timestamp.now()
+  }));
   await assertFails(deleteDoc(reference));
   await assertFails(getDoc(doc(testEnvironment.authenticatedContext('bob').firestore(), 'users/alice/experiments/experiment-1')));
 });
