@@ -681,7 +681,7 @@ test('timer reminds at bloom and fills elapsed time into the brew form', async (
 
 test('bean roast-date filter narrows and restores the active bean list', async ({ page }) => {
   await page.clock.install({ time: new Date('2026-12-09T04:00:00.000Z') });
-  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.evaluate(() => localStorage.setItem('brewlab-theme', 'dark'));
   await page.reload();
   await page.locator('[data-page="beans"]:visible').click();
   const filter = page.locator('#bean-freshness-filter');
@@ -731,7 +731,9 @@ test('bean roast-date filter narrows and restores the active bean list', async (
   expect(toolbarLayout.rightInset).toBeGreaterThanOrEqual(10);
   expect(toolbarLayout.documentWidth).toBeLessThanOrEqual(toolbarLayout.viewportWidth);
   const darkSurface = await page.locator('.bean-toolbar').evaluate(element => getComputedStyle(element).backgroundColor);
-  await page.emulateMedia({ colorScheme: 'light' });
+  await page.evaluate(() => localStorage.setItem('brewlab-theme', 'light'));
+  await page.reload();
+  await page.locator('[data-page="beans"]:visible').click();
   const lightLayout = await page.locator('.bean-toolbar').evaluate(element => ({
     surface: getComputedStyle(element).backgroundColor,
     cornerRadii: ['borderTopLeftRadius', 'borderTopRightRadius', 'borderBottomRightRadius', 'borderBottomLeftRadius']
