@@ -51,8 +51,16 @@ test('account status announces cloud hydration instead of hiding the status bann
 });
 
 test('account status offers explicit conflict choices and escapes record labels', async () => {
+  const authLabel = { textContent: '' };
+  const authButton = {
+    textContent: '',
+    disabled: false,
+    attributes: {},
+    querySelector(selector) { return selector === '.auth-button-label' ? authLabel : null; },
+    setAttribute(name, value) { this.attributes[name] = value; }
+  };
   const elements = new Map([
-    ['auth-button', { textContent: '', disabled: false }],
+    ['auth-button', authButton],
     ['auth-avatar', { textContent: '', title: '' }],
     ['data-mode-title', { textContent: '' }],
     ['data-mode-description', { textContent: '', setAttribute() {} }],
@@ -93,6 +101,8 @@ test('account status offers explicit conflict choices and escapes record labels'
   });
 
   controller.render();
+  assert.equal(authLabel.textContent, '登出同步');
+  assert.equal(authButton.attributes['aria-label'], '登出同步');
   assert.equal(elements.get('data-mode-title').textContent, '需要處理同步衝突');
   assert.match(elements.get('sync-conflicts').innerHTML, /&lt;img src=x onerror=alert\(1\)&gt;/);
   assert.doesNotMatch(elements.get('sync-conflicts').innerHTML, /<img src=x/);

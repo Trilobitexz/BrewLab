@@ -78,7 +78,7 @@ test('dashboard controller renders current metrics, recent brews, and recipe sho
   assert.match(elements.get('brew-activity-chart').innerHTML, /data-chart="dashboard"/);
   assert.match(elements.get('stats').innerHTML, />2<small[^>]*> 杯/);
   assert.match(elements.get('stats').innerHTML, /4\.0/);
-  assert.match(elements.get('stats').innerHTML, /豆款收藏，1 款/);
+  assert.match(elements.get('stats').innerHTML, /目前豆款，1 款/);
   assert.match(elements.get('recent-list').innerHTML, /&lt;新豆&gt;/);
   assert.ok(elements.get('recent-list').innerHTML.indexOf('newer') < elements.get('recent-list').innerHTML.indexOf('older'));
   assert.match(elements.get('mini-recipes').innerHTML, /晨間配方/);
