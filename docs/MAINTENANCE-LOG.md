@@ -11,7 +11,7 @@
 - **自我檢查：** Graphify CLI `0.9.127`；`graphify update . --force` 完成抽取並回報拓樸未變、輸出維持原快照；`graphify cycles --json` 回傳空陣列；`graphify god-nodes --json --top 20` 產生候選節點清單；`pnpm graphify:product` 產生 70 files／524 nodes／1,389 edges 的產品視圖；`git diff --check` 通過。未執行應用程式測試，本批只更新架構文件快照。
 - **錯誤／警告：** 完整圖 743 nodes／1,837 edges／37 communities，169 條 inferred 關係；8 個程式檔未抽出符號，另有 6 個檔案未分類。完整圖社群包含測試與工具節點，名稱僅供導覽。報告的來源標記維持 `a54067c2`；其後 `d31b9f2` 是測試斷言更新、`df612c6` 是 CSS 字級修正，重跑 Graphify 均未發現拓樸變化，因此 CLI 未重寫完整圖報告。
 - **根因與修正：** Graphify 靜態關係和社群標籤不等同執行時依賴；產品圖以 `src/`、`index.html`、`sw.js` 過濾測試及文件噪音。高連結數只作回看程式碼的線索，不單獨視為架構缺陷。
-- **推送／部署：** 修正提交 `df612c6d46a20835faf0df027161f69d4c57db75` 的 Actions [run #98](https://github.com/Trilobitexz/BrewLab/actions/runs/48601370716) 已完成，quality、deploy 及 Pages Smoke check 均成功；v0.18.6 已部署。此 Graphify 文件提交推送後會另觸發 workflow。
+- **推送／部署：** Graphify 快照 commit `1f1f20bce0841a1f0e9448ecb4550a83ccc15e31` 已推送至 `main`。GitHub Actions [run #99](https://github.com/Trilobitexz/BrewLab/actions/runs/48602989908) 的 quality、deploy 與 Pages Smoke check 均成功；網站版本 v0.18.6 已部署。程式修正的 run #98 同樣成功。
 - **未解事項／回復方式：** `src/app.js` 在產品圖有 123 條關係，是可評估的組裝入口集中度線索；專案文件也明確定位它為 Composition Root，無需因連結數立即拆分。沒有資料遷移或 Rules 變更；回復方式為 revert 快照提交。
 
 ### 2026-12-11｜v0.18.6｜總覽實驗室按鈕字級修正
@@ -33,7 +33,7 @@
 - **錯誤／警告：** GitHub Actions [run #96](https://github.com/Trilobitexz/BrewLab/actions/runs/48597836450) 的 quality job 有 57 項通過、8 項失敗、1 項略過；8 項是四個 UI 斷言在桌面 Chromium 和 iPhone WebKit 各失敗一次。deploy job skipped。
 - **根因與修正：** E2E 期待值仍使用視覺更新前的首頁功能文字、第五張已移除的卡片、舊的「豆款收藏」標籤和固定標題字級。已將斷言同步到目前 DOM 與主題 token 範圍；未發現產品執行錯誤。
 - **推送／部署：** commit `d31b9f2f19d2714281bcfb1cc90795bf9777f69d` 已推送至 `main`，本機與 `origin/main` 一致。Actions [run #97](https://github.com/Trilobitexz/BrewLab/actions/runs/48600302895) 的 quality 有 63 項通過、2 項失敗、1 項略過；剩餘字級問題與修正見本檔 v0.18.6 紀錄。deploy job skipped，Pages 未部署。
-- **未解事項／回復方式：** v0.18.6 修正待新 Actions 驗證桌面與 iPhone WebKit；若需回復測試契約，可 revert 本筆測試提交，不影響網站程式或使用者資料。
+- **未解事項／回復方式：** v0.18.6 修正已由 Actions #98 驗證桌面與 iPhone WebKit；若需回復測試契約，可 revert 本筆測試提交，不影響網站程式或使用者資料。
 
 ### 2026-12-10｜專案清理｜歷史視覺檢查記錄與暫存圖片
 
