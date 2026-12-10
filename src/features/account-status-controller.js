@@ -81,6 +81,7 @@ export function createAccountStatusController({
     const state = getState();
     const user = state.user;
     const button = document.getElementById('auth-button');
+    const buttonLabel = button?.querySelector('.auth-button-label');
     const avatar = document.getElementById('auth-avatar');
     const title = document.getElementById('data-mode-title');
     const description = document.getElementById('data-mode-description');
@@ -90,7 +91,10 @@ export function createAccountStatusController({
 
     if (button) {
       button.disabled = Boolean(state.authInitError);
-      button.textContent = user ? '登出同步' : '使用 Google 登入';
+      const label = user ? '登出同步' : '使用 Google 登入';
+      if (buttonLabel) buttonLabel.textContent = label;
+      else button.textContent = label;
+      button.setAttribute('aria-label', label);
     }
     if (avatar) {
       const name = user?.displayName?.trim() || '';

@@ -1,4 +1,4 @@
-const SHELL_CACHE = 'brewlab-shell-v0.18.4';
+const SHELL_CACHE = 'brewlab-shell-v0.18.5';
 const SHELL_FILES = [
   './',
   './index.html',

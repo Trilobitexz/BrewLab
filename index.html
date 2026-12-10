@@ -31,24 +31,23 @@
   <header class="topbar">
     <a class="brand" href="#home" aria-label="BrewLab 首頁"><span class="brand-mark"><img src="./coffee-bean.jpg" alt="" aria-hidden="true" width="37" height="37"></span><span><span class="brand-name">BrewLab</span><span class="brand-sub">your brew journal</span></span></a>
     <nav class="nav" aria-label="主要導覽"><button class="active" data-page="home">總覽</button><button data-page="history">實驗室</button><button data-page="beans">咖啡豆</button><button data-page="recipes">沖煮模板</button><button data-page="knowledge">咖啡知識</button><button data-page="settings">設定</button></nav>
-    <div class="top-actions"><button class="btn btn-light btn-small" id="auth-button" onclick="toggleAuth()">使用 Google 登入</button><div class="avatar" id="auth-avatar" title="本機資料">B</div></div>
+    <div class="top-actions"><button class="btn btn-light btn-small" id="auth-button" onclick="toggleAuth()"><svg class="auth-button-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="3.5"></circle><path d="M5.5 20c.7-3.5 3-5.3 6.5-5.3s5.8 1.8 6.5 5.3"></path></svg><span class="auth-button-label">使用 Google 登入</span></button><div class="avatar" id="auth-avatar" title="本機資料">B</div></div>
   </header>
   <div class="offline-banner" id="offline-banner" hidden role="status" aria-live="polite"></div>
   <main class="main">
     <section id="page-home" class="page active">
-      <div class="heading-row dashboard-intro"><div><div class="eyebrow" id="today-label">BREW JOURNAL</div><h1>早安，今天想沖哪一杯？</h1><p class="sub">每一次沖煮，都是更接近理想風味的一小步。</p></div><button class="btn btn-primary" onclick="openBrew()">＋ 新增沖煮紀錄</button><img class="dashboard-intro-art" src="./coffee-bean.jpg" alt="" aria-hidden="true" width="120" height="120"></div>
+      <div class="heading-row dashboard-intro"><div><div class="dashboard-date" id="today-label">今天</div><h1>沖煮日誌</h1><p class="sub">記下沖煮參數與品飲結果，回看每次調整。</p></div><button class="btn btn-primary" onclick="openBrew()">＋ 新增沖煮紀錄</button></div>
       <div class="demo-preview-note" id="demo-preview-note" hidden role="status"><span aria-hidden="true">✦</span><div><strong>範例體驗模式</strong><p>目前顯示預載的咖啡豆與沖煮紀錄，資料只存在這個瀏覽器。登入帳號會載入雲端資料，不會自動上傳這些範例。</p></div></div>
-      <section class="card demo-import-card" id="demo-import-card" hidden aria-labelledby="demo-import-title"><div><div class="eyebrow">QUICK START</div><h2 id="demo-import-title">用範例資料快速體驗</h2><p>這個帳號的豆款、模板與沖煮紀錄目前都是空的。匯入 3 款豆子、3 組模板和 4 筆沖煮紀錄，立即試用搜尋、篩選和風味比較。</p></div><button class="btn btn-primary" type="button" onclick="importDemoData()">一鍵匯入範例資料</button></section>
+      <section class="card demo-import-card" id="demo-import-card" hidden aria-labelledby="demo-import-title"><div><div class="eyebrow">初次使用</div><h2 id="demo-import-title">用範例資料快速體驗</h2><p>這個帳號的豆款、模板與沖煮紀錄目前都是空的。匯入 3 款豆子、3 組模板和 4 筆沖煮紀錄，立即試用搜尋、篩選和風味比較。</p></div><button class="btn btn-primary" type="button" onclick="importDemoData()">一鍵匯入範例資料</button></section>
       <div class="grid stats dashboard-stats" id="stats" data-scroll-reveal></div>
       <div class="dashboard-bento">
           <section class="card activity-card dashboard-tile dashboard-activity" id="brew-activity-card" data-scroll-reveal aria-labelledby="brew-activity-title">
-            <div class="card-head"><div><h2 id="brew-activity-title">近 7 天沖煮活動</h2><p>依個人時區統計每天的沖煮杯數</p></div><span class="activity-period">最近一週</span></div>
+            <div class="card-head"><div><h2 id="brew-activity-title">近 7 天沖煮活動</h2><p>每日杯數，依個人時區統計</p></div></div>
             <div class="activity-chart" id="brew-activity-chart"></div>
           </section>
-          <section class="feature-card dashboard-tile dashboard-next" data-scroll-reveal aria-labelledby="dashboard-next-title"><div class="eyebrow">YOUR NEXT CUP</div><h2 id="dashboard-next-title">從上次的好風味<br>繼續探索</h2><p>套用熟悉的參數開始，這次只改變一個變因。</p><button class="btn btn-small" onclick="openBrew()">開始記錄　→</button><img class="dashboard-next-art" src="./coffee-bean.jpg" alt="" aria-hidden="true" width="104" height="104"></section>
-          <section class="card template-mini dashboard-tile dashboard-recipes" data-scroll-reveal aria-labelledby="dashboard-recipes-title"><div class="card-head" style="padding:0 0 9px"><div><h2 id="dashboard-recipes-title">常用沖煮模板</h2></div><button class="btn btn-quiet btn-small" onclick="navigate('recipes')">管理</button></div><div id="mini-recipes"></div></section>
+          <section class="card template-mini dashboard-tile dashboard-recipes" data-scroll-reveal aria-labelledby="dashboard-recipes-title"><div class="card-head dashboard-recipes-head"><div><h2 id="dashboard-recipes-title">常用沖煮模板</h2></div><button class="btn btn-quiet btn-small" onclick="navigate('recipes')">管理</button></div><div id="mini-recipes"></div></section>
           <section class="card lab-entry-card dashboard-tile dashboard-lab" data-scroll-reveal aria-labelledby="lab-entry-title">
-            <div class="lab-entry-content"><div class="card-head"><div><div class="eyebrow">BREW LAB</div><h2 id="lab-entry-title">沖煮實驗室</h2><p>風味趨勢、雙杯比較與追蹤中的實驗，集中在同一個工作區。</p></div></div><ul class="lab-entry-points" aria-label="實驗室功能"><li>風味與參數分析</li><li>快速雙杯比較</li><li>同款豆實驗追蹤</li></ul><button class="btn btn-light btn-small lab-entry-cta" type="button" onclick="navigate('history')">查看實驗室　→</button></div>
+            <div class="lab-entry-content"><div class="card-head"><div><h2 id="lab-entry-title">沖煮實驗室</h2><p>在同一處分析風味、比較條件並追蹤實驗。</p></div></div><ul class="lab-entry-points" aria-label="實驗室功能"><li>風味與參數分析</li><li>雙杯比較</li><li>保存實驗組</li></ul><button class="btn btn-light btn-small lab-entry-cta" type="button" onclick="navigate('history')">查看實驗室　→</button></div>
             <div class="lab-entry-visual" aria-hidden="true">
               <span class="lab-entry-visual-label">慢慢滴濾，持續探索</span>
               <svg class="lab-drip-svg" viewBox="0 0 250 180" focusable="false">
@@ -71,11 +70,11 @@
               </svg>
             </div>
           </section>
-          <section class="card dashboard-tile dashboard-recent" data-scroll-reveal aria-labelledby="dashboard-recent-title"><div class="card-head"><div><h2 id="dashboard-recent-title">最近沖煮</h2><p>回顧每一次實驗的風味變化</p></div><button class="btn btn-quiet btn-small" onclick="navigate('history')">查看全部　→</button></div><div class="recent-list" id="recent-list"></div></section>
+          <section class="card dashboard-tile dashboard-recent" data-scroll-reveal aria-labelledby="dashboard-recent-title"><div class="card-head"><div><h2 id="dashboard-recent-title">最近沖煮</h2><p>按日期整理，點選紀錄可查看詳情</p></div><button class="btn btn-quiet btn-small" onclick="navigate('history')">查看全部　→</button></div><div class="recent-list" id="recent-list"></div></section>
       </div><div class="footer-note">BrewLab · 將日常沖煮，變成可回看的風味實驗</div>
     </section>
     <section id="page-history" class="page">
-      <div class="heading-row lab-intro"><div><div class="eyebrow">BREW LAB</div><h1>沖煮實驗室</h1><p class="sub">分析風味趨勢、比較沖煮條件，追蹤每次調整的結果。</p></div><button class="btn btn-primary" onclick="openBrew()">＋ 新增沖煮紀錄</button></div>
+      <div class="heading-row lab-intro"><div><div class="eyebrow">沖煮紀錄・比較・分析</div><h1>沖煮實驗室</h1><p class="sub">分析風味趨勢、比較沖煮條件，追蹤每次調整的結果。</p></div><button class="btn btn-primary" onclick="openBrew()">＋ 新增沖煮紀錄</button></div>
       <div class="lab-view-switcher" id="lab-view-switcher" role="tablist" aria-label="沖煮實驗室檢視">
         <button class="lab-view-tab" id="lab-tab-records" type="button" role="tab" aria-selected="true" aria-controls="lab-panel-records" tabindex="0" data-lab-view="records">紀錄清單</button>
         <button class="lab-view-tab" id="lab-tab-compare" type="button" role="tab" aria-selected="false" aria-controls="lab-panel-compare" tabindex="-1" data-lab-view="compare">比較與實驗 <span class="lab-tab-count" id="lab-selection-count" aria-label="已選紀錄數">0/2</span></button>
@@ -87,25 +86,25 @@
         <div class="card table-card"><table class="history-table"><thead><tr><th><span class="sr-only">選取比較紀錄</span></th><th>沖煮日期</th><th>咖啡豆</th><th>濾杯與參數</th><th>評分</th></tr></thead><tbody id="history-body"></tbody></table></div>
       </section>
       <section class="lab-view-panel lab-compare-panel" id="lab-panel-compare" role="tabpanel" aria-labelledby="lab-tab-compare" tabindex="0" data-lab-panel="compare" hidden>
-        <div class="lab-panel-heading"><div><div class="eyebrow">COMPARE &amp; TRACK</div><h2>比較與實驗</h2><p>先快速比較兩杯，再把 2–20 杯相同豆款的紀錄保存為實驗組，持續追蹤變因和結果。</p></div><button class="btn btn-quiet btn-small" id="lab-back-records" type="button" data-lab-view-target="records">← 回到紀錄清單</button></div>
+        <div class="lab-panel-heading"><div><div class="eyebrow">比較與追蹤</div><h2>比較與實驗</h2><p>先快速比較兩杯，再把 2–20 杯相同豆款的紀錄保存為實驗組，持續追蹤變因和結果。</p></div><button class="btn btn-quiet btn-small" id="lab-back-records" type="button" data-lab-view-target="records">← 回到紀錄清單</button></div>
         <div id="brew-compare-slot"></div>
-        <section class="lab-workbench" id="lab-workbench" aria-labelledby="experiments-title"><div class="experiments-section"><div class="experiments-heading"><div><div class="eyebrow">SAVED EXPERIMENTS</div><h3 id="experiments-title">已保存的實驗</h3><p>指定基準杯與主要變因，回看喜好、感官評分及風味標籤的變化。</p></div><button class="btn btn-light" type="button" onclick="openExperiment()">＋ 建立實驗</button></div><div id="experiment-list" class="experiment-list"></div></div></section>
+        <section class="lab-workbench" id="lab-workbench" aria-labelledby="experiments-title"><div class="experiments-section"><div class="experiments-heading"><div><div class="eyebrow">已保存實驗</div><h3 id="experiments-title">已保存的實驗</h3><p>指定基準杯與主要變因，回看喜好、感官評分及風味標籤的變化。</p></div><button class="btn btn-light" type="button" onclick="openExperiment()">＋ 建立實驗</button></div><div id="experiment-list" class="experiment-list"></div></div></section>
       </section>
       <section class="lab-view-panel lab-charts-panel" id="lab-panel-charts" role="tabpanel" aria-labelledby="lab-tab-charts" tabindex="0" data-lab-panel="charts" hidden>
-        <div class="lab-panel-heading"><div><div class="eyebrow">FLAVOR &amp; PARAMETER CHARTS</div><h2>風味圖表</h2><p>查看個人感官趨勢與參數關聯線索；圖表描述紀錄，不代表沖煮因果。</p></div></div>
+        <div class="lab-panel-heading"><div><div class="eyebrow">風味與參數</div><h2>風味圖表</h2><p>查看個人感官趨勢與參數關聯線索；圖表描述紀錄，不代表沖煮因果。</p></div></div>
         <div id="flavor-analysis"></div>
       </section>
     </section>
     <section id="page-beans" class="page">
-      <div class="heading-row page-intro"><div><div class="eyebrow">BEAN LIBRARY</div><h1>我的咖啡豆</h1><p class="sub">整理豆款資料，追蹤每款豆子的沖煮表現；養豆與賞味提示只供參考，實際狀態依烘焙及包裝而異。</p></div><button class="btn btn-primary" data-catalog-action="open-bean">＋ 新增咖啡豆</button></div>
+      <div class="heading-row page-intro"><div><div class="eyebrow">豆款整理</div><h1>我的咖啡豆</h1><p class="sub">整理豆款資料，追蹤每款豆子的沖煮表現；養豆與賞味提示只供參考，實際狀態依烘焙及包裝而異。</p></div><button class="btn btn-primary" data-catalog-action="open-bean">＋ 新增咖啡豆</button></div>
       <div class="toolbar bean-toolbar"><div class="filters"><input class="control search" id="bean-search" placeholder="搜尋豆款、產區…"><label class="bean-freshness-filter">烘焙狀態<select class="control" id="bean-freshness-filter" aria-label="依烘焙日期篩選豆款"><option value="all">全部狀態</option></select></label><button class="btn btn-light btn-small" id="show-archived-beans" type="button" aria-pressed="false">查看已封存</button></div><span class="pill" id="bean-count"></span></div><div class="grid cards-grid" id="bean-grid"></div>
     </section>
     <section id="page-recipes" class="page">
-      <div class="heading-row page-intro"><div><div class="eyebrow">BREW RECIPES</div><h1>沖煮模板</h1><p class="sub">保存測試過的參數，下一杯一鍵套用。</p></div><button class="btn btn-primary" data-catalog-action="open-recipe">＋ 建立模板</button></div>
+      <div class="heading-row page-intro"><div><div class="eyebrow">沖煮方法</div><h1>沖煮模板</h1><p class="sub">保存測試過的參數，下一杯一鍵套用。</p></div><button class="btn btn-primary" data-catalog-action="open-recipe">＋ 建立模板</button></div>
       <div class="grid cards-grid" id="recipe-grid"></div>
     </section>
     <section id="page-knowledge" class="page">
-      <div class="heading-row page-intro"><div><div class="eyebrow">COFFEE KNOWLEDGE</div><h1>咖啡知識</h1><p class="sub">從豆種、烘焙到沖煮，建立自己的風味理解。</p></div></div>
+      <div class="heading-row page-intro"><div><div class="eyebrow">閱讀與練習</div><h1>咖啡知識</h1><p class="sub">從豆種、烘焙到沖煮，建立自己的風味理解。</p></div></div>
       <div class="knowledge-intro"><span class="knowledge-intro-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M12 7.3c-2.3-1.8-5.1-2.4-8.5-1.7v13.8c3.4-.7 6.2-.1 8.5 1.7 2.3-1.8 5.1-2.4 8.5-1.7V5.6c-3.4-.7-6.2-.7-8.5 1.7Z"/><path d="M12 7.5v13.2"/></svg></span><div><strong>咖啡沒有唯一標準答案</strong><p>從一個沖煮問題開始，依序認識豆子、方法與萃取。內容會標出資料性質和參考來源；風味描述是常見傾向，不是每杯都會出現的保證。</p></div></div>
       <div class="knowledge-evidence-legend"><strong>怎麼看內容標示</strong><span><b>研究整理</b>　連結研究或感官資料，並保留研究適用範圍。</span><span><b>沖煮建議</b>　可重複嘗試的起始方向，仍要依豆子與喜好調整。</span><span><b>常見傾向</b>　常被描述的風味線索，不是每支豆子都會符合。</span></div>
       <div class="knowledge-tabs" id="knowledge-tabs" role="group" aria-label="知識內容分類">
@@ -115,31 +114,31 @@
       </div>
       <div class="knowledge-panel active" id="knowledge-panel-quick">
         <section class="knowledge-section" id="knowledge-troubleshooter">
-          <div class="knowledge-section-heading"><div><div class="eyebrow">BREW TROUBLESHOOTER</div><h2>這杯喝起來怎麼了？</h2><p>選一個最明顯的感受，先測試一項調整，再用下一筆紀錄比較。</p></div><span class="knowledge-section-icon">⌕</span></div>
+          <div class="knowledge-section-heading"><div><div class="eyebrow">沖煮調整</div><h2>這杯喝起來怎麼了？</h2><p>選一個最明顯的感受，先測試一項調整，再用下一筆紀錄比較。</p></div><span class="knowledge-section-icon">⌕</span></div>
           <div class="troubleshooter-layout"><div class="field"><label for="brew-symptom">我遇到的狀況</label><select id="brew-symptom" class="control"><option value="sour">酸得尖銳、喝起來空</option><option value="bitter">苦澀或乾燥感明顯</option><option value="weak">味道太淡、像水</option><option value="strong">太濃、厚重或不平衡</option><option value="fast">手沖流得太快</option><option value="slow">手沖流得太慢</option><option value="uneven">每一口差異大、不穩定</option></select><small class="field-hint">最近沖煮：<span id="troubleshooter-brew-context">尚無沖煮紀錄</span></small></div><div class="troubleshooter-result" id="troubleshooter-result" aria-live="polite"></div></div>
           <p class="knowledge-caveat">感官描述不是萃取診斷儀器。豆子烘焙、品種、水質與個人味覺都會影響判斷；若原本的明亮酸甜正合你意，不必為了符合標準而改配方。</p>
         </section>
         <section class="knowledge-section" id="knowledge-personal">
-          <div class="knowledge-section-heading"><div><div class="eyebrow">BASED ON YOUR JOURNAL</div><h2>從你的豆款與沖煮紀錄開始</h2><p>根據已填的烘焙度、處理法與最近一次沖煮，整理可能用得上的文章。</p></div></div>
+          <div class="knowledge-section-heading"><div><div class="eyebrow">依沖煮紀錄</div><h2>從你的豆款與沖煮紀錄開始</h2><p>根據已填的烘焙度、處理法與最近一次沖煮，整理可能用得上的文章。</p></div></div>
           <div class="knowledge-recommendations" id="knowledge-recommendations"></div>
         </section>
       </div>
       <div class="knowledge-panel" id="knowledge-panel-browse" hidden>
         <section class="knowledge-section" id="knowledge-library">
-          <div class="knowledge-section-heading"><div><div class="eyebrow">KNOWLEDGE LIBRARY</div><h2>找一個主題開始</h2><p>搜尋關鍵字，或選擇分類縮小範圍。</p></div><button class="knowledge-chip" id="knowledge-bookmarks-filter" data-knowledge-bookmarks-filter type="button" aria-pressed="false">只看收藏 ☆</button></div>
+          <div class="knowledge-section-heading"><div><div class="eyebrow">知識主題</div><h2>找一個主題開始</h2><p>搜尋關鍵字，或選擇分類縮小範圍。</p></div><button class="knowledge-chip" id="knowledge-bookmarks-filter" data-knowledge-bookmarks-filter type="button" aria-pressed="false">只看收藏 ☆</button></div>
           <div class="knowledge-tools"><label class="knowledge-search-wrap"><span aria-hidden="true">⌕</span><input class="control knowledge-search" id="knowledge-search" type="search" placeholder="搜尋沖煮方法、品種、風味…"></label><div class="knowledge-categories" id="knowledge-categories" aria-label="咖啡知識分類"></div></div>
           <div class="knowledge-result-note" id="knowledge-result-note" aria-live="polite"></div>
           <div class="grid knowledge-grid" id="knowledge-grid"></div>
         </section>
         <section class="knowledge-section" id="knowledge-comparisons">
-          <div class="knowledge-section-heading"><div><div class="eyebrow">QUICK COMPARISON</div><h2>想比較差異？</h2><p>比較常見做法和風味傾向，不代表好壞排名或固定結果。</p></div></div>
+          <div class="knowledge-section-heading"><div><div class="eyebrow">方法比較</div><h2>想比較差異？</h2><p>比較常見做法和風味傾向，不代表好壞排名或固定結果。</p></div></div>
           <div class="comparison-tabs" id="comparison-tabs"></div><div class="comparison-display" id="comparison-display"></div>
         </section>
-        <div class="knowledge-sources"><div><div class="eyebrow">KEEP LEARNING</div><h2>延伸閱讀</h2><p>知識卡片的資料性質與來源都有標示。點選連結閱讀完整說明。</p></div><div class="knowledge-source-links" id="knowledge-sources"></div></div>
+        <div class="knowledge-sources"><div><div class="eyebrow">延伸閱讀</div><h2>延伸閱讀</h2><p>知識卡片的資料性質與來源都有標示。點選連結閱讀完整說明。</p></div><div class="knowledge-source-links" id="knowledge-sources"></div></div>
       </div>
       <div class="knowledge-panel" id="knowledge-panel-learn" hidden>
         <section class="knowledge-section" id="knowledge-learning">
-          <div class="knowledge-section-heading"><div><div class="eyebrow">LEARNING PATH</div><h2>新手學習路徑</h2><p>按順序建立概念，也可以依興趣跳著讀。進度會保存在目前的瀏覽器。</p></div><span class="knowledge-progress" id="knowledge-progress-label">0 / 6 完成</span></div>
+          <div class="knowledge-section-heading"><div><div class="eyebrow">入門路徑</div><h2>新手學習路徑</h2><p>按順序建立概念，也可以依興趣跳著讀。進度會保存在目前的瀏覽器。</p></div><span class="knowledge-progress" id="knowledge-progress-label">0 / 6 完成</span></div>
           <div class="learning-path" id="learning-path"></div>
           <div class="glossary-heading"><div><h3>咖啡術語小字典</h3><p>沖煮和品飲時常遇到的詞，一句話看懂。</p></div><label class="glossary-search"><span aria-hidden="true">⌕</span><input id="glossary-search" type="search" placeholder="搜尋術語…"></label></div>
           <div class="glossary-grid" id="glossary-grid"></div>
@@ -147,10 +146,10 @@
       </div>
     </section>
     <section id="page-settings" class="page">
-      <div class="heading-row page-intro"><div><div class="eyebrow">PREFERENCES</div><h1>設定</h1><p class="sub">管理沖煮預設、資料匯入與備份。</p></div></div>
+      <div class="heading-row page-intro"><div><div class="eyebrow">個人偏好</div><h1>設定</h1><p class="sub">管理沖煮預設、資料匯入與備份。</p></div></div>
       <div class="settings-stack">
-      <section class="card appearance-panel" aria-labelledby="appearance-title"><div class="settings-panel-heading"><div class="eyebrow">APPEARANCE</div><h2 id="appearance-title">外觀主題</h2><p>調整畫面明暗，閱讀對比依 WCAG 2.1 AA 設計。</p></div><fieldset class="theme-options"><legend>選擇介面主題</legend><label class="theme-option"><input type="radio" name="theme-mode" value="system"><span><strong>跟隨裝置</strong><small>使用手機或電腦的外觀設定</small></span><span class="theme-preview theme-preview-system" aria-hidden="true"></span></label><label class="theme-option"><input type="radio" name="theme-mode" value="light"><span><strong>溫潤紙張</strong><small>暖白底色與咖啡色文字</small></span><span class="theme-preview theme-preview-light" aria-hidden="true"></span></label><label class="theme-option"><input type="radio" name="theme-mode" value="dark"><span><strong>深焙炭黑</strong><small>炭黑底色與暖白文字</small></span><span class="theme-preview theme-preview-dark" aria-hidden="true"></span></label></fieldset><p class="theme-mode-status" id="theme-mode-status" role="status" aria-live="polite">目前外觀：跟隨裝置</p></section>
-      <section class="card settings-panel" aria-labelledby="settings-preferences-title"><div class="settings-panel-heading"><div class="eyebrow">BREW PREFERENCES</div><h2 id="settings-preferences-title">地區與沖煮預設</h2><p>設定常用單位和預設參數，記錄時會自動帶入。</p></div><form id="settings-form"><div class="form-grid">
+      <section class="card appearance-panel" aria-labelledby="appearance-title"><div class="settings-panel-heading"><div class="eyebrow">外觀</div><h2 id="appearance-title">外觀主題</h2><p>調整畫面明暗，閱讀對比依 WCAG 2.1 AA 設計。</p></div><fieldset class="theme-options"><legend>選擇介面主題</legend><label class="theme-option"><input type="radio" name="theme-mode" value="system"><span><strong>跟隨裝置</strong><small>使用手機或電腦的外觀設定</small></span><span class="theme-preview theme-preview-system" aria-hidden="true"></span></label><label class="theme-option"><input type="radio" name="theme-mode" value="light"><span><strong>溫潤紙張</strong><small>暖白底色與咖啡色文字</small></span><span class="theme-preview theme-preview-light" aria-hidden="true"></span></label><label class="theme-option"><input type="radio" name="theme-mode" value="dark"><span><strong>深焙炭黑</strong><small>炭黑底色與暖白文字</small></span><span class="theme-preview theme-preview-dark" aria-hidden="true"></span></label></fieldset><p class="theme-mode-status" id="theme-mode-status" role="status" aria-live="polite">目前外觀：跟隨裝置</p></section>
+      <section class="card settings-panel" aria-labelledby="settings-preferences-title"><div class="settings-panel-heading"><div class="eyebrow">沖煮偏好</div><h2 id="settings-preferences-title">地區與沖煮預設</h2><p>設定常用單位和預設參數，記錄時會自動帶入。</p></div><form id="settings-form"><div class="form-grid">
         <div class="section-label">地區與單位</div>
         <div class="field"><label>介面語言</label><div class="settings-static-value">繁體中文</div><small class="field-hint">目前介面提供繁體中文，其他語言尚未完成翻譯。</small><input name="locale" type="hidden" value="zh-TW"></div>
         <div class="field"><label for="settings-timezone">時區</label><select id="settings-timezone" name="timezone"><option value="Asia/Taipei">台北（UTC+8）</option><option value="Asia/Tokyo">東京（UTC+9）</option><option value="Asia/Seoul">首爾（UTC+9）</option><option value="Asia/Singapore">新加坡（UTC+8）</option><option value="Asia/Hong_Kong">香港（UTC+8）</option><option value="Australia/Sydney">雪梨（UTC+10／+11）</option><option value="Europe/London">倫敦（UTC+0／+1）</option><option value="Europe/Paris">巴黎（UTC+1／+2）</option><option value="America/Los_Angeles">洛杉磯（UTC−8／−7）</option><option value="America/New_York">紐約（UTC−5／−4）</option><option value="UTC">協調世界時（UTC）</option></select><small class="field-hint">影響沖煮紀錄日期、時間與近 7 天統計。</small></div>
@@ -168,16 +167,16 @@
         <div class="field full"><label for="settings-grind">預設研磨設定 <span>依磨豆機標示或個人描述記錄</span></label><input id="settings-grind" name="grind" maxlength="120" placeholder="例如 6/12 參考位置、中細"><small class="field-hint">BrewLab 的 Bodum 轉盤以 12 格記錄參考同步更新此欄；數字不是原機刻度值，也可自行輸入實際標示或文字。</small></div>
         <div class="field full grinder-dial-field" data-grinder-dial-host hidden></div>
       </div><p class="settings-unit-note">沖煮紀錄會依偏好顯示單位；本機與雲端仍以公克（g）、攝氏（°C）標準化保存，備份格式保持相容。</p><div class="modal-actions"><button class="btn btn-primary">儲存基本設定</button></div></form></section>
-      <section class="settings-data-section" aria-labelledby="data-management-title"><div class="settings-panel-heading"><div class="eyebrow">DATA MANAGEMENT</div><h2 id="data-management-title">資料管理與備份</h2><p>匯入本機資料、下載備份，並查看目前資料儲存位置。</p></div><div class="settings-data-grid">
-        <section class="card local-import-card" id="local-import-card" hidden aria-labelledby="local-import-title"><div><div class="eyebrow">LOCAL DATA</div><h3 id="local-import-title">匯入這個瀏覽器的個人資料</h3><p id="local-import-summary"></p><p class="local-import-note">這會把可匯入資料新增到目前登入的帳號。本機資料會保留；已存在的雲端資料不會被覆寫。</p></div><button class="btn btn-primary" type="button" data-local-import>檢視並匯入</button></section>
-        <section class="card data-mode-card" aria-labelledby="data-mode-title"><span class="data-mode-icon" aria-hidden="true">⇄</span><div class="data-mode-copy"><div class="eyebrow">SYNC STATUS</div><h3 id="data-mode-title">本機儲存</h3><p id="data-mode-description">登入 Google 帳號後同步到你的 Firebase 個人資料。</p></div><div id="sync-conflicts" class="sync-conflict-list" aria-live="polite" hidden></div></section>
-        <section class="data-export" aria-labelledby="data-export-title"><div><div class="eyebrow">DATA PORTABILITY</div><h3 id="data-export-title">匯出與還原個人資料</h3><p>JSON 備份包含豆款、模板、沖煮紀錄、實驗與偏好；還原會先預覽並只新增資料，重複項目略過，現有內容不會被覆寫。CSV 僅包含沖煮紀錄。</p></div><div class="data-export-actions"><button class="btn btn-light" id="data-export-json" type="button">下載 JSON 完整備份</button><button class="btn btn-light" id="backup-file-select" type="button">選擇備份檔還原</button><button class="btn btn-light" id="data-export-csv" type="button">下載沖煮紀錄 CSV</button><input id="backup-file" type="file" accept=".json,application/json" hidden></div><div id="backup-import-preview" class="backup-import-preview" hidden aria-live="polite"></div></section>
+      <section class="settings-data-section" aria-labelledby="data-management-title"><div class="settings-panel-heading"><div class="eyebrow">資料</div><h2 id="data-management-title">資料管理與備份</h2><p>匯入本機資料、下載備份，並查看目前資料儲存位置。</p></div><div class="settings-data-grid">
+        <section class="card local-import-card" id="local-import-card" hidden aria-labelledby="local-import-title"><div><div class="eyebrow">本機資料</div><h3 id="local-import-title">匯入這個瀏覽器的個人資料</h3><p id="local-import-summary"></p><p class="local-import-note">這會把可匯入資料新增到目前登入的帳號。本機資料會保留；已存在的雲端資料不會被覆寫。</p></div><button class="btn btn-primary" type="button" data-local-import>檢視並匯入</button></section>
+        <section class="card data-mode-card" aria-labelledby="data-mode-title"><span class="data-mode-icon" aria-hidden="true">⇄</span><div class="data-mode-copy"><div class="eyebrow">同步狀態</div><h3 id="data-mode-title">本機儲存</h3><p id="data-mode-description">登入 Google 帳號後同步到你的 Firebase 個人資料。</p></div><div id="sync-conflicts" class="sync-conflict-list" aria-live="polite" hidden></div></section>
+        <section class="data-export" aria-labelledby="data-export-title"><div><div class="eyebrow">備份與還原</div><h3 id="data-export-title">匯出與還原個人資料</h3><p>JSON 備份包含豆款、模板、沖煮紀錄、實驗與偏好；還原會先預覽並只新增資料，重複項目略過，現有內容不會被覆寫。CSV 僅包含沖煮紀錄。</p></div><div class="data-export-actions"><button class="btn btn-light" id="data-export-json" type="button">下載 JSON 完整備份</button><button class="btn btn-light" id="backup-file-select" type="button">選擇備份檔還原</button><button class="btn btn-light" id="data-export-csv" type="button">下載沖煮紀錄 CSV</button><input id="backup-file" type="file" accept=".json,application/json" hidden></div><div id="backup-import-preview" class="backup-import-preview" hidden aria-live="polite"></div></section>
         <details class="card data-privacy" id="data-privacy" aria-labelledby="data-privacy-title"><summary id="data-privacy-title"><span><strong>資料儲存與隱私</strong><small>查看資料所在位置、同步方式和目前限制</small></span><span class="privacy-toggle" aria-hidden="true">⌄</span></summary><div class="privacy-content"><section><h4>主要資料</h4><p>未登入時，豆款、模板、沖煮紀錄和實驗保存在這個瀏覽器。登入後，BrewLab 會載入目前 Google 帳號專屬的 Firebase 雲端資料；不會自動把本機資料合併上傳。</p></section><section><h4>裝置與同步</h4><p>雲端修改等待上傳時，待同步佇列先保存在此裝置；若瀏覽器儲存不可用，可能暫時只保存在目前分頁。離線或清除瀏覽器資料可能影響尚未同步的修改；請在設定確認同步完成，並定期下載 JSON 備份。登入後同步會以文件版本阻止舊裝置覆蓋較新的雲端資料；偵測到衝突時，請在下方選擇保留此裝置版本或採用雲端版本。登出不會刪除雲端資料。</p></section><section><h4>本機偏好</h4><p>外觀主題，以及咖啡知識的收藏與學習進度，只保存在目前瀏覽器，不會同步到 Firebase，也不包含在 JSON 雲端資料備份中。</p></section><section><h4>匯出與刪除</h4><p>JSON 備份可攜帶豆款、模板、沖煮、實驗和沖煮偏好；CSV 僅含沖煮紀錄。逐筆刪除會清除該筆文件內容，只保留建立時間、更新時間、刪除標記和同步版本等中繼資料，以防舊裝置讓資料復活；目前沒有 App 內垃圾桶或刪除整個 Firebase 帳號及其全部雲端資料的流程。登出不會刪除雲端資料。</p></section></div></details>
       </div></section>
       <section class="card settings-panel about-panel" aria-labelledby="about-title">
-        <div class="settings-panel-heading"><div class="eyebrow">ABOUT BREWLAB</div><h2 id="about-title">關於 BrewLab</h2><p>認識目前版本、更新內容與專案支援方式。</p></div>
-        <div class="about-identity"><img src="./coffee-bean.svg" alt="" width="42" height="42"><div><strong>BrewLab 手沖咖啡實驗室</strong><p>用紀錄和小實驗，找到自己喜歡的沖煮方式。</p></div><span class="about-version"><small>目前版本</small><strong id="app-version">v0.18.4</strong></span></div>
-        <section class="about-release" aria-labelledby="about-release-title"><div><div class="eyebrow" id="about-release-title">最新更新 · v0.18.4</div><p>更新摘要：統一豆款、模板、知識與設定頁的紙感標題面板，並調整深淺色與手機版層次。</p></div><a href="https://github.com/Trilobitexz/BrewLab/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer">完整更新紀錄<span aria-hidden="true">↗</span></a></section>
+        <div class="settings-panel-heading"><div class="eyebrow">專案資訊</div><h2 id="about-title">關於 BrewLab</h2><p>認識目前版本、更新內容與專案支援方式。</p></div>
+        <div class="about-identity"><img src="./coffee-bean.svg" alt="" width="42" height="42"><div><strong>BrewLab 手沖咖啡實驗室</strong><p>用紀錄和小實驗，找到自己喜歡的沖煮方式。</p></div><span class="about-version"><small>目前版本</small><strong id="app-version">v0.18.5</strong></span></div>
+        <section class="about-release" aria-labelledby="about-release-title"><div><div class="eyebrow" id="about-release-title">最新更新 · v0.18.5</div><p>更新摘要：整理全站資訊層級、資料卡與手機操作版面，並建立後續介面共用的設計原則。</p></div><a href="https://github.com/Trilobitexz/BrewLab/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer">完整更新紀錄<span aria-hidden="true">↗</span></a></section>
         <nav class="about-links" aria-label="BrewLab 資訊與支援"><a href="#data-privacy-title" data-open-data-privacy>資料儲存與隱私說明<span aria-hidden="true">›</span></a><a href="https://github.com/Trilobitexz/BrewLab/issues/new" target="_blank" rel="noopener noreferrer">回報問題<span aria-hidden="true">↗</span></a></nav>
       </section>
       </div>

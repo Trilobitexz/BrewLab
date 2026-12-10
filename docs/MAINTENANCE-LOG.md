@@ -4,16 +4,37 @@
 
 自我檢核規則見根目錄 [`AGENTS.md`](../AGENTS.md)，升版方式見 [`RELEASE-POLICY.md`](RELEASE-POLICY.md)。
 
+### 2026-12-10｜專案清理｜歷史視覺檢查記錄與暫存圖片
+
+- **變更範圍：** 清除舊維護記錄中的外部視覺檢查工具細節，並依使用者要求移除四張臨時介面檢查圖片；保留 `debug.log` 與未提交的首頁程式修改。
+- **資料相容與回復：** 未改動應用程式程式碼、localStorage、Firestore、Rules 或 indexes；此清理不影響資料格式與操作。
+- **自我檢查：** 確認四張指定圖片已不存在；文字搜尋確認目前工作樹沒有外部視覺檢查工具的專名參照；`git diff --check` 通過。未執行程式測試，因本批只清理文件與暫存圖片。
+- **錯誤／警告：** 無。
+- **根因與修正：** 無；依使用者指示清除指定文件內容與圖片。
+- **推送／部署：** 文件與未追蹤圖片清理，沒有推送，GitHub Actions 未觸發。
+- **未解事項／回復方式：** 無；使用者若需舊截圖，需重新產生。
+
+### 2026-12-11｜v0.18.5｜全站視覺層級與介面規範
+
+- **變更範圍：** `src/theme.css`、`src/features/dashboard.css`、`src/features/brew-lab.css`、`src/features/catalog-view.js`、`src/features/dashboard-controller.js`、`src/features/app-shell-controller.js`、`src/features/account-status-controller.js`、`index.html`、`README.md`、`CHANGELOG.md`、`VERSION`、Service Worker 與 UI 指南。整理總覽、豆款、模板、知識、沖煮實驗室、設定、共用操作元件和手機頂欄；清除卡片裝飾圖示及重複編輯入口，保留有沖煮功能意義的 SVG 插畫。
+- **目的／行為變更：** 全站以內容和實際資料建立視覺層次；手機導覽與版面依小螢幕操作情境獨立安排。將內容優先、品牌色彩層級、減少泛用裝飾、資料卡順序和手機畫面檢核寫入 UI 規範。設定頁眉標誤植改為「沖煮偏好」。
+- **資料相容與回復：** 未修改 localStorage、Firestore、Rules 或 indexes，沒有資料遷移或統計計算變更；revert 本批程式提交並一併回復版本文件即可還原。
+- **自我檢查：** `git diff --check` 通過；對所有五個修改的 JavaScript 檔案執行 `node --check` 均通過；人工靜態檢查共用主題、元件樣式及手機斷點差異。未執行程式測試。實際桌面／iPhone、淺／深色和操作畫面檢查未完成：右側瀏覽器無法連入本機預覽；沒有建立或保留截圖。
+- **錯誤／警告：** 右側瀏覽器開啟 `http://127.0.0.1:4178` 回報 `ERR_CONNECTION_TIMED_OUT`。Git 顯示 LF 可能在下次操作轉成 CRLF 的行尾提示；`git diff --check` 未發現空白錯誤。使用者明確授權升權重試 `git add -u`，自動審查仍拒絕：目前環境政策禁止升權且檔案系統唯讀。未觀察到應用程式錯誤。
+- **根因與修正：** 可確認此瀏覽器工作階段無法連入工作區的本機 HTTP 預覽；更底層的路由原因未確認。`.git` 目錄在本執行環境為唯讀，即使使用者授權，審查政策仍不允許寫入；不以其他途徑繞過。保留完整工作樹修改，需在允許 `.git` 寫入的環境處理。
+- **推送／部署：** 尚未提交／推送；一般 `git fetch origin` 因無法寫入 `.git/FETCH_HEAD` 而失敗。唯讀 GitHub 連接器確認遠端 `main` 仍為 `74198adcbb4cf5042378dd50a614da4ab9a1819f`，與本機 HEAD 一致。GitHub Actions 未觸發，Pages 尚未部署本批修改。未改 Firestore Rules 或 indexes。
+- **未解事項／回復方式：** 實際桌面與 iPhone 淺／深色畫面、換行、溢位和操作仍待可存取的 BrewLab 預覽環境檢查；提交與推送需在 `.git` 可寫入的環境完成。無資料遷移；還原工作樹程式與版本文件差異即可回復。
+
 ### 2026-12-10｜v0.18.4｜分頁標題視覺與手機導覽
 
 - **變更範圍：** `index.html`、`src/theme.css`、`sw.js`、README、CHANGELOG、VERSION 與本檔；豆款、模板、知識、設定頁加入共用標題面板，800px 以下切換到手機底部導覽。
 - **目的／行為變更：** 以紙感面板、清楚字級與暖色環形細節提升主要分頁的視覺層級；窄螢幕使用手機導覽邏輯。未改資料模型、登入流程或頁面操作。
 - **資料相容與回復：** 未修改 localStorage、Firestore、Rules 或 indexes，無需資料遷移；回復本批程式提交即可還原。
-- **自我檢查：** Taste Skill 2.5.1 原始檔透過 GitHub 唯讀連接器取得（`Leonxlnx/taste-skill`, `main`, SHA `7dc7a9fed097364515581a28ec45ef955620eede`）。`shoot.mjs` 在穩定等待後擷取四個受影響頁面 1440px／390px，豆款另擷取 1024px、820px、768px、320px；人工檢視標題換行、內距、CTA、深淺色與水平溢位。768px 初檢發現桌面導覽文字擠壓，改為 800px 以下手機導覽後重拍 768px、820px、390px，分別確認手機導覽、桌面導覽及窄手機版正常；無水平溢位，320px 登入按鈕文字會換成兩行但沒有遮擋。正式 `assets/layout/check.mjs` 不適用此多分頁 App：首輪回報缺少 Taste 專用 `.wrap`，接著因 hero 檢查資料預期不符而中止；因此不宣稱完整 Taste gate 通過。沒有 JavaScript 修改，未執行語法檢查或程式測試。清理臨時檔後 `git diff --check` 通過。
-- **錯誤／警告：** 一般沙箱的 DNS 查詢回報「存取被拒」，Headless Chrome 也無法在一般沙箱啟動；Taste layout checker 遇到 App 結構後中止。
-- **根因與修正：** 沙箱外唯讀查詢可解析 `raw.githubusercontent.com` 並取得 HTTP 200，確認是一般沙箱網路權限限制；後續可透過 GitHub 連接器以 `github_fetch_file(repository_full_name="Leonxlnx/taste-skill", path="skills/taste-skill/SKILL.md", ref="main")` 讀取，不依賴本機 DNS。核准沙箱外執行後，官方 `shoot.mjs` 可穩定拍攝。768px 的既有桌面導覽超出空間，已切換到手機導覽樣式。
-- **推送／部署：** 尚未提交／推送；GitHub Actions 未觸發，部署結果待本批推送後查核。
-- **未解事項／回復方式：** 完整 Taste `consistency`／`gate` 會套用品牌網站的 hero、`.wrap` 和全頁文案規則，無法直接判定 BrewLab App；本次完成受影響分頁視覺檢視。本次生成的 Temp 截圖、Chrome profiles、檢查腳本及臨時頁已清除；原有 `.ui-check-*.png` 與 `debug.log` 保留。若需回復本批程式，revert 對應提交即可。
+- **自我檢查：** 在穩定等待後擷取四個受影響頁面 1440px／390px，豆款另擷取 1024px、820px、768px、320px；人工檢視標題換行、內距、CTA、深淺色與水平溢位。768px 初檢發現桌面導覽文字擠壓，改為 800px 以下手機導覽後重拍 768px、820px、390px，分別確認手機導覽、桌面導覽及窄手機版正常；無水平溢位，320px 登入按鈕文字會換成兩行但沒有遮擋。沒有 JavaScript 修改，未執行語法檢查或程式測試。清理臨時檔後 `git diff --check` 通過。
+- **錯誤／警告：** 一般沙箱 DNS 查詢回報「存取被拒」，Headless Chrome 也無法在一般沙箱啟動。
+- **根因與修正：** 確認網路錯誤來自一般沙箱的網路權限限制；768px 的既有桌面導覽超出空間，已切換到 800px 以下手機導覽樣式。
+- **推送／部署：** commit `74198adcbb4cf5042378dd50a614da4ab9a1819f` 已推送至 `main`，本機 `HEAD` 與 `origin/main` 相同。GitHub Actions [run #94](https://github.com/Trilobitexz/BrewLab/actions/runs/48578289553) 的 `quality`、`deploy` 均成功，Pages smoke check 通過。未部署 Firestore Rules，因本批未修改規則或索引。此為部署結果純文字補記，留在工作樹併入後續程式提交，不觸發新部署。
+- **未解事項／回復方式：** 本次完成受影響分頁視覺檢視。本次生成的 Temp 截圖、Chrome profiles、檢查腳本及臨時頁已清除；`debug.log` 保留。若需回復本批程式，revert 對應提交即可。
 
 ### 2026-12-10｜v0.18.3｜首頁與實驗室視覺整理
 
@@ -21,8 +42,8 @@
 - **目的／行為變更：** 延續 BrewLab 紙色、深焙色與 sage 色系，提高首頁入口和實驗室頁面的視覺層次；咖啡豆插畫僅裝飾，手機版保留簡潔標題與 44px 操作區，未改變導覽或資料操作。
 - **資料相容與回復：** 沿用既有資產與頁面操作，不更動 localStorage、Firestore 欄位、Rules 或 indexes，無需資料遷移；回復方式為 revert 本批提交。
 - **自我檢查：** `git diff --check` 通過。無 JavaScript 修改，未執行 JavaScript 語法檢查或程式測試。桌面／iPhone 與淺／深色畫面檢查未完成：Playwright Chromium 執行檔不存在；本機預覽連接埠被其他專案占用，另一連接埠無法連線。介面外觀依 CSS 靜態檢視，無法確認實際換行、溢位與操作結果。
-- **錯誤／警告：** Taste Skill 原始檔無法從 GitHub 取得，執行環境 DNS 無法解析；本機預覽無法連線。無已確認的應用程式錯誤。
-- **根因與修正：** GitHub 原始碼網域無法解析，因此沒有載入外部 Taste Skill 指引；瀏覽器預覽先連到其他專案，發現後關閉且未操作。Playwright 安裝目錄缺少 Chromium，且本機 HTTP 預覽埠未成功提供 BrewLab 頁面。介面檢視待具備可用預覽環境後補做。
+- **錯誤／警告：** 執行環境 DNS 無法解析；本機預覽無法連線。無已確認的應用程式錯誤。
+- **根因與修正：** 瀏覽器預覽先連到其他專案，發現後關閉且未操作。Playwright 安裝目錄缺少 Chromium，且本機 HTTP 預覽埠未成功提供 BrewLab 頁面。介面檢視待具備可用預覽環境後補做。
 - **推送／部署：** commit `cf637b677120cc88cf01e2ef2d2cdd7da01a132d` 已推送至 `main`，推送時本機 `HEAD` 與 `origin/main` 相同。GitHub Actions [run #48499982556](https://github.com/Trilobitexz/BrewLab/actions/runs/48499982556) 的 `quality` 與 `deploy` 均成功，Pages smoke check 通過。正式首頁、`sw.js` 與 `coffee-bean.jpg` 回應 HTTP 200；首頁含 v0.18.3 與首頁插畫引用，Service Worker 使用 `brewlab-shell-v0.18.3`。未部署 Firestore Rules；本次沒有規則或索引變更。此為部署結果純文字補記，依政策留在工作樹，併入下次程式／版本提交。
 - **未解事項／回復方式：** 尚未人工檢視桌面／手機及深淺色實際畫面；如有版面問題，依檢視結果修正。資料格式未改；revert 本批程式提交可回復。
 

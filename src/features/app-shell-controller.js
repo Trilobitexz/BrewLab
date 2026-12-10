@@ -37,8 +37,8 @@ export function createAppShellController({
     renderKnowledge();
     const todayLabel = document.getElementById('today-label');
     if (todayLabel) {
-      todayLabel.textContent = new Intl.DateTimeFormat('en-US', {
-        weekday: 'long',
+      todayLabel.textContent = new Intl.DateTimeFormat('zh-TW', {
+        weekday: 'short',
         month: 'long',
         day: 'numeric',
         timeZone: getTimezone()
@@ -47,6 +47,10 @@ export function createAppShellController({
   }
 
   function bind() {
+    const topbar = document.querySelector('.topbar');
+    let previousScrollY = Math.max(0, Number(window.scrollY) || 0);
+    let scrollDirection = 0;
+    let directionDistance = 0;
     const handleNavigation = (event) => {
       const button = event.target?.closest?.('[data-page], [data-navigate-page]');
       if (button) navigate(button.dataset.page || button.dataset.navigatePage);
@@ -61,14 +65,40 @@ export function createAppShellController({
       void flushCloudOutbox();
     };
     const handleOffline = () => renderConnectivity();
+    const handleScroll = () => {
+      const currentScrollY = Math.max(0, Number(window.scrollY) || 0);
+      if (currentScrollY <= 48) {
+        topbar?.classList.remove('is-compact');
+        scrollDirection = 0;
+        directionDistance = 0;
+        previousScrollY = currentScrollY;
+        return;
+      }
+
+      const delta = currentScrollY - previousScrollY;
+      previousScrollY = currentScrollY;
+      if (!delta) return;
+
+      const nextDirection = Math.sign(delta);
+      directionDistance = nextDirection === scrollDirection
+        ? directionDistance + Math.abs(delta)
+        : Math.abs(delta);
+      scrollDirection = nextDirection;
+      if (directionDistance >= 14) {
+        topbar?.classList.toggle('is-compact', nextDirection > 0);
+        directionDistance = 0;
+      }
+    };
 
     document.addEventListener('click', handleNavigation);
+    window.addEventListener('scroll', handleScroll, { passive: true });
     brand?.addEventListener('click', handleBrandClick);
     window.addEventListener('online', handleOnline);
     window.addEventListener('offline', handleOffline);
 
     return () => {
       document.removeEventListener('click', handleNavigation);
+      window.removeEventListener('scroll', handleScroll);
       brand?.removeEventListener('click', handleBrandClick);
       window.removeEventListener('online', handleOnline);
       window.removeEventListener('offline', handleOffline);
