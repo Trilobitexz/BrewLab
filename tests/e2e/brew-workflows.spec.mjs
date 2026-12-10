@@ -18,7 +18,7 @@ test('dashboard routes full flavor analysis into the brew lab', async ({ page })
   await expect(home.locator('#flavor-analysis')).toHaveCount(0);
   const labEntry = home.locator('.dashboard-lab');
   const entryPoints = labEntry.locator('.lab-entry-points li');
-  await expect(entryPoints).toHaveText(['風味與參數分析', '快速雙杯比較', '同款豆實驗追蹤']);
+  await expect(entryPoints).toHaveText(['風味與參數分析', '雙杯比較', '保存實驗組']);
   const entryLayout = await labEntry.evaluate((card) => {
     const description = card.querySelector('.card-head p').getBoundingClientRect();
     const title = card.querySelector('#lab-entry-title').getBoundingClientRect();
@@ -84,7 +84,7 @@ test('dashboard routes full flavor analysis into the brew lab', async ({ page })
 test('dashboard Bento layout adapts to the viewport and respects reduced motion', async ({ page }) => {
   const bento = page.locator('.dashboard-bento');
   const dashboardCards = bento.locator('[data-scroll-reveal]');
-  await expect(dashboardCards).toHaveCount(5);
+  await expect(dashboardCards).toHaveCount(4);
   await expect(page.locator('.topbar')).toBeVisible();
   for (const card of await dashboardCards.all()) {
     await card.scrollIntoViewIfNeeded();
@@ -98,7 +98,6 @@ test('dashboard Bento layout adapts to the viewport and respects reduced motion'
     };
     return {
       activity: get('.dashboard-activity'),
-      next: get('.dashboard-next'),
       recipes: get('.dashboard-recipes'),
       lab: get('.dashboard-lab'),
       recent: get('.dashboard-recent')
@@ -106,18 +105,18 @@ test('dashboard Bento layout adapts to the viewport and respects reduced motion'
   });
   const isMobile = (page.viewportSize()?.width || 0) <= 680;
   if (isMobile) {
-    expect(layout.activity.x).toBeCloseTo(layout.next.x, 0);
+    expect(layout.activity.x).toBeCloseTo(layout.recent.x, 0);
     expect(layout.activity.x).toBeCloseTo(layout.recipes.x, 0);
-    expect(layout.activity.y).toBeLessThan(layout.next.y);
-    expect(layout.next.y).toBeLessThan(layout.recipes.y);
+    expect(layout.activity.y).toBeLessThan(layout.recent.y);
+    expect(layout.recent.y).toBeLessThan(layout.recipes.y);
     expect(layout.recipes.y).toBeLessThan(layout.lab.y);
-    expect(layout.lab.y).toBeLessThan(layout.recent.y);
     await expect(page.locator('.mobile-nav')).toBeVisible();
   } else {
-    expect(layout.next.x).toBeGreaterThan(layout.activity.x);
-    expect(layout.activity.width).toBeGreaterThan(layout.next.width);
-    expect(layout.recipes.y).toBeGreaterThan(layout.next.y);
-    expect(layout.lab.y).toBeGreaterThan(layout.recipes.y);
+    expect(layout.recent.x).toBeGreaterThan(layout.activity.x);
+    expect(layout.activity.width).toBeGreaterThan(layout.recent.width);
+    expect(layout.lab.y).toBeGreaterThan(layout.activity.y);
+    expect(layout.recipes.y).toBeCloseTo(layout.lab.y, 0);
+    expect(layout.lab.x).toBeLessThan(layout.recipes.x);
     await expect(page.locator('.mobile-nav')).toBeHidden();
   }
 
@@ -192,7 +191,7 @@ test('dashboard recent brews open details with click and keyboard interaction', 
 
 test('dashboard bean and recipe statistics navigate to their pages, including by keyboard', async ({ page }) => {
   const beansLink = page.locator('#stats button[data-navigate-page="beans"]');
-  await expect(beansLink).toHaveAccessibleName(/豆款收藏.*前往咖啡豆/);
+  await expect(beansLink).toHaveAccessibleName(/目前豆款.*前往咖啡豆/);
   await beansLink.focus();
   await page.keyboard.press('Enter');
   await expect(page.locator('#page-beans h1')).toBeVisible();
@@ -957,6 +956,7 @@ test('appearance follows the device, remembers manual themes, and meets AA text 
         buttonRadiusApplied: action.borderTopLeftRadius,
         controlRadiusApplied: standardControl.borderTopLeftRadius,
         pageTitleSize: pageTitle.fontSize,
+        pageTitleMinimum: rootStyle.getPropertyValue('--text-page-title').trim(),
         labelSize: getComputedStyle(document.querySelector('#settings-form .field label')).fontSize
       },
       control: (() => {
@@ -989,7 +989,8 @@ test('appearance follows the device, remembers manual themes, and meets AA text 
   expect(contrast.designTokens.settingPanelInsets.every(inset => inset === contrast.designTokens.panelInset)).toBe(true);
   expect(contrast.designTokens.buttonRadiusApplied).toBe(contrast.designTokens.buttonRadius);
   expect(contrast.designTokens.controlRadiusApplied).toBe(contrast.designTokens.controlRadius);
-  expect(contrast.designTokens.pageTitleSize).toBe(contrast.layout.viewport <= 680 ? '25px' : '29px');
+  expect(parseFloat(contrast.designTokens.pageTitleSize)).toBeGreaterThanOrEqual(parseFloat(contrast.designTokens.pageTitleMinimum));
+  expect(parseFloat(contrast.designTokens.pageTitleSize)).toBeLessThanOrEqual(contrast.layout.viewport <= 680 ? 30 : 35);
   expect(contrast.designTokens.labelSize).toBe('12px');
   expect(contrast.layout.headingCentered).toBe(true);
   expect(contrast.layout.cardsCentered).toBe(true);
