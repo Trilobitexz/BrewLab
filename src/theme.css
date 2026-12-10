@@ -391,3 +391,110 @@ body { font-size:var(--text-body); }
     --text-page-title: 25px;
   }
 }
+
+/* Give the remaining top-level pages the same warm, quiet entry point as home and Brew Lab. */
+.page-intro {
+  position: relative;
+  isolation: isolate;
+  min-height: 122px;
+  overflow: hidden;
+  margin: 3px 0 23px;
+  padding: 22px 24px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background:
+    radial-gradient(ellipse at 94% 4%, color-mix(in srgb, var(--amber) 13%, transparent), transparent 38%),
+    linear-gradient(112deg, var(--white), color-mix(in srgb, var(--cream) 30%, var(--white)));
+  box-shadow: var(--shadow);
+}
+.page-intro > div,
+.page-intro > .btn { position: relative; z-index: 1; }
+.page-intro .eyebrow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  letter-spacing: .16em;
+}
+.page-intro .eyebrow::before {
+  width: 20px;
+  height: 1px;
+  flex: none;
+  background: var(--amber);
+  content: "";
+}
+.page-intro h1 {
+  max-width: 28ch;
+  margin: 9px 0 7px;
+  line-height: 1.16;
+  letter-spacing: -.65px;
+  text-wrap: balance;
+}
+.page-intro .sub { max-width: 64ch; font-size: var(--text-body); line-height: 1.6; }
+.page-intro > .btn { min-height: 46px; }
+.page-intro::after {
+  position: absolute;
+  z-index: -1;
+  top: 50%;
+  right: clamp(28px, 8%, 100px);
+  width: 92px;
+  aspect-ratio: 1;
+  transform: translateY(-50%);
+  border: 1px solid color-mix(in srgb, var(--amber) 20%, transparent);
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 16px color-mix(in srgb, var(--amber) 7%, transparent),
+    0 0 0 34px color-mix(in srgb, var(--amber) 4%, transparent);
+  content: "";
+  pointer-events: none;
+}
+@media(max-width:900px) {
+  .page-intro { min-height: 116px; padding: 20px; }
+}
+@media(max-width:680px) {
+  .page-intro { min-height: 0; margin-bottom: 19px; padding: 18px; }
+  .page-intro h1 { max-width: 100%; }
+  .page-intro .sub { max-width: 100%; }
+  .page-intro > .btn { min-height: 46px; }
+  .page-intro::after { top: auto; right: -48px; bottom: -72px; width: 152px; transform: none; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .page-intro::after { box-shadow: none; }
+}
+
+/* At tablet widths the desktop links no longer fit beside the brand and account actions. */
+@media(max-width:800px) {
+  .topbar { height: 62px; padding: 0 16px; }
+  .brand-sub,
+  .nav { display: none; }
+  .mobile-nav {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 11;
+    display: flex;
+    height: 64px;
+    align-items: center;
+    justify-content: space-around;
+    padding-bottom: env(safe-area-inset-bottom);
+    border-top: 1px solid var(--line);
+    background: var(--glass-surface);
+    backdrop-filter: blur(14px);
+  }
+  .mobile-nav button {
+    display: grid;
+    flex: 1;
+    min-width: 0;
+    min-height: 44px;
+    justify-items: center;
+    gap: 2px;
+    padding: 6px 2px;
+    border: 0;
+    border-radius: var(--radius-button);
+    background: transparent;
+    color: var(--muted);
+    font-size: 9px;
+  }
+  .mobile-nav button.active { background: var(--sage); color: var(--green); font-weight: 750; }
+  .main { padding-bottom: 92px; }
+}

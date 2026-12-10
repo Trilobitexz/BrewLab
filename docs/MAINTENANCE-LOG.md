@@ -4,6 +4,17 @@
 
 自我檢核規則見根目錄 [`AGENTS.md`](../AGENTS.md)，升版方式見 [`RELEASE-POLICY.md`](RELEASE-POLICY.md)。
 
+### 2026-12-10｜v0.18.4｜分頁標題視覺與手機導覽
+
+- **變更範圍：** `index.html`、`src/theme.css`、`sw.js`、README、CHANGELOG、VERSION 與本檔；豆款、模板、知識、設定頁加入共用標題面板，800px 以下切換到手機底部導覽。
+- **目的／行為變更：** 以紙感面板、清楚字級與暖色環形細節提升主要分頁的視覺層級；窄螢幕使用手機導覽邏輯。未改資料模型、登入流程或頁面操作。
+- **資料相容與回復：** 未修改 localStorage、Firestore、Rules 或 indexes，無需資料遷移；回復本批程式提交即可還原。
+- **自我檢查：** Taste Skill 2.5.1 原始檔透過 GitHub 唯讀連接器取得（`Leonxlnx/taste-skill`, `main`, SHA `7dc7a9fed097364515581a28ec45ef955620eede`）。`shoot.mjs` 在穩定等待後擷取四個受影響頁面 1440px／390px，豆款另擷取 1024px、820px、768px、320px；人工檢視標題換行、內距、CTA、深淺色與水平溢位。768px 初檢發現桌面導覽文字擠壓，改為 800px 以下手機導覽後重拍 768px、820px、390px，分別確認手機導覽、桌面導覽及窄手機版正常；無水平溢位，320px 登入按鈕文字會換成兩行但沒有遮擋。正式 `assets/layout/check.mjs` 不適用此多分頁 App：首輪回報缺少 Taste 專用 `.wrap`，接著因 hero 檢查資料預期不符而中止；因此不宣稱完整 Taste gate 通過。沒有 JavaScript 修改，未執行語法檢查或程式測試。清理臨時檔後 `git diff --check` 通過。
+- **錯誤／警告：** 一般沙箱的 DNS 查詢回報「存取被拒」，Headless Chrome 也無法在一般沙箱啟動；Taste layout checker 遇到 App 結構後中止。
+- **根因與修正：** 沙箱外唯讀查詢可解析 `raw.githubusercontent.com` 並取得 HTTP 200，確認是一般沙箱網路權限限制；後續可透過 GitHub 連接器以 `github_fetch_file(repository_full_name="Leonxlnx/taste-skill", path="skills/taste-skill/SKILL.md", ref="main")` 讀取，不依賴本機 DNS。核准沙箱外執行後，官方 `shoot.mjs` 可穩定拍攝。768px 的既有桌面導覽超出空間，已切換到手機導覽樣式。
+- **推送／部署：** 尚未提交／推送；GitHub Actions 未觸發，部署結果待本批推送後查核。
+- **未解事項／回復方式：** 完整 Taste `consistency`／`gate` 會套用品牌網站的 hero、`.wrap` 和全頁文案規則，無法直接判定 BrewLab App；本次完成受影響分頁視覺檢視。本次生成的 Temp 截圖、Chrome profiles、檢查腳本及臨時頁已清除；原有 `.ui-check-*.png` 與 `debug.log` 保留。若需回復本批程式，revert 對應提交即可。
+
 ### 2026-12-10｜v0.18.3｜首頁與實驗室視覺整理
 
 - **變更範圍：** `index.html`、`src/features/dashboard.css`、`src/features/brew-lab.css`、`sw.js`、README、CHANGELOG、VERSION、Release Policy 與本檔；首頁加入既有咖啡豆插畫，並整理首頁主視覺、下一杯卡片與實驗室頁首／檢視切換器。
@@ -12,7 +23,7 @@
 - **自我檢查：** `git diff --check` 通過。無 JavaScript 修改，未執行 JavaScript 語法檢查或程式測試。桌面／iPhone 與淺／深色畫面檢查未完成：Playwright Chromium 執行檔不存在；本機預覽連接埠被其他專案占用，另一連接埠無法連線。介面外觀依 CSS 靜態檢視，無法確認實際換行、溢位與操作結果。
 - **錯誤／警告：** Taste Skill 原始檔無法從 GitHub 取得，執行環境 DNS 無法解析；本機預覽無法連線。無已確認的應用程式錯誤。
 - **根因與修正：** GitHub 原始碼網域無法解析，因此沒有載入外部 Taste Skill 指引；瀏覽器預覽先連到其他專案，發現後關閉且未操作。Playwright 安裝目錄缺少 Chromium，且本機 HTTP 預覽埠未成功提供 BrewLab 頁面。介面檢視待具備可用預覽環境後補做。
-- **推送／部署：** 待完成提交及 GitHub Actions 查核。
+- **推送／部署：** commit `cf637b677120cc88cf01e2ef2d2cdd7da01a132d` 已推送至 `main`，推送時本機 `HEAD` 與 `origin/main` 相同。GitHub Actions [run #48499982556](https://github.com/Trilobitexz/BrewLab/actions/runs/48499982556) 的 `quality` 與 `deploy` 均成功，Pages smoke check 通過。正式首頁、`sw.js` 與 `coffee-bean.jpg` 回應 HTTP 200；首頁含 v0.18.3 與首頁插畫引用，Service Worker 使用 `brewlab-shell-v0.18.3`。未部署 Firestore Rules；本次沒有規則或索引變更。此為部署結果純文字補記，依政策留在工作樹，併入下次程式／版本提交。
 - **未解事項／回復方式：** 尚未人工檢視桌面／手機及深淺色實際畫面；如有版面問題，依檢視結果修正。資料格式未改；revert 本批程式提交可回復。
 
 ### 2026-12-10｜v0.18.2｜Firestore tombstone 與粉水比驗證
