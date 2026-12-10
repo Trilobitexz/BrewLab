@@ -4,6 +4,17 @@
 
 自我檢核規則見根目錄 [`AGENTS.md`](../AGENTS.md)，升版方式見 [`RELEASE-POLICY.md`](RELEASE-POLICY.md)。
 
+### 2026-12-11｜v0.18.6｜總覽實驗室按鈕字級修正
+
+- **變更範圍：** `src/features/brew-lab.css`、`VERSION`、`CHANGELOG.md`、`README.md`、`index.html`、`sw.js` 與本紀錄。
+- **目的／行為變更：** 讓總覽「查看實驗室」操作維持正文級 14px 字體，避免通用小型按鈕規則覆蓋元件字級；更新版本摘要和 Service Worker 快取版本至 v0.18.6。
+- **資料相容與回復：** 未修改 localStorage、Firestore、Rules 或 indexes；沒有資料遷移。revert 本次提交可回復樣式和版本文件。
+- **自我檢查：** `git diff --check`、`git diff --cached --check` 通過；本批沒有 JavaScript 修改。曾嘗試 `pnpm exec playwright test tests/e2e/brew-workflows.spec.mjs --grep "dashboard routes full flavor analysis into the brew lab"`，但本機 Chromium 與 WebKit 執行檔未安裝，兩個專案無法啟動，沒有測試結果；實際畫面檢查未完成。新的 GitHub Actions 將驗證桌面 Chromium 與 iPhone WebKit。
+- **錯誤／警告：** GitHub Actions [run #97](https://github.com/Trilobitexz/BrewLab/actions/runs/48600302895) quality job 63 項通過、2 項失敗、1 項略過；同一按鈕字級斷言在桌面與 iPhone WebKit 各失敗一次，deploy job skipped。
+- **根因與修正：** `.btn.btn-small` 的選擇器優先度高於原本 `.lab-entry-cta`，使元件宣告的 `--text-body` 被覆蓋成 13px。改用 `.lab-entry-card .lab-entry-cta.btn-small` 明確維持元件 14px 字級，並保留緊湊按鈕尺寸。
+- **推送／部署：** 程式與版本更新提交及後續 Actions／Pages 結果待記錄；run #97 未部署 Pages。沒有部署 Firestore Rules。
+- **未解事項／回復方式：** 等待新的 Actions 驗證介面字級及完整工作流程；若需要回復，revert 本次提交即可，不影響使用者資料。
+
 ### 2026-12-11｜v0.18.5｜E2E 介面契約同步
 
 - **變更範圍：** 更新 `tests/e2e/brew-workflows.spec.mjs` 與本紀錄；不修改網站程式或資料格式。
@@ -11,8 +22,8 @@
 - **自我檢查：** 修改檔案 `node --check` 通過；`git diff --check` 通過。未在本機執行瀏覽器測試；推送後由 GitHub Actions 重跑完整 CI。
 - **錯誤／警告：** GitHub Actions [run #96](https://github.com/Trilobitexz/BrewLab/actions/runs/48597836450) 的 quality job 有 57 項通過、8 項失敗、1 項略過；8 項是四個 UI 斷言在桌面 Chromium 和 iPhone WebKit 各失敗一次。deploy job skipped。
 - **根因與修正：** E2E 期待值仍使用視覺更新前的首頁功能文字、第五張已移除的卡片、舊的「豆款收藏」標籤和固定標題字級。已將斷言同步到目前 DOM 與主題 token 範圍；未發現產品執行錯誤。
-- **推送／部署：** 修正提交及後續 Actions 結果待記錄；run #96 未部署 Pages。
-- **未解事項／回復方式：** 待新 Actions 驗證桌面與 iPhone WebKit 用例；若需回復測試契約，可 revert 本筆測試提交，不影響網站程式或使用者資料。
+- **推送／部署：** commit `d31b9f2f19d2714281bcfb1cc90795bf9777f69d` 已推送至 `main`，本機與 `origin/main` 一致。Actions [run #97](https://github.com/Trilobitexz/BrewLab/actions/runs/48600302895) 的 quality 有 63 項通過、2 項失敗、1 項略過；剩餘字級問題與修正見本檔 v0.18.6 紀錄。deploy job skipped，Pages 未部署。
+- **未解事項／回復方式：** v0.18.6 修正待新 Actions 驗證桌面與 iPhone WebKit；若需回復測試契約，可 revert 本筆測試提交，不影響網站程式或使用者資料。
 
 ### 2026-12-10｜專案清理｜歷史視覺檢查記錄與暫存圖片
 

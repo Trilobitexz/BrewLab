@@ -65,7 +65,7 @@
 .lab-entry-card .card-head h2{font-size:var(--text-section-title);line-height:1.3}
 .lab-entry-card .card-head p{font-size:var(--text-body);line-height:1.55}
 .lab-entry-points li{font-size:var(--text-body);line-height:1.5}
-.lab-entry-cta{min-height:44px;font-size:var(--text-body)}
+.lab-entry-card .lab-entry-cta.btn-small{min-height:44px;font-size:var(--text-body)}
 .lab-entry-visual{position:relative;display:grid;place-items:center;align-self:stretch;min-height:160px;overflow:hidden;border-radius:var(--radius-card);background:var(--surface-muted)}
 .lab-entry-visual-label{position:absolute;right:10px;bottom:9px;color:var(--muted);font-size:11px;font-weight:700;letter-spacing:.04em}
 .lab-drip-svg{display:block;width:min(100%,275px);height:auto;overflow:visible;--drip-outline:#758777;--drip-ceramic:#fffdf8;--drip-filter:#e9e5d9;--drip-coffee:#8b5b35;--drip-glass:#718575;--drip-liquid:#b47b4b}
