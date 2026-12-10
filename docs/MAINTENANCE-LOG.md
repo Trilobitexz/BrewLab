@@ -4,16 +4,26 @@
 
 自我檢核規則見根目錄 [`AGENTS.md`](../AGENTS.md)，升版方式見 [`RELEASE-POLICY.md`](RELEASE-POLICY.md)。
 
+### 2026-12-11｜v0.18.6｜Graphify 架構快照檢視
+
+- **變更範圍：** 更新 `graphify-out/` 可分享快照及本紀錄；檢查範圍為專案程式依賴與分層，不修改應用程式。
+- **目的／行為變更：** 提供可瀏覽的完整程式圖與產品程式圖，盤點架構依賴與高連結模組；不影響網站執行或資料格式。
+- **自我檢查：** Graphify CLI `0.9.127`；`graphify update . --force` 完成抽取並回報拓樸未變、輸出維持原快照；`graphify cycles --json` 回傳空陣列；`graphify god-nodes --json --top 20` 產生候選節點清單；`pnpm graphify:product` 產生 70 files／524 nodes／1,389 edges 的產品視圖；`git diff --check` 通過。未執行應用程式測試，本批只更新架構文件快照。
+- **錯誤／警告：** 完整圖 743 nodes／1,837 edges／37 communities，169 條 inferred 關係；8 個程式檔未抽出符號，另有 6 個檔案未分類。完整圖社群包含測試與工具節點，名稱僅供導覽。報告的來源標記維持 `a54067c2`；其後 `d31b9f2` 是測試斷言更新、`df612c6` 是 CSS 字級修正，重跑 Graphify 均未發現拓樸變化，因此 CLI 未重寫完整圖報告。
+- **根因與修正：** Graphify 靜態關係和社群標籤不等同執行時依賴；產品圖以 `src/`、`index.html`、`sw.js` 過濾測試及文件噪音。高連結數只作回看程式碼的線索，不單獨視為架構缺陷。
+- **推送／部署：** 修正提交 `df612c6d46a20835faf0df027161f69d4c57db75` 的 Actions [run #98](https://github.com/Trilobitexz/BrewLab/actions/runs/48601370716) 已完成，quality、deploy 及 Pages Smoke check 均成功；v0.18.6 已部署。此 Graphify 文件提交推送後會另觸發 workflow。
+- **未解事項／回復方式：** `src/app.js` 在產品圖有 123 條關係，是可評估的組裝入口集中度線索；專案文件也明確定位它為 Composition Root，無需因連結數立即拆分。沒有資料遷移或 Rules 變更；回復方式為 revert 快照提交。
+
 ### 2026-12-11｜v0.18.6｜總覽實驗室按鈕字級修正
 
 - **變更範圍：** `src/features/brew-lab.css`、`VERSION`、`CHANGELOG.md`、`README.md`、`index.html`、`sw.js` 與本紀錄。
 - **目的／行為變更：** 讓總覽「查看實驗室」操作維持正文級 14px 字體，避免通用小型按鈕規則覆蓋元件字級；更新版本摘要和 Service Worker 快取版本至 v0.18.6。
 - **資料相容與回復：** 未修改 localStorage、Firestore、Rules 或 indexes；沒有資料遷移。revert 本次提交可回復樣式和版本文件。
-- **自我檢查：** `git diff --check`、`git diff --cached --check` 通過；本批沒有 JavaScript 修改。曾嘗試 `pnpm exec playwright test tests/e2e/brew-workflows.spec.mjs --grep "dashboard routes full flavor analysis into the brew lab"`，但本機 Chromium 與 WebKit 執行檔未安裝，兩個專案無法啟動，沒有測試結果；實際畫面檢查未完成。新的 GitHub Actions 將驗證桌面 Chromium 與 iPhone WebKit。
+- **自我檢查：** `git diff --check`、`git diff --cached --check` 通過；本批沒有 JavaScript 修改。曾嘗試 `pnpm exec playwright test tests/e2e/brew-workflows.spec.mjs --grep "dashboard routes full flavor analysis into the brew lab"`，但本機 Chromium 與 WebKit 執行檔未安裝，兩個專案無法啟動，沒有測試結果；實際手動畫面檢查未完成。GitHub Actions #98 的桌面 Chromium／iPhone WebKit 完整驗證通過。
 - **錯誤／警告：** GitHub Actions [run #97](https://github.com/Trilobitexz/BrewLab/actions/runs/48600302895) quality job 63 項通過、2 項失敗、1 項略過；同一按鈕字級斷言在桌面與 iPhone WebKit 各失敗一次，deploy job skipped。
 - **根因與修正：** `.btn.btn-small` 的選擇器優先度高於原本 `.lab-entry-cta`，使元件宣告的 `--text-body` 被覆蓋成 13px。改用 `.lab-entry-card .lab-entry-cta.btn-small` 明確維持元件 14px 字級，並保留緊湊按鈕尺寸。
-- **推送／部署：** 程式與版本更新提交及後續 Actions／Pages 結果待記錄；run #97 未部署 Pages。沒有部署 Firestore Rules。
-- **未解事項／回復方式：** 等待新的 Actions 驗證介面字級及完整工作流程；若需要回復，revert 本次提交即可，不影響使用者資料。
+- **推送／部署：** commit `df612c6d46a20835faf0df027161f69d4c57db75` 已推送到 `main`。GitHub Actions [run #98](https://github.com/Trilobitexz/BrewLab/actions/runs/48601370716) 的 quality、deploy 與 Pages Smoke check 均成功，v0.18.6 已部署；run #97 未部署 Pages。沒有部署 Firestore Rules。
+- **未解事項／回復方式：** 本機未安裝 Playwright 瀏覽器，因此沒有本機截圖檢查；Actions #98 已驗證桌面與 iPhone WebKit。若需要回復，revert 本次提交即可，不影響使用者資料。
 
 ### 2026-12-11｜v0.18.5｜E2E 介面契約同步
 

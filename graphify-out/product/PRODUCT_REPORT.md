@@ -1,8 +1,8 @@
 # BrewLab Product Code Graph
 
-- Source snapshot commit: `f6a31e827c7de255191539b0214f4faefca63c14`
+- Source snapshot commit: `a54067c20b076a9344bf437793526d349711543b`
 - Scope: runtime shell and production modules under `src/`; tests, docs and tooling are excluded.
-- 66 represented files · 509 nodes · 1302 edges
+- 70 represented files · 524 nodes · 1389 edges
 - Node colors are assigned by source layer for navigation; they describe file placement, not inferred runtime ownership.
 
 ## Nodes by layer
@@ -10,12 +10,12 @@
 | Layer | Nodes |
 | Runtime Shell | 3 |
 | Composition Root | 36 |
-| Domain | 8 |
-| Application | 76 |
-| Features | 270 |
+| Domain | 13 |
+| Application | 74 |
+| Features | 269 |
 | Infrastructure | 36 |
 | Core | 41 |
-| Shared | 25 |
+| Shared | 38 |
 | Data | 14 |
 
 ## Most connected nodes in this view
@@ -23,14 +23,14 @@
 | Node | Edges |
 | app.js | 123 |
 | escapeHtml() | 60 |
-| brew-record-controller.js | 50 |
-| createBrewRecordController() | 41 |
+| brew-record-controller.js | 52 |
+| createBrewRecordController() | 42 |
 | catalog-view.js | 25 |
+| createCatalogController() | 25 |
+| format.js | 25 |
 | user-data-repository.js | 25 |
-| format.js | 24 |
-| createCatalogController() | 22 |
+| data-export.js | 24 |
 | createCloudSyncService() | 22 |
-| createAccountSessionService() | 20 |
 
 ## Reading limits
 
