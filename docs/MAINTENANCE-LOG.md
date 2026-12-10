@@ -4,6 +4,17 @@
 
 自我檢核規則見根目錄 [`AGENTS.md`](../AGENTS.md)，升版方式見 [`RELEASE-POLICY.md`](RELEASE-POLICY.md)。
 
+### 2026-12-10｜v0.18.3｜首頁與實驗室視覺整理
+
+- **變更範圍：** `index.html`、`src/features/dashboard.css`、`src/features/brew-lab.css`、`sw.js`、README、CHANGELOG、VERSION、Release Policy 與本檔；首頁加入既有咖啡豆插畫，並整理首頁主視覺、下一杯卡片與實驗室頁首／檢視切換器。
+- **目的／行為變更：** 延續 BrewLab 紙色、深焙色與 sage 色系，提高首頁入口和實驗室頁面的視覺層次；咖啡豆插畫僅裝飾，手機版保留簡潔標題與 44px 操作區，未改變導覽或資料操作。
+- **資料相容與回復：** 沿用既有資產與頁面操作，不更動 localStorage、Firestore 欄位、Rules 或 indexes，無需資料遷移；回復方式為 revert 本批提交。
+- **自我檢查：** `git diff --check` 通過。無 JavaScript 修改，未執行 JavaScript 語法檢查或程式測試。桌面／iPhone 與淺／深色畫面檢查未完成：Playwright Chromium 執行檔不存在；本機預覽連接埠被其他專案占用，另一連接埠無法連線。介面外觀依 CSS 靜態檢視，無法確認實際換行、溢位與操作結果。
+- **錯誤／警告：** Taste Skill 原始檔無法從 GitHub 取得，執行環境 DNS 無法解析；本機預覽無法連線。無已確認的應用程式錯誤。
+- **根因與修正：** GitHub 原始碼網域無法解析，因此沒有載入外部 Taste Skill 指引；瀏覽器預覽先連到其他專案，發現後關閉且未操作。Playwright 安裝目錄缺少 Chromium，且本機 HTTP 預覽埠未成功提供 BrewLab 頁面。介面檢視待具備可用預覽環境後補做。
+- **推送／部署：** 待完成提交及 GitHub Actions 查核。
+- **未解事項／回復方式：** 尚未人工檢視桌面／手機及深淺色實際畫面；如有版面問題，依檢視結果修正。資料格式未改；revert 本批程式提交可回復。
+
 ### 2026-12-10｜v0.18.2｜Firestore tombstone 與粉水比驗證
 
 - **變更範圍：** `firestore.rules`、共用資料契約、Firebase Repository、JSON 備份驗證、Rules／資料契約／Emulator E2E 測試，以及版本、CHANGELOG、README、DOMAIN-RULES、Release Policy、Service Worker 和設定頁更新摘要。
@@ -12,8 +23,8 @@
 - **自我檢查：** 完整 `pnpm test` 通過：184 項單元測試、26 項 Firestore Rules Emulator 測試、1 項 Auth／Firestore Emulator 工作階段 E2E、桌面 Chromium／iPhone WebKit E2E 64 項通過及 2 項平台條件略過。Rules 覆蓋有效文件誤帶 `deletedAt`、純 tombstone 建立／還原、ratio 型別與邊界、未登入及跨帳號建立／更新拒絕；Auth Emulator 案例驗證新紀錄不儲存 ratio、編輯舊紀錄移除 ratio。7 個修改的 JavaScript／MJS 檔案 `node --check` 通過，`git diff --check` 通過。套件弱點查詢未完成：npm registry 無法連線，未取得 audit 結果。
 - **錯誤／警告：** 首次一般隔離執行無法啟動需要本機連接埠的 Emulator；測試期間另發現並修正 Service Worker 快取版本未更新、Emulator fixture 缺少 timestamp，以及設定頁仍顯示舊版號。重跑時 Rules 預期拒絕案例輸出 `PERMISSION_DENIED`，Node 顯示 `NO_COLOR`／`FORCE_COLOR` 提示，Git 顯示 LF／CRLF 轉換提示，均未造成測試失敗。
 - **根因與修正：** Emulator 和 Playwright 需要 loopback 本機連接埠，改在允許本機埠的執行環境跑完整套件後通過。同步 Service Worker 版本、補齊 fixture timestamp、更新設定頁版本摘要，完整套件重新驗證成功。套件弱點查詢受 npm registry 連線限制，仍待網路可用時執行。
-- **推送／部署：** 待本批提交與 GitHub Actions 結果確認；未部署正式 Firestore Rules。
-- **未解事項／回復方式：** npm registry 可連線後補跑套件弱點查詢。正式 Rules 未部署，雲端安全規則仍維持目前 Firebase 專案中的已部署版本；推送只觸發 GitHub Pages／CI workflow。
+- **推送／部署：** commit `db0cbbe9e80b1c1c22ea5b8f406a7fa891fe7595` 已推送至 `main`，本機 `HEAD` 與 `origin/main` 相同。GitHub Actions [run #92](https://github.com/Trilobitexz/BrewLab/actions/runs/48361352727) 的 `quality` 與 `deploy` 均成功。正式 Pages 首頁及 `sw.js` 均回應 HTTP 200，首頁顯示 `v0.18.2`、Service Worker 快取版本為 `brewlab-shell-v0.18.2`。正式 Firestore Rules 未部署。
+- **未解事項／回復方式：** npm registry 可連線後補跑套件弱點查詢。正式 Rules 未部署，雲端安全規則仍維持目前 Firebase 專案中的已部署版本；如需回復程式與網站版本，可 revert commit `db0cbbe9e80b1c1c22ea5b8f406a7fa891fe7595` 並重新部署 Pages。此筆部署結果是純維護紀錄補記，依專案政策留在工作樹，併入下次程式／版本提交。
 
 ### 2026-12-09｜v0.18.1｜驗證規則收斂與介面整理
 

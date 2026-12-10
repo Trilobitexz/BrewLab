@@ -36,7 +36,7 @@
   <div class="offline-banner" id="offline-banner" hidden role="status" aria-live="polite"></div>
   <main class="main">
     <section id="page-home" class="page active">
-      <div class="heading-row"><div><div class="eyebrow" id="today-label">BREW JOURNAL</div><h1>早安，今天想沖哪一杯？</h1><p class="sub">每一次沖煮，都是更接近理想風味的一小步。</p></div><button class="btn btn-primary" onclick="openBrew()">＋ 新增沖煮紀錄</button></div>
+      <div class="heading-row dashboard-intro"><div><div class="eyebrow" id="today-label">BREW JOURNAL</div><h1>早安，今天想沖哪一杯？</h1><p class="sub">每一次沖煮，都是更接近理想風味的一小步。</p></div><button class="btn btn-primary" onclick="openBrew()">＋ 新增沖煮紀錄</button><img class="dashboard-intro-art" src="./coffee-bean.jpg" alt="" aria-hidden="true" width="120" height="120"></div>
       <div class="demo-preview-note" id="demo-preview-note" hidden role="status"><span aria-hidden="true">✦</span><div><strong>範例體驗模式</strong><p>目前顯示預載的咖啡豆與沖煮紀錄，資料只存在這個瀏覽器。登入帳號會載入雲端資料，不會自動上傳這些範例。</p></div></div>
       <section class="card demo-import-card" id="demo-import-card" hidden aria-labelledby="demo-import-title"><div><div class="eyebrow">QUICK START</div><h2 id="demo-import-title">用範例資料快速體驗</h2><p>這個帳號的豆款、模板與沖煮紀錄目前都是空的。匯入 3 款豆子、3 組模板和 4 筆沖煮紀錄，立即試用搜尋、篩選和風味比較。</p></div><button class="btn btn-primary" type="button" onclick="importDemoData()">一鍵匯入範例資料</button></section>
       <div class="grid stats dashboard-stats" id="stats" data-scroll-reveal></div>
@@ -45,7 +45,7 @@
             <div class="card-head"><div><h2 id="brew-activity-title">近 7 天沖煮活動</h2><p>依個人時區統計每天的沖煮杯數</p></div><span class="activity-period">最近一週</span></div>
             <div class="activity-chart" id="brew-activity-chart"></div>
           </section>
-          <section class="feature-card dashboard-tile dashboard-next" data-scroll-reveal aria-labelledby="dashboard-next-title"><div class="eyebrow">YOUR NEXT CUP</div><h2 id="dashboard-next-title">從上次的好風味<br>繼續探索</h2><p>套用熟悉的參數開始，這次只改變一個變因。</p><button class="btn btn-small" onclick="openBrew()">開始記錄　→</button></section>
+          <section class="feature-card dashboard-tile dashboard-next" data-scroll-reveal aria-labelledby="dashboard-next-title"><div class="eyebrow">YOUR NEXT CUP</div><h2 id="dashboard-next-title">從上次的好風味<br>繼續探索</h2><p>套用熟悉的參數開始，這次只改變一個變因。</p><button class="btn btn-small" onclick="openBrew()">開始記錄　→</button><img class="dashboard-next-art" src="./coffee-bean.jpg" alt="" aria-hidden="true" width="104" height="104"></section>
           <section class="card template-mini dashboard-tile dashboard-recipes" data-scroll-reveal aria-labelledby="dashboard-recipes-title"><div class="card-head" style="padding:0 0 9px"><div><h2 id="dashboard-recipes-title">常用沖煮模板</h2></div><button class="btn btn-quiet btn-small" onclick="navigate('recipes')">管理</button></div><div id="mini-recipes"></div></section>
           <section class="card lab-entry-card dashboard-tile dashboard-lab" data-scroll-reveal aria-labelledby="lab-entry-title">
             <div class="lab-entry-content"><div class="card-head"><div><div class="eyebrow">BREW LAB</div><h2 id="lab-entry-title">沖煮實驗室</h2><p>風味趨勢、雙杯比較與追蹤中的實驗，集中在同一個工作區。</p></div></div><ul class="lab-entry-points" aria-label="實驗室功能"><li>風味與參數分析</li><li>快速雙杯比較</li><li>同款豆實驗追蹤</li></ul><button class="btn btn-light btn-small lab-entry-cta" type="button" onclick="navigate('history')">查看實驗室　→</button></div>
@@ -75,7 +75,7 @@
       </div><div class="footer-note">BrewLab · 將日常沖煮，變成可回看的風味實驗</div>
     </section>
     <section id="page-history" class="page">
-      <div class="heading-row"><div><div class="eyebrow">BREW LAB</div><h1>沖煮實驗室</h1><p class="sub">分析風味趨勢、比較沖煮條件，追蹤每次調整的結果。</p></div><button class="btn btn-primary" onclick="openBrew()">＋ 新增沖煮紀錄</button></div>
+      <div class="heading-row lab-intro"><div><div class="eyebrow">BREW LAB</div><h1>沖煮實驗室</h1><p class="sub">分析風味趨勢、比較沖煮條件，追蹤每次調整的結果。</p></div><button class="btn btn-primary" onclick="openBrew()">＋ 新增沖煮紀錄</button></div>
       <div class="lab-view-switcher" id="lab-view-switcher" role="tablist" aria-label="沖煮實驗室檢視">
         <button class="lab-view-tab" id="lab-tab-records" type="button" role="tab" aria-selected="true" aria-controls="lab-panel-records" tabindex="0" data-lab-view="records">紀錄清單</button>
         <button class="lab-view-tab" id="lab-tab-compare" type="button" role="tab" aria-selected="false" aria-controls="lab-panel-compare" tabindex="-1" data-lab-view="compare">比較與實驗 <span class="lab-tab-count" id="lab-selection-count" aria-label="已選紀錄數">0/2</span></button>
@@ -176,8 +176,8 @@
       </div></section>
       <section class="card settings-panel about-panel" aria-labelledby="about-title">
         <div class="settings-panel-heading"><div class="eyebrow">ABOUT BREWLAB</div><h2 id="about-title">關於 BrewLab</h2><p>認識目前版本、更新內容與專案支援方式。</p></div>
-        <div class="about-identity"><img src="./coffee-bean.svg" alt="" width="42" height="42"><div><strong>BrewLab 手沖咖啡實驗室</strong><p>用紀錄和小實驗，找到自己喜歡的沖煮方式。</p></div><span class="about-version"><small>目前版本</small><strong id="app-version">v0.18.2</strong></span></div>
-        <section class="about-release" aria-labelledby="about-release-title"><div><div class="eyebrow" id="about-release-title">最新更新 · v0.18.2</div><p>更新摘要：強化 Firestore 刪除與粉水比資料驗證，補上跨帳號寫入拒絕測試，並整理粉水比衍生資料的雲端儲存方式。</p></div><a href="https://github.com/Trilobitexz/BrewLab/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer">完整更新紀錄<span aria-hidden="true">↗</span></a></section>
+        <div class="about-identity"><img src="./coffee-bean.svg" alt="" width="42" height="42"><div><strong>BrewLab 手沖咖啡實驗室</strong><p>用紀錄和小實驗，找到自己喜歡的沖煮方式。</p></div><span class="about-version"><small>目前版本</small><strong id="app-version">v0.18.3</strong></span></div>
+        <section class="about-release" aria-labelledby="about-release-title"><div><div class="eyebrow" id="about-release-title">最新更新 · v0.18.3</div><p>更新摘要：調整首頁品牌主視覺與沖煮實驗室標題層級，並讓深淺模式下的重點區塊更一致。</p></div><a href="https://github.com/Trilobitexz/BrewLab/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer">完整更新紀錄<span aria-hidden="true">↗</span></a></section>
         <nav class="about-links" aria-label="BrewLab 資訊與支援"><a href="#data-privacy-title" data-open-data-privacy>資料儲存與隱私說明<span aria-hidden="true">›</span></a><a href="https://github.com/Trilobitexz/BrewLab/issues/new" target="_blank" rel="noopener noreferrer">回報問題<span aria-hidden="true">↗</span></a></nav>
       </section>
       </div>
