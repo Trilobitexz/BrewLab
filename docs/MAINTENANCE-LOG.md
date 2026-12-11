@@ -4,13 +4,14 @@
 
 自我檢核規則見根目錄 [`AGENTS.md`](../AGENTS.md)，升版方式見 [`RELEASE-POLICY.md`](RELEASE-POLICY.md)。
 
-### 2026-12-11｜v0.20.0｜登入備援、沖煮回顧與知識連結
+### 2026-12-12｜v0.20.0｜登入備援、沖煮回顧與知識連結
 
 - **變更範圍：** Google Popup 受阻時改用 Redirect，初始化讀取 Redirect 結果並提供錯誤提示；沖煮計時結束顯示實際時間和模板目標差；實驗卡增加樣本、主要變因值及比較杯評分摘要，能跳轉到相應的現有知識文章。新增 Graphify 第一階段設計文件，列出整帳號刪除範圍、重新驗證、明確確認、後端分批刪除、重試及本機佇列處理；更新 Graphify 衍生規劃與規劃索引。同步更新最終系統規格、README、CHANGELOG、版本資訊和 Service Worker 快取版本。
 - **資料相容與回復：** 新功能只讀現有模板、沖煮和實驗欄位，不改 localStorage、Firestore、Security Rules、indexes 或 JSON／CSV schema；回復程式提交可撤銷 UI 與登入備援，無資料遷移。整帳號刪除僅為設計，未新增前端刪除入口或伺服端程式。
-- **自我檢查：** 對修改的 JavaScript 檔執行 `node --check`，全部通過；`git diff --check` 通過。未執行自動化測試。介面手動畫面驗收未完成：Windows Computer Use 回報未獲准使用 Chrome；專案 Playwright 的 Chromium headless 執行檔不存在，使用既有 Chrome headless 檢視時也無法連線本機預覽（`ERR_CONNECTION_TIMED_OUT`）。未確認這些預覽限制的根因，不能視為產品程式錯誤。
-- **錯誤／警告：** 無程式語法或差異檢查錯誤。Redirect 需 Firebase Authorized Domains，未執行真實 Firebase 登入；整帳號刪除缺少 Cloud Functions 部署，尚未實作。未修改資料路徑或規則，因此未執行 Rules Emulator。
-- **推送／部署：** 本次程式與規格變更將推送至 `main`；GitHub Actions 結果待該提交觸發後確認。完成部署前不宣稱 Pages 已更新。
+- **自我檢查：** 對修改的 10 個 JavaScript 檔執行 `node --check`，全部通過；`git diff --check` 通過。提交前未執行本機自動化測試；推送後 Actions `quality` 驗證 184 項單元測試、26 項 Firestore Rules 測試、1 項 Auth／Firestore Emulator 整合流程，以及桌面 Chromium／iPhone 16 WebKit 65 項通過、1 項略過。介面手動畫面驗收未完成：Windows Computer Use 回報未獲准使用 Chrome；先前本機 Playwright Chromium 執行檔不存在，既有 Chrome headless 檢視也無法連線本機預覽（`ERR_CONNECTION_TIMED_OUT`）。未確認這些預覽限制的根因，不能視為產品程式錯誤。
+- **錯誤／警告：** 程式審查發現原回顧摘要會把「注水方式」錯讀成濾杯值；在提交前修正，未部署錯誤版本。Redirect 需 Firebase Authorized Domains，未執行真實 Firebase 登入；整帳號刪除缺少 Cloud Functions 部署，尚未實作。
+- **根因與修正：** 沖煮紀錄目前沒有注水方式欄位，僅有濾杯欄位；移除錯誤映射，資料不足時改提示檢視備註和逐杯紀錄。修正後 `node --check` 及 `git diff --check` 通過；CI 的 Rules 測試 26 項通過，資料路徑與規則未更動。
+- **推送／部署：** commit `7d858ba` 已推送至 `main`，本機 `HEAD` 與 `origin/main` 相同。GitHub Actions [run #115](https://github.com/Trilobitexz/BrewLab/actions/runs/48820236379) 的 `quality` 和 `deploy` 均成功；Pages smoke check 成功。
 - **未解事項／回復方式：** 在 Chrome 可用的本機預覽或正式測試網域完成桌面／iPhone、淺／深色的實際操作檢視，並驗證 Popup 受阻時的 Redirect。整帳號刪除需先部署及驗證受限 Callable Function 和可重試工作；不可把 Admin 憑證放入前端。回復程式和文件可 revert 本次版本提交，沒有資料回復步驟。
 
 ### 2026-12-11｜新增 Graphify 產品能力衍生規劃
