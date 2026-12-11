@@ -4,7 +4,7 @@
 
 - **正式網站：** <https://trilobitexz.github.io/BrewLab/>
 - **GitHub：** <https://github.com/Trilobitexz/BrewLab>
-- **目前版本：** `0.19.4`（版本規則見 [`docs/RELEASE-POLICY.md`](docs/RELEASE-POLICY.md)）
+- **目前版本：** `0.19.5`（版本規則見 [`docs/RELEASE-POLICY.md`](docs/RELEASE-POLICY.md)）
 - **UI 設計規範：** [`docs/UI-GUIDELINES.md`](docs/UI-GUIDELINES.md)
 - **視覺方向：** 紙張與深焙色系、內容優先的版面；桌面與手機依各自操作情境設計，不以裝飾或重複卡片取代實際資料。
 - **維護與錯誤紀錄：** [`docs/MAINTENANCE-LOG.md`](docs/MAINTENANCE-LOG.md)

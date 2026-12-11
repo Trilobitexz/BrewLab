@@ -561,6 +561,8 @@ body { font-size:var(--text-body); }
 .lab-view-tab[aria-selected="true"] { background: var(--action-bg); color: var(--action-text); box-shadow: none; }
 .knowledge-tab.active > span,
 .lab-view-tab[aria-selected="true"] .lab-tab-count { color: var(--action-text); }
+html[data-theme="dark"] .lab-view-tab[aria-selected="true"] .lab-tab-count { background: var(--surface-muted); color: var(--ink); }
+html[data-theme="dark"] .rating { color: var(--amber); }
 .lab-view-switcher { border-color: var(--line); border-radius: var(--radius-card); background: var(--surface-muted); }
 .lab-view-tab { min-height: 44px; border-radius: var(--radius-control); font-size: var(--text-body); }
 .lab-panel-heading h2,
