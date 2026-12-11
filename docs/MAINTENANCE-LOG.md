@@ -4,6 +4,15 @@
 
 自我檢核規則見根目錄 [`AGENTS.md`](../AGENTS.md)，升版方式見 [`RELEASE-POLICY.md`](RELEASE-POLICY.md)。
 
+### 2026-12-11｜v0.19.1｜移除頁首裝飾插圖
+
+- **變更範圍：** `index.html`、`src/theme.css`、`src/features/dashboard.css`、`src/styles.css`、`README.md`、`docs/UI-GUIDELINES.md`、`docs/RELEASE-POLICY.md`、`CHANGELOG.md`、`VERSION`、`sw.js`。移除各主要頁面的頁首插圖，包括首頁同心圓裝飾；恢復以標題、說明、主要操作、留白和底線為主的簡潔版面。撤回頁面進場與按壓裝飾動畫，保留沖煮模擬、圖表和導覽所需的功能視覺。更新版本至 0.19.1。
+- **資料相容與回復：** 未修改 localStorage、Firestore、Rules、indexes 或使用者資料，無資料遷移。回復本批版面、樣式、Service Worker 快取版本及文件即可還原。
+- **自我檢查：** `git diff --check` 通過；`node --check sw.js` 通過；搜尋確認頁首插圖樣式與標記已移除；版本、README、關於頁、Release Policy 和 Service Worker 快取版本一致。未執行自動化測試。桌面／iPhone、淺／深色手動畫面檢視未完成：先前本機預覽服務無法從 Codex 瀏覽器連線，且擴大監聽範圍曾被安全審查阻擋；本批改以 HTML／CSS 差異和響應式規則靜態核對，沒有宣稱目視驗收通過。
+- **錯誤／警告：** 無程式錯誤可確認；畫面目視檢查尚未完成。
+- **推送／部署：** 本批尚未推送，GitHub Actions 與 Pages 結果待推送後核對。
+- **未解事項／回復方式：** 仍需在可連線到本機預覽的瀏覽器檢視桌面／手機及淺／深色版面。沒有資料遷移；回復本批程式與文件提交即可還原。
+
 ### 2026-12-11｜v0.19.0｜六頁插圖與動態回饋
 
 - **變更範圍：** `index.html`、`src/theme.css`、`src/styles.css`、`README.md`、`docs/UI-GUIDELINES.md`、`CHANGELOG.md`、`VERSION`、`sw.js`。六個主頁加入各自的無框 SVG 線稿；新增描線、漂浮、滴落、頁面進場與導覽操作回饋。精簡全域 `prefers-reduced-motion` 的一刀切停用規則，改由新插圖提供靜態狀態、停用循環和大位移並保留淡入。更新版本到 0.19.0。

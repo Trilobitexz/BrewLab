@@ -395,10 +395,6 @@ body { font-size:var(--text-body); }
 /* Top-level pages share an editorial heading instead of a decorative hero card. */
 .page-intro,
 .lab-intro {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto auto;
-  align-items: center;
-  gap: var(--space-5);
   min-height: 0;
   margin: 3px 0 var(--space-6);
   padding: var(--space-3) 0 var(--space-5);
@@ -410,7 +406,6 @@ body { font-size:var(--text-body); }
 }
 .page-intro > div,
 .page-intro > .btn { position: relative; z-index: 1; }
-.page-intro-copy { min-width: 0; }
 .page-intro .eyebrow,
 .lab-intro .eyebrow {
   display: block;
@@ -435,131 +430,16 @@ body { font-size:var(--text-body); }
 .lab-intro .sub { max-width: 64ch; font-size: var(--text-body); line-height: 1.6; }
 .page-intro > .btn,
 .lab-intro > .btn { min-height: 46px; }
-#page-knowledge .page-intro,
-#page-settings .page-intro { grid-template-columns: minmax(0, 1fr) auto; }
-.page-intro-art {
-  display: grid;
-  width: clamp(132px, 17vw, 190px);
-  aspect-ratio: 190 / 126;
-  place-items: center;
-  color: var(--green2);
-  opacity: .88;
-  pointer-events: none;
-}
-.dashboard-intro-art.page-intro-art { width: 100%; max-width: 520px; aspect-ratio: 2.4; }
-.page-intro-art svg { display: block; width: 100%; height: 100%; overflow: visible; animation: art-float 4.2s ease-in-out infinite; }
-.page-intro-art .art-lines > * { vector-effect: non-scaling-stroke; stroke-width: 2; }
-.page-intro-art .art-track,
-.page-intro-art .art-track-offset,
-.page-intro-art .art-book,
-.page-intro-art .art-vessel,
-.page-intro-art .art-server,
-.page-intro-art .art-branch,
-.page-intro-art .art-slider { stroke-dasharray: 420; stroke-dashoffset: 420; animation: art-line-draw 1.2s cubic-bezier(.2,.75,.3,1) both; }
-.page-intro-art .art-track-offset { animation-delay: .12s; }
-.page-intro-art .art-rim,
-.page-intro-art .art-waterline,
-.page-intro-art .art-book-fold,
-.page-intro-art .art-recipe-ring,
-.page-intro-art .art-recipe-ring-two { stroke: var(--amber); stroke-dasharray: 190; stroke-dashoffset: 190; animation: art-line-draw .95s .25s ease-out both; }
-.page-intro-art .art-orbit { stroke: var(--amber); stroke-dasharray: 5 7; animation: art-orbit-turn 14s linear infinite; transform-box: fill-box; transform-origin: center; }
-.page-intro-art .art-spark,
-.page-intro-art .art-fruit,
-.page-intro-art .art-knob { fill: var(--amber); stroke: none; transform-box: fill-box; transform-origin: center; animation: art-pop .7s cubic-bezier(.2,.9,.3,1.35) both; }
-.page-intro-art .art-spark-two { animation-delay: .18s; }
-.page-intro-art .art-fruit-two { animation-delay: .14s; }
-.page-intro-art .art-fruit-three { animation-delay: .26s; }
-.page-intro-art .art-knob-two { animation-delay: .1s; }
-.page-intro-art .art-knob-three { animation-delay: .2s; }
-.page-intro-art .art-orbit-small { opacity: .7; animation-duration: 9s; animation-direction: reverse; }
-.page-intro-art .art-backline { stroke: var(--line); opacity: .72; }
-.page-intro-art .art-vessel,
-.page-intro-art .art-server,
-.page-intro-art .art-book { stroke-width: 2.5 !important; }
-.page-intro-art .art-stream { stroke: var(--amber); stroke-dasharray: 4 5; animation: art-stream-flow .5s linear infinite; }
-.page-intro-art .art-server { fill: color-mix(in srgb, var(--green2) 5%, transparent); }
-.page-intro-art .art-drop { fill: var(--amber); stroke: none; animation: art-drop 1.4s ease-in infinite; }
-.page-intro-art .art-steam { stroke: var(--amber); stroke-dasharray: 40; stroke-dashoffset: 40; animation: art-line-draw 1s .45s ease-out both, art-steam 2.6s 1.4s ease-in-out infinite; }
-.page-intro-art .art-rib { opacity: .68; }
-.page-intro-art .art-leaf { fill: color-mix(in srgb, var(--green2) 9%, transparent); }
-.page-intro-art .art-slider-accent { stroke: var(--amber); stroke-width: 4 !important; opacity: .72; }
-@keyframes art-line-draw { to { stroke-dashoffset: 0; } }
-@keyframes art-float { 0%,100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-7px) rotate(.8deg); } }
-@keyframes art-orbit-turn { to { transform: rotate(360deg); } }
-@keyframes art-pop { 0% { transform: scale(.25); opacity: 0; } 72% { transform: scale(1.28); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
-@keyframes art-drop { 0% { transform: translateY(-3px) scale(.7); opacity: 0; } 28% { opacity: 1; } 82% { opacity: .9; } 100% { transform: translateY(12px) scale(1); opacity: 0; } }
-@keyframes art-stream-flow { to { stroke-dashoffset: -9; } }
-@keyframes art-steam { 0%,100% { opacity: .42; transform: translateY(1px); } 50% { opacity: .85; transform: translateY(-3px); } }
-@keyframes page-arrive { from { opacity: 0; transform: translateY(16px) scale(.992); } 65% { opacity: 1; } to { opacity: 1; transform: none; } }
-@keyframes page-copy-arrive { from { opacity: 0; transform: translateX(-12px); } to { opacity: 1; transform: none; } }
-@keyframes page-action-arrive { from { opacity: 0; transform: translateY(11px) scale(.97); } to { opacity: 1; transform: none; } }
-@media (prefers-reduced-motion: no-preference) {
-  .page.active { animation: page-arrive .58s cubic-bezier(.2,.76,.28,1) both; transform-origin: 50% 0; }
-  .page.active .page-intro-copy,
-  .page.active .dashboard-intro-copy { animation: page-copy-arrive .5s .04s cubic-bezier(.2,.76,.28,1) both; }
-  .page.active .page-intro-art { animation: page-action-arrive .56s .12s cubic-bezier(.2,.76,.28,1) both; }
-  .page.active .page-intro > .btn,
-  .page.active .lab-intro > .btn,
-  .page.active .dashboard-intro > .btn { animation: page-action-arrive .52s .19s cubic-bezier(.2,.76,.28,1) both; }
-}
-.page-intro-art:hover svg { animation-duration: 1.8s; }
-.btn { transition: transform .22s cubic-bezier(.2,.8,.2,1), box-shadow .22s ease, background-color .2s ease, color .2s ease; }
-.btn:active { transform: translateY(1px) scale(.975); }
-.nav button,
-.mobile-nav button { transition: color .2s ease, background-color .2s ease, transform .24s cubic-bezier(.2,.8,.2,1); }
-.nav button:active,
-.mobile-nav button:active { transform: scale(.94); }
 @media(max-width:680px) {
   .page-intro,
-  .lab-intro { grid-template-columns: minmax(0, 1fr); align-items: stretch; gap: var(--space-4); margin-bottom: var(--space-5); padding: var(--space-3) 0 var(--space-5); }
-  .page-intro { grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--space-3); margin-bottom: var(--space-5); padding: var(--space-3) 0 var(--space-5); }
-  #page-knowledge .page-intro,
-  #page-settings .page-intro { grid-template-columns: minmax(0, 1fr) auto; }
+  .lab-intro { align-items: flex-start; flex-direction: column; gap: var(--space-4); margin-bottom: var(--space-5); padding: var(--space-3) 0 var(--space-5); }
   .page-intro h1,
   .lab-intro h1 { max-width: 100%; }
   .page-intro .sub,
   .lab-intro .sub { max-width: 100%; }
-  .page-intro-art { grid-column: 2; grid-row: 1; width: clamp(86px, 24vw, 112px); justify-self: end; }
-  .dashboard-intro-art.page-intro-art { grid-column: 1; grid-row: auto; width: min(100%, 280px); max-width: 280px; justify-self: center; }
-  .page-intro > .btn { grid-column: 1 / -1; width: 100%; min-height: 46px; justify-content: center; }
-  .lab-intro .page-intro-art { grid-column: 1; grid-row: 2; width: min(100%, 190px); justify-self: center; margin-top: calc(-1 * var(--space-2)); }
-  .lab-intro > .btn { grid-column: 1; width: 100%; min-height: 46px; justify-content: center; }
-  #page-knowledge .page-intro-art,
-  #page-settings .page-intro-art { width: clamp(88px, 24vw, 112px); }
+  .page-intro > .btn,
+  .lab-intro > .btn { width: 100%; min-height: 46px; justify-content: center; }
 }
-@media (prefers-reduced-motion: reduce) {
-  .page.active { animation: page-reduced-arrive .2s ease-out both; }
-  .page.active .page-intro-copy,
-  .page.active .dashboard-intro-copy,
-  .page.active .page-intro-art,
-  .page.active .page-intro > .btn,
-  .page.active .lab-intro > .btn,
-  .page.active .dashboard-intro > .btn { animation: none; }
-  .page-intro-art svg { animation: none; }
-  .page-intro-art .art-track,
-  .page-intro-art .art-track-offset,
-  .page-intro-art .art-book,
-  .page-intro-art .art-vessel,
-  .page-intro-art .art-server,
-  .page-intro-art .art-branch,
-  .page-intro-art .art-slider,
-  .page-intro-art .art-rim,
-  .page-intro-art .art-waterline,
-  .page-intro-art .art-book-fold,
-  .page-intro-art .art-recipe-ring,
-  .page-intro-art .art-recipe-ring-two { stroke-dashoffset: 0; animation: none; }
-  .page-intro-art .art-orbit,
-  .page-intro-art .art-spark,
-  .page-intro-art .art-fruit,
-  .page-intro-art .art-knob,
-  .page-intro-art .art-drop,
-  .page-intro-art .art-steam,
-  .page-intro-art .art-stream { animation: none; opacity: 1; transform: none; }
-  .btn,
-  .nav button,
-  .mobile-nav button { transition-duration: .12s; }
-}
-@keyframes page-reduced-arrive { from { opacity: .76; } to { opacity: 1; } }
 
 /* At tablet widths the desktop links no longer fit beside the brand and account actions. */
 @media(max-width:800px) {
