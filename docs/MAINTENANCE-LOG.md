@@ -4,6 +4,16 @@
 
 自我檢核規則見根目錄 [`AGENTS.md`](../AGENTS.md)，升版方式見 [`RELEASE-POLICY.md`](RELEASE-POLICY.md)。
 
+### 2026-12-12｜v0.21.1｜沖煮模板英文校訂
+
+- **變更範圍：** 修訂內建 4:6、V60 Switch Devil Pour-Over、AD Cafe 四段注水與伊藤篤臣深焙模板的英文名稱、沖煮步驟及來源說明；移除英文 runtime 字典中重複的翻譯定義。更新版本、關於頁摘要、CHANGELOG、README 與 Service Worker 快取版本。
+- **資料相容與回復：** 僅改變英文介面顯示文字，不更動模板名稱原始資料、沖煮參數、步驟、來源欄位、localStorage、Firestore 或備份格式；中文介面及使用者自訂內容不變，無資料遷移。回復方式為 revert 本次提交。
+- **自我檢查：** `node --check src/data/locales/en-US-runtime.js`、`node --check src/data/locales/en-US.js`、`node --check sw.js` 與 `git diff --check` 通過。未執行自動化測試。嘗試以本機 Chrome 預覽模板卡片及操作，Windows Computer Use 回報未獲准使用 Google Chrome，故未完成手動畫面檢視。
+- **錯誤／警告：** 無程式錯誤。Chrome UI 驗收受工具授權限制，未確認本機瀏覽器版面的最終顯示。
+- **根因與處置：** Computer Use 工具拒絕控制 Chrome；未嘗試繞過權限，改以翻譯資源和字串鍵的差異檢視。翻譯不改資料與流程。
+- **推送／部署：** 尚未提交推送；GitHub Actions 與 Pages 部署尚未觸發。
+- **未解事項：** 未完成本機 Chrome 模板頁面操作檢查。沒有資料遷移。
+
 ### 2026-12-12｜v0.21.0｜繁體中文與英文語系
 
 - **變更範圍：** 新增 locale 狀態與 DOM 翻譯模組；新增英文介面、操作狀態和內建咖啡知識文案；設定頁可切換繁體中文／英文。同步更新日期格式、分享卡、備份偏好驗證、Firestore Rules、本機／雲端偏好套用、Service Worker 離線清單、README、CHANGELOG 與版本資訊。
