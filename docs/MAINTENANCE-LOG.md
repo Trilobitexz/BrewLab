@@ -8,11 +8,21 @@
 
 - **變更範圍：** 為主要頁面加入 0.34 秒淡入上移切換；首頁雲端載入狀態加入旋轉指示、`aria-busy` 與可讀狀態文字，載入完成清除忙碌狀態；尊重 `prefers-reduced-motion`。更新 VERSION、README、CHANGELOG、關於頁、版本政策與 Service Worker 快取版本。
 - **資料相容與回復：** 未修改 localStorage、Firestore、Rules、indexes 或使用者資料，無資料遷移。回復本次樣式、載入控制器及版本文件提交即可移除動畫並還原版本。
-- **自我檢查：** `git diff --check`、`node --check src/features/dashboard-controller.js`、`node --check sw.js` 均通過；核對載入只由現有雲端載入狀態觸發、一般資料狀態會清除 `aria-busy`、減少動態偏好停用旋轉及全域動畫。未在本機執行自動化測試。本機目視檢查尚未完成：本機 4173 預覽未提供 BrewLab 畫面，瀏覽器顯示另一個網站；關閉該預覽後未進行視覺驗收。
-- **錯誤／警告：** 無已確認的應用程式錯誤；本機畫面驗收受預覽環境阻礙。
-- **根因與處置：** 本機預覽工具的 4173 端點顯示非 BrewLab 內容，主機對該端點的 HTTP 請求亦逾時；已關閉錯誤預覽並停止本次預覽程序，避免將其他專案誤當成本機網站。
-- **推送／部署：** 尚未推送；GitHub Actions 尚未觸發，待程式提交後補記實際結果。
-- **未解事項／回復方式：** 需在推送後確認桌機／iPhone 自動化操作、Pages 部署和 smoke check。未改變資料格式；revert 本次程式提交即可回復。
+- **自我檢查：** `git diff --check`、`node --check src/features/dashboard-controller.js`、`node --check sw.js` 均通過；核對載入只由現有雲端載入狀態觸發、一般資料狀態會清除 `aria-busy`、減少動態偏好停用旋轉及全域動畫。本機目視檢查未完成：4173 預覽顯示另一個網站，主機對該端點的 HTTP 請求逾時；已關閉並停止該預覽程序。Actions #109 quality 的 182 項單元測試通過，總覽控制器 2 項測試因測試替身缺少 DOM 方法失敗，瀏覽器檢查未執行。
+- **錯誤／警告：** Actions #109 quality 失敗，2 項總覽控制器單元測試拋出 `target.setAttribute is not a function`；未部署 Pages。本機畫面驗收仍受預覽環境阻礙。
+- **根因與處置：** 新增 `aria-busy` 更新使用標準 DOM `setAttribute`；測試替身只有 `innerHTML` 和事件方法，未模擬該 DOM API。已在下一筆維護紀錄更新測試替身並補上載入與完成狀態斷言。
+- **推送／部署：** commit `de8ede7ef23337d0004eac7b7a8cf2ce895b02b9` 已推送至 `main`，`HEAD` 與 `origin/main` 一致。GitHub Actions [run #109](https://github.com/Trilobitexz/BrewLab/actions/runs/48797803729) 的 quality 失敗、deploy 跳過；尚未部署 Pages。
+- **未解事項／回復方式：** 測試替身修正已送交後續提交；須確認重跑的 quality、桌機／iPhone E2E 與 Pages 部署。未改變資料格式；revert 功能提交即可回復。
+
+### 2026-12-11｜v0.19.4｜修正雲端載入狀態測試替身
+
+- **變更範圍：** 更新 `tests/dashboard.test.mjs` 的假 DOM 元素以支援 `setAttribute`，並驗證載入期間 `aria-busy=true`、完成時為 `false`、讀屏狀態標記與載入指示存在。同步補記本次維護紀錄。
+- **資料相容與回復：** 僅修改測試替身和紀錄，不修改網站資料、Firebase 或使用者操作；還原這兩個檔案即可回復。
+- **自我檢查：** `node --check tests/dashboard.test.mjs`、`node --test tests/dashboard.test.mjs`（7 項通過）及 `git diff --check` 均通過。
+- **錯誤／警告：** 無；此修正對應 Actions #109 的測試替身錯誤，不是產品 DOM 執行錯誤。
+- **根因與解法：** 測試用假 DOM 缺少標準元素的 `setAttribute`；補上方法與狀態斷言後，總覽控制器 7 項本機測試全數通過。
+- **推送／部署：** 尚未推送；提交後會重新執行 GitHub Actions quality、瀏覽器測試、deploy 和 Pages smoke check。
+- **未解事項／回復方式：** Actions 與 Pages 結果待確認；可還原測試替身及本筆紀錄。
 
 ### 2026-12-11｜v0.19.3｜恢復首頁滴濾咖啡動畫
 

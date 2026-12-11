@@ -48,6 +48,8 @@ test('renders a static accessible seven-column chart and an empty-state hint', (
 test('dashboard controller renders current metrics, recent brews, and recipe shortcuts', () => {
   const elements = new Map(['brew-activity-chart', 'stats', 'recent-list', 'mini-recipes'].map(id => [id, {
     innerHTML: '',
+    attributes: {},
+    setAttribute(name, value) { this.attributes[name] = value; },
     listeners: {},
     addEventListener(type, handler) { this.listeners[type] = handler; }
   }]));
@@ -82,6 +84,7 @@ test('dashboard controller renders current metrics, recent brews, and recipe sho
   assert.match(elements.get('recent-list').innerHTML, /&lt;新豆&gt;/);
   assert.ok(elements.get('recent-list').innerHTML.indexOf('newer') < elements.get('recent-list').innerHTML.indexOf('older'));
   assert.match(elements.get('mini-recipes').innerHTML, /晨間配方/);
+  for (const element of elements.values()) assert.equal(element.attributes['aria-busy'], 'false');
   assert.equal(afterRenderCount, 1);
 
   const item = { dataset: { brewId: 'newer' } };
@@ -94,6 +97,8 @@ test('dashboard controller renders current metrics, recent brews, and recipe sho
 test('dashboard shows cloud-loading placeholders instead of empty account totals', () => {
   const elements = new Map(['brew-activity-chart', 'stats', 'recent-list', 'mini-recipes'].map(id => [id, {
     innerHTML: '',
+    attributes: {},
+    setAttribute(name, value) { this.attributes[name] = value; },
     listeners: {},
     addEventListener(type, handler) { this.listeners[type] = handler; }
   }]));
@@ -119,6 +124,9 @@ test('dashboard shows cloud-loading placeholders instead of empty account totals
   assert.match(elements.get('brew-activity-chart').innerHTML, /正在載入雲端沖煮紀錄/);
   assert.match(elements.get('recent-list').innerHTML, /正在載入沖煮紀錄/);
   assert.match(elements.get('mini-recipes').innerHTML, /正在載入沖煮模板/);
+  for (const element of elements.values()) assert.equal(element.attributes['aria-busy'], 'true');
+  assert.match(elements.get('stats').innerHTML, /role="status" aria-live="polite"/);
+  assert.match(elements.get('stats').innerHTML, /dashboard-loading-indicator/);
 });
 
 test('scroll reveal observes dashboard sections and reveals them once visible', () => {
