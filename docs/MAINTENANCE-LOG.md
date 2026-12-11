@@ -4,6 +4,15 @@
 
 自我檢核規則見根目錄 [`AGENTS.md`](../AGENTS.md)，升版方式見 [`RELEASE-POLICY.md`](RELEASE-POLICY.md)。
 
+### 2026-12-11｜v0.19.2｜移除首頁滴濾裝飾動畫
+
+- **變更範圍：** `index.html`、`src/features/brew-lab.css`、`src/theme.css`、`README.md`、`docs/RELEASE-POLICY.md`、`docs/MAINTENANCE-LOG.md`、`CHANGELOG.md`、`VERSION`、`sw.js`。移除首頁沖煮實驗室入口卡中的滴濾插圖、循環動畫和裝飾底板；保留功能摘要與前往實驗室的操作。更新版本至 0.19.2。
+- **資料相容與回復：** 未修改 localStorage、Firestore、Rules、indexes 或使用者資料，無資料遷移。回復本批 HTML、CSS、Service Worker 快取版本及文件即可還原。
+- **自我檢查：** `git diff --check` 與 `node --check sw.js` 通過；程式碼搜尋未發現舊首頁滴濾插圖與動畫選擇器；README、VERSION、關於頁、Release Policy 和 Service Worker 快取名稱均為 0.19.2。未執行自動化測試。桌面／iPhone 實際畫面目視檢查未執行；以 HTML／CSS 結構核對單欄內容和手機規則，但不視為畫面驗收。
+- **錯誤／警告：** 無程式錯誤可確認；手動畫面檢視尚未完成。
+- **推送／部署：** 本批尚未推送，GitHub Actions 與 Pages 結果待推送後核對。
+- **未解事項／回復方式：** 需在可連線到本機預覽的瀏覽器確認首頁桌面／手機排版。無資料遷移；回復本批程式與文件提交即可還原。
+
 ### 2026-12-11｜v0.19.1｜移除頁首裝飾插圖
 
 - **變更範圍：** `index.html`、`src/theme.css`、`src/features/dashboard.css`、`src/styles.css`、`README.md`、`docs/UI-GUIDELINES.md`、`docs/RELEASE-POLICY.md`、`CHANGELOG.md`、`VERSION`、`sw.js`。移除各主要頁面的頁首插圖，包括首頁同心圓裝飾；恢復以標題、說明、主要操作、留白和底線為主的簡潔版面。撤回頁面進場與按壓裝飾動畫，保留沖煮模擬、圖表和導覽所需的功能視覺。更新版本至 0.19.1。
