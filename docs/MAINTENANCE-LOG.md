@@ -8,10 +8,10 @@
 
 - **變更範圍：** 在首頁沖煮實驗室入口恢復滴濾動畫及其桌面／手機版面；透明背景與深色主題配色維持一致。更新 README、CHANGELOG、VERSION、關於頁、Release Policy 與 Service Worker 快取版本至 0.19.3。
 - **資料相容與回復：** 不修改 localStorage、Firestore、Rules、indexes 或使用者資料；revert 本次提交即可移除動畫並回復版本文件。
-- **自我檢查：** `git diff --check` 通過；`node --check sw.js` 通過；靜態核對首頁 SVG 標記、動畫 CSS、透明背景、深色配色、手機斷點及 `prefers-reduced-motion` 靜態狀態。未執行自動化測試。未完成瀏覽器目視檢查：本機預覽第一次連線未呈現 BrewLab，改用 4317 埠後回報連線逾時。
+- **自我檢查：** `git diff --check` 通過；`node --check sw.js` 通過；靜態核對首頁 SVG 標記、動畫 CSS、透明背景、深色配色、手機斷點及 `prefers-reduced-motion` 靜態狀態。未在本機執行自動化測試；GitHub Actions 結果見推送／部署欄。未完成瀏覽器目視檢查：本機預覽第一次連線未呈現 BrewLab，改用 4317 埠後回報連線逾時。
 - **錯誤／警告：** 未確認產品程式錯誤；本機畫面目視檢查受預覽連線阻礙，不能視為已完成視覺驗收。
 - **根因與修正：** 最近的 `9ebd050` 將首頁 `.lab-entry-visual` 標記、滴濾 CSS 與主題覆寫一併移除；本次恢復。預覽連線問題的根因未確認。
-- **推送／部署：** 本次程式提交將觸發 GitHub Actions；部署結果待該 workflow 完成後補記。未手動部署 Firebase Rules。
+- **推送／部署：** commit `81cf77f43fda3806e935083359fe03efcf34b1a0` 已推送至 `main`；本機與 `origin/main` 一致。GitHub Actions [run #108](https://github.com/Trilobitexz/BrewLab/actions/runs/48793908146) 的 `quality`、`deploy` 和 Pages smoke check 均成功。未手動部署 Firebase Rules。
 - **未解事項／回復方式：** 需在可連線的瀏覽器檢視桌面／iPhone、淺／深色及減少動態設定。無資料遷移；回復方式為 revert 本次提交。
 
 ### 2026-12-11｜v0.19.2｜移除已完成的驗收文件
