@@ -21,6 +21,10 @@
 .dashboard-lab{grid-area:lab;align-self:stretch}
 .dashboard-recent{grid-area:recent;overflow:hidden}
 .dashboard-activity .activity-chart{min-height:190px}
+.dashboard-loading{display:flex;grid-column:1/-1;align-items:center;justify-content:center;gap:var(--space-3);min-height:74px;padding:var(--space-4);font-size:var(--text-body);line-height:1.5}
+.dashboard-loading-indicator{width:18px;height:18px;flex:0 0 18px;border:2px solid var(--line);border-top-color:var(--green);border-radius:50%;animation:dashboard-loading-spin .8s linear infinite}
+@keyframes dashboard-loading-spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.dashboard-loading-indicator{animation:none}}
 .dashboard-activity .card-head,.dashboard-recent .card-head{padding:var(--inset-card) var(--inset-card) var(--space-4)}
 .dashboard-activity .card-head h2,.dashboard-recent .card-head h2,.dashboard-recipes-head h2{font-size:var(--text-card-title)}
 .dashboard-activity .card-head p,.dashboard-recent .card-head p{font-size:var(--text-label);line-height:1.5}

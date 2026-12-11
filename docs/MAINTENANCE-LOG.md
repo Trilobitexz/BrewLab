@@ -4,6 +4,16 @@
 
 自我檢核規則見根目錄 [`AGENTS.md`](../AGENTS.md)，升版方式見 [`RELEASE-POLICY.md`](RELEASE-POLICY.md)。
 
+### 2026-12-11｜v0.19.4｜頁面切換與載入狀態動畫
+
+- **變更範圍：** 為主要頁面加入 0.34 秒淡入上移切換；首頁雲端載入狀態加入旋轉指示、`aria-busy` 與可讀狀態文字，載入完成清除忙碌狀態；尊重 `prefers-reduced-motion`。更新 VERSION、README、CHANGELOG、關於頁、版本政策與 Service Worker 快取版本。
+- **資料相容與回復：** 未修改 localStorage、Firestore、Rules、indexes 或使用者資料，無資料遷移。回復本次樣式、載入控制器及版本文件提交即可移除動畫並還原版本。
+- **自我檢查：** `git diff --check`、`node --check src/features/dashboard-controller.js`、`node --check sw.js` 均通過；核對載入只由現有雲端載入狀態觸發、一般資料狀態會清除 `aria-busy`、減少動態偏好停用旋轉及全域動畫。未在本機執行自動化測試。本機目視檢查尚未完成：本機 4173 預覽未提供 BrewLab 畫面，瀏覽器顯示另一個網站；關閉該預覽後未進行視覺驗收。
+- **錯誤／警告：** 無已確認的應用程式錯誤；本機畫面驗收受預覽環境阻礙。
+- **根因與處置：** 本機預覽工具的 4173 端點顯示非 BrewLab 內容，主機對該端點的 HTTP 請求亦逾時；已關閉錯誤預覽並停止本次預覽程序，避免將其他專案誤當成本機網站。
+- **推送／部署：** 尚未推送；GitHub Actions 尚未觸發，待程式提交後補記實際結果。
+- **未解事項／回復方式：** 需在推送後確認桌機／iPhone 自動化操作、Pages 部署和 smoke check。未改變資料格式；revert 本次程式提交即可回復。
+
 ### 2026-12-11｜v0.19.3｜恢復首頁滴濾咖啡動畫
 
 - **變更範圍：** 在首頁沖煮實驗室入口恢復滴濾動畫及其桌面／手機版面；透明背景與深色主題配色維持一致。更新 README、CHANGELOG、VERSION、關於頁、Release Policy 與 Service Worker 快取版本至 0.19.3。

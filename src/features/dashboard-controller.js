@@ -27,15 +27,19 @@ export function createDashboardController({
     const stats = document.getElementById('stats');
     const recentList = document.getElementById('recent-list');
     const miniRecipes = document.getElementById('mini-recipes');
+    const loadingTargets = [chart, stats, recentList, miniRecipes].filter(Boolean);
 
     if (isCloudLoading()) {
-      if (chart) chart.innerHTML = '<div class="empty dashboard-loading">正在載入雲端沖煮紀錄…</div>';
-      if (stats) stats.innerHTML = '<div class="empty dashboard-loading">正在安全載入帳號資料，完成後會顯示總覽。</div>';
-      if (recentList) recentList.innerHTML = '<div class="empty">正在載入沖煮紀錄…</div>';
-      if (miniRecipes) miniRecipes.innerHTML = '<div class="empty">正在載入沖煮模板…</div>';
+      loadingTargets.forEach(target => target.setAttribute('aria-busy', 'true'));
+      const loading = message => `<div class="empty dashboard-loading"><span class="dashboard-loading-indicator" aria-hidden="true"></span><span>${message}</span></div>`;
+      if (chart) chart.innerHTML = loading('正在載入雲端沖煮紀錄…');
+      if (stats) stats.innerHTML = `<div class="empty dashboard-loading" role="status" aria-live="polite"><span class="dashboard-loading-indicator" aria-hidden="true"></span><span>正在安全載入帳號資料，完成後會顯示總覽。</span></div>`;
+      if (recentList) recentList.innerHTML = loading('正在載入沖煮紀錄…');
+      if (miniRecipes) miniRecipes.innerHTML = loading('正在載入沖煮模板…');
       afterRender();
       return;
     }
+    loadingTargets.forEach(target => target.setAttribute('aria-busy', 'false'));
 
     if (chart) chart.innerHTML = renderActivityChart(brews, { timeZone: preferences.timezone });
 
