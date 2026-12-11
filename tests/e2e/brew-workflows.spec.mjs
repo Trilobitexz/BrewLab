@@ -34,8 +34,6 @@ test('dashboard routes full flavor analysis into the brew lab', async ({ page })
       featureFontSizes: [...card.querySelectorAll('.lab-entry-points li')].map((item) => parseFloat(getComputedStyle(item).fontSize)),
       buttonFontSize: parseFloat(getComputedStyle(card.querySelector('.lab-entry-cta')).fontSize),
       buttonHeight: button.height,
-      visual: card.querySelector('.lab-entry-visual').getBoundingClientRect().toJSON(),
-      illustration: card.querySelector('.lab-drip-svg').getBoundingClientRect().toJSON(),
       documentWidth: document.documentElement.scrollWidth,
       viewportWidth: document.documentElement.clientWidth,
       titleLeft: title.left,
@@ -56,9 +54,6 @@ test('dashboard routes full flavor analysis into the brew lab', async ({ page })
   expect(entryLayout.featureFontSizes.every((size) => size >= 14)).toBe(true);
   expect(entryLayout.buttonFontSize).toBeGreaterThanOrEqual(14);
   expect(entryLayout.buttonHeight).toBeGreaterThanOrEqual(44);
-  expect(entryLayout.illustration.width).toBeGreaterThanOrEqual(page.viewportSize().width <= 680 ? 200 : 175);
-  expect(entryLayout.illustration.left).toBeGreaterThanOrEqual(entryLayout.visual.left);
-  expect(entryLayout.illustration.right).toBeLessThanOrEqual(entryLayout.visual.right);
   expect(entryLayout.documentWidth).toBeLessThanOrEqual(entryLayout.viewportWidth);
   await home.getByRole('button', { name: /查看實驗室/ }).click();
   const lab = page.locator('#page-history');

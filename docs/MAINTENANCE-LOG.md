@@ -8,10 +8,19 @@
 
 - **變更範圍：** `index.html`、`src/features/brew-lab.css`、`src/theme.css`、`README.md`、`docs/RELEASE-POLICY.md`、`docs/MAINTENANCE-LOG.md`、`CHANGELOG.md`、`VERSION`、`sw.js`。移除首頁沖煮實驗室入口卡中的滴濾插圖、循環動畫和裝飾底板；保留功能摘要與前往實驗室的操作。更新版本至 0.19.2。
 - **資料相容與回復：** 未修改 localStorage、Firestore、Rules、indexes 或使用者資料，無資料遷移。回復本批 HTML、CSS、Service Worker 快取版本及文件即可還原。
-- **自我檢查：** `git diff --check` 與 `node --check sw.js` 通過；程式碼搜尋未發現舊首頁滴濾插圖與動畫選擇器；README、VERSION、關於頁、Release Policy 和 Service Worker 快取名稱均為 0.19.2。未執行自動化測試。桌面／iPhone 實際畫面目視檢查未執行；以 HTML／CSS 結構核對單欄內容和手機規則，但不視為畫面驗收。
-- **錯誤／警告：** 無程式錯誤可確認；手動畫面檢視尚未完成。
-- **推送／部署：** 本批尚未推送，GitHub Actions 與 Pages 結果待推送後核對。
-- **未解事項／回復方式：** 需在可連線到本機預覽的瀏覽器確認首頁桌面／手機排版。無資料遷移；回復本批程式與文件提交即可還原。
+- **自我檢查：** `git diff --check` 與 `node --check sw.js` 通過；程式碼搜尋未發現舊首頁滴濾插圖與動畫選擇器；README、VERSION、關於頁、Release Policy 和 Service Worker 快取名稱均為 0.19.2。GitHub Actions #106 品質工作有 63 項通過、1 項略過、2 項失敗（同一 E2E 案例在桌機與 iPhone 各失敗一次）。桌面／iPhone 實際畫面目視檢查未執行；以 HTML／CSS 結構核對單欄內容和手機規則，但不視為畫面驗收。
+- **錯誤／警告：** Actions #106 的 `dashboard routes full flavor analysis into the brew lab` 在改版後仍查詢已移除的 `.lab-entry-visual` 和 `.lab-drip-svg`，造成桌機與 iPhone 兩項 E2E 失敗；其餘測試通過。這是驗收程式對舊插圖的過期假設，非產品操作失敗。
+- **推送／部署：** commit `9ebd050792e503535461b683684ecfe4635b689e` 已推送至 `main`，本機與 `origin/main` 一致。GitHub Actions [run #106](https://github.com/Trilobitexz/BrewLab/actions/runs/48730725804) 品質工作因上述兩項 E2E 失敗而失敗，deploy 未執行；已更新既有 E2E 版面檢查，修正後結果待下一次 CI。
+- **未解事項／回復方式：** 待下一次 CI 驗證修正後的版面檢查與 Pages 部署；本機瀏覽器仍無法連至預覽，目視檢查未完成。無資料遷移；回復本批程式與文件提交即可還原。
+
+### 2026-12-11｜v0.19.2｜同步首頁入口版面驗收
+
+- **變更範圍：** `tests/e2e/brew-workflows.spec.mjs`、`docs/MAINTENANCE-LOG.md`。從既有首頁版面測試移除對已刪除插圖外框和 SVG 尺寸的讀取；原有功能文字、字級、按鈕尺寸、對齊、無水平溢位及導覽驗證保留。
+- **資料相容與回復：** 不修改產品資料或執行行為。回復此測試與維護紀錄即可還原。
+- **自我檢查：** `git diff --check` 與修改檔案 `node --check tests/e2e/brew-workflows.spec.mjs` 均通過；未在本機執行自動化測試，CI 重跑待推送。
+- **錯誤／警告：** 根因是 Actions #106 的現有 E2E 測試仍讀取已移除的首頁插圖；已移除過時尺寸檢查，其他內容和操作版面檢查保留。
+- **推送／部署：** 尚未推送；下一次 GitHub Actions 與 Pages 結果待確認。
+- **未解事項／回復方式：** 等待後續 CI 驗證桌機與手機的既有操作流程；回復測試與此紀錄即可還原。
 
 ### 2026-12-11｜v0.19.1｜移除頁首裝飾插圖
 
