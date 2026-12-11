@@ -10,7 +10,7 @@
 - **檢查結果：** `graphify cycles --json` 回傳 `[]`；`graphify god-nodes --json --top 20` 顯示最高連結為 `escapeHtml()`（62）、`createBrewRecordController()`（42）、`createCatalogController()`（25）；`pnpm graphify:product` 成功，產品視圖 70 個檔案、524 節點、1,389 關係。完整圖譜 744 節點、1,838 關係、31 社群。`git diff --check` 通過。
 - **錯誤／警告：** Graphify 列出 5 個不支援抽取的檔案、8 個沒有可抽取符號的程式檔；社群數由已儲存標籤時的 21 變為 31，工具自動依中心節點調整 4 個社群名稱。這些為索引範圍／抽取限制，沒有程式錯誤。
 - **處置與限制：** 未執行 `graphify label`，因它會呼叫已設定的 LLM 後端；依 `docs/GRAPHIFY.md` 不將未檢查資料傳送範圍的語意標籤更新加入本次流程。Graphify 僅作程式碼索引，不能代替測試或畫面驗收。
-- **推送／部署：** Graphify 快照尚未推送；GitHub Actions 未觸發，Pages 未部署。依使用者要求與 v0.19.5 程式提交一併留待後續推送。
+- **推送／部署：** Graphify 快照已隨 v0.19.5 提交推送到 `main`。GitHub Actions [run #111](https://github.com/Trilobitexz/BrewLab/actions/runs/48813691481) 的 `quality` 與 `deploy` 均成功；Pages 部署完成。
 
 ### 2026-12-11｜v0.19.5｜深色模式徽章與星級對比修正
 
@@ -19,9 +19,9 @@
 - **自我檢查：** `git diff --check` 通過；`node --check sw.js` 通過。依 WCAG 2.1 對比公式計算，徽章文字／底色為 11.12:1，星級／深色卡片為 8.72:1。未執行自動化測試。未完成實際畫面目視檢查：4173 埠回應另一個網站；4189 埠在內建瀏覽器逾時；4319 埠的本機 HTTP 請求亦逾時。故未確認實際桌面／iPhone 排版與兩種主題畫面；本次啟動的本機伺服器均已停止。
 - **錯誤／警告：** 本機瀏覽器預覽受連線逾時阻擋；未確認為 BrewLab 程式錯誤。除此之外無。
 - **根因與解法：** 本機預覽連線逾時，根因未能確認；靜態對比計算和語法／差異檢查通過，但不能取代目視驗收。
-- **推送／部署：** 依目前本機預覽修改流程，尚未推送；GitHub Pages Actions 未觸發、未部署。
+- **推送／部署：** commit `b3dc474` 已推送到 `main`；Graphify 快照 commit `07fce5f` 同批推送。本機 `HEAD` 與 `origin/main` 一致。GitHub Actions [run #111](https://github.com/Trilobitexz/BrewLab/actions/runs/48813691481) 的 `quality`、`deploy` 均成功；Pages 已部署。
 - **未解事項／回復方式：** 待本機預覽可用後再檢查深色／淺色及桌面／iPhone 畫面。無資料遷移；回復 `src/theme.css` 與版本文件變更即可還原。
-- **追加驗收（2026-12-11）：** 重新檢查本機頁面時，瀏覽器顯示首頁靜態外框，但 `window.BrewLab` 未初始化、統計容器仍空白、導覽不能切頁，故未將畫面視為通過。4173 頁面回應舊快取（收到 304）；換到 4174 後瀏覽器連線逾時，無法確認新頁載入。預覽阻礙根因未能確認；未以此推定產品程式有錯。無法完成淺／深色及手機尺寸目視驗收。既有單元測試結果為 184 通過、0 失敗；Playwright E2E 因缺少 Chromium headless binary，66 項未啟動，不能作為通過結果。`debug.log` 僅含兩筆 Chromium `Failed to read DnsConfig` 警告，沒有 BrewLab 錯誤或敏感資料，已刪除。尚未推送，GitHub Pages Actions 未觸發。
+- **追加驗收（2026-12-11）：** 重新檢查本機頁面時，瀏覽器顯示首頁靜態外框，但 `window.BrewLab` 未初始化、統計容器仍空白、導覽不能切頁，故未將畫面視為通過。4173 頁面回應舊快取（收到 304）；換到 4174 後瀏覽器連線逾時，無法確認新頁載入。預覽阻礙根因未能確認；未以此推定產品程式有錯。無法完成淺／深色及手機尺寸目視驗收。既有單元測試結果為 184 通過、0 失敗；Playwright E2E 因缺少 Chromium headless binary，66 項未啟動，不能作為通過結果。`debug.log` 僅含兩筆 Chromium `Failed to read DnsConfig` 警告，沒有 BrewLab 錯誤或敏感資料，已刪除。推送後 GitHub Actions run #111 的 quality 與 deploy 均成功。
 - **CSS整理：** 將 `src/features/dashboard.css` 原有規則整理成具名區塊與多行格式；比對差異時未發現設計值或宣告意圖變更。因預覽無法載入前端模組，未以畫面確認重排後的渲染。
 - **登入／刪除流程評估：** Google 登入目前僅用 `signInWithPopup`，沒有 Redirect 備援或 `getRedirectResult`；Firestore 五個使用者資料集合都禁止硬刪除，單筆刪除以 tombstone 保留同步中繼資料；App 沒有整個帳號及雲端資料刪除流程。後續可用 callable Cloud Function 搭配 Admin SDK 分頁清理本人五個子集合、可重試刪除狀態及 Auth 帳號刪除；客戶端不得存放 Admin 憑證。登入可在 popup 受阻時切換 redirect，並妥善處理返回結果與取消／錯誤狀態。此處為評估建議，未實作或部署。
 
