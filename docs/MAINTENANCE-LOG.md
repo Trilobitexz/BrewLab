@@ -8,11 +8,11 @@
 
 - **變更範圍：** `index.html`、`src/theme.css`、`src/styles.css`、`README.md`、`docs/UI-GUIDELINES.md`、`CHANGELOG.md`、`VERSION`、`sw.js`。六個主頁加入各自的無框 SVG 線稿；新增描線、漂浮、滴落、頁面進場與導覽操作回饋。精簡全域 `prefers-reduced-motion` 的一刀切停用規則，改由新插圖提供靜態狀態、停用循環和大位移並保留淡入。更新版本到 0.19.0。
 - **資料相容與回復：** 未修改 localStorage、Firestore、Rules、indexes 或使用者資料，無資料遷移。回復本批插圖、樣式、Service Worker 快取版本及文件即可還原。
-- **自我檢查：** `git diff --check`、`node --check sw.js` 通過；以 XML parser 檢查 `index.html` 中 15 個 inline SVG 片段，全部通過。版本字串搜尋未發現 README、HTML、VERSION、SW 對 0.18.10 的過期引用；未執行自動化測試。桌面／iPhone、淺／深色實際畫面及導覽互動尚未完成檢視：工作區 HTTP 預覽在 `127.0.0.1:8877` 可讀取，但 Codex 內建瀏覽器連線逾時，主機別名無法解析，檔案 URL 不在允許的協定內；未操作使用者 Chrome。改綁 `0.0.0.0` 被自動審查以整個專案目錄會對區域網路開放為由拒絕，未執行。
+- **自我檢查：** 本機 `git diff --check`、`node --check sw.js` 通過；以 XML parser 檢查 `index.html` 中 15 個 inline SVG 片段，全部通過。版本字串搜尋未發現 README、HTML、VERSION、SW 對 0.18.10 的過期引用。GitHub Actions #104 的 `quality` 工作通過單元、Firestore Rules 與瀏覽器測試。桌面／iPhone、淺／深色的手動畫面檢視未完成：工作區 HTTP 預覽在 `127.0.0.1:8877` 可讀取，但 Codex 內建瀏覽器連線逾時，主機別名無法解析，檔案 URL 不在允許的協定內；未操作使用者 Chrome。改綁 `0.0.0.0` 被自動審查以整個專案目錄會對區域網路開放為由拒絕，未執行。
 - **錯誤／警告：** 無應用程式錯誤可確認。視覺驗收受瀏覽器隔離及 URL 政策阻擋，無法確認實際排版和動畫呈現。
 - **根因與處置：** 預覽服務只綁定工作區 loopback，Codex 內建瀏覽器無法路由至該連線埠；`host.docker.internal` DNS 亦不存在。為遵守本機預覽範圍，沒有擴大伺服器監聽到所有網路介面。改以靜態 SVG XML、版本引用及差異格式檢查；畫面檢查保留待可用本機瀏覽器環境。
-- **推送／部署：** 本次未提交或推送，GitHub Actions 未觸發，Pages 未部署；保留在本機工作樹供預覽檢查。使用者既有未追蹤 `debug.log` 未納入本批。
-- **未解事項／回復方式：** 待能由使用者本機瀏覽器開啟 `http://127.0.0.1:8877/` 時，檢查桌面與 iPhone 寬度、淺／深色、標題換行、水平溢位與頁面切換；完成前不推送。回復本批程式和文件差異即可還原，不涉及使用者資料。
+- **推送／部署：** commit `00aa867` 已推送至 `main`，本機 `HEAD` 與 `origin/main` 一致。GitHub Actions [run #104](https://github.com/Trilobitexz/BrewLab/actions/runs/48727993769) 的 `quality`、`deploy` 及 Pages 靜態資產 smoke check 均成功。使用者既有未追蹤 `debug.log` 未納入本批。
+- **未解事項／回復方式：** 手動桌面／iPhone 畫面、淺／深色目視檢查仍待在可連到本機預覽的瀏覽器完成；自動化瀏覽器測試與 Pages smoke check 已通過。回復本批程式、版本和文件提交即可還原，不涉及使用者資料。
 
 ### 2026-12-11｜v0.18.10｜首頁同心圓幾何裝飾
 
