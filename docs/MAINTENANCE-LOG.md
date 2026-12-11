@@ -4,13 +4,22 @@
 
 自我檢核規則見根目錄 [`AGENTS.md`](../AGENTS.md)，升版方式見 [`RELEASE-POLICY.md`](RELEASE-POLICY.md)。
 
+### 2026-12-11｜v0.18.9｜自適應頁面標題 token 驗收相容
+
+- **變更範圍：** `src/theme.css`、`src/features/dashboard.css`、`index.html`、`sw.js`、`VERSION`、`README.md`、`CHANGELOG.md`、`docs/RELEASE-POLICY.md`、`docs/UI-GUIDELINES.md`。將頁面標題最小值與上限分別定為 25px、29px，再由標題樣式以 `clamp()` 自適應計算，維持既定視覺並保留可供驗收讀取的數值 token。
+- **資料相容與回復：** 未修改使用者資料、localStorage、Firestore、Rules 或 indexes；回復本批樣式與版本文件即可還原。
+- **自我檢查：** `git diff --check` 通過；`node --check sw.js` 通過；未在本機執行自動化測試。字級依 CSS 計算於 320px 為 25px、390px 約 27.3px、414px 及以上為 29px。本機預覽伺服器無法啟動，未能重新截圖確認。
+- **錯誤／警告：** workflow #101 的兩個外觀驗收在解析 `--text-page-title` 時收到 `clamp(...)` 而非單一 px 數值，導致 `parseFloat` 得到 NaN；63 項通過、2 項失敗。已拆分 25px 最小值和 29px 上限 token，並在標題規則套用 clamp；等待下一次 GitHub Actions 驗證此修正。
+- **推送／部署：** 修正將推送至 `main`；推送觸發的 workflow 與 Pages 部署結果尚未產生。
+- **未解事項／回復方式：** 等待下一次 GitHub Actions 驗證。若標題字級驗收仍失敗，依 workflow 記錄進一步調整 token 讀取；回復本批 CSS 與版本文件即可還原。
+
 ### 2026-12-11｜v0.18.8｜全站外觀、字級與響應式檢核
 
 - **變更範圍：** `index.html`、`src/theme.css`、`src/features/dashboard.css`、`src/features/brew-lab.css`、`README.md`、`CHANGELOG.md`、`VERSION`、`sw.js`、`docs/UI-GUIDELINES.md`、`docs/RELEASE-POLICY.md`。首頁標題與新增操作之間改用分層粗線圓弧構成的橫向立體線稿，無外框並融入底色；設定頁同步狀態文字靠左、圖示移至右側。另修正 320px 登入操作擁擠，統一所有頁面標題使用 25–29px 共用自適應字級，並提升手機導覽與咖啡知識正文的字級及觸控高度。
 - **資料相容與回復：** 沒有修改 localStorage、Firestore、Rules 或 indexes，無資料遷移。回復本批樣式與文件差異即可還原；預覽時暫時選取的淺色主題已還原為跟隨裝置。
 - **自我檢查：** `git diff --check` 通過；`node --check sw.js` 通過；沒有執行自動化測試。使用本機 `http://127.0.0.1:4178/` 手動檢查首頁、實驗室、豆款、模板、知識與設定六個主要頁面。320px 深色模式與 768px 平板寬度下，六頁的文件捲動寬度均等於可視寬度，未發現整頁水平溢位；另目視檢查 390px 深色首頁、320px 淺色首頁／設定、1440px 桌面首頁及桌面目前頁籤底線。知識學習路徑與術語區能在 320px 換行；主要正文為 14px、圖例為 11px、手機底部導覽為 12px。320px 登入鈕收合為 44px 圖示按鈕，無障礙名稱仍為「使用 Google 登入」。最後統一首頁與各頁頁標題套用 `--text-page-title` 的 25–29px 尺寸；依 CSS clamp 計算，320px 為 25px、390px 約 27px、414px 及以上為 29px。首頁裝飾再依使用者補充改成橫向分層粗線圓弧線稿；設定頁同步狀態也調整為文字靠左、圖示靠右。這些最後介面修改後未取得新截圖，且 4178 預覽伺服器目前無回應；先前各頁目視結果是在修正前取得。主題偏好仍為跟隨裝置。
 - **錯誤／警告：** 無應用程式錯誤。檢查期間兩次瀏覽器元素定位未符合自訂導覽元件的語意角色／唯一名稱；重新讀取畫面狀態後改用明確分頁選擇器與精確導覽名稱，未造成介面或資料變更。嘗試用 Node REPL 的 Playwright 擷取最後字級修正畫面時，模組載入回報 `./index.js` 未匯出 default，環境根因未確認。確認本機預覽失效後，以 PowerShell 及直接啟動兩種方式重開 HTTP 伺服器皆遭 Windows `10013` 拒絕綁定，即使提升命令仍失敗；這些是檢查工具／執行環境限制，未顯示應用程式錯誤。
-- **推送／部署：** 依使用者要求只保留本機變更，未提交或推送；GitHub Actions 未觸發，沒有新的 Pages 部署結果。
+- **推送／部署：** commit `33b4977` 已推送至 `main`；GitHub Actions workflow #101 的 quality job 失敗，63 項通過、外觀驗收 2 項失敗，Pages deploy job 因 quality 失敗而略過，尚未部署。失敗根因與修正追蹤於 v0.18.9 維護紀錄。
 - **未解事項／回復方式：** 最後標題字級修正後未能重新擷取畫面，且本次環境無法啟動本機 HTTP 預覽；先前檢查涵蓋桌面、320px、390px、768px、深／淺色及六個主要頁面。未執行實體 iPhone Safari 檢查。使用者可在本機依 README 的 `python -m http.server 43818` 指令重新預覽。回復本批 CSS 與文件修改即可復原，不涉及使用者資料。
 
 ### 2026-12-11｜v0.18.7｜導覽圓角、設定面板整合與實驗室插畫背景

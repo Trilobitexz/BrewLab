@@ -49,7 +49,7 @@
 | 正文 | `--text-body` | 14px |
 | 卡片標題 | `--text-card-title` | 16px |
 | 區塊標題 | `--text-section-title` | 18px |
-| 頁面標題 | `--text-page-title` | 25–29px，依視窗寬度平順調整 |
+| 頁面標題 | `--text-page-title`（最小值）、`--text-page-title-max` | 25–29px，依視窗寬度平順調整 |
 
 主要說明和操作文字不得降到 caption 尺寸。長內容優先調整換行、欄位排列或留白，不以縮小字級塞進單行。
 

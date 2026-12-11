@@ -30,7 +30,7 @@
 .dashboard-date{color:var(--amber);font-size:var(--text-label);font-variant-numeric:tabular-nums;font-weight:700;letter-spacing:.02em}
 .dashboard-intro{display:grid;grid-template-columns:minmax(260px,1.1fr) minmax(280px,1.4fr) auto;align-items:center;gap:var(--space-5);margin:3px 0 var(--space-5);padding:0 0 var(--space-5);border-bottom:1px solid var(--line)}
 .dashboard-intro-copy{min-width:0}
-.dashboard-intro h1{margin:var(--space-2) 0 var(--space-1);font-size:var(--text-page-title);line-height:1.2;letter-spacing:-.035em;text-wrap:balance}
+.dashboard-intro h1{margin:var(--space-2) 0 var(--space-1);font-size:clamp(var(--text-page-title), 7vw, var(--text-page-title-max));line-height:1.2;letter-spacing:-.035em;text-wrap:balance}
 .dashboard-intro .sub{max-width:54ch;color:var(--muted);font-size:var(--text-body);line-height:1.55}
 .dashboard-intro>.btn{min-height:46px;border-radius:var(--radius-button)}
 .dashboard-intro-art{display:grid;width:100%;max-width:520px;aspect-ratio:2.75;place-items:center;color:var(--green2);opacity:.8;pointer-events:none}

@@ -20,7 +20,8 @@
   --text-body: 14px;
   --text-card-title: 16px;
   --text-section-title: 18px;
-  --text-page-title: clamp(25px, 7vw, 29px);
+  --text-page-title: 25px;
+  --text-page-title-max: 29px;
   --radius: var(--radius-card);
 }
 
@@ -378,7 +379,7 @@ html[data-theme="dark"] .rating-control button:not(.selected) { border-color:var
 .pill,.tag,.lab-jump-links a,.lab-tab-count { border-radius:var(--radius-pill); }
 .card-head { padding:var(--space-5) var(--inset-card) var(--space-4); }
 .card-head p,.settings-panel-heading p { font-size:var(--text-caption); }
-.heading-row h1 { font-size:var(--text-page-title); }
+.heading-row h1 { font-size:clamp(var(--text-page-title), 7vw, var(--text-page-title-max)); }
 .card-head h2,.settings-panel-heading h2 { font-size:var(--text-card-title); }
 .field label { font-size:var(--text-label); }
 .settings-panel,.appearance-panel { padding:var(--inset-panel); }
@@ -420,7 +421,7 @@ body { font-size:var(--text-body); }
 .lab-intro h1 {
   max-width: 34ch;
   margin: var(--space-2) 0 var(--space-1);
-  font-size: var(--text-page-title);
+  font-size: clamp(var(--text-page-title), 7vw, var(--text-page-title-max));
   line-height: 1.2;
   letter-spacing: -.035em;
   text-wrap: balance;
