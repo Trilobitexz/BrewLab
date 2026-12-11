@@ -4,6 +4,16 @@
 
 自我檢核規則見根目錄 [`AGENTS.md`](../AGENTS.md)，升版方式見 [`RELEASE-POLICY.md`](RELEASE-POLICY.md)。
 
+### 2026-12-11｜v0.19.0｜六頁插圖與動態回饋
+
+- **變更範圍：** `index.html`、`src/theme.css`、`src/styles.css`、`README.md`、`docs/UI-GUIDELINES.md`、`CHANGELOG.md`、`VERSION`、`sw.js`。六個主頁加入各自的無框 SVG 線稿；新增描線、漂浮、滴落、頁面進場與導覽操作回饋。精簡全域 `prefers-reduced-motion` 的一刀切停用規則，改由新插圖提供靜態狀態、停用循環和大位移並保留淡入。更新版本到 0.19.0。
+- **資料相容與回復：** 未修改 localStorage、Firestore、Rules、indexes 或使用者資料，無資料遷移。回復本批插圖、樣式、Service Worker 快取版本及文件即可還原。
+- **自我檢查：** `git diff --check`、`node --check sw.js` 通過；以 XML parser 檢查 `index.html` 中 15 個 inline SVG 片段，全部通過。版本字串搜尋未發現 README、HTML、VERSION、SW 對 0.18.10 的過期引用；未執行自動化測試。桌面／iPhone、淺／深色實際畫面及導覽互動尚未完成檢視：工作區 HTTP 預覽在 `127.0.0.1:8877` 可讀取，但 Codex 內建瀏覽器連線逾時，主機別名無法解析，檔案 URL 不在允許的協定內；未操作使用者 Chrome。改綁 `0.0.0.0` 被自動審查以整個專案目錄會對區域網路開放為由拒絕，未執行。
+- **錯誤／警告：** 無應用程式錯誤可確認。視覺驗收受瀏覽器隔離及 URL 政策阻擋，無法確認實際排版和動畫呈現。
+- **根因與處置：** 預覽服務只綁定工作區 loopback，Codex 內建瀏覽器無法路由至該連線埠；`host.docker.internal` DNS 亦不存在。為遵守本機預覽範圍，沒有擴大伺服器監聽到所有網路介面。改以靜態 SVG XML、版本引用及差異格式檢查；畫面檢查保留待可用本機瀏覽器環境。
+- **推送／部署：** 本次未提交或推送，GitHub Actions 未觸發，Pages 未部署；保留在本機工作樹供預覽檢查。使用者既有未追蹤 `debug.log` 未納入本批。
+- **未解事項／回復方式：** 待能由使用者本機瀏覽器開啟 `http://127.0.0.1:8877/` 時，檢查桌面與 iPhone 寬度、淺／深色、標題換行、水平溢位與頁面切換；完成前不推送。回復本批程式和文件差異即可還原，不涉及使用者資料。
+
 ### 2026-12-11｜v0.18.10｜首頁同心圓幾何裝飾
 
 - **變更範圍：** `index.html`、`src/features/dashboard.css`、`README.md`、`CHANGELOG.md`、`VERSION`、`sw.js`、`docs/UI-GUIDELINES.md`、`docs/RELEASE-POLICY.md`。首頁標題與新增操作之間以粗線同心圓與交疊圓環恢復早期稿的幾何線稿語彙，移除目前橢圓波線；裝飾無外框並融入頁面底色。手機改為標題、線稿、按鈕依序排列，縮小幾何構圖但維持清楚可見。
