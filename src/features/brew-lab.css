@@ -104,6 +104,6 @@
 .lab-view-tab{min-height:46px;border-radius:var(--radius-control);font-size:13px;transition:background-color .16s ease,color .16s ease,box-shadow .16s ease,transform .16s ease}
 .lab-view-tab:hover:not([aria-selected="true"]){background:color-mix(in srgb,var(--white) 60%,transparent)}
 .lab-view-tab[aria-selected="true"]{box-shadow:0 2px 7px color-mix(in srgb,var(--ink) 10%,transparent)}
-@media(max-width:680px){.lab-intro{margin-bottom:19px}.lab-view-switcher{gap:2px;margin-bottom:16px;padding:3px}.lab-view-tab{min-height:44px;font-size:11px;letter-spacing:-.02em}}
+@media(max-width:680px){.lab-intro{margin-bottom:19px}.lab-view-switcher{gap:2px;margin-bottom:16px;padding:3px}.lab-view-tab{min-height:44px;font-size:var(--text-label);letter-spacing:-.02em}}
 @media(prefers-reduced-motion:reduce){.lab-view-tab{transition:none}}
 @media(max-width:680px){.lab-records .toolbar{display:grid;gap:9px}.lab-records .filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%}.lab-records .filters .search{grid-column:1/-1;width:100%}.lab-records .filters select{min-width:0;width:100%}.lab-records .toolbar>.pill{justify-self:start}}
