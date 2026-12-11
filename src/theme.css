@@ -806,3 +806,17 @@ textarea:focus { border-color: var(--amber) !important; box-shadow: 0 0 0 3px co
   .data-export-actions .btn { width: 100%; justify-content: center; white-space: normal; }
   .nav button.active { background: transparent; box-shadow: inset 0 -2px var(--amber); }
 }
+
+/* Compact experiment recap uses existing semantic surfaces and reflows on phones. */
+.experiment-review-summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-4); margin-top: var(--space-4); padding: var(--space-3) 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.experiment-review-metric { display: grid; align-content: start; gap: var(--space-1); min-width: 0; }
+.experiment-review-metric > span { color: var(--muted); font-size: var(--text-label); }
+.experiment-review-metric > strong { color: var(--ink); font-size: var(--text-body); line-height: 1.5; overflow-wrap: anywhere; }
+.experiment-baseline-note { margin: var(--space-3) 0 0; color: var(--amber); font-size: var(--text-body); line-height: 1.5; }
+.experiment-knowledge-link { display: inline-flex; align-items: center; min-height: 44px; margin-top: var(--space-2); padding: var(--space-2) 0; border: 0; background: transparent; color: var(--green2); font: inherit; font-size: var(--text-body); font-weight: 650; text-align: left; cursor: pointer; }
+.experiment-knowledge-link:hover { color: var(--amber); text-decoration: underline; text-underline-offset: 3px; }
+.experiment-knowledge-link:focus-visible { outline: 3px solid var(--amber); outline-offset: 3px; border-radius: var(--radius-small); }
+.experiment-caveat { color: var(--muted); }
+@media (max-width: 680px) {
+  .experiment-review-summary { grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
+}

@@ -75,7 +75,10 @@ export function createAccountSessionController({
     if (initializing) return initializing;
     initializing = (async () => {
       try {
-        const configured = await service.initializeAuth(handleUser);
+        const configured = await service.initializeAuth(handleUser, (redirectError) => {
+          showToast('Google 導頁登入未完成，請再試一次；若持續失敗，請確認 Firebase 授權網域。');
+          onError('BrewLab Google redirect sign-in failed', redirectError);
+        });
         setAuthFlags({ initialized: true, error: !configured });
         initialized = true;
         onRender(getCurrentUser());

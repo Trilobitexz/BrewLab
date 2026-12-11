@@ -248,11 +248,16 @@ export function createAccountSessionService({
     return handleUser(state.user, { force: true });
   }
 
-  async function initializeAuth(onUserChange) {
-    if (authController) return authController.configured;
+  async function initializeAuth(onUserChange, onRedirectError = () => {}) {
+    if (authController) {
+      if (authController.redirectError) onRedirectError(authController.redirectError);
+      return authController.configured;
+    }
     if (typeof loadAuthController !== 'function') return false;
     const authModule = await loadAuthController();
-    authController = await authModule.createAuthController(onUserChange);
+    authController = authModule.createAuthController(onUserChange);
+    await authController.ready;
+    if (authController.redirectError) onRedirectError(authController.redirectError);
     return authController.configured;
   }
 

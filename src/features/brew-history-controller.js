@@ -29,6 +29,7 @@ export function createBrewHistoryController({
   getBeans,
   getExperiments,
   getPreferences,
+  getKnowledgeArticleIndex = () => -1,
   openBrewDetails
 }) {
   let selectedBrewIds = [];
@@ -109,7 +110,7 @@ export function createBrewHistoryController({
     const comparison = document.getElementById('brew-compare-slot');
     if (comparison) comparison.innerHTML = renderBrewComparison(brews, selectedBrewIds, preferences.weightUnit, preferences.temperatureUnit);
     const experimentList = document.getElementById('experiment-list');
-    if (experimentList) experimentList.innerHTML = renderExperimentCards(experiments, brews, { timeZone: preferences.timezone, temperatureUnit: preferences.temperatureUnit });
+    if (experimentList) experimentList.innerHTML = renderExperimentCards(experiments, brews, { timeZone: preferences.timezone, temperatureUnit: preferences.temperatureUnit, getKnowledgeArticleIndex });
   }
 
   function bind() {

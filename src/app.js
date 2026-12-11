@@ -55,6 +55,7 @@ const knowledgeController=createKnowledgeController({
   getBeans:()=>applicationState.beans,
   getBrews:()=>applicationState.brews,
   getPreferences:()=>applicationState.preferences,
+  navigateToKnowledge:()=>appShellController.navigate('knowledge'),
   formatWeight,
   escapeHtml,
   readValue:localDataRepository.loadValue,
@@ -76,6 +77,7 @@ const accountSessionService=createAccountSessionService({
       configured:Boolean(authService),
       observeAuthState:authService?.observeAuthState,
       signInWithGoogle:authService?.signInWithGoogle,
+      getGoogleRedirectResult:authService?.getGoogleRedirectResult,
       signOutUser:authService?.signOutUser
     })};
   },
@@ -238,6 +240,7 @@ const brewHistoryController=createBrewHistoryController({
   getBeans:()=>applicationState.beans,
   getExperiments:()=>applicationState.experiments,
   getPreferences:()=>applicationState.preferences,
+  getKnowledgeArticleIndex:title=>coffeeKnowledge.findIndex(article=>article.title===title),
   openBrewDetails:(...args)=>brewRecordController.openDetails(...args)
 });
 brewHistoryController.bind();

@@ -13,6 +13,7 @@ export function createKnowledgeController({
   getBeans,
   getBrews,
   getPreferences,
+  navigateToKnowledge = () => {},
   formatWeight,
   escapeHtml,
   readValue,
@@ -169,6 +170,12 @@ export function createKnowledgeController({
       if (target.closest('[data-knowledge-bookmarks-filter]')) { toggleBookmarkFilter(); return; }
       const bookmarkButton = target.closest('[data-knowledge-bookmark]');
       if (bookmarkButton) { toggleBookmark(Number(bookmarkButton.dataset.knowledgeBookmark)); return; }
+      const contextualArticleButton = target.closest('[data-open-knowledge-article]');
+      if (contextualArticleButton) {
+        navigateToKnowledge();
+        openArticle(Number(contextualArticleButton.dataset.openKnowledgeArticle));
+        return;
+      }
       const articleButton = target.closest('[data-knowledge-article]');
       if (articleButton) { openArticle(Number(articleButton.dataset.knowledgeArticle)); return; }
       const queryButton = target.closest('[data-knowledge-query]');

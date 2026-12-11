@@ -160,8 +160,12 @@ export function mountBrewTimer(root, form, recipe = null, recipeLibrary = []) {
       minutes.dispatchEvent(new Event('input', { bubbles: true })); remainder.dispatchEvent(new Event('input', { bubbles: true }));
     }
     elapsedBeforePause = seconds * 1000; paint();
-    status.textContent = `已把 ${formatDuration(seconds)} 填入沖煮紀錄草稿；檢查內容後即可保存。`;
-    form.dispatchEvent(new CustomEvent('brew-timer-finish', { bubbles: true, detail: { seconds } }));
+    const targetSeconds = Number(selectedRecipe?.time);
+    const comparison = Number.isFinite(targetSeconds) && targetSeconds > 0
+      ? `模板目標 ${formatDuration(targetSeconds)}，實際${seconds === targetSeconds ? '相同' : seconds > targetSeconds ? `較長 ${formatDuration(seconds - targetSeconds)}` : `較短 ${formatDuration(targetSeconds - seconds)}`}。`
+      : '';
+    status.textContent = `已把 ${formatDuration(seconds)} 填入沖煮紀錄草稿。${comparison}檢查內容後即可保存；時間差只供操作回顧。`;
+    form.dispatchEvent(new CustomEvent('brew-timer-finish', { bubbles: true, detail: { seconds, targetSeconds: Number.isFinite(targetSeconds) && targetSeconds > 0 ? targetSeconds : null } }));
   };
   const reset = () => {
     clearInterval(intervalId); intervalId = 0; running = false; finished = false; releaseScreenLock(); elapsedBeforePause = 0; lastStep = -1;
