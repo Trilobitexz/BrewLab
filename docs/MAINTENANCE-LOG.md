@@ -18,11 +18,11 @@
 
 - **變更範圍：** 更新 `tests/dashboard.test.mjs` 的假 DOM 元素以支援 `setAttribute`，並驗證載入期間 `aria-busy=true`、完成時為 `false`、讀屏狀態標記與載入指示存在。同步補記本次維護紀錄。
 - **資料相容與回復：** 僅修改測試替身和紀錄，不修改網站資料、Firebase 或使用者操作；還原這兩個檔案即可回復。
-- **自我檢查：** `node --check tests/dashboard.test.mjs`、`node --test tests/dashboard.test.mjs`（7 項通過）及 `git diff --check` 均通過。
+- **自我檢查：** `node --check tests/dashboard.test.mjs`、`node --test tests/dashboard.test.mjs`（7 項通過）及 `git diff --check` 均通過。GitHub Actions #110 的 quality（單元、Firestore Rules、桌機 Chromium／iPhone 16 WebKit E2E）全部成功；deploy 和 Pages smoke check 成功。正式網站顯示 v0.19.4；在 1265px 桌面與 375px 手機視窗檢視總覽／實驗室導覽，確認切換頁的 `page-enter` 動畫設定為 0.34 秒，文件寬度未超出視窗。已載入的雲端資料狀態下未強制重現載入畫面；載入標記由本機 7 項單元測試驗證。手動檢視當下深色主題；未切換淺色，避免改動登入帳號外觀偏好。
 - **錯誤／警告：** 無；此修正對應 Actions #109 的測試替身錯誤，不是產品 DOM 執行錯誤。
 - **根因與解法：** 測試用假 DOM 缺少標準元素的 `setAttribute`；補上方法與狀態斷言後，總覽控制器 7 項本機測試全數通過。
-- **推送／部署：** 尚未推送；提交後會重新執行 GitHub Actions quality、瀏覽器測試、deploy 和 Pages smoke check。
-- **未解事項／回復方式：** Actions 與 Pages 結果待確認；可還原測試替身及本筆紀錄。
+- **推送／部署：** 修正提交 `c9b2ba078d4282add1e7b4f4a6fbe47b448a123c` 已推送至 `main`，本機 `HEAD` 與 `origin/main` 一致。GitHub Actions [run #110](https://github.com/Trilobitexz/BrewLab/actions/runs/48798394862) 的 quality、deploy 與 Pages smoke check 均成功，Pages 部署包含 v0.19.4 動畫功能。
+- **未解事項／回復方式：** 本機預覽端點仍未能提供 BrewLab 頁面；已透過正式 Pages 檢查桌面與手機版面。沒有資料遷移；還原測試替身及本筆紀錄即可回復本筆變更。
 
 ### 2026-12-11｜v0.19.3｜恢復首頁滴濾咖啡動畫
 
