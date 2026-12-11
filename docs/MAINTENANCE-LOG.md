@@ -8,11 +8,20 @@
 
 - **變更範圍：** 將 catalog controller 與 view 按豆款／沖煮模板職責拆分，保留 `catalog-controller.js` 組裝入口與 `catalog-view.js` 相容匯出；將內建配方英文文案移至 `en-US-recipes.js`，清理重複詞條。更新架構斷言、README、版本資訊、關於頁和 Service Worker 離線資源清單。
 - **資料相容與回復：** 沒有變更使用者操作流程、產生的畫面文案、資料結構、localStorage、Firestore、Rules、indexes 或匯入／匯出格式；新增模組均列入 Service Worker App Shell 快取。無資料遷移；回復方式為 revert 本次程式提交。
-- **自我檢查：** 對 11 個修改／新增 JavaScript 檔案（含架構檢查檔與 `sw.js`）執行 `node --check`，全部通過；`git diff --check` 通過。未執行自動化測試。未執行瀏覽器畫面／互動檢查，因本批是保持既有文案與 markup 的模組搬移；功能操作等價性仍需 CI 測試確認。
-- **錯誤／警告：** 無程式錯誤。Git 對部分修改檔顯示 LF／CRLF 轉換提示，差異空白檢查通過。
-- **根因與修正：** 無。
-- **推送／部署：** 本地提交及推送後，補記實際 GitHub Actions、Pages 狀態和本機／`origin/main` 一致性。
-- **未解事項／回復方式：** 需由推送後 CI 驗證 catalog 操作與 Service Worker 依賴清單；無 schema 遷移。若發現問題，revert 本次程式提交即可。
+- **自我檢查：** 對 11 個修改／新增 JavaScript 檔案（含架構檢查檔與 `sw.js`）執行 `node --check`，全部通過；`git diff --check` 通過。未在本機執行自動化測試。未執行本機瀏覽器畫面／互動檢查，因本批是保留既有文案與 markup 的模組搬移。推送後 Actions 的品質 job 驗證單元測試 193 項、Firestore Rules 27 項、登入／Firestore 整合 1 項、瀏覽器流程 65 項通過及 1 項略過；job 成功。
+- **錯誤／警告：** 程式與品質檢查無錯誤。Pages 部署未成功，deploy action 的 artifact metadata 查詢回報找不到 `github-pages-1`，smoke check 因此略過。
+- **根因與修正：** 部署日誌顯示 Pages artifact 已上傳並完成，但 `actions/deploy-pages@v5` 隨後查詢回傳 0 個 artifact，未能確認 GitHub 端查詢失敗的根因；不能判定為網站程式問題。透過 GitHub 連接器重跑 deploy job 與 failed jobs 均遭 403 `Resource not accessible by integration`，目前無法由此連接器重試。
+- **推送／部署：** commit `b6e27e1` 已推送至 `main`。GitHub Actions [run #118](https://github.com/Trilobitexz/BrewLab/actions/runs/48836470347)：`quality` 成功，`deploy` 失敗；Pages 尚未確認更新，線上 smoke check 未執行。提交後本機 `HEAD` 與 `origin/main` 相同。
+- **未解事項／回復方式：** Pages 部署需在 GitHub Actions 具備寫入權限時重跑 deploy job，並確認 smoke check；推送程式與資料未需回復。無 schema 遷移。
+
+### 2026-12-12｜Graphify｜拆分後架構快照
+
+- **變更範圍：** 以 Graphify CLI 0.9.127 更新完整圖與產品視圖；來源程式提交為 `b6e27e1edf14a7f67778616ded3f961822d957a0`。只更新可分享的 graph JSON、HTML、報告及 manifest。
+- **檢查結果：** `graphify update . --force`、`graphify cycles --json`、`graphify god-nodes --json --top 20`、`pnpm graphify:product` 和 `git diff --check` 均完成；循環依賴為空。完整圖為 792 節點、2,003 條邊、41 個社群；產品圖為 81 個檔案、566 節點、1,538 條邊。Graphify 以本機 AST 抽取，token 使用量為 0。新拆分的 bean／recipe controller 分別有 19／15 條連結；最高連結節點仍為 `escapeHtml()`（65）和 `createBrewRecordController()`（42）。目前沒有根據 Graphify 指標進一步拆分的必要；`app.js` 是組裝入口，共用 escaping 是跨模組工具，連結數本身不足以支持拆解。
+- **錯誤／警告：** 5 個非程式設定／規則檔未納入圖譜；9 個檔案沒有抽取到符號，其中包含只負責重匯出的 `catalog-view.js`。社群集變更使工具自動依中心節點更名 9 個標籤；這是索引結果變動，不代表程式錯誤。
+- **處置與限制：** 未執行 `graphify label`，避免呼叫 LLM；推論關係仍需回看原始碼。完整圖顯示 175 條 inferred edges，Graphify 不能取代程式測試。
+- **推送／部署：** Graphify 和維護紀錄文件提交使用 `[skip ci]`，不改網站 artifact。程式提交 `b6e27e1` 對應 GitHub Actions run #118：`quality` 成功；`deploy` 因 artifact metadata 查詢失敗，未更新 Pages，詳見 v0.21.2 條目。
+- **未解事項：** 無；圖譜是程式索引快照，不作 CI 品質門檻。
 
 ### 2026-12-12｜Graphify 架構快照與拆分評估
 
