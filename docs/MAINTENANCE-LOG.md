@@ -8,19 +8,28 @@
 
 - **變更範圍：** `index.html`、`src/features/brew-lab.css`、`src/theme.css`、`README.md`、`docs/RELEASE-POLICY.md`、`docs/MAINTENANCE-LOG.md`、`CHANGELOG.md`、`VERSION`、`sw.js`。移除首頁沖煮實驗室入口卡中的滴濾插圖、循環動畫和裝飾底板；保留功能摘要與前往實驗室的操作。更新版本至 0.19.2。
 - **資料相容與回復：** 未修改 localStorage、Firestore、Rules、indexes 或使用者資料，無資料遷移。回復本批 HTML、CSS、Service Worker 快取版本及文件即可還原。
-- **自我檢查：** `git diff --check` 與 `node --check sw.js` 通過；程式碼搜尋未發現舊首頁滴濾插圖與動畫選擇器；README、VERSION、關於頁、Release Policy 和 Service Worker 快取名稱均為 0.19.2。GitHub Actions #106 品質工作有 63 項通過、1 項略過、2 項失敗（同一 E2E 案例在桌機與 iPhone 各失敗一次）。桌面／iPhone 實際畫面目視檢查未執行；以 HTML／CSS 結構核對單欄內容和手機規則，但不視為畫面驗收。
+- **自我檢查：** `git diff --check` 與 `node --check sw.js` 通過；程式碼搜尋未發現舊首頁滴濾插圖與動畫選擇器；README、VERSION、關於頁、Release Policy 和 Service Worker 快取名稱均為 0.19.2。Actions #106 有 63 項通過、1 項略過、2 項因過期選擇器失敗；修正測試後，Actions #107 的 quality、deploy 和 Pages smoke check 全部通過。桌面／iPhone 實際畫面目視檢查未執行；以 HTML／CSS 結構核對單欄內容和手機規則，但不視為目視驗收。
 - **錯誤／警告：** Actions #106 的 `dashboard routes full flavor analysis into the brew lab` 在改版後仍查詢已移除的 `.lab-entry-visual` 和 `.lab-drip-svg`，造成桌機與 iPhone 兩項 E2E 失敗；其餘測試通過。這是驗收程式對舊插圖的過期假設，非產品操作失敗。
-- **推送／部署：** commit `9ebd050792e503535461b683684ecfe4635b689e` 已推送至 `main`，本機與 `origin/main` 一致。GitHub Actions [run #106](https://github.com/Trilobitexz/BrewLab/actions/runs/48730725804) 品質工作因上述兩項 E2E 失敗而失敗，deploy 未執行；已更新既有 E2E 版面檢查，修正後結果待下一次 CI。
-- **未解事項／回復方式：** 待下一次 CI 驗證修正後的版面檢查與 Pages 部署；本機瀏覽器仍無法連至預覽，目視檢查未完成。無資料遷移；回復本批程式與文件提交即可還原。
+- **推送／部署：** commit `9ebd050792e503535461b683684ecfe4635b689e` 已推送至 `main`；初次 Actions [run #106](https://github.com/Trilobitexz/BrewLab/actions/runs/48730725804) 因 E2E 使用舊插圖選擇器而未部署。修正測試的 commit `2245d55a3726e27201be736302cfa1de55ee9ccd` 已推送；Actions [run #107](https://github.com/Trilobitexz/BrewLab/actions/runs/48731476566) 的 quality、deploy 與 Pages 靜態資產 smoke check 均成功，Pages 已部署 0.19.2。
+- **未解事項／回復方式：** 本機瀏覽器仍無法連至預覽，人工桌面／手機截圖檢視未完成；CI 的 Chromium 與 iPhone WebKit 流程已通過。無資料遷移；回復本批程式提交即可還原。
 
 ### 2026-12-11｜v0.19.2｜同步首頁入口版面驗收
 
 - **變更範圍：** `tests/e2e/brew-workflows.spec.mjs`、`docs/MAINTENANCE-LOG.md`。從既有首頁版面測試移除對已刪除插圖外框和 SVG 尺寸的讀取；原有功能文字、字級、按鈕尺寸、對齊、無水平溢位及導覽驗證保留。
 - **資料相容與回復：** 不修改產品資料或執行行為。回復此測試與維護紀錄即可還原。
-- **自我檢查：** `git diff --check` 與修改檔案 `node --check tests/e2e/brew-workflows.spec.mjs` 均通過；未在本機執行自動化測試，CI 重跑待推送。
+- **自我檢查：** `git diff --check` 與修改檔案 `node --check tests/e2e/brew-workflows.spec.mjs` 均通過；未在本機執行自動化測試。修正後 Actions [run #107](https://github.com/Trilobitexz/BrewLab/actions/runs/48731476566) quality、deploy 和 Pages smoke check 全部通過，桌機 Chromium 與 iPhone 16 WebKit 的原有首頁流程已通過。
 - **錯誤／警告：** 根因是 Actions #106 的現有 E2E 測試仍讀取已移除的首頁插圖；已移除過時尺寸檢查，其他內容和操作版面檢查保留。
-- **推送／部署：** 尚未推送；下一次 GitHub Actions 與 Pages 結果待確認。
-- **未解事項／回復方式：** 等待後續 CI 驗證桌機與手機的既有操作流程；回復測試與此紀錄即可還原。
+- **推送／部署：** commit `2245d55a3726e27201be736302cfa1de55ee9ccd` 已推送至 `main`，本機和 `origin/main` 一致；Actions run #107 的 quality、deploy 與 Pages smoke check 成功。此提交只修改既有驗收程式，未改變產品功能。
+- **未解事項／回復方式：** 實體 iPhone Safari 和本機預覽目視檢查仍未執行；自動化桌機及 iPhone 模擬流程通過。回復測試與此紀錄即可還原。
+
+### 2026-12-11｜v0.19.2｜建立學生與技術測試檢核表
+
+- **變更範圍：** `docs/planning/README.md`、`docs/planning/testing/學生操作測試檢核表.csv`、`docs/planning/testing/AI技術檢核表.csv`、本紀錄。依最終系統規格與現行程式整理 27 個學生操作案例、27 項技術檢核，並在規劃索引加入路徑與使用說明；採用 `app-basic-testing-mentor` Skill v1.4.0 欄位和覆蓋原則。
+- **資料相容與回復：** 僅新增規劃與驗收文件，不修改應用程式、使用者資料、Firestore 或 Rules；刪除新增文件並還原索引即可回復。
+- **自我檢查：** 以 Python 標準函式庫 `csv` 產生 UTF-8 BOM、CRLF 檔案；讀回確認表頭、7／9 欄、唯一 S／T 編號及中文。學生操作表的 27 項初始狀態均為「未測試」。只作規格／程式唯讀盤點，未替學生操作 APP 或登入 Firebase；未建立驗收報告，等待學生實測資料。
+- **錯誤／警告：** 無。AI/Gemini 在本版規格中屬範圍外，技術表將其標示為範圍界線；Firebase Console 的正式設定及學生操作結果仍待人工核對。
+- **推送／部署：** 文件變更待推送；不改變 Pages 網站內容。最近一次產品部署 Actions run #107 已成功。
+- **未解事項／回復方式：** 等學生填寫操作表並提供結果，再依技術表與學生證據產出驗收報告。此清單不等同完成實測或正式安全認證。
 
 ### 2026-12-11｜v0.19.1｜移除頁首裝飾插圖
 
