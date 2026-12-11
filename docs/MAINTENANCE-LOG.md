@@ -4,6 +4,16 @@
 
 自我檢核規則見根目錄 [`AGENTS.md`](../AGENTS.md)，升版方式見 [`RELEASE-POLICY.md`](RELEASE-POLICY.md)。
 
+### 2026-12-12｜Graphify 架構快照與拆分評估
+
+- **變更範圍：** 以 Graphify CLI 0.9.127 更新完整程式圖及產品視圖；來源程式提交 `ef6a502f3595732ffb979f0ecc15c524b868cda8`。補記架構檢視結果與可延後的模組拆分方向。
+- **檢查結果：** `graphify update . --force`、`graphify cycles --json`、`graphify god-nodes --json --top 20`、`pnpm graphify:product` 均完成；循環匯入為空。完整圖為 779 節點、1,973 關係、31 社群；產品視圖為 76 檔案、553 節點、1,508 關係。完整圖 170 條關係為推論連線，須回看程式，不當作確定呼叫。
+- **架構評估：** 目前模組化單體已有 domain、application、feature 和 infrastructure 邊界，暫無須大規模拆分。`app.js` 的 126 條關係來自 Composition Root 組裝用途；`escapeHtml()` 的 62 條關係是共用安全輸出工具，兩者高連結本身不構成拆分理由。`createBrewRecordController()` 為 42 條關係、213 行，已搭配分離的表單 view 和 application service，可先維持。Bean／recipe 工作流同在約 190 行的 catalog controller 及 catalog service；若後續功能讓兩者的驗證、事件或測試開始互相干擾，再分成 bean 與 recipe 子控制器／服務。英文 runtime 字典目前約 742 行；新增大量配方文案時，可另拆 recipe locale 資源，現在不必拆翻譯引擎。
+- **錯誤／警告：** Graphify 將 5 個設定檔列為未分類，8 個程式檔沒有可抽取符號；社群數仍為 31，與已存標籤數不同，工具自動依中心節點改名 4 個社群。這些是索引抽取與標籤限制，無程式錯誤。
+- **處置與限制：** 沒有執行 `graphify label`，避免呼叫 LLM 後端；本次圖譜抽取 token 使用量為 0。互動 HTML 未在 Chrome 開啟，因 Computer Use 未獲准控制 Chrome；使用文字報告及 JSON 完成判讀。Graphify 僅作靜態索引，不能代替測試。
+- **推送／部署：** 本次只更新 Graphify 產物與維護紀錄，不改網站執行檔或 Pages artifact；文件提交使用 `[skip ci]`，網站部署狀態另見 v0.21.1 維護條目。
+- **未解事項：** 後續只在 catalog 或沖煮紀錄控制器職責實際增長時做窄幅拆分；未發現需要立即重構的架構缺陷。
+
 ### 2026-12-12｜v0.21.1｜沖煮模板英文校訂
 
 - **變更範圍：** 修訂內建 4:6、V60 Switch Devil Pour-Over、AD Cafe 四段注水與伊藤篤臣深焙模板的英文名稱、沖煮步驟及來源說明；移除英文 runtime 字典中重複的翻譯定義。更新版本、關於頁摘要、CHANGELOG、README 與 Service Worker 快取版本。
@@ -11,7 +21,7 @@
 - **自我檢查：** `node --check src/data/locales/en-US-runtime.js`、`node --check src/data/locales/en-US.js`、`node --check sw.js` 與 `git diff --check` 通過。未執行自動化測試。嘗試以本機 Chrome 預覽模板卡片及操作，Windows Computer Use 回報未獲准使用 Google Chrome，故未完成手動畫面檢視。
 - **錯誤／警告：** 無程式錯誤。Chrome UI 驗收受工具授權限制，未確認本機瀏覽器版面的最終顯示。
 - **根因與處置：** Computer Use 工具拒絕控制 Chrome；未嘗試繞過權限，改以翻譯資源和字串鍵的差異檢視。翻譯不改資料與流程。
-- **推送／部署：** 尚未提交推送；GitHub Actions 與 Pages 部署尚未觸發。
+- **推送／部署：** commit `ef6a502` 已推送至 `main`，推送時本機 `HEAD` 與 `origin/main` 相同。GitHub Actions [run #117](https://github.com/Trilobitexz/BrewLab/actions/runs/48833703764) 的 `quality`、`deploy` 均成功；單元測試 193 項、Firestore Rules Emulator 27 項、Auth／Firestore Emulator 整合 1 項通過，桌面 Chromium／iPhone WebKit E2E 65 項通過、1 項平台條件略過。Pages smoke check 的首頁、manifest、Service Worker 與核心程式資產均成功。
 - **未解事項：** 未完成本機 Chrome 模板頁面操作檢查。沒有資料遷移。
 
 ### 2026-12-12｜v0.21.0｜繁體中文與英文語系
