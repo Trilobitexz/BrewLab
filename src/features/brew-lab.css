@@ -58,15 +58,35 @@
 @media(max-width:680px){.lab-view-switcher{width:100%;gap:2px;margin-bottom:14px;padding:3px}.lab-view-tab{min-height:44px;gap:4px;padding:7px 4px;font-size:10px}.lab-tab-count{min-width:28px;padding:3px 5px;font-size:9px}.lab-records-heading{align-items:flex-start;flex-direction:column}.lab-compare-action{width:100%;justify-content:center}.lab-panel-heading{align-items:flex-start;gap:8px}.lab-panel-heading .btn{flex:none;padding-inline:7px;font-size:10px}.lab-compare-panel .experiments-section{padding:13px}}
 @media(prefers-reduced-motion:reduce){.lab-view-tab,.lab-view-panel{transition:none;animation:none}}
 
-/* Dashboard entry card emphasizes the destination and its core actions. */
-.lab-entry-card{position:relative;display:grid;grid-template-columns:minmax(0,1fr);align-items:start;gap:12px;min-height:0}
+/* The dashboard coffee animation shares the card surface and stays secondary to the lab actions. */
+.lab-entry-card{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(190px,.72fr);align-items:center;gap:12px;min-height:220px;overflow:hidden}
 .lab-entry-content{position:relative;z-index:1;display:flex;min-width:0;flex-direction:column;align-items:flex-start}
 .lab-entry-card .card-head{align-items:flex-start;flex-direction:column;gap:10px}
 .lab-entry-card .card-head h2{font-size:var(--text-section-title);line-height:1.3}
 .lab-entry-card .card-head p{font-size:var(--text-body);line-height:1.55}
 .lab-entry-points li{font-size:var(--text-body);line-height:1.5}
 .lab-entry-card .lab-entry-cta.btn-small{min-height:44px;font-size:var(--text-body)}
-@media(max-width:680px){.lab-entry-card{gap:8px}.lab-entry-cta{align-self:stretch}}
+.lab-entry-visual{position:relative;display:grid;place-items:center;align-self:stretch;min-height:160px;overflow:hidden;border-radius:var(--radius-card);background:var(--surface-muted)}
+.lab-entry-visual-label{position:absolute;right:10px;bottom:9px;color:var(--muted);font-size:11px;font-weight:700;letter-spacing:.04em}
+.lab-drip-svg{display:block;width:min(100%,275px);height:auto;overflow:visible;--drip-outline:#758777;--drip-ceramic:#fffdf8;--drip-filter:#e9e5d9;--drip-coffee:#8b5b35;--drip-glass:#718575;--drip-liquid:#b47b4b}
+.lab-drip-halo{fill:color-mix(in srgb,var(--sage) 38%,transparent)}
+.lab-dripper-body,.lab-dripper-rim{fill:var(--drip-ceramic);stroke:var(--drip-outline);stroke-width:2}
+.lab-filter-paper{fill:var(--drip-filter);stroke:var(--drip-outline);stroke-width:1.2}
+.lab-dripper-rib,.lab-dripper-base{fill:none;stroke:var(--drip-outline);stroke-width:1.2;stroke-linecap:round;opacity:.8}
+.lab-coffee-bed{fill:var(--drip-coffee);opacity:.9}
+.lab-drip-drop{fill:var(--drip-liquid);transform-box:fill-box;transform-origin:center;animation:lab-drip-fall 1.35s cubic-bezier(.38,.02,.66,.98) infinite}
+.lab-drip-drop-two{animation-delay:.45s}.lab-drip-drop-three{animation-delay:.9s}
+.lab-server-outline{fill:color-mix(in srgb,var(--drip-ceramic) 45%,transparent);stroke:var(--drip-glass);stroke-width:2}
+.lab-server-coffee{fill:var(--drip-liquid);opacity:.82;transform-box:fill-box;transform-origin:center top;animation:lab-server-ripple 1.35s ease-in-out infinite}
+.lab-server-ripple{fill:none;stroke:var(--drip-liquid);stroke-width:1.4;transform-box:fill-box;transform-origin:center;animation:lab-impact-ripple 1.35s ease-out infinite}
+.lab-server-rim,.lab-server-base{fill:none;stroke:var(--drip-glass);stroke-width:2;stroke-linecap:round}
+.lab-server-handle{fill:none;stroke:var(--drip-glass);stroke-width:2.4;stroke-linecap:round}
+@keyframes lab-drip-fall{0%{transform:translateY(-1px) scale(.7);opacity:0}15%{opacity:1}78%{opacity:.85}100%{transform:translateY(32px) scale(1);opacity:0}}
+@keyframes lab-server-ripple{0%,100%{transform:scaleY(.97);opacity:.72}50%{transform:scaleY(1.04);opacity:.9}}
+@keyframes lab-impact-ripple{0%,46%{transform:scale(.45);opacity:0}62%{opacity:.82}100%{transform:scale(2.4);opacity:0}}
+@media(max-width:900px){.lab-entry-card{grid-template-columns:minmax(0,1fr) minmax(180px,.68fr);min-height:210px}.lab-entry-visual{min-height:180px}}
+@media(max-width:680px){.lab-entry-card{grid-template-columns:minmax(0,1fr);gap:8px;min-height:0}.lab-entry-cta{align-self:stretch}.lab-entry-visual{grid-column:1;min-height:174px}.lab-drip-svg{width:min(86%,238px)}}
+@media(prefers-reduced-motion:reduce){.lab-drip-drop,.lab-server-coffee,.lab-server-ripple{animation:none}.lab-drip-drop{opacity:.82;transform:translateY(9px)}.lab-drip-drop-two{transform:translateY(20px)}.lab-drip-drop-three{transform:translateY(31px)}.lab-server-ripple{opacity:.45;transform:scale(1.5)}}
 
 /* Improve dense lab labels without changing the existing responsive layout. */
 .analysis-section-title>span,.analysis-sample{font-size:11px}

@@ -189,6 +189,7 @@ html[data-theme="dark"] .timer-step-list li.is-current,
 html[data-theme="dark"] .local-import-card,
 html[data-theme="dark"] .demo-import-card,
 html[data-theme="dark"] .lab-entry-card { border-color: var(--line); background: var(--sage); color: var(--ink); }
+html[data-theme="dark"] .lab-drip-svg { --drip-outline:#b2c0ac;--drip-ceramic:#343b32;--drip-filter:#d6ccb9;--drip-coffee:#4a3527;--drip-glass:#b7c6b0;--drip-liquid:#e0aa70; }
 html[data-theme="dark"] .brew-item:hover,
 html[data-theme="dark"] .recommendation-card:hover,
 html[data-theme="dark"] .glossary-card,
@@ -627,6 +628,7 @@ textarea:focus { border-color: var(--amber) !important; box-shadow: 0 0 0 3px co
 .dashboard-recipes .template-row { gap: var(--space-3); }
 .dashboard-recipes .template-name { color: var(--ink); font-size: var(--text-body); }
 .dashboard-recipes .template-detail { color: var(--muted); font-size: var(--text-label); }
+.dashboard-lab .lab-entry-visual { border-radius: 0; background: transparent; }
 .bean-card,
 .recipe-card { display: flex; min-width: 0; flex-direction: column; }
 .bean-card-top { min-height: 40px; align-items: flex-start; gap: var(--space-2); }
