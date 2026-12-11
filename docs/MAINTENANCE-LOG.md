@@ -10,7 +10,7 @@
 - **文件界線：** 明確標示此文件是後續構想，不改變最終系統規格、既有功能、資料模型或開發承諾；庫存、AI、多人分享仍標註為現行範圍外。
 - **自我檢查：** `git diff --check` 通過；核對圖譜來源提交、節點數和程式模組名稱，並確認建議與最終系統規格書 §3.2 不衝突。未執行程式測試，因本次只新增規劃文件。
 - **錯誤／警告：** 無。
-- **推送／部署：** 本次變更尚未推送，Actions 未觸發；未改動網站程式或部署內容。
+- **推送／部署：** 規劃文件與索引已隨 commit `16c6386470df848e5fc49672ab0ec99cd41a6123` 推送至 `main`，本機 `HEAD` 與 `origin/main` 一致。GitHub Actions [run #113](https://github.com/Trilobitexz/BrewLab/actions/runs/48815181888) 的 `quality` 成功；`deploy` 在 `actions/deploy-pages@v5` 讀取 artifact metadata 時回報找不到 `github-pages-1`，儘管 `upload-pages-artifact@v5` 已成功上傳 artifact，因此部署失敗、Pages 未更新。透過 GitHub 整合重跑 job 遭 403 `Resource not accessible by integration` 拒絕；本次將以維護紀錄修正提交觸發新的 workflow，結果待確認。
 
 ### 2026-12-11｜Graphify 架構快照更新
 
