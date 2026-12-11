@@ -2,6 +2,7 @@ import { escapeHtml } from '../shared/format.js';
 import { formatFlavorTag } from './sensory-descriptor-picker.js';
 import { formatTemperature, formatWeight } from '../shared/units.js';
 import { formatDuration } from '../shared/duration.js';
+import { translateText } from './i18n.js';
 
 const parameterDefinitions = [
   ['dose', '粉量', (value, weightUnit) => formatWeight(value, weightUnit)],
@@ -41,5 +42,5 @@ export function renderBrewComparison(brews, selectedIds, weightUnit = 'g', tempe
   if (selected.length < 2) return `<section class="brew-compare-panel" id="brew-compare-panel" aria-live="polite"><div class="compare-heading"><div><strong>雙杯對比</strong><p>勾選兩筆紀錄，查看參數與風味差異。</p></div><span class="compare-count">${selected.length} / 2 已選</span></div></section>`;
   const rows = compareBrews(selected[0], selected[1], weightUnit, temperatureUnit);
   const changedCount = rows.filter(row => row.different).length;
-  return `<section class="brew-compare-panel" id="brew-compare-panel" aria-live="polite"><div class="compare-heading"><div><strong>雙杯對比</strong><p>高亮欄位代表兩杯紀錄有差異。</p></div><span class="compare-count">${changedCount} 項不同</span></div><div class="compare-table-wrap"><table class="brew-compare-table"><thead><tr><th>比較項目</th><th>${escapeHtml(selected[0].beanName)}<small>${escapeHtml(formatDuration(selected[0].time))}・${escapeHtml(selected[0].dripper || '')}</small></th><th>${escapeHtml(selected[1].beanName)}<small>${escapeHtml(formatDuration(selected[1].time))}・${escapeHtml(selected[1].dripper || '')}</small></th></tr></thead><tbody>${rows.map(row => `<tr class="${row.different ? 'is-different' : ''}"><th>${escapeHtml(row.label)}</th><td>${escapeHtml(row.left || '未記錄')}</td><td>${escapeHtml(row.right || '未記錄')}</td></tr>`).join('')}</tbody></table></div></section>`;
+  return `<section class="brew-compare-panel" id="brew-compare-panel" aria-live="polite"><div class="compare-heading"><div><strong>雙杯對比</strong><p>高亮欄位代表兩杯紀錄有差異。</p></div><span class="compare-count">${changedCount} 項不同</span></div><div class="compare-table-wrap"><table class="brew-compare-table"><thead><tr><th>比較項目</th><th><span data-user-content>${escapeHtml(selected[0].beanName)}</span><small>${escapeHtml(formatDuration(selected[0].time))}・<span data-user-content>${escapeHtml(selected[0].dripper || '')}</span></small></th><th><span data-user-content>${escapeHtml(selected[1].beanName)}</span><small>${escapeHtml(formatDuration(selected[1].time))}・<span data-user-content>${escapeHtml(selected[1].dripper || '')}</span></small></th></tr></thead><tbody>${rows.map(row => `<tr class="${row.different ? 'is-different' : ''}"><th>${escapeHtml(row.label)}</th><td data-user-content>${escapeHtml(row.left || translateText('未記錄'))}</td><td data-user-content>${escapeHtml(row.right || translateText('未記錄'))}</td></tr>`).join('')}</tbody></table></div></section>`;
 }

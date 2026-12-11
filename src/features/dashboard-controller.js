@@ -55,13 +55,13 @@ export function createDashboardController({
       recentList.innerHTML = brews.slice()
         .sort((first, second) => new Date(second.date) - new Date(first.date))
         .slice(0, 4)
-        .map((brew, index) => `<div class="brew-item" data-brew-id="${escapeHtml(brew.id)}" tabindex="0" role="button" aria-label="查看 ${escapeHtml(brew.beanName)} 沖煮詳情；個人喜好評分 ${Number(brew.rating || 0).toFixed(1)} 分，滿分 5 分"><div class="brew-index" aria-hidden="true">${String(index + 1).padStart(2, '0')}</div><div class="brew-summary"><div class="brew-title">${escapeHtml(brew.beanName)}</div><div class="brew-meta">${formatDate(brew.date, preferences.timezone)}　·　${escapeHtml(brew.dripper)}　·　${formatWeight(brew.dose, preferences.weightUnit)} / ${formatWeight(brew.water, preferences.weightUnit)}　·　${formatDuration(brew.time)}</div></div><div class="brew-rating"><strong>${Number(brew.rating || 0).toFixed(1)}</strong><small>/ 5</small></div></div>`)
+        .map((brew, index) => `<div class="brew-item" data-brew-id="${escapeHtml(brew.id)}" tabindex="0" role="button" aria-label="查看 ${escapeHtml(brew.beanName)} 沖煮詳情；個人喜好評分 ${Number(brew.rating || 0).toFixed(1)} 分，滿分 5 分"><div class="brew-index" aria-hidden="true">${String(index + 1).padStart(2, '0')}</div><div class="brew-summary"><div class="brew-title" data-user-content>${escapeHtml(brew.beanName)}</div><div class="brew-meta">${formatDate(brew.date, preferences.timezone)}　·　<span data-user-content>${escapeHtml(brew.dripper)}</span>　·　${formatWeight(brew.dose, preferences.weightUnit)} / ${formatWeight(brew.water, preferences.weightUnit)}　·　${formatDuration(brew.time)}</div></div><div class="brew-rating"><strong>${Number(brew.rating || 0).toFixed(1)}</strong><small>/ 5</small></div></div>`)
         .join('') || '<div class="empty">還沒有沖煮紀錄，開始記下第一杯吧。</div>';
     }
 
     if (miniRecipes) {
       miniRecipes.innerHTML = recipes.slice(0, 3)
-        .map(recipe => `<div class="template-row"><div><div class="template-name">${escapeHtml(recipe.name)}</div><div class="template-detail">${formatWeight(recipe.dose, preferences.weightUnit)} · ${formatTemperature(recipe.temp, preferences.temperatureUnit)} · ${escapeHtml(recipe.dripper)}</div></div><button class="btn btn-quiet btn-small" data-brewlab-action="apply-recipe" data-record-id="${escapeHtml(recipe.id)}">套用</button></div>`)
+        .map(recipe => `<div class="template-row"><div><div class="template-name" data-user-content>${escapeHtml(recipe.name)}</div><div class="template-detail">${formatWeight(recipe.dose, preferences.weightUnit)} · ${formatTemperature(recipe.temp, preferences.temperatureUnit)} · <span data-user-content>${escapeHtml(recipe.dripper)}</span></div></div><button class="btn btn-quiet btn-small" data-brewlab-action="apply-recipe" data-record-id="${escapeHtml(recipe.id)}">套用</button></div>`)
         .join('') || '<div class="empty">建立你的第一個模板。</div>';
     }
 

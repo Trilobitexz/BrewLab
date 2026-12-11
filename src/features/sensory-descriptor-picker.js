@@ -1,4 +1,5 @@
 import { escapeHtml } from '../shared/format.js';
+import { translateText } from './i18n.js';
 
 const FLAVOR_GROUPS = [
   {
@@ -51,11 +52,13 @@ export function isSensoryDescriptor(value) {
 }
 
 export function formatFlavorTag(value) {
-  return DESCRIPTORS.get(String(value ?? ''))?.label ?? String(value ?? '');
+  const descriptor = DESCRIPTORS.get(String(value ?? ''));
+  return descriptor ? translateText(descriptor.label) : String(value ?? '');
 }
 
 export function flavorTagPath(value) {
-  return DESCRIPTORS.get(String(value ?? ''))?.path ?? String(value ?? '');
+  const descriptor = DESCRIPTORS.get(String(value ?? ''));
+  return descriptor ? descriptor.path.split(' › ').map(translateText).join(' › ') : String(value ?? '');
 }
 
 export function customFlavorTags(tags = []) {

@@ -190,7 +190,7 @@ service cloud.firestore {
           'locale', 'sensoryMode', 'timezone', 'weightUnit', 'temperatureUnit', 'dose',
           'water', 'temp', 'time', 'dripper', 'grinder', 'grind', 'updatedAt', 'syncRevision'
         ])
-        && data.locale == 'zh-TW'
+        && data.locale in ['zh-TW', 'en-US']
         && (!data.keys().hasAny(['sensoryMode']) || data.sensoryMode in ['simple', 'advanced'])
         && data.timezone in [
           'Asia/Taipei', 'Asia/Tokyo', 'Asia/Seoul', 'Asia/Singapore',

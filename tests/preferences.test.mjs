@@ -15,13 +15,18 @@ test('supported preferences retain selectable time zones and display units', () 
 });
 
 test('unsupported and malformed preference values fall back to safe defaults', () => {
-  const preferences = normalizePreferences({ timezone: 'Mars/Olympus', weightUnit: 'lb', temperatureUnit: 'K', locale: 'en-US', sensoryMode: 'unrecognized' }, defaults);
+  const preferences = normalizePreferences({ timezone: 'Mars/Olympus', weightUnit: 'lb', temperatureUnit: 'K', locale: 'fr-FR', sensoryMode: 'unrecognized' }, defaults);
   assert.equal(preferences.timezone, 'Asia/Taipei');
   assert.equal(preferences.weightUnit, 'g');
   assert.equal(preferences.temperatureUnit, 'C');
   assert.equal(preferences.locale, 'zh-TW');
   assert.equal(preferences.sensoryMode, 'simple');
   assert.equal(normalizePreferences(null, defaults).dose, 15);
+});
+
+test('supported interface languages persist and unsupported languages fall back safely', () => {
+  assert.equal(normalizePreferences({ locale: 'en-US' }, defaults).locale, 'en-US');
+  assert.equal(normalizePreferences({ locale: 'fr-FR' }, defaults).locale, 'zh-TW');
 });
 
 test('sensory mode preference accepts only simple or advanced and defaults for older records', () => {

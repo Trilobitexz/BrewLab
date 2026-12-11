@@ -1,6 +1,7 @@
 import { formatFlavorTag } from './sensory-descriptor-picker.js';
 import { DATA_CONTRACT, EXPERIMENT_VARIABLE_KEYS } from '../domain/data-contract.mjs';
 import { isValidDateOnly } from '../shared/date-time.js';
+import { SUPPORTED_LOCALES } from '../shared/locale.js';
 
 const MAX_BACKUP_LENGTH = 10_000_000;
 const MAX_RECORDS = 10_000;
@@ -56,7 +57,7 @@ function matchesType(value, rule) {
   if (rule === 'tags') return Array.isArray(value) && value.length <= DATA_CONTRACT.flavorTags.maxRestorable && value.every(tag => typeof tag === 'string' && [...tag].length <= DATA_CONTRACT.flavorTags.maxLength);
   if (rule === 'brew-ids') return Array.isArray(value) && value.length >= DATA_CONTRACT.experiment.minBrews && value.length <= DATA_CONTRACT.experiment.maxBrews && value.every(id => matchesType(id, 'id')) && new Set(value.map(String)).size === value.length;
   if (rule === 'variable') return VARIABLE_VALUES.has(value);
-  if (rule === 'locale') return value === 'zh-TW';
+  if (rule === 'locale') return SUPPORTED_LOCALES.includes(value);
   if (rule === 'sensory-mode') return value === 'simple' || value === 'advanced';
   if (rule === 'timezone') return TIME_ZONES.has(value);
   if (rule === 'weight-unit') return value === 'g' || value === 'oz';

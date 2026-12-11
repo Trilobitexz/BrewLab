@@ -1,10 +1,10 @@
 # BrewLab
 
-**BrewLab 手沖咖啡實驗室**是一套繁體中文、手機優先的手沖咖啡紀錄 Web App。它把咖啡豆資料、單次沖煮紀錄和可重用的沖煮模板分開管理，讓使用者能快速記錄、比較結果，並沿用熟悉的參數。
+**BrewLab 手沖咖啡實驗室**是一套繁體中文／英文、手機優先的手沖咖啡紀錄 Web App。它把咖啡豆資料、單次沖煮紀錄和可重用的沖煮模板分開管理，讓使用者能快速記錄、比較結果，並沿用熟悉的參數。
 
 - **正式網站：** <https://trilobitexz.github.io/BrewLab/>
 - **GitHub：** <https://github.com/Trilobitexz/BrewLab>
-- **目前版本：** `0.20.0`（版本規則見 [`docs/RELEASE-POLICY.md`](docs/RELEASE-POLICY.md)）
+- **目前版本：** `0.21.0`（版本規則見 [`docs/RELEASE-POLICY.md`](docs/RELEASE-POLICY.md)）
 - **UI 設計規範：** [`docs/UI-GUIDELINES.md`](docs/UI-GUIDELINES.md)
 - **視覺方向：** 紙張與深焙色系、內容優先的版面；桌面與手機依各自操作情境設計，不以裝飾或重複卡片取代實際資料。
 - **維護與錯誤紀錄：** [`docs/MAINTENANCE-LOG.md`](docs/MAINTENANCE-LOG.md)
@@ -52,7 +52,7 @@
 
 - 外觀可跟隨裝置的淺／深色設定，或手動指定「溫潤紙張」淺色與「深焙炭黑」深色；手動選擇保存在目前瀏覽器，不同步至 Firebase。主題控制器獨立運作，首次套用時讀取系統偏好以避免淺色閃屏；介面文字和主要操作色依 WCAG 2.1 AA 對比要求設定並測試。設定內容採置中欄寬；深色介面另調整表單表面層次，以及雷達圖和趨勢圖的配色。
 - 可切換簡易／進階品飲記錄模式，以及台北、東京、首爾、新加坡、香港、雪梨、倫敦、巴黎、洛杉磯、紐約或 UTC 時區；日期、時間和近七日活動圖會套用選擇結果。重量可選 g／oz，溫度可選 °C／°F，並套用到新沖煮、模板輸入、歷史、詳情、比較及分享卡；粉水比維持一致。感官模式偏好保存於本機設定及登入使用者的 Firestore 設定；舊設定沒有此欄位時沿用簡易模式。
-- 個人預設為繁體中文、台北時區、g、°C、15 g 粉、240 g 水、92°C、165 秒、Hario V60，以及 Bodum Bistro 10903 磨豆機與 6/12 個人起始研磨位置。設定和沖煮表單以紅色機身為視覺參考，中央顯示個人研磨位置，外圈可拖曳、點選或以鍵盤調整 12 格記錄值；這不是原機數字刻度或校準值，也不控制實體磨豆機。套用使用其他磨豆機的模板時，系統帶入個人磨豆機與研磨預設，並顯示模板原研磨參考，不會跨機型換算刻度。歷史紀錄仍保存使用者當時選擇的磨豆機名稱與研磨設定。咖啡豆、模板、沖煮紀錄和雲端偏好仍以公克與攝氏保存；目前介面語言只有繁體中文。
+- 個人預設為繁體中文、台北時區、g、°C、15 g 粉、240 g 水、92°C、165 秒、Hario V60，以及 Bodum Bistro 10903 磨豆機與 6/12 個人起始研磨位置。設定和沖煮表單以紅色機身為視覺參考，中央顯示個人研磨位置，外圈可拖曳、點選或以鍵盤調整 12 格記錄值；這不是原機數字刻度或校準值，也不控制實體磨豆機。套用使用其他磨豆機的模板時，系統帶入個人磨豆機與研磨預設，並顯示模板原研磨參考，不會跨機型換算刻度。歷史紀錄仍保存使用者當時選擇的磨豆機名稱與研磨設定。咖啡豆、模板、沖煮紀錄和雲端偏好仍以公克與攝氏保存；介面可切換繁體中文／英文，內建咖啡知識提供英文版，個人輸入保留原文。
 - 首頁「豆款收藏」與「沖煮模板」統計卡可點擊或以鍵盤操作，直接前往對應管理頁面。
 - 可下載包含豆款、模板、沖煮、實驗和偏好的 JSON 完整備份（schema v2，仍可讀取 v1），以及只含沖煮紀錄的 CSV；CSV 文字欄位會跳脫引號並防止試算表公式注入。匯出內容是當前已載入資料快照。
 - 可從設定選擇 JSON 備份檔，先預覽新增數量、重複、ID 衝突和無效項目，再確認匯入本機或目前登入的雲端帳號。還原只新增資料、重複項目略過、識別碼衝突重新編號，並保留豆款、模板與實驗對沖煮紀錄的關聯；既有資料及偏好不會被覆寫。匯入前會逐筆驗證欄位、型別、範圍、長度與未知欄位；舊 schema v1 備份可還原，沒有實驗欄位時視為空集合。
@@ -173,6 +173,7 @@ BrewLab 採用**模組化單體前端**，以原生 JavaScript ES Modules 載入
 │   │   ├── flavor-analysis.js         # 感官趨勢、樣本標示與參數／喜好散佈圖
 │   │   ├── brew-experiments.js        # 同豆實驗分組及基準杯變化呈現
 │   │   ├── flavor-share-card.js       # Canvas 風味分享 PNG 及原生分享
+│   │   ├── i18n.js                     # 語系文字翻譯與動態內容更新
 │   │   ├── knowledge-controller.js   # 咖啡知識分類、收藏、導覽和互動狀態
 │   │   ├── knowledge-view.js         # 知識文章、推薦、術語和比較畫面呈現
 │   │   ├── data-export.js             # JSON 備份、CSV 產生及下載
@@ -184,10 +185,12 @@ BrewLab 採用**模組化單體前端**，以原生 JavaScript ES Modules 載入
 │   │   └── user-data-repository.js    # Firestore 路徑、欄位映射與 CRUD
 │   ├── infrastructure/browser/
 │   │   └── local-data-repository.js   # localStorage、舊模板遷移與本機資料快照
+│   ├── data/locales/                  # 英文介面、知識、範例與操作文案
 │   └── shared/
 │       ├── format.js                  # 日期、時間、粉水比與 HTML escaping
+│       ├── locale.js                  # 支援語系與目前介面語系狀態
 │       ├── units.js                   # 公克／盎司、攝氏／華氏換算與輸入限制
-│       └── preferences.js             # 感官模式、時區與單位偏好正規化
+│       └── preferences.js             # 語言、感官模式、時區與單位偏好正規化
 ├── .github/workflows/deploy-pages.yml # PR 品質檢查與 GitHub Pages 靜態部署
 ├── firestore.rules                   # Firestore 使用者隔離和欄位驗證
 ├── firestore.indexes.json            # Firestore 複合索引
@@ -199,6 +202,7 @@ BrewLab 採用**模組化單體前端**，以原生 JavaScript ES Modules 載入
 ├── playwright.firebase.config.mjs     # Auth／Firestore Emulator 帳號整合測試設定
 ├── tests/
 │   ├── domain.test.mjs                # 領域規則與純資料轉換測試
+│   ├── i18n.test.mjs                   # 語系切換、翻譯覆蓋與使用者內容保護
 │   ├── catalog-view.test.mjs          # 豆款／模板畫面呈現與輸出跳脫測試
 │   ├── local-import.test.mjs          # 本機資料匯入規劃與識別碼檢查
 │   ├── cloud-outbox.test.mjs          # 待同步佇列、帳號隔離及離線覆蓋測試

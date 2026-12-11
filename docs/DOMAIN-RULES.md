@@ -25,6 +25,8 @@
 
 ## 資料驗證、同步與呈現
 
+- 介面語系沿用偏好欄位 `locale`，支援 `zh-TW`（預設）與 `en-US`；同一值用於本機偏好、登入者的 Firestore settings 和 JSON 備份，不另建語系 schema。切換語系只改呈現；豆名、筆記、模板自訂內容與自由風味標籤保留使用者輸入原文。日期依語系與個人時區格式化。
+
 - 表單負責即時回饋；application／domain 邊界再次驗證業務條件。local import、Firestore Repository 和 `firestore.rules` 需維持相容的欄位型別、長度與數值範圍；Rules 測試用來發現多份驗證規則的漂移。
 - `src/domain/data-contract.mjs` 是 JavaScript 領域和備份驗證共用的欄位長度、數值範圍、實驗限制及標籤數量契約；Firestore Rules 以相同界線獨立驗證，Rules Emulator 案例覆蓋主要允許／拒絕邊界。Firestore Rules 目前只能檢查烘焙日字串格式，嚴格的公曆日期有效性由前端領域與備份驗證檢查。
 - 新增、編輯和備份還原的風味標籤統一最多 10 項、每項最多 80 字。超過上限的備份資料會標為無效並略過該筆，不截斷原檔內容；既有雲端紀錄若超過 10 項，仍可在風味標籤不變時更新其他欄位。

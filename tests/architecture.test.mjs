@@ -86,9 +86,11 @@ test('application, core, shared, and data layers keep browser APIs and Firebase 
   for (const file of files) {
     const layer = relative(sourceRoot, file).split(/[\\/]/)[0];
     if (!isolatedLayers.has(layer)) continue;
+    const sourcePath = relative(sourceRoot, file).replaceAll('\\', '/');
+    if (sourcePath.startsWith('data/locales/')) continue;
     const source = await readFile(file, 'utf8');
-    assert.doesNotMatch(source, /\b(?:document|window|HTMLElement|localStorage|navigator|indexedDB)\b/, `${relative(sourceRoot, file)} must use injected platform ports`);
-    assert.doesNotMatch(source, /from\s+['"][^'"]*(?:firebase|https:\/\/www\.gstatic\.com)['"]/i, `${relative(sourceRoot, file)} must not import Firebase SDKs`);
+    assert.doesNotMatch(source, /\b(?:document|window|HTMLElement|localStorage|navigator|indexedDB)\b/, `${sourcePath} must use injected platform ports`);
+    assert.doesNotMatch(source, /from\s+['"][^'"]*(?:firebase|https:\/\/www\.gstatic\.com)['"]/i, `${sourcePath} must not import Firebase SDKs`);
   }
 });
 

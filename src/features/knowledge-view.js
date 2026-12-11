@@ -1,3 +1,5 @@
+import { getLocale, translateText } from './i18n.js';
+
 const DEFAULT_SYMPTOM = 'sour';
 
 const TROUBLESHOOTING_ADVICE = {
@@ -79,15 +81,23 @@ export function createKnowledgeView({
     const context = find('#troubleshooter-brew-context');
     const latest = getBrews().slice().sort((a, b) => new Date(b.date) - new Date(a.date))[0];
     const preferences = getPreferences?.() || {};
-    if (context) context.textContent = latest
-      ? `${latest.beanName || '咖啡豆'} · ${latest.dripper || '沖煮方式未填'} · ${formatWeight(latest.dose, preferences.weightUnit)} / ${formatWeight(latest.water, preferences.weightUnit)}`
-      : '尚無沖煮紀錄';
+    if (context) {
+      if (latest) {
+        context.dataset.userContent = 'true';
+        context.textContent = `${latest.beanName || '咖啡豆'} · ${latest.dripper || '沖煮方式未填'} · ${formatWeight(latest.dose, preferences.weightUnit)} / ${formatWeight(latest.water, preferences.weightUnit)}`;
+      } else {
+        context.removeAttribute('data-user-content');
+        context.textContent = '尚無沖煮紀錄';
+      }
+    }
   }
 
   function renderRecommendations() {
     const target = find('#knowledge-recommendations');
     if (!target) return;
     const picks = [];
+    const english = getLocale() === 'en-US';
+    const userText = (value) => `<span data-user-content>${h(value)}</span>`;
     const add = (title, reason) => {
       const index = articleIndex(title);
       if (index >= 0 && !picks.some((item) => item.index === index)) picks.push({ index, reason });
@@ -95,15 +105,15 @@ export function createKnowledgeView({
     getBeans().slice(0, 3).forEach((bean) => {
       const process = String(bean.process || '');
       const roast = String(bean.roastLevel || '');
-      if (/水洗/.test(process)) add('水洗處理法', `${bean.name}：依處理法欄位推薦`);
-      if (/日曬|蜜/.test(process)) add('日曬與蜜處理', `${bean.name}：依處理法欄位推薦`);
-      if (/厭氧|發酵/.test(process)) add('厭氧與特殊發酵處理', `${bean.name}：依處理法欄位推薦`);
-      if (/淺焙|中焙|深焙/.test(roast)) add('淺焙、中焙、深焙的差異', `${bean.name}：了解 ${roast} 的沖煮起點`);
+      if (/水洗/.test(process)) add('水洗處理法', `${userText(bean.name)}${english ? ': recommended from the process you entered' : '：依處理法欄位推薦'}`);
+      if (/日曬|蜜/.test(process)) add('日曬與蜜處理', `${userText(bean.name)}${english ? ': recommended from the process you entered' : '：依處理法欄位推薦'}`);
+      if (/厭氧|發酵/.test(process)) add('厭氧與特殊發酵處理', `${userText(bean.name)}${english ? ': recommended from the process you entered' : '：依處理法欄位推薦'}`);
+      if (/淺焙|中焙|深焙/.test(roast)) add('淺焙、中焙、深焙的差異', `${userText(bean.name)}${english ? `: brewing starting points for ${translateText(roast)}` : `：了解 ${roast} 的沖煮起點`}`);
     });
     const latest = getBrews().slice().sort((a, b) => new Date(b.date) - new Date(a.date))[0];
     if (latest) {
-      add('粉水比：咖啡有多濃的起點', `最近沖煮：${formatWeight(latest.dose, getPreferences?.()?.weightUnit)} 粉 / ${formatWeight(latest.water, getPreferences?.()?.weightUnit)} 水`);
-      add('如何有系統地調整一杯咖啡', `從 ${latest.dripper || '最近一次沖煮'} 的紀錄開始比較`);
+      add('粉水比：咖啡有多濃的起點', english ? `Latest brew: ${formatWeight(latest.dose, getPreferences?.()?.weightUnit)} dose / ${formatWeight(latest.water, getPreferences?.()?.weightUnit)} water` : `最近沖煮：${formatWeight(latest.dose, getPreferences?.()?.weightUnit)} 粉 / ${formatWeight(latest.water, getPreferences?.()?.weightUnit)} 水`);
+      add('如何有系統地調整一杯咖啡', english ? `Start by comparing records for ${userText(latest.dripper || 'Latest brew')}` : `從 ${userText(latest.dripper || '最近一次沖煮')} 的紀錄開始比較`);
     }
     if (!picks.length) {
       add('咖啡樹的主要物種：阿拉比卡與羅布斯塔', '先建立咖啡豆的基本概念');
@@ -112,9 +122,9 @@ export function createKnowledgeView({
     target.innerHTML = picks.length
       ? picks.slice(0, 5).map(({ index, reason }) => {
         const article = articles[index];
-        return `<button type="button" class="recommendation-card" data-knowledge-article="${index}"><span class="pill">${h(article.category)}</span><strong>${h(article.title)}</strong><span>${h(reason)}</span><b>閱讀文章　→</b></button>`;
+        return `<button type="button" class="recommendation-card" data-knowledge-article="${index}"><span class="pill">${h(article.category)}</span><strong>${h(article.title)}</strong><span>${reason}</span><b>${translateText('閱讀文章　→')}</b></button>`;
       }).join('')
-      : '<div class="knowledge-empty-note">先新增咖啡豆或沖煮紀錄，這裡就會依照已填資訊推薦相關知識。</div>';
+      : `<div class="knowledge-empty-note">${translateText('先新增咖啡豆或沖煮紀錄，這裡就會依照已填資訊推薦相關知識。')}</div>`;
   }
 
   function renderLearningPath(progress) {

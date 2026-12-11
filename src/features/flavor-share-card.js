@@ -1,5 +1,6 @@
 import { formatTemperature, formatWeight } from '../shared/units.js';
 import { formatFlavorTag } from './sensory-descriptor-picker.js';
+import { getLocale, translateText } from './i18n.js';
 
 function canvasForBrew(brew, weightUnit, temperatureUnit) {
   const canvas = document.createElement('canvas');
@@ -34,11 +35,11 @@ function canvasForBrew(brew, weightUnit, temperatureUnit) {
   context.fillText('BREWLAB  /  BREW NOTES', 110, 135);
   context.fillStyle = '#ffffff';
   context.font = '700 54px system-ui, sans-serif';
-  const beanName = String(brew.beanName || '手沖咖啡').slice(0, 24);
+  const beanName = String(brew.beanName || (getLocale() === 'en-US' ? 'Pour-over coffee' : '手沖咖啡')).slice(0, 24);
   context.fillText(beanName, 110, 270, 980);
   context.fillStyle = '#dce6d8';
   context.font = '30px system-ui, sans-serif';
-  context.fillText(`${brew.dripper || '未記錄濾杯'}  ·  ★ ${Number(brew.rating || 0).toFixed(1)} / 5`, 110, 330);
+  context.fillText(`${brew.dripper || translateText('未記錄濾杯')}  ·  ★ ${Number(brew.rating || 0).toFixed(1)} / 5`, 110, 330);
   context.strokeStyle = '#ffffff30';
   context.lineWidth = 2;
   context.beginPath();
@@ -46,10 +47,10 @@ function canvasForBrew(brew, weightUnit, temperatureUnit) {
   context.lineTo(1090, 385);
   context.stroke();
   const specs = [
-    ['粉水比', Number(brew.dose) > 0 ? `1 : ${(Number(brew.water) / Number(brew.dose)).toFixed(1)}` : '—'],
-    ['粉量 / 水量', `${formatWeight(brew.dose, weightUnit)}  /  ${formatWeight(brew.water, weightUnit)}`],
-    ['水溫', formatTemperature(brew.temp, temperatureUnit)],
-    ['沖煮時間', `${Math.floor((Number(brew.time) || 0) / 60)}:${String((Number(brew.time) || 0) % 60).padStart(2, '0')}`]
+    [translateText('粉水比'), Number(brew.dose) > 0 ? `1 : ${(Number(brew.water) / Number(brew.dose)).toFixed(1)}` : '—'],
+    [translateText('粉量 / 水量'), `${formatWeight(brew.dose, weightUnit)}  /  ${formatWeight(brew.water, weightUnit)}`],
+    [translateText('水溫'), formatTemperature(brew.temp, temperatureUnit)],
+    [translateText('沖煮時間'), `${Math.floor((Number(brew.time) || 0) / 60)}:${String((Number(brew.time) || 0) % 60).padStart(2, '0')}`]
   ];
   specs.forEach(([label, value], index) => {
     const y = 485 + index * 150;
@@ -63,7 +64,7 @@ function canvasForBrew(brew, weightUnit, temperatureUnit) {
   const tags = (brew.tags || []).slice(0, 5).map(formatFlavorTag).join('  ·  ');
   context.fillStyle = '#e6c89d';
   context.font = '600 27px system-ui, sans-serif';
-  context.fillText(tags ? `風味  ${tags}`.slice(0, 42) : '記錄每一杯，找到喜歡的風味', 110, 1120, 980);
+  context.fillText(tags ? `${translateText('風味')}  ${tags}`.slice(0, 42) : translateText('記錄每一杯，找到喜歡的風味'), 110, 1120, 980);
   context.fillStyle = '#dce6d8';
   context.font = '22px system-ui, sans-serif';
   context.fillText('BREWLAB  ·  YOUR PERSONAL BREW JOURNAL', 110, 1340);
@@ -88,7 +89,7 @@ export async function shareBrewCard(brew, { share = navigator.share, canShare = 
       for (let index = 0; index < binary.length; index++) bytes[index] = binary.charCodeAt(index);
       const file = new File([bytes], filename, { type: 'image/png' });
       try {
-        const sharePromise = share.call(navigator, { title: `${brew.beanName || '手沖咖啡'}・BrewLab 沖煮紀錄`, text: '我的手沖風味紀錄', files: [file] });
+        const sharePromise = share.call(navigator, { title: `${brew.beanName || translateText('手沖咖啡')} · BrewLab ${translateText('沖煮紀錄')}`, text: translateText('我的手沖風味紀錄'), files: [file] });
         await sharePromise;
         return 'shared';
       } catch (error) {

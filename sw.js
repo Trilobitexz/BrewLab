@@ -1,4 +1,4 @@
-const SHELL_CACHE = 'brewlab-shell-v0.20.0';
+const SHELL_CACHE = 'brewlab-shell-v0.21.0';
 const SHELL_FILES = [
   './',
   './index.html',
@@ -34,6 +34,8 @@ const SHELL_FILES = [
   './src/shared/duration.js',
   './src/shared/units.js',
   './src/shared/preferences.js',
+  './src/shared/locale.js',
+  './src/features/i18n.js',
   './src/infrastructure/browser/local-data-repository.js',
   './src/core/brew-defaults.js',
   './src/core/cloud-outbox.mjs',
@@ -44,6 +46,10 @@ const SHELL_FILES = [
   './src/core/recipe-library.mjs',
   './src/data/demo-data.js',
   './src/data/coffee-knowledge.js',
+  './src/data/locales/en-US.js',
+  './src/data/locales/knowledge-en-US.js',
+  './src/data/locales/en-US-runtime.js',
+  './src/data/locales/en-US-guidance.js',
   './src/features/accessibility.js',
   './src/features/brew-insights.js',
   './src/features/brew-activity-chart.js',

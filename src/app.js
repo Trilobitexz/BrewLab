@@ -4,6 +4,7 @@ import { escapeHtml, fmtDate, fmtLong, fmtTime } from './shared/format.js';
 import { formatTemperature, formatWeight } from './shared/units.js';
 import { formatDuration, readDuration, writeDuration } from './shared/duration.js';
 import { normalizePreferences } from './shared/preferences.js';
+import { observeLocaleChanges, setLocale } from './features/i18n.js';
 import { buildLocalImportPlan } from './core/local-import.mjs';
 import { createAccountSessionService } from './application/account-session-service.mjs';
 import { createApplicationStateCoordinator } from './application/application-state-coordinator.mjs';
@@ -39,6 +40,8 @@ const DEFAULT_PREFERENCES={locale:'zh-TW',sensoryMode:'simple',timezone:'Asia/Ta
 function normalizeBrewPreferences(values){const normalized=normalizePreferences(values,DEFAULT_PREFERENCES);normalized.grinder=String(normalized.grinder||'').trim()||DEFAULT_PREFERENCES.grinder;if(!String(normalized.grind||'').trim()&&isBodumGrinder(normalized.grinder))normalized.grind=DEFAULT_PREFERENCES.grind;return normalized}
 const applicationState=createApplicationStateCoordinator({...savedCollections,ratingValue:5,localDemoPreview:!hasSavedLocalData});
 applicationState.preferences=normalizeBrewPreferences(localDataRepository.loadValue('settings',DEFAULT_PREFERENCES));
+setLocale(applicationState.preferences.locale,document);
+observeLocaleChanges(document);
 const modalController=createModalController({document,getWeightUnit:()=>applicationState.preferences.weightUnit});
 const openModal=modalController.open,closeModal=modalController.close,backdropClose=modalController.backdropClose;
 function getAccountContext(){return accountSessionService.getSessionContext()}
@@ -163,6 +166,7 @@ const settingsController=createSettingsController({
   writeDuration,
   savePreferences:value=>{
     applicationState.preferences=value;
+    setLocale(value.locale,document);
     localDataRepository.saveValue('settings',applicationState.preferences);
     void cloudRecordCoordinator.syncRecord('settings',{id:'preferences',...applicationState.preferences});
     renderAll();
@@ -222,6 +226,7 @@ const dataManagementController=createDataManagementController({
       return;
     }
     applicationState.mergeLocalImportPlan(plan,normalizeBrewPreferences);
+    setLocale(applicationState.preferences.locale,document);
     persist();if(plan.preferences)localDataRepository.saveValue('settings',applicationState.preferences);
   },
   importLocalRecords:plan=>accountSessionService.importLocalData(plan),
@@ -330,7 +335,7 @@ window.BrewLab=Object.freeze({
   confirmRestoreBackup:dataManagementController.confirmRestoreBackup,cancelBackupPreview:dataManagementController.cancelBackupPreview
 });for(const [name,handler] of Object.entries(window.BrewLab))window[name]=handler;
 
-function restoreLocalSnapshot(){if(!applicationState.restoreLocalSnapshot(normalizeBrewPreferences))return;renderAll();settingsController.render()}
+function restoreLocalSnapshot(){if(!applicationState.restoreLocalSnapshot(normalizeBrewPreferences))return;setLocale(applicationState.preferences.locale,document);renderAll();settingsController.render()}
 function describeCloudLoadError(error){
   const code=String(error?.code||'');
   const details=String(error?.message||'');
@@ -352,8 +357,8 @@ accountSessionController=createAccountSessionController({
   getAuthFlags:()=>({initialized:authInitialized,error:authInitError,loadState:getAccountContext().status}),
   setAuthFlags:({initialized,error})=>{authInitialized=initialized;authInitError=error},
   setLoadingState:()=>{applicationState.localDemoPreview=false},
-  clearAccountData:()=>{applicationState.clearAccountData(normalizeBrewPreferences);renderAll();settingsController.render()},
-  installAccountData:data=>{applicationState.installAccountData(data,normalizeBrewPreferences)},
+  clearAccountData:()=>{applicationState.clearAccountData(normalizeBrewPreferences);setLocale(applicationState.preferences.locale,document);renderAll();settingsController.render()},
+  installAccountData:data=>{applicationState.installAccountData(data,normalizeBrewPreferences);setLocale(applicationState.preferences.locale,document)},
   restoreLocalSnapshot,
   renderApplication:renderAll,
   renderSettings:()=>settingsController.render(),

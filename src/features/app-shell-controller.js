@@ -1,3 +1,5 @@
+import { getLocale } from './i18n.js';
+
 export function createAppShellController({
   document,
   window,
@@ -37,7 +39,7 @@ export function createAppShellController({
     renderKnowledge();
     const todayLabel = document.getElementById('today-label');
     if (todayLabel) {
-      todayLabel.textContent = new Intl.DateTimeFormat('zh-TW', {
+      todayLabel.textContent = new Intl.DateTimeFormat(getLocale(), {
         weekday: 'short',
         month: 'long',
         day: 'numeric',

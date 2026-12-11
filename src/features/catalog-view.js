@@ -29,9 +29,9 @@ function recipeReferences(recipe) {
     { title: recipe.sourceTitle, url: recipe.sourceUrl },
     { title: recipe.relatedSourceTitle, url: recipe.relatedSourceUrl }
   ].filter(item => item.title && typeof item.url === 'string' && item.url.startsWith('https://'));
-  const links = references.map(item => `<a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(item.title)} ↗</a>`).join('');
-  const steps = String(recipe.brewSteps || '').split(/\r?\n/).filter(Boolean).map(step => `<li>${escapeHtml(step)}</li>`).join('');
-  return `<details class="recipe-method"><summary>沖煮步驟與來源</summary>${steps ? `<ol class="recipe-steps">${steps}</ol>` : '<p class="recipe-source-note">尚未補充分段步驟。</p>'}${recipe.sourceNote ? `<p class="recipe-source-note">${escapeHtml(recipe.sourceNote)}</p>` : ''}<div class="recipe-sources">${links || '<span>自訂模板尚未附來源</span>'}</div></details>`;
+  const links = references.map(item => `<a data-user-content href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(item.title)} ↗</a>`).join('');
+  const steps = String(recipe.brewSteps || '').split(/\r?\n/).filter(Boolean).map(step => `<li data-user-content>${escapeHtml(step)}</li>`).join('');
+  return `<details class="recipe-method"><summary>沖煮步驟與來源</summary>${steps ? `<ol class="recipe-steps">${steps}</ol>` : '<p class="recipe-source-note">尚未補充分段步驟。</p>'}${recipe.sourceNote ? `<p class="recipe-source-note" data-user-content>${escapeHtml(recipe.sourceNote)}</p>` : ''}<div class="recipe-sources">${links || '<span>自訂模板尚未附來源</span>'}</div></details>`;
 }
 
 function beanFields(bean = {}) {
@@ -45,9 +45,9 @@ function recipeBeanOptions(beans, recipe) {
     ? beans.find(bean => String(bean.id) === selectedId)
     : null;
   const retainedOption = selectedId && !activeBeans.some(bean => String(bean.id) === selectedId)
-    ? `<option value="${escapeHtml(selectedId)}" selected>${escapeHtml(unavailable?.name || '原適用豆款')}（${unavailable ? '已封存' : '資料不存在'}）</option>`
+    ? `<option data-user-content value="${escapeHtml(selectedId)}" selected>${escapeHtml(unavailable?.name || '原適用豆款')}（${unavailable ? '已封存' : '資料不存在'}）</option>`
     : '';
-  const options = activeBeans.map(bean => `<option value="${escapeHtml(bean.id)}" ${selectedId === String(bean.id) ? 'selected' : ''}>${escapeHtml(bean.name)}</option>`).join('');
+  const options = activeBeans.map(bean => `<option data-user-content value="${escapeHtml(bean.id)}" ${selectedId === String(bean.id) ? 'selected' : ''}>${escapeHtml(bean.name)}</option>`).join('');
   return `<option value="" ${selectedId ? '' : 'selected'}>通用模板</option>${retainedOption}${options}`;
 }
 
@@ -88,17 +88,17 @@ export function renderBeanCards({ beans, showArchivedBeans, brews, preferences, 
       ? `<button class="btn btn-light btn-small" data-brewlab-action="restore-bean" data-record-id="${escapeHtml(bean.id)}">恢復豆款</button>`
       : `<button class="btn btn-quiet btn-small" aria-label="編輯 ${escapeHtml(bean.name)}" data-brewlab-action="edit-bean" data-record-id="${escapeHtml(bean.id)}">編輯</button>`;
     const brewCount = brews.filter(brew => String(brew.beanId) === String(bean.id)).length;
-    return `<article class="card bean-card ${showArchivedBeans ? 'bean-card-archived' : ''}"><div class="bean-card-top"><div class="bean-status-group"><span class="pill">${showArchivedBeans ? '已封存' : escapeHtml(bean.roastLevel || '尚未設定烘焙度')}</span>${showArchivedBeans ? '' : `<span class="roast-status ${escapeHtml(age.tone)}">${escapeHtml(age.label)}</span>`}</div>${action}</div><div class="bean-title">${escapeHtml(bean.name)}</div><div class="bean-origin">${escapeHtml(bean.roaster || '')}${bean.roaster && bean.origin ? '・' : ''}${escapeHtml(bean.origin || '產區未填寫')}</div><div class="bean-tags">${[bean.process, bean.flavorNotes].filter(Boolean).map(tag => `<span class="tag">${escapeHtml(tag)}</span>`).join('') || '<span class="tag">可補充風味資料</span>'}</div><div class="bean-foot"><span>烘焙日期　${bean.roastDate ? formatDate(bean.roastDate, preferences.timezone) : '未記錄'}</span><span>${brewCount} 次沖煮</span></div></article>`;
+    return `<article class="card bean-card ${showArchivedBeans ? 'bean-card-archived' : ''}"><div class="bean-card-top"><div class="bean-status-group"><span class="pill">${showArchivedBeans ? '已封存' : escapeHtml(bean.roastLevel || '尚未設定烘焙度')}</span>${showArchivedBeans ? '' : `<span class="roast-status ${escapeHtml(age.tone)}">${escapeHtml(age.label)}</span>`}</div>${action}</div><div class="bean-title" data-user-content>${escapeHtml(bean.name)}</div><div class="bean-origin" data-user-content>${escapeHtml(bean.roaster || '')}${bean.roaster && bean.origin ? '・' : ''}${escapeHtml(bean.origin || '產區未填寫')}</div><div class="bean-tags" data-user-content>${[bean.process, bean.flavorNotes].filter(Boolean).map(tag => `<span class="tag">${escapeHtml(tag)}</span>`).join('') || '<span class="tag">可補充風味資料</span>'}</div><div class="bean-foot"><span>烘焙日期　${bean.roastDate ? formatDate(bean.roastDate, preferences.timezone) : '未記錄'}</span><span>${brewCount} 次沖煮</span></div></article>`;
   }).join('') || `<div class="empty">${emptyMessage || (showArchivedBeans ? '目前沒有已封存的咖啡豆' : '還沒有咖啡豆資料')}</div>`;
 }
 
 export function renderRecipeCards({ recipes, beans, preferences }) {
   const beanLabel = recipe => {
     const bean = beans.find(item => String(item.id) === String(recipe.beanId));
-    return bean ? `${escapeHtml(bean.name)}${bean.archivedAt ? '（已封存）' : ''}` : '通用模板';
+    return bean ? `<span data-user-content>${escapeHtml(bean.name)}${bean.archivedAt ? '（已封存）' : ''}</span>` : '通用模板';
   };
   return recipes.map(recipe => {
     const id = escapeHtml(recipe.id);
-    return `<article class="card recipe-card"><div class="bean-card-top"><span class="pill">${beanLabel(recipe)}</span><button class="btn btn-quiet btn-small" aria-label="編輯模板 ${escapeHtml(recipe.name)}" data-brewlab-action="edit-recipe" data-record-id="${id}">編輯</button></div><h3>${escapeHtml(recipe.name)}</h3><div class="sub">${escapeHtml(recipe.dripper)}</div><div class="specs"><div>粉量<strong>${formatWeight(recipe.dose, preferences.weightUnit)}</strong></div><div>水量<strong>${formatWeight(recipe.water, preferences.weightUnit)}</strong></div><div>水溫<strong>${formatTemperature(recipe.temp, preferences.temperatureUnit)}</strong></div><div>粉水比<strong>1 : ${ratio(recipe.dose, recipe.water)}</strong></div><div>總時間<strong>${durationLabel(recipe.time)}</strong></div><div>研磨設定<strong>${escapeHtml(recipe.grind || '未設定')}</strong></div></div>${recipeReferences(recipe)}<div class="recipe-foot"><button class="btn btn-light btn-small" data-brewlab-action="apply-recipe" data-record-id="${id}">套用模板</button><button class="btn btn-quiet btn-small" data-brewlab-action="simulate-recipe" data-record-id="${id}">手沖模擬</button></div></article>`;
+    return `<article class="card recipe-card"><div class="bean-card-top"><span class="pill">${beanLabel(recipe)}</span><button class="btn btn-quiet btn-small" aria-label="編輯模板 ${escapeHtml(recipe.name)}" data-brewlab-action="edit-recipe" data-record-id="${id}">編輯</button></div><h3 data-user-content>${escapeHtml(recipe.name)}</h3><div class="sub" data-user-content>${escapeHtml(recipe.dripper)}</div><div class="specs"><div>粉量<strong>${formatWeight(recipe.dose, preferences.weightUnit)}</strong></div><div>水量<strong>${formatWeight(recipe.water, preferences.weightUnit)}</strong></div><div>水溫<strong>${formatTemperature(recipe.temp, preferences.temperatureUnit)}</strong></div><div>粉水比<strong>1 : ${ratio(recipe.dose, recipe.water)}</strong></div><div>總時間<strong>${durationLabel(recipe.time)}</strong></div><div>研磨設定<strong data-user-content>${escapeHtml(recipe.grind || '未設定')}</strong></div></div>${recipeReferences(recipe)}<div class="recipe-foot"><button class="btn btn-light btn-small" data-brewlab-action="apply-recipe" data-record-id="${id}">套用模板</button><button class="btn btn-quiet btn-small" data-brewlab-action="simulate-recipe" data-record-id="${id}">手沖模擬</button></div></article>`;
   }).join('') || '<div class="empty">建立你的第一個模板。</div>';
 }

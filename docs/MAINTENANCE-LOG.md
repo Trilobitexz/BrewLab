@@ -4,6 +4,17 @@
 
 自我檢核規則見根目錄 [`AGENTS.md`](../AGENTS.md)，升版方式見 [`RELEASE-POLICY.md`](RELEASE-POLICY.md)。
 
+### 2026-12-12｜v0.21.0｜繁體中文與英文語系
+
+- **變更範圍：** 新增 locale 狀態與 DOM 翻譯模組；新增英文介面、操作狀態和內建咖啡知識文案；設定頁可切換繁體中文／英文。同步更新日期格式、分享卡、備份偏好驗證、Firestore Rules、本機／雲端偏好套用、Service Worker 離線清單、README、CHANGELOG 與版本資訊。
+- **資料相容與回復：** 沿用既有 `locale` 偏好值，新增允許值 `en-US`，預設仍是 `zh-TW`；localStorage、Firestore settings 與 JSON 備份結構沒有新增欄位，舊資料無須遷移。豆名、筆記、模板自訂內容、自由風味標籤和使用者沖煮記錄維持原文。回復方式為 revert 應用程式提交；如需回復 Rules，重新部署前一版本 `firestore.rules`。
+- **自我檢查：** `node --check` 對 29 個修改／新增 JavaScript 檔案全部通過；`git diff --check` 通過；`pnpm run test:unit` 193 項通過；Firestore Rules Emulator 27 項通過，含 `en-US` settings 寫入及無效語系拒絕；Auth／Firestore Emulator 帳號切換整合 1 項通過。以安裝的 Chrome 執行桌面端對端流程，31 項通過、1 項平台條件略過、1 項分享卡下載案例逾時。以桌面 Chrome 切換全站英文並掃描首頁、實驗室、豆款、模板、知識和設定；未發現未翻譯的介面文案，最近沖煮摘要作為使用者資料保留原文。390px 深色手機版面未見水平溢位，文字與表單可換行。標準 Playwright Chromium／iPhone 16 WebKit 未執行，因本機缺少其瀏覽器執行檔；以 Chrome 的 390px viewport 完成手機版檢視，未代替 WebKit 結果。
+- **錯誤／警告：** 初次完整 `pnpm test` 中，單元測試與 Rules 測試通過，但 Firebase CLI 在 Emulator 關閉後因更新設定檔權限問題回傳非零狀態，後續整合測試未開始；以提升權限單獨重跑 Rules 和 Auth／Firestore Emulator 後均成功。預設 Playwright 瀏覽器缺少 `chromium_headless_shell`，改以已安裝 Chrome 執行；桌面 E2E 僅分享卡下載案例等待 download event 逾時，系統 Chrome 的分享行為與 Playwright Chromium 不同，未觀察到產品程式例外，根因尚未在 Playwright Chromium 環境重驗。Rules 部署編譯成功，Firebase CLI 對 Rules 第 248、257、266、275、284 行回報 optional map 欄位型別警告；部署完成且 Emulator 測試通過。
+- **根因與修正：** 架構測試原以全文字搜尋隔離層平台 API，將英文文案中一般用語 `browser` 誤判為瀏覽器 API；測試改為略過純翻譯資源目錄，平台依賴檢查仍套用其他程式模組。畫面掃描發現動態統計、設定、磨豆刻度及列表操作字樣缺翻譯，已補完整字串與空白容錯翻譯，並將最近沖煮資料明確標記為原文內容。
+- **Firebase Rules 部署：** 2026-12-12 已部署至 `brewlab-trilobitexz-2026`；Rules 編譯及發布成功。Indexes 未變更。
+- **GitHub Pages 推送／部署：** 尚未推送；提交後查核 GitHub Actions、Pages 部署及本機與 `origin/main` 一致狀態，再補記實際結果。
+- **未解事項：** 系統 Chrome 下分享卡下載案例尚未在 Playwright Chromium 重驗；本機缺少 WebKit 執行檔，未做真實 iPhone Safari 操作。無資料遷移。
+
 ### 2026-12-12｜v0.20.0｜登入備援、沖煮回顧與知識連結
 
 - **變更範圍：** Google Popup 受阻時改用 Redirect，初始化讀取 Redirect 結果並提供錯誤提示；沖煮計時結束顯示實際時間和模板目標差；實驗卡增加樣本、主要變因值及比較杯評分摘要，能跳轉到相應的現有知識文章。新增 Graphify 第一階段設計文件，列出整帳號刪除範圍、重新驗證、明確確認、後端分批刪除、重試及本機佇列處理；更新 Graphify 衍生規劃與規劃索引。同步更新最終系統規格、README、CHANGELOG、版本資訊和 Service Worker 快取版本。

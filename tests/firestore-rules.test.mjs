@@ -400,6 +400,12 @@ test('settings rules accept supported time zones and display units', async () =>
   await assertSucceeds(updateDoc(reference, { timezone: 'Europe/Paris', weightUnit: 'g', temperatureUnit: 'C', updatedAt: Timestamp.now() }));
 });
 
+test('settings rules accept both supported interface locales', async () => {
+  const database = testEnvironment.authenticatedContext('alice').firestore();
+  await assertSucceeds(setDoc(doc(database, 'users/alice/settings/locale-en'), validSettings({ locale: 'en-US' })));
+  await assertSucceeds(setDoc(doc(database, 'users/alice/settings/locale-zh'), validSettings({ locale: 'zh-TW' })));
+});
+
 test('settings rules accept advanced sensory mode and legacy settings without that field', async () => {
   const database = testEnvironment.authenticatedContext('alice').firestore();
   const reference = doc(database, 'users/alice/settings/advanced-sensory');
@@ -415,7 +421,7 @@ test('settings rules reject unsupported locale, time zone, and units', async () 
     { timezone: 'Mars/Olympus' },
     { weightUnit: 'lb' },
     { temperatureUnit: 'K' },
-    { locale: 'en-US' },
+    { locale: 'fr-FR' },
     { sensoryMode: 'cva-official' }
   ];
   for (const [index, override] of invalid.entries()) {

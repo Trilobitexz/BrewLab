@@ -1,3 +1,5 @@
+import { getLocale } from './locale.js';
+
 const DEFAULT_TIME_ZONE = 'Asia/Taipei';
 
 function asDate(value) {
@@ -79,23 +81,24 @@ export function addCalendarDays(dateKey, amount) {
 export function formatDateKey(dateKey, options = {}) {
   const date = dateKeyToUtcDate(dateKey);
   if (!date) return '';
-  return new Intl.DateTimeFormat('zh-TW', { timeZone: 'UTC', ...options }).format(date);
+  const { locale = getLocale(), ...formatOptions } = options;
+  return new Intl.DateTimeFormat(locale, { timeZone: 'UTC', ...formatOptions }).format(date);
 }
 
 export function fmtDate(value, timeZone = DEFAULT_TIME_ZONE) {
   const date = asDate(value);
   if (!date) return '';
-  return new Intl.DateTimeFormat('zh-TW', { month: 'short', day: 'numeric', timeZone: normalizeTimeZone(timeZone) }).format(date);
+  return new Intl.DateTimeFormat(getLocale(), { month: 'short', day: 'numeric', timeZone: normalizeTimeZone(timeZone) }).format(date);
 }
 
 export function fmtLong(value, timeZone = DEFAULT_TIME_ZONE) {
   const date = asDate(value);
   if (!date) return '';
-  return new Intl.DateTimeFormat('zh-TW', { year: 'numeric', month: 'long', day: 'numeric', timeZone: normalizeTimeZone(timeZone) }).format(date);
+  return new Intl.DateTimeFormat(getLocale(), { year: 'numeric', month: 'long', day: 'numeric', timeZone: normalizeTimeZone(timeZone) }).format(date);
 }
 
 export function fmtTime(value, timeZone = DEFAULT_TIME_ZONE) {
   const date = asDate(value);
   if (!date) return '';
-  return new Intl.DateTimeFormat('zh-TW', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: normalizeTimeZone(timeZone) }).format(date);
+  return new Intl.DateTimeFormat(getLocale(), { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: normalizeTimeZone(timeZone) }).format(date);
 }

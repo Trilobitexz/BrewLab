@@ -1,3 +1,5 @@
+import { translateText } from './i18n.js';
+
 export function createBrewShareController({
   document,
   getBrews,
@@ -23,11 +25,11 @@ export function createBrewShareController({
         weightUnit: preferences.weightUnit,
         temperatureUnit: preferences.temperatureUnit
       });
-      if (result === 'shared') notify('風味分享卡已開啟分享');
-      else if (result === 'downloaded') notify('風味分享卡 PNG 已下載');
+      if (result === 'shared') notify(translateText('風味分享卡已開啟分享'));
+      else if (result === 'downloaded') notify(translateText('風味分享卡 PNG 已下載'));
     } catch (error) {
       logError(error);
-      notify('分享卡產生失敗；請確認瀏覽器支援圖片分享或下載');
+      notify(translateText('分享卡產生失敗；請確認瀏覽器支援圖片分享或下載'));
     } finally {
       button.disabled = false;
     }
