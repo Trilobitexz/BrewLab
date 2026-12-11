@@ -4,7 +4,7 @@
 
 - **正式網站：** <https://trilobitexz.github.io/BrewLab/>
 - **GitHub：** <https://github.com/Trilobitexz/BrewLab>
-- **目前版本：** `0.21.1`（版本規則見 [`docs/RELEASE-POLICY.md`](docs/RELEASE-POLICY.md)）
+- **目前版本：** `0.21.2`（版本規則見 [`docs/RELEASE-POLICY.md`](docs/RELEASE-POLICY.md)）
 - **UI 設計規範：** [`docs/UI-GUIDELINES.md`](docs/UI-GUIDELINES.md)
 - **視覺方向：** 紙張與深焙色系、內容優先的版面；桌面與手機依各自操作情境設計，不以裝飾或重複卡片取代實際資料。
 - **維護與錯誤紀錄：** [`docs/MAINTENANCE-LOG.md`](docs/MAINTENANCE-LOG.md)
@@ -110,7 +110,7 @@ flowchart TD
   Pages --> UI
 ```
 
-BrewLab 採用**模組化單體前端**，以原生 JavaScript ES Modules 載入，不使用 bundler、執行階段 npm 套件或伺服端應用程式。pnpm 僅管理開發與測試工具。GitHub Pages 提供靜態網站；Firebase 是登入和雲端資料服務。`src/domain/` 放置不依賴瀏覽器、Firebase 或其他模組的純業務規則；`src/application/` 編排帳號生命週期、雲端載入、匯入、同步、目錄和沖煮／實驗用例。`application-state-coordinator.mjs` 集中管理資料集合、偏好、表單評分和示範狀態，並處理登入前快照與帳號資料替換。Firebase SDK 與 Firestore 欄位映射留在 infrastructure。雲端同步的儲存與網路狀態由 `src/app.js` 注入，application/core 不直接讀取瀏覽器全域物件。`src/features/` 的控制器管理頁面事件與操作；純 HTML 呈現由 view 模組負責，例如 `catalog-view.js` 和 `knowledge-view.js`。咖啡知識控制器保存分類、收藏、學習進度與互動狀態，知識 view 專責渲染文章、建議、術語與比較畫面。`app-shell-controller.js` 負責頁面導覽和跨頁 render 協調，`modal-controller.js` 封裝彈窗開關、表單單位限制與計時器／模擬／磨豆機互動的清理生命週期。共用基礎樣式留在 `src/styles.css`，總覽與沖煮實驗室的專屬樣式分別在 `src/features/dashboard.css` 和 `src/features/brew-lab.css`；`src/theme.css` 最後載入主題覆寫。`src/app.js` 負責依賴組裝，系統仍是漸進式分層的模組化單體，而非完整 Clean Architecture。
+BrewLab 採用**模組化單體前端**，以原生 JavaScript ES Modules 載入，不使用 bundler、執行階段 npm 套件或伺服端應用程式。pnpm 僅管理開發與測試工具。GitHub Pages 提供靜態網站；Firebase 是登入和雲端資料服務。`src/domain/` 放置不依賴瀏覽器、Firebase 或其他模組的純業務規則；`src/application/` 編排帳號生命週期、雲端載入、匯入、同步、目錄和沖煮／實驗用例。`application-state-coordinator.mjs` 集中管理資料集合、偏好、表單評分和示範狀態，並處理登入前快照與帳號資料替換。Firebase SDK 與 Firestore 欄位映射留在 infrastructure。雲端同步的儲存與網路狀態由 `src/app.js` 注入，application/core 不直接讀取瀏覽器全域物件。`src/features/` 的控制器管理頁面事件與操作；純 HTML 呈現由 view 模組負責。豆款與沖煮模板各有獨立的 view 和 controller，`catalog-controller.js`／`catalog-view.js` 保留協調與相容匯出入口；咖啡知識控制器保存分類、收藏、學習進度與互動狀態，知識 view 專責渲染文章、建議、術語與比較畫面。英文介面字典依 UI、runtime、knowledge、guidance 和 recipe 資源分開維護，再由 `en-US.js` 組合。`app-shell-controller.js` 負責頁面導覽和跨頁 render 協調，`modal-controller.js` 封裝彈窗開關、表單單位限制與計時器／模擬／磨豆機互動的清理生命週期。共用基礎樣式留在 `src/styles.css`，總覽與沖煮實驗室的專屬樣式分別在 `src/features/dashboard.css` 和 `src/features/brew-lab.css`；`src/theme.css` 最後載入主題覆寫。`src/app.js` 負責依賴組裝，系統仍是漸進式分層的模組化單體，而非完整 Clean Architecture。
 
 `graphify-out/` 保存可在 GitHub 檢視的程式碼架構快照；其 Graphify 版本、範圍、重建方式和判讀限制記錄在 [`docs/GRAPHIFY.md`](docs/GRAPHIFY.md)。Graphify 是開發分析工具，不是 BrewLab 建置／執行依賴；GitHub Pages workflow 不會部署此資料夾。
 
@@ -151,9 +151,13 @@ BrewLab 採用**模組化單體前端**，以原生 JavaScript ES Modules 載入
 │   │   ├── modal-controller.js        # 彈窗生命週期及動態互動元件清理
 │   │   ├── brew-lab.css               # 實驗室、比較／實驗及滴濾動畫樣式
 │   │   ├── dashboard.css              # 總覽 Bento Grid、玻璃導覽與淡入樣式
-│   │   ├── catalog-view.js            # 豆款／模板卡片與表單欄位呈現
+│   │   ├── catalog-view.js            # 豆款／模板 view 相容匯出入口
+│   │   ├── bean-catalog-view.js       # 豆款卡片與表單欄位呈現
+│   │   ├── recipe-catalog-view.js     # 沖煮模板卡片、表單與步驟呈現
 │   │   ├── app-shell-controller.js    # 頁面導覽、跨頁呈現與連線事件協調
-│   │   ├── catalog-controller.js       # 豆款／模板頁面、表單、搜尋與事件控制
+│   │   ├── catalog-controller.js      # 豆款／模板控制器組裝與事件協調
+│   │   ├── bean-catalog-controller.js # 豆款搜尋、狀態篩選、封存與編輯操作
+│   │   ├── recipe-catalog-controller.js # 模板新增、編輯、套用與刪除操作
 │   │   ├── dashboard-controller.js     # 首頁統計、最近沖煮與模板捷徑
 │   │   ├── settings-controller.js      # 偏好表單、單位換算與磨豆機轉盤
 │   │   ├── account-status-controller.js # 登入狀態、同步提示與重試操作
@@ -185,7 +189,7 @@ BrewLab 採用**模組化單體前端**，以原生 JavaScript ES Modules 載入
 │   │   └── user-data-repository.js    # Firestore 路徑、欄位映射與 CRUD
 │   ├── infrastructure/browser/
 │   │   └── local-data-repository.js   # localStorage、舊模板遷移與本機資料快照
-│   ├── data/locales/                  # 英文介面、知識、範例與操作文案
+│   ├── data/locales/                  # 英文介面、知識、範例、操作與配方文案
 │   └── shared/
 │       ├── format.js                  # 日期、時間、粉水比與 HTML escaping
 │       ├── locale.js                  # 支援語系與目前介面語系狀態

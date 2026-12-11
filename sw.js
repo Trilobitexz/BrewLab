@@ -1,4 +1,4 @@
-const SHELL_CACHE = 'brewlab-shell-v0.21.1';
+const SHELL_CACHE = 'brewlab-shell-v0.21.2';
 const SHELL_FILES = [
   './',
   './index.html',
@@ -49,6 +49,7 @@ const SHELL_FILES = [
   './src/data/locales/en-US.js',
   './src/data/locales/knowledge-en-US.js',
   './src/data/locales/en-US-runtime.js',
+  './src/data/locales/en-US-recipes.js',
   './src/data/locales/en-US-guidance.js',
   './src/features/accessibility.js',
   './src/features/brew-insights.js',
@@ -58,6 +59,8 @@ const SHELL_FILES = [
   './src/features/brew-experiments.js',
   './src/features/experiment-variable-options.js',
   './src/features/catalog-view.js',
+  './src/features/bean-catalog-view.js',
+  './src/features/recipe-catalog-view.js',
   './src/features/brew-form-view.js',
   './src/features/duration-field-view.js',
   './src/features/brew-history-view.js',
@@ -73,6 +76,8 @@ const SHELL_FILES = [
   './src/features/knowledge-controller.js',
   './src/features/knowledge-view.js',
   './src/features/catalog-controller.js',
+  './src/features/bean-catalog-controller.js',
+  './src/features/recipe-catalog-controller.js',
   './src/features/dashboard-controller.js',
   './src/features/settings-controller.js',
   './src/features/account-status-controller.js',

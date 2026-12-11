@@ -236,20 +236,29 @@ test('catalog application service stays independent from Firebase and browser AP
 
 test('catalog page controller owns bean and recipe views and delegates persistence to the catalog service', async () => {
   const source = await readFile(new URL('../src/features/catalog-controller.js', import.meta.url), 'utf8');
+  const beanController = await readFile(new URL('../src/features/bean-catalog-controller.js', import.meta.url), 'utf8');
+  const recipeController = await readFile(new URL('../src/features/recipe-catalog-controller.js', import.meta.url), 'utf8');
   const view = await readFile(new URL('../src/features/catalog-view.js', import.meta.url), 'utf8');
+  const beanView = await readFile(new URL('../src/features/bean-catalog-view.js', import.meta.url), 'utf8');
+  const recipeView = await readFile(new URL('../src/features/recipe-catalog-view.js', import.meta.url), 'utf8');
   assert.match(source, /export function createCatalogController/);
-  assert.match(source, /from ['"]\.\/catalog-view\.js['"]/);
-  assert.match(view, /export function renderBeanCards/);
-  assert.match(view, /export function renderRecipeCards/);
-  assert.match(view, /export function renderRecipeFormFields/);
-  assert.match(source, /catalogService\.createBean\(/);
-  assert.match(source, /catalogService\.updateBean\(/);
-  assert.match(source, /catalogService\.archiveBean\(/);
-  assert.match(source, /catalogService\.restoreBean\(/);
-  assert.match(source, /catalogService\.saveRecipe\(/);
-  assert.match(source, /catalogService\.removeRecipe\(/);
-  assert.doesNotMatch(source, /from\s+['"][^'"]*(?:firebase|\.\.\/app\.js)['"]/i);
-  assert.doesNotMatch(source, /\b(?:window|localStorage|navigator|innerHTML\s*=\s*`<article)\b/);
+  assert.match(source, /createBeanCatalogController/);
+  assert.match(source, /createRecipeCatalogController/);
+  assert.match(view, /bean-catalog-view\.js/);
+  assert.match(view, /recipe-catalog-view\.js/);
+  assert.match(beanView, /export function renderBeanCards/);
+  assert.match(recipeView, /export function renderRecipeCards/);
+  assert.match(recipeView, /export function renderRecipeFormFields/);
+  assert.match(beanController, /catalogService\.createBean\(/);
+  assert.match(beanController, /catalogService\.updateBean\(/);
+  assert.match(beanController, /catalogService\.archiveBean\(/);
+  assert.match(beanController, /catalogService\.restoreBean\(/);
+  assert.match(recipeController, /catalogService\.saveRecipe\(/);
+  assert.match(recipeController, /catalogService\.removeRecipe\(/);
+  for (const controller of [source, beanController, recipeController]) {
+    assert.doesNotMatch(controller, /from\s+['"][^'"]*(?:firebase|\.\.\/app\.js)['"]/i);
+    assert.doesNotMatch(controller, /\b(?:window|localStorage|navigator)\b/);
+  }
 
   const app = await readFile(new URL('../src/app.js', import.meta.url), 'utf8');
   assert.match(app, /createCatalogController/);

@@ -4,6 +4,16 @@
 
 自我檢核規則見根目錄 [`AGENTS.md`](../AGENTS.md)，升版方式見 [`RELEASE-POLICY.md`](RELEASE-POLICY.md)。
 
+### 2026-12-12｜v0.21.2｜豆款／模板模組拆分
+
+- **變更範圍：** 將 catalog controller 與 view 按豆款／沖煮模板職責拆分，保留 `catalog-controller.js` 組裝入口與 `catalog-view.js` 相容匯出；將內建配方英文文案移至 `en-US-recipes.js`，清理重複詞條。更新架構斷言、README、版本資訊、關於頁和 Service Worker 離線資源清單。
+- **資料相容與回復：** 沒有變更使用者操作流程、產生的畫面文案、資料結構、localStorage、Firestore、Rules、indexes 或匯入／匯出格式；新增模組均列入 Service Worker App Shell 快取。無資料遷移；回復方式為 revert 本次程式提交。
+- **自我檢查：** 對 11 個修改／新增 JavaScript 檔案（含架構檢查檔與 `sw.js`）執行 `node --check`，全部通過；`git diff --check` 通過。未執行自動化測試。未執行瀏覽器畫面／互動檢查，因本批是保持既有文案與 markup 的模組搬移；功能操作等價性仍需 CI 測試確認。
+- **錯誤／警告：** 無程式錯誤。Git 對部分修改檔顯示 LF／CRLF 轉換提示，差異空白檢查通過。
+- **根因與修正：** 無。
+- **推送／部署：** 本地提交及推送後，補記實際 GitHub Actions、Pages 狀態和本機／`origin/main` 一致性。
+- **未解事項／回復方式：** 需由推送後 CI 驗證 catalog 操作與 Service Worker 依賴清單；無 schema 遷移。若發現問題，revert 本次程式提交即可。
+
 ### 2026-12-12｜Graphify 架構快照與拆分評估
 
 - **變更範圍：** 以 Graphify CLI 0.9.127 更新完整程式圖及產品視圖；來源程式提交 `ef6a502f3595732ffb979f0ecc15c524b868cda8`。補記架構檢視結果與可延後的模組拆分方向。

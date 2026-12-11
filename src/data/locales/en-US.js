@@ -1,6 +1,7 @@
 import { EN_KNOWLEDGE_MESSAGES } from './knowledge-en-US.js';
 import { EN_RUNTIME_MESSAGES } from './en-US-runtime.js';
 import { EN_GUIDANCE_MESSAGES } from './en-US-guidance.js';
+import { EN_RECIPE_MESSAGES } from './en-US-recipes.js';
 
 const EN_UI_MESSAGES = {
   'BrewLab｜手沖紀錄實驗室': 'BrewLab | Pour-over Coffee Journal',
@@ -284,8 +285,8 @@ const EN_UI_MESSAGES = {
   '雲端修改等待上傳時，待同步佇列先保存在此裝置；若瀏覽器儲存不可用，可能暫時只保存在目前分頁。離線或清除瀏覽器資料可能影響尚未同步的修改；請在設定確認同步完成，並定期下載 JSON 備份。登入後同步會以文件版本阻止舊裝置覆蓋較新的雲端資料；偵測到衝突時，請在下方選擇保留此裝置版本或採用雲端版本。登出不會刪除雲端資料。': 'When cloud changes are waiting to upload, the sync queue is stored on this device. If browser storage is unavailable, it may be held only in this tab. Going offline or clearing browser data can affect unsynced changes. Check sync status in Settings and download JSON backups regularly. After sign-in, document versions prevent an older device from overwriting newer cloud data. If a conflict is detected, choose below whether to keep this device’s version or use the cloud version. Signing out does not delete cloud data.',
   'JSON 備份可攜帶豆款、模板、沖煮、實驗和沖煮偏好；CSV 僅含沖煮紀錄。逐筆刪除會清除該筆文件內容，只保留建立時間、更新時間、刪除標記和同步版本等中繼資料，以防舊裝置讓資料復活；目前沒有 App 內垃圾桶或刪除整個 Firebase 帳號及其全部雲端資料的流程。登出不會刪除雲端資料。': 'JSON backups can include beans, recipes, brews, experiments, and brew preferences; CSV contains brews only. Deleting a record clears its document contents but keeps metadata such as timestamps, a deletion marker, and sync version so an older device cannot restore it. BrewLab does not currently provide an in-app trash or a flow to delete a Firebase account and all its cloud data. Signing out does not delete cloud data.',
   '用紀錄和小實驗，找到自己喜歡的沖煮方式。': 'Use brew records and small experiments to find the way you like to brew.',
-  '最新更新 · v0.21.1': 'Latest update · v0.21.1',
-  '更新摘要：校訂內建沖煮模板英文名稱、步驟與來源說明。': 'Update: refined English names, steps, and source notes for built-in brew recipes.',
+  '最新更新 · v0.21.2': 'Latest update · v0.21.2',
+  '更新摘要：整理豆款、沖煮模板與英文配方資源模組。': 'Update: organize the bean and recipe modules and English recipe translations.',
   '更新摘要：新增 Google 登入 Redirect 備援、模板時間比較、實驗回顧摘要與知識文章連結。': 'Update: added Google sign-in redirect fallback, recipe time comparisons, experiment review summaries, and links to knowledge articles.',
   '分': 'min',
   '秒': 'sec',
@@ -329,4 +330,4 @@ const EN_UI_MESSAGES = {
   '→': '→'
 };
 
-export const EN_MESSAGES = Object.freeze({ ...EN_UI_MESSAGES, ...EN_KNOWLEDGE_MESSAGES, ...EN_RUNTIME_MESSAGES, ...EN_GUIDANCE_MESSAGES });
+export const EN_MESSAGES = Object.freeze({ ...EN_UI_MESSAGES, ...EN_KNOWLEDGE_MESSAGES, ...EN_RUNTIME_MESSAGES, ...EN_RECIPE_MESSAGES, ...EN_GUIDANCE_MESSAGES });
