@@ -10,7 +10,7 @@
 - **資料相容與回復：** 未修改 localStorage、Firestore、Rules、indexes 或使用者資料，無資料遷移。回復本批版面、樣式、Service Worker 快取版本及文件即可還原。
 - **自我檢查：** `git diff --check` 通過；`node --check sw.js` 通過；搜尋確認頁首插圖樣式與標記已移除；版本、README、關於頁、Release Policy 和 Service Worker 快取版本一致。未執行自動化測試。桌面／iPhone、淺／深色手動畫面檢視未完成：先前本機預覽服務無法從 Codex 瀏覽器連線，且擴大監聽範圍曾被安全審查阻擋；本批改以 HTML／CSS 差異和響應式規則靜態核對，沒有宣稱目視驗收通過。
 - **錯誤／警告：** 無程式錯誤可確認；畫面目視檢查尚未完成。
-- **推送／部署：** 本批尚未推送，GitHub Actions 與 Pages 結果待推送後核對。
+- **推送／部署：** commit `d2fcd4629f90b0a754e01d11307aed386ca1bc1b` 已推送至 `main`，本機 `HEAD` 與 `origin/main` 一致。GitHub Actions [run #105](https://github.com/Trilobitexz/BrewLab/actions/runs/48729704145) 的 `quality`、`deploy` 與 Pages 靜態資產 smoke check 均成功。此後只補記實際部署結果的文件提交使用 `[skip ci]`，不變更網站程式。
 - **未解事項／回復方式：** 仍需在可連線到本機預覽的瀏覽器檢視桌面／手機及淺／深色版面。沒有資料遷移；回復本批程式與文件提交即可還原。
 
 ### 2026-12-11｜v0.19.0｜六頁插圖與動態回饋
