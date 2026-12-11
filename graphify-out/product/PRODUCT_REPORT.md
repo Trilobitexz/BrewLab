@@ -1,6 +1,6 @@
 # BrewLab Product Code Graph
 
-- Source snapshot commit: `a54067c20b076a9344bf437793526d349711543b`
+- Source snapshot commit: `b3dc47460ba0e8055ad3f37748c6c071693e6d18`
 - Scope: runtime shell and production modules under `src/`; tests, docs and tooling are excluded.
 - 70 represented files · 524 nodes · 1389 edges
 - Node colors are assigned by source layer for navigation; they describe file placement, not inferred runtime ownership.

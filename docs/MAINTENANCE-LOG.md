@@ -4,6 +4,14 @@
 
 自我檢核規則見根目錄 [`AGENTS.md`](../AGENTS.md)，升版方式見 [`RELEASE-POLICY.md`](RELEASE-POLICY.md)。
 
+### 2026-12-11｜Graphify 架構快照更新
+
+- **變更範圍：** 由 Graphify CLI 0.9.127 更新完整圖譜與產品程式視圖；完整報告以程式提交 `b3dc4746` 為來源。
+- **檢查結果：** `graphify cycles --json` 回傳 `[]`；`graphify god-nodes --json --top 20` 顯示最高連結為 `escapeHtml()`（62）、`createBrewRecordController()`（42）、`createCatalogController()`（25）；`pnpm graphify:product` 成功，產品視圖 70 個檔案、524 節點、1,389 關係。完整圖譜 744 節點、1,838 關係、31 社群。`git diff --check` 通過。
+- **錯誤／警告：** Graphify 列出 5 個不支援抽取的檔案、8 個沒有可抽取符號的程式檔；社群數由已儲存標籤時的 21 變為 31，工具自動依中心節點調整 4 個社群名稱。這些為索引範圍／抽取限制，沒有程式錯誤。
+- **處置與限制：** 未執行 `graphify label`，因它會呼叫已設定的 LLM 後端；依 `docs/GRAPHIFY.md` 不將未檢查資料傳送範圍的語意標籤更新加入本次流程。Graphify 僅作程式碼索引，不能代替測試或畫面驗收。
+- **推送／部署：** Graphify 快照尚未推送；GitHub Actions 未觸發，Pages 未部署。依使用者要求與 v0.19.5 程式提交一併留待後續推送。
+
 ### 2026-12-11｜v0.19.5｜深色模式徽章與星級對比修正
 
 - **變更範圍：** 深色主題中實驗室選取數徽章改用深色表面與亮色文字，沖煮紀錄星級改用 `--amber` token；更新版本、關於頁摘要、README、CHANGELOG、版本政策及 Service Worker 快取名稱。原有細格線與版面不變。
