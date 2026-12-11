@@ -586,7 +586,7 @@ body { font-size:var(--text-body); }
 input:focus,
 select:focus,
 textarea:focus { border-color: var(--amber) !important; box-shadow: 0 0 0 3px color-mix(in srgb, var(--amber) 20%, transparent); }
-.nav button.active { border-radius: 0; background: transparent; box-shadow: inset 0 -2px var(--amber); color: var(--ink); }
+.nav button.active { border-radius: var(--radius-control); background: var(--sage); box-shadow: inset 0 -2px var(--amber); color: var(--ink); }
 .feature-card { background: var(--action-bg); color: var(--action-text); }
 .feature-card::after { display: none; }
 .modal { border-radius: var(--radius-dialog); background: var(--white); }
@@ -618,7 +618,7 @@ textarea:focus { border-color: var(--amber) !important; box-shadow: 0 0 0 3px co
 .dashboard-recipes .template-row { gap: var(--space-3); }
 .dashboard-recipes .template-name { color: var(--ink); font-size: var(--text-body); }
 .dashboard-recipes .template-detail { color: var(--muted); font-size: var(--text-label); }
-.dashboard-lab .lab-entry-visual { background: var(--surface-muted); }
+.dashboard-lab .lab-entry-visual { border-radius: 0; background: transparent; }
 .bean-card,
 .recipe-card { display: flex; min-width: 0; flex-direction: column; }
 .bean-card-top { min-height: 40px; align-items: flex-start; gap: var(--space-2); }
@@ -672,8 +672,20 @@ textarea:focus { border-color: var(--amber) !important; box-shadow: 0 0 0 3px co
 .settings-panel-heading { margin-bottom: var(--space-5); }
 .settings-panel-heading h2 { margin: var(--space-2) 0; font-size: var(--text-section-title); line-height: 1.4; }
 .settings-panel-heading p { font-size: var(--text-body); line-height: 1.6; }
-.settings-data-section { gap: var(--space-4); }
-.settings-data-grid { gap: var(--space-3); }
+.settings-data-section { gap: 0; padding: var(--inset-panel); border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--white); }
+.settings-data-section > .settings-panel-heading { margin: 0; padding-bottom: var(--space-4); border-bottom: 1px solid var(--line); }
+.settings-data-grid { gap: 0; }
+.settings-data-grid > .local-import-card,
+.settings-data-grid > .data-mode-card,
+.settings-data-grid > .data-export,
+.settings-data-grid > .data-privacy { border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+.settings-data-grid > .local-import-card:not([hidden]),
+.settings-data-grid > .data-mode-card,
+.settings-data-grid > .data-export { padding-block: var(--space-4); }
+.settings-data-grid > .local-import-card:not([hidden]) + .data-mode-card,
+.settings-data-grid > .data-mode-card + .data-export,
+.settings-data-grid > .data-export + .data-privacy { border-top: 1px solid var(--line); }
+.settings-data-grid > .data-privacy { padding: 0; }
 .settings-data-grid h3 { color: var(--ink); line-height: 1.4; }
 .data-mode-card { border-color: var(--line); border-radius: var(--radius-card); }
 .data-mode-icon { border-radius: var(--radius-control); background: var(--surface-muted); color: var(--green2); }
@@ -735,6 +747,7 @@ textarea:focus { border-color: var(--amber) !important; box-shadow: 0 0 0 3px co
   .about-release { align-items: flex-start; flex-direction: column; }
   .settings-panel,
   .appearance-panel { padding: var(--inset-card); }
+  .settings-data-section { padding: var(--inset-card); }
   .settings-stack { gap: var(--space-4); }
   .theme-options { grid-template-columns: minmax(0, 1fr); }
   .data-mode-card { align-items: flex-start; flex-wrap: wrap; }
