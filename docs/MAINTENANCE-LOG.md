@@ -8,10 +8,10 @@
 
 - **變更範圍：** `index.html`、`src/features/dashboard.css`、`README.md`、`CHANGELOG.md`、`VERSION`、`sw.js`、`docs/UI-GUIDELINES.md`、`docs/RELEASE-POLICY.md`。首頁標題與新增操作之間以粗線同心圓與交疊圓環恢復早期稿的幾何線稿語彙，移除目前橢圓波線；裝飾無外框並融入頁面底色。手機改為標題、線稿、按鈕依序排列，縮小幾何構圖但維持清楚可見。
 - **資料相容與回復：** 未修改使用者資料、localStorage、Firestore、Rules 或 indexes；回復本批 SVG、響應式樣式與版本文件即可還原。
-- **自我檢查：** `git diff --check` 通過；`node --check sw.js` 通過；未在本機執行自動化測試。CSS 靜態檢視確認桌面、中間寬度與手機均保留線稿版位；本機預覽伺服器無法啟動，未能目視新稿截圖。最近的 workflow #102 在改稿前通過，不能視為本批的畫面驗證。
+- **自我檢查：** `git diff --check` 通過；`node --check sw.js` 通過；未在本機執行自動化測試。GitHub Actions workflow #103 的 quality job 全部通過，deploy job 與靜態資產 smoke check 成功。本機預覽伺服器無法啟動，未能擷取本機新稿截圖；實體 iPhone Safari 未執行。
 - **錯誤／警告：** 尚未發現程式錯誤；無法本機啟動預覽是執行環境的 Windows `10013` 綁定限制，非網站錯誤。
-- **推送／部署：** 尚未推送；本批程式提交將觸發 GitHub Actions quality 檢查與 Pages 部署，實際結果待 workflow 完成後補記。
-- **未解事項／回復方式：** 本機無法預覽，因此尚未用桌面與實體 iPhone Safari 目視檢查；待 push 後以 GitHub Actions 的瀏覽器測試和部署 smoke check 驗證。回復本批樣式與文件差異即可還原。
+- **推送／部署：** commit `667d0b0` 已推送至 `main`；GitHub Actions workflow #103 的 quality、deploy 與靜態資產 smoke check 均成功，Pages 已部署。
+- **未解事項／回復方式：** 因本機 HTTP 預覽受 Windows `10013` 綁定限制，尚未擷取本機畫面；GitHub Actions 的瀏覽器驗收已通過。實體 iPhone Safari 未執行。回復本批 SVG、響應式樣式與版本文件即可還原。
 
 ### 2026-12-11｜v0.18.9｜自適應頁面標題 token 驗收相容
 
