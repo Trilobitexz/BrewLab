@@ -4,6 +4,16 @@
 
 自我檢核規則見根目錄 [`AGENTS.md`](../AGENTS.md)，升版方式見 [`RELEASE-POLICY.md`](RELEASE-POLICY.md)。
 
+### 2026-12-11｜v0.19.2｜移除已完成的驗收文件
+
+- **變更範圍：** 依使用者要求刪除 `docs/planning/testing/acceptance-report.md`、`docs/planning/testing/AI技術檢核表.csv`、`docs/planning/testing/學生操作測試檢核表.csv`，並移除 `docs/planning/README.md` 中對三份文件的連結。`docs/planning/testing/` 不再保留這批驗收檔案。
+- **資料相容與回復：** 不修改應用程式、Firebase、Rules、使用者資料或版本；刪除內容仍可從前一個 Git commit `0a11fb7` 取回。
+- **自我檢查：** 確認三個指定檔案已移除、規劃索引不再引用它們，執行 `git diff --check`。未修改 JavaScript，未執行網站或 Firebase 操作。
+- **錯誤／警告：** 無。
+- **根因與修正：** 依使用者要求清除完成後不再保留的驗收檔案；沒有程式錯誤需要修正。
+- **推送／部署：** 本次僅文件刪除與索引整理，提交使用 `[skip ci]`；不觸發 Pages 部署。最新產品部署仍以 Actions #107 為準。
+- **未解事項／回復方式：** 如需還原驗收資料，可從 commit `0a11fb7` 取回三個檔案及規劃索引內容。原有未追蹤 `debug.log` 未修改。
+
 ### 2026-12-11｜v0.19.2｜移除首頁滴濾裝飾動畫
 
 - **變更範圍：** `index.html`、`src/features/brew-lab.css`、`src/theme.css`、`README.md`、`docs/RELEASE-POLICY.md`、`docs/MAINTENANCE-LOG.md`、`CHANGELOG.md`、`VERSION`、`sw.js`。移除首頁沖煮實驗室入口卡中的滴濾插圖、循環動畫和裝飾底板；保留功能摘要與前往實驗室的操作。更新版本至 0.19.2。
