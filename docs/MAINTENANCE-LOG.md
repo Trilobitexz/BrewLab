@@ -4,14 +4,23 @@
 
 自我檢核規則見根目錄 [`AGENTS.md`](../AGENTS.md)，升版方式見 [`RELEASE-POLICY.md`](RELEASE-POLICY.md)。
 
+### 2026-12-11｜v0.18.10｜首頁同心圓幾何裝飾
+
+- **變更範圍：** `index.html`、`src/features/dashboard.css`、`README.md`、`CHANGELOG.md`、`VERSION`、`sw.js`、`docs/UI-GUIDELINES.md`、`docs/RELEASE-POLICY.md`。首頁標題與新增操作之間以粗線同心圓與交疊圓環恢復早期稿的幾何線稿語彙，移除目前橢圓波線；裝飾無外框並融入頁面底色。手機改為標題、線稿、按鈕依序排列，縮小幾何構圖但維持清楚可見。
+- **資料相容與回復：** 未修改使用者資料、localStorage、Firestore、Rules 或 indexes；回復本批 SVG、響應式樣式與版本文件即可還原。
+- **自我檢查：** `git diff --check` 通過；`node --check sw.js` 通過；未在本機執行自動化測試。CSS 靜態檢視確認桌面、中間寬度與手機均保留線稿版位；本機預覽伺服器無法啟動，未能目視新稿截圖。最近的 workflow #102 在改稿前通過，不能視為本批的畫面驗證。
+- **錯誤／警告：** 尚未發現程式錯誤；無法本機啟動預覽是執行環境的 Windows `10013` 綁定限制，非網站錯誤。
+- **推送／部署：** 尚未推送；本批程式提交將觸發 GitHub Actions quality 檢查與 Pages 部署，實際結果待 workflow 完成後補記。
+- **未解事項／回復方式：** 本機無法預覽，因此尚未用桌面與實體 iPhone Safari 目視檢查；待 push 後以 GitHub Actions 的瀏覽器測試和部署 smoke check 驗證。回復本批樣式與文件差異即可還原。
+
 ### 2026-12-11｜v0.18.9｜自適應頁面標題 token 驗收相容
 
 - **變更範圍：** `src/theme.css`、`src/features/dashboard.css`、`index.html`、`sw.js`、`VERSION`、`README.md`、`CHANGELOG.md`、`docs/RELEASE-POLICY.md`、`docs/UI-GUIDELINES.md`。將頁面標題最小值與上限分別定為 25px、29px，再由標題樣式以 `clamp()` 自適應計算，維持既定視覺並保留可供驗收讀取的數值 token。
 - **資料相容與回復：** 未修改使用者資料、localStorage、Firestore、Rules 或 indexes；回復本批樣式與版本文件即可還原。
 - **自我檢查：** `git diff --check` 通過；`node --check sw.js` 通過；未在本機執行自動化測試。字級依 CSS 計算於 320px 為 25px、390px 約 27.3px、414px 及以上為 29px。本機預覽伺服器無法啟動，未能重新截圖確認。
-- **錯誤／警告：** workflow #101 的兩個外觀驗收在解析 `--text-page-title` 時收到 `clamp(...)` 而非單一 px 數值，導致 `parseFloat` 得到 NaN；63 項通過、2 項失敗。已拆分 25px 最小值和 29px 上限 token，並在標題規則套用 clamp；等待下一次 GitHub Actions 驗證此修正。
-- **推送／部署：** 修正將推送至 `main`；推送觸發的 workflow 與 Pages 部署結果尚未產生。
-- **未解事項／回復方式：** 等待下一次 GitHub Actions 驗證。若標題字級驗收仍失敗，依 workflow 記錄進一步調整 token 讀取；回復本批 CSS 與版本文件即可還原。
+- **錯誤／警告：** workflow #101 的兩個外觀驗收在解析 `--text-page-title` 時收到 `clamp(...)` 而非單一 px 數值，導致 `parseFloat` 得到 NaN；63 項通過、2 項失敗。已拆分 25px 最小值和 29px 上限 token，並在標題規則套用 clamp；workflow #102 全套測試通過，確認修正生效。
+- **推送／部署：** commit `8ed44ad` 已推送至 `main`；GitHub Actions workflow #102 的 quality 與 deploy jobs 及靜態資產 smoke check 均成功。
+- **未解事項／回復方式：** workflow #102 已通過全套驗收並完成 Pages 部署。本機預覽無法啟動，實體 iPhone Safari 未執行。回復本批 CSS 與版本文件即可還原。
 
 ### 2026-12-11｜v0.18.8｜全站外觀、字級與響應式檢核
 
