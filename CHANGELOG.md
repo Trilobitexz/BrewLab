@@ -4,6 +4,16 @@
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-13
+
+### Fixed
+
+- 補齊「關於 BrewLab」中穩定版標籤與更新摘要的英文翻譯，修復 GitHub Actions 靜態英文文案檢查失敗。
+
+### Documentation
+
+- 移除 README 的手工繪製 Graphify SVG，改為直接連結 Graphify 完整圖與產品互動圖，清楚標示產品圖為 Graphify 快照的範圍篩選結果。
+
 ## [1.0.0] - 2026-12-13
 
 ### Stable

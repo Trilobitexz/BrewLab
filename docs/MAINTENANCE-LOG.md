@@ -4,6 +4,26 @@
 
 自我檢核規則見根目錄 [`AGENTS.md`](../AGENTS.md)，升版方式見 [`RELEASE-POLICY.md`](RELEASE-POLICY.md)。
 
+### 2026-12-13｜v1.0.1｜修復英文靜態文案檢查阻擋 Pages 發布
+
+- **變更範圍：** 為 About 區塊的版本標籤加上可處理不同語意版本號的英文動態翻譯，新增本版更新摘要英文；更新 `VERSION`、README、About 版本／摘要、Service Worker 快取名稱和 CHANGELOG。版本升至 `1.0.1`，資料格式與儲存行為不變。
+- **資料相容與回復：** 純介面翻譯和版本標記，沒有更動 localStorage、Firestore、Rules、indexes 或備份 schema，無需遷移。回復可還原本批版本、語系、About 與 Service Worker 變更。
+- **錯誤／警告：** GitHub Actions [run #122](https://github.com/Trilobitexz/BrewLab/actions/runs/49119909041) 的 `quality` 因 `tests/i18n.test.mjs` 靜態文字／無障礙標籤測試失敗：首頁 About 的「穩定版 · v1.0.0」和更新摘要沒有英文對應；`deploy` 因 `quality` 失敗而跳過。第一次本機完整流程在 Firestore Emulator 正常測試 27/27 後，Firebase CLI 關閉 Emulator 時無法寫入本機更新設定檔。第二次以暫存 `XDG_CONFIG_HOME` 執行後，單元 193/193、Rules 27/27 通過；Firebase 帳號隔離 E2E 因本機缺少 Playwright Chromium 執行檔而失敗（`Executable doesn't exist`），因此未執行一般 E2E。
+- **根因與修正：** About 加入穩定版標籤和摘要時漏了英文訊息。`i18n.js` 新增通用版本標籤翻譯規則，feature-copy 語系新增 1.0.1 摘要翻譯，避免每次升版都要新增一條版本號翻譯。
+- **自我檢查：** `node --test tests/i18n.test.mjs` 8/8 通過，包含原先失敗的靜態 HTML／無障礙文字檢查；完整流程第二次的單元測試 193/193 與 Firestore Rules Emulator 27/27 通過。`node --check src/features/i18n.js`、`node --check src/data/locales/en-US-feature-copy.js`、`node --check sw.js`、`package.json` JSON 解析及 `git diff --check` 通過。完整本機 `pnpm test` 未完成：Firebase 帳號隔離測試所需 Chromium 未安裝，執行器在 Emulator 清理時停止；一般 E2E 未執行。
+- **推送／部署：** 修正尚未推送，沒有新的 Actions 結果；run #122 為失敗狀態，Pages 未部署。依使用者安排保留在本機，由使用者推送後再確認新的 `quality` 和 `deploy` 結果。
+- **未解事項：** 本機仍缺 Playwright Chromium，因此未完成 Firebase 帳號隔離與一般瀏覽器 E2E；GitHub Actions 環境需在推送後重新驗證。
+
+### 2026-12-13｜v1.0.0｜README Graphify 圖譜來源更正
+
+- **變更範圍：** 移除 README 內手工排布的 Graphify SVG 及其產生腳本／pnpm 命令；改為直接連結 Graphify 完整互動圖、由 Graphify 快照篩選出的產品互動圖與產品摘要。同步更正 Graphify 維護文件、接手指南與變更紀錄。版本維持 `1.0.0`，依版本政策不為本次純文件與索引更正升版。
+- **圖譜來源：** 完整 HTML 由 Graphify CLI 0.9.127 產生；產品 HTML 使用 Graphify 原始節點和關係，排除測試、文件及工具範圍後，再以 Graphify HTML 匯出器產生，並按檔案路徑標示產品層。它不是手工排布圖。GitHub 不執行 HTML 內嵌互動腳本，因此 README 提供圖檔連結和產品摘要。
+- **自我檢查：** `graphify --version` 顯示 0.9.127；`node --check scripts/build-graphify-product-view.mjs`、`pnpm graphify:product`、5 份修改文件的本機 Markdown 連結檢查、`package.json` JSON 解析與 `git diff --check` 通過；產品圖報告顯示 83 個檔案、573 個節點、1,578 條關係。未執行應用程式測試，因為沒有 runtime 修改。沒有完成圖譜瀏覽器目視檢查：目前瀏覽器安全政策拒絕開啟本機 HTML。
+- **錯誤／警告：** Graphify 原生 `export svg` 因 CLI 環境缺少 Matplotlib 而失敗；未安裝額外相依套件。手工 SVG 已移除，README 改連至原生／Graphify 匯出的互動 HTML 和文字摘要。
+- **根因與處理：** SVG 匯出是 Graphify 的選用功能，要求 Matplotlib；現有環境未安裝。為保留 Graphify 原始互動輸出且避免手工重繪造成錯誤表示，改提供 HTML 與摘要連結，不變更全域 Python／Graphify 安裝。
+- **推送／部署：** 依使用者安排保留在本機工作樹，未提交或推送；GitHub Pages Actions 未觸發。網站部署不包含 `graphify-out/`。
+- **未解事項：** GitHub 不會內嵌執行 Graphify HTML；使用者需下載後以瀏覽器開啟互動圖。產品圖仍是對完整 Graphify 快照的範圍篩選，完整圖供查看全貌。
+
 ### 2026-12-13｜v1.0.0｜首個穩定版標記與 README Graphify 圖
 
 - **變更範圍：** 依使用者指示將 `VERSION` 升至 `1.0.0`；同步更新 README、About、CHANGELOG、Release Policy 和 Service Worker cache name。新增 `scripts/build-graphify-readme-image.mjs` 與 `pnpm graphify:readme-image`，以目前 Graphify 產品圖輸出靜態 SVG；README 內嵌圖並連到產品互動圖和摘要。

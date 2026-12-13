@@ -41,7 +41,7 @@ BrewLab 是原生 ES Modules 的分層模組化單體，沒有前端 bundler 或
 - `coffee-bean.jpg` 用於 `index.html` 頂部品牌標記，並列於 Service Worker 與 Pages 複製清單。
 - `coffee-bean.svg` 用於網站 favicon、About 標記和 `manifest.json` PWA 圖示，也列於快取與部署清單。
 - `src/features/accessibility.js`、`scroll-reveal.js`、`theme-controller.js` 是 HTML 直接載入的入口模組。
-- `catalog-view.js` 是被測試使用的相容匯出入口；Graphify 的 HTML／報告則由 `docs/GRAPHIFY.md` 和 README 連結，供架構瀏覽。
+- `catalog-view.js` 是被測試使用的相容匯出入口；Graphify 原生完整 HTML，以及由 Graphify 快照篩選產生的產品 HTML／報告，由 `docs/GRAPHIFY.md` 和 README 連結，供架構瀏覽。
 
 本次資源盤點沒有刪除已追蹤產品檔；只清除了 Graphify 更新時自動建立、已被忽略且可由 Git 歷史還原的舊日期備份。忽略清單中的 `firebase.local.json`、Graphify 本機狀態和快取不是可分享的產品資源；不要加入 Git，也不要為了清理追蹤它們。若將來確定資源無引用，先查 HTML、ES module imports、CSS URL、Service Worker、manifest、Pages workflow、測試和文件，再以 `git diff --check` 及受影響流程確認刪除安全。
 
@@ -61,7 +61,7 @@ Graphify 抽取時未分類 5 個設定／規則檔，另有 9 個程式檔沒�
 - 分層及循環規則：`pnpm test:unit` 內含 `tests/architecture.test.mjs`；單獨執行時可用 `node --test tests/architecture.test.mjs`。
 - 靜態 UI 操作流程：`pnpm test:e2e`（需 Playwright Chromium、WebKit）。
 - Firestore Rules：`pnpm test:rules`；登入與雲端隔離流程：`pnpm test:firebase-session`（需 Java、Emulator 和 Playwright）。Rules 只在本批更改 Firestore 資料結構、安全規則或索引時執行對應驗證。
-- Graphify 是可選架構索引，不是網站建置依賴或 CI 品質門檻；更新前檢查版本、快照來源 commit 和工作樹狀態，依 [`GRAPHIFY.md`](GRAPHIFY.md) 執行。README 靜態 SVG 隨同 Graphify 快照更新：`pnpm graphify:readme-image`。
+- Graphify 是可選架構索引，不是網站建置依賴或 CI 品質門檻；更新前檢查版本、快照來源 commit 和工作樹狀態，依 [`GRAPHIFY.md`](GRAPHIFY.md) 執行。`pnpm graphify:product` 更新 README 所連結的產品互動 HTML 和摘要；完整互動 HTML 由 `graphify update` 產生。
 - UI 變更另依 `AGENTS.md` 檢查桌面／手機、深淺色、換行與溢位；不能用語法或單元檢查取代畫面驗收。
 
 執行範圍和實際結果記在 [`MAINTENANCE-LOG.md`](MAINTENANCE-LOG.md)，推送／Actions 狀態只能在查證後記錄。

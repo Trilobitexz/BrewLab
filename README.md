@@ -4,7 +4,7 @@
 
 - **正式網站：** <https://trilobitexz.github.io/BrewLab/>
 - **GitHub：** <https://github.com/Trilobitexz/BrewLab>
-- **目前版本：** `1.0.0`（首次穩定版；版本規則見 [`docs/RELEASE-POLICY.md`](docs/RELEASE-POLICY.md)）
+- **目前版本：** `1.0.1`（首次穩定版修正版；版本規則見 [`docs/RELEASE-POLICY.md`](docs/RELEASE-POLICY.md)）
 - **UI 設計規範：** [`docs/UI-GUIDELINES.md`](docs/UI-GUIDELINES.md)
 - **開發者接手指南：** [`docs/AGENT-HANDOFF.md`](docs/AGENT-HANDOFF.md)
 - **視覺方向：** 紙張與深焙色系、內容優先的版面；桌面與手機依各自操作情境設計，不以裝飾或重複卡片取代實際資料。
@@ -117,11 +117,9 @@ BrewLab 採用**模組化單體前端**，以原生 JavaScript ES Modules 載入
 
 ### Graphify 產品程式圖
 
-下圖將 Graphify 產品視圖中的符號依程式層分組。點代表程式符號，線包含抽取與推論出的關係；推論線請回看原始碼確認。
+README 直接連結 Graphify 產生的互動圖，不以手工重繪圖冒充 Graphify 輸出。產品視圖保留 Graphify 抽取的產品程式節點和關係，排除測試、文件與工具節點，並按程式目錄著色；完整互動圖保留 Graphify 快照的全貌。GitHub 不會在程式碼檢視器內執行這些 HTML 的互動腳本；下載後用可連網的瀏覽器開啟即可操作。推論關係仍需回看原始碼確認。
 
-![BrewLab Graphify 產品程式圖：依架構層分組的 83 個檔案、573 個符號與 1,578 條關係](docs/images/graphify-product-architecture.svg)
-
-[下載 Graphify 產品互動圖 HTML](graphify-out/product/graph.html) · [查看圖譜摘要](graphify-out/product/PRODUCT_REPORT.md) · [Graphify 更新方式](docs/GRAPHIFY.md)
+[Graphify 產品程式互動圖 HTML](graphify-out/product/graph.html) · [Graphify 完整互動圖 HTML](graphify-out/graph.html) · [查看產品圖譜摘要](graphify-out/product/PRODUCT_REPORT.md) · [Graphify 更新方式](docs/GRAPHIFY.md)
 
 ### 程式碼目錄
 
@@ -249,8 +247,6 @@ BrewLab 採用**模組化單體前端**，以原生 JavaScript ES Modules 載入
 └── docs/
     ├── README.md                    # 專案程式、資料及文件分類導覽
     ├── AGENT-HANDOFF.md             # 架構邊界、接手方式、檢查與待辦
-    ├── images/
-    │   └── graphify-product-architecture.svg # README 使用的 Graphify 靜態圖
     ├── planning/
     │   ├── FINAL-SYSTEM-SPEC.md      # 目前系統需求、資料模型及驗收規格
     │   ├── 系統規劃書.md             # 原始需求來源

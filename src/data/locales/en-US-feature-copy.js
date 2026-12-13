@@ -6,6 +6,7 @@ export const EN_FEATURE_MESSAGES = Object.freeze({
   '刪除實驗': 'Delete experiment',
   '分鐘': 'min',
   '秒': 'sec',
+  '更新摘要：修正關於區塊英文翻譯。': 'Update: fix the English copy in the About section.',
   '更新摘要：補齊豆款、沖煮、實驗等動態介面英文文案。': 'Update: complete English copy for dynamic bean, brewing, and experiment interfaces.',
   '更新摘要：修正沖煮詳情英文圖例與豆款篩選標籤排列。': 'Update: fix English brew detail labels and the bean filter layout.',
   '更新摘要：調整沖煮詳情圖例位置與彈窗圓角。': 'Update: adjust brew detail legend spacing and dialog corners.',
