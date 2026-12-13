@@ -1,4 +1,4 @@
-const SHELL_CACHE = 'brewlab-shell-v0.21.2';
+const SHELL_CACHE = 'brewlab-shell-v0.21.3';
 const SHELL_FILES = [
   './',
   './index.html',
@@ -50,6 +50,7 @@ const SHELL_FILES = [
   './src/data/locales/knowledge-en-US.js',
   './src/data/locales/en-US-runtime.js',
   './src/data/locales/en-US-recipes.js',
+  './src/data/locales/en-US-feature-copy.js',
   './src/data/locales/en-US-guidance.js',
   './src/features/accessibility.js',
   './src/features/brew-insights.js',

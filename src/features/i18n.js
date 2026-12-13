@@ -23,6 +23,7 @@ export function translateText(source, locale = getLocale()) {
 }
 
 const DYNAMIC_PATTERNS = [
+  [/^最新更新 · v?(\d+\.\d+\.\d+)$/, match => `Latest update · v${match[1]}`],
   [/^(\d+(?:\.\d+)?) 分$/, match => match[1] + ' min'],
   [/^(\d+(?:\.\d+)?) 秒$/, match => `${match[1]} sec`],
   [/^同步衝突：(.+)$/, match => `Sync conflict: ${match[1]}`],
@@ -33,6 +34,20 @@ const DYNAMIC_PATTERNS = [
   [/^查看 (.+) 沖煮詳情$/, match => `View brew details for ${match[1]}`],
   [/^感官強度雷達圖：(.*)$/, match => `Sensory intensity radar chart: ${match[1]}`],
   [/^(\d+) 次沖煮$/, match => match[1] + ' brews'],
+  [/^(.+)（(\d+)）$/, match => `${translateText(match[1])} (${match[2]})`],
+  [/^(\d+) \/ 2 已選$/, match => `${match[1]} / 2 selected`],
+  [/^(\d+) 筆紀錄已選$/, match => `${match[1]} records selected`],
+  [/^比較已選紀錄，(\d+) \/ 2 筆$/, match => `Compare selected brews, ${match[1]} / 2`],
+  [/^第 (\d+) 步$/, match => `Step ${match[1]}`],
+  [/^目前豆款，(\d+) 款，前往咖啡豆$/, match => `Active beans: ${match[1]}. Go to Beans`],
+  [/^沖煮模板，(\d+) 組，前往模板$/, match => `Brew recipes: ${match[1]}. Go to Recipes`],
+  [/^第 (\d+) 圈 · (\d+) 秒$/, match => `Lap ${match[1]} · ${match[2]} sec`],
+  [/^樣本 n=(\d+)$/, match => `Sample n=${match[1]}`],
+  [/^累計 (\d+(?:\.\d+)?) g$/, match => `Total ${match[1]} g`],
+  [/^約\s*(.+)$/, match => `About ${translateText(match[1])}`],
+  [/^(.+) 約$/, match => `${translateText(match[1])} (estimated)`],
+  [/^(.+)的感官趨勢$/, match => `${match[1]} sensory trends`],
+  [/^(.+) × 個人喜好$/, match => `${translateText(match[1])} × Personal preference`],
   [/^(\d+) 杯$/, match => match[1] + ' brews'],
   [/^(\d+) 筆紀錄$/, match => match[1] + ' records'],
   [/^(\d+) 款豆子$/, match => match[1] + ' beans'],

@@ -2,6 +2,7 @@ import { EN_KNOWLEDGE_MESSAGES } from './knowledge-en-US.js';
 import { EN_RUNTIME_MESSAGES } from './en-US-runtime.js';
 import { EN_GUIDANCE_MESSAGES } from './en-US-guidance.js';
 import { EN_RECIPE_MESSAGES } from './en-US-recipes.js';
+import { EN_FEATURE_MESSAGES } from './en-US-feature-copy.js';
 
 const EN_UI_MESSAGES = {
   'BrewLab｜手沖紀錄實驗室': 'BrewLab | Pour-over Coffee Journal',
@@ -330,4 +331,4 @@ const EN_UI_MESSAGES = {
   '→': '→'
 };
 
-export const EN_MESSAGES = Object.freeze({ ...EN_UI_MESSAGES, ...EN_KNOWLEDGE_MESSAGES, ...EN_RUNTIME_MESSAGES, ...EN_RECIPE_MESSAGES, ...EN_GUIDANCE_MESSAGES });
+export const EN_MESSAGES = Object.freeze({ ...EN_UI_MESSAGES, ...EN_KNOWLEDGE_MESSAGES, ...EN_RUNTIME_MESSAGES, ...EN_RECIPE_MESSAGES, ...EN_FEATURE_MESSAGES, ...EN_GUIDANCE_MESSAGES });

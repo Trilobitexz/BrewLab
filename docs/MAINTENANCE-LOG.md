@@ -4,6 +4,15 @@
 
 自我檢核規則見根目錄 [`AGENTS.md`](../AGENTS.md)，升版方式見 [`RELEASE-POLICY.md`](RELEASE-POLICY.md)。
 
+### 2026-12-13｜v0.21.3｜補齊英文動態介面文案
+
+- **變更範圍：** 新增 `en-US-feature-copy.js` 集中維護豆款、沖煮表單、模板、實驗、分析和知識介面的英文；在 `i18n.js` 補上計數、比較、步驟、狀態選項筆數與版本摘要等動態文案規則。將新語系檔加入英文資源組合與 Service Worker 離線清單，並升級版本、快取及 About 摘要。
+- **資料相容與回復：** 只改介面顯示文字；使用者輸入、localStorage、Firestore、Rules、indexes 和備份 schema 均未變更，無資料遷移。回復方式為 revert 本次程式提交。
+- **自我檢查：** `node --check src/features/i18n.js`、`node --check src/data/locales/en-US-feature-copy.js`、`node --check src/data/locales/en-US.js`、`node --check sw.js` 和 `git diff --check` 均通過；檢查常見表單文案與動態翻譯樣本，含截圖中的 `全部狀態（1）→ All statuses (1)`，均得到英文輸出。未執行自動化測試。未完成目前工作目錄的瀏覽器畫面／操作驗收：43817 預覽顯示 `v0.17.10`，與工作目錄版本 `0.21.2` 不符；改用新埠 43818 時瀏覽器連線逾時。未確認預覽不一致與逾時的根因，故畫面驗收視為未完成，不以舊畫面作為本次通過證據。
+- **錯誤／警告：** JavaScript 語法及差異檢查無錯誤；本機瀏覽器預覽無法取得目前工作目錄畫面，根因未確認。
+- **推送／部署：** 尚未提交或推送，GitHub Actions 未觸發，Pages 狀態未變更。第一次 `git add` 因 `.git/index.lock` 權限遭拒；向 auto-review 申請必要的 Git metadata 寫入權限後，該審查以「要求提升權限寫入唯讀 `.git`，目前政策禁止提供此類權限」拒絕，並要求不得透過替代或間接方式繞過。工作目錄改動保留，`main` 與 `origin/main` 仍維持原狀。
+- **未解事項：** 需在允許寫入 Git metadata 的工作環境提交並推送，才能確認 Pages Actions；另需在可載入目前版本的本機預覽或正式網站確認豆款、沖煮、實驗表單及手機畫面。無資料遷移。
+
 ### 2026-12-12｜v0.21.2｜豆款／模板模組拆分
 
 - **變更範圍：** 將 catalog controller 與 view 按豆款／沖煮模板職責拆分，保留 `catalog-controller.js` 組裝入口與 `catalog-view.js` 相容匯出；將內建配方英文文案移至 `en-US-recipes.js`，清理重複詞條。更新架構斷言、README、版本資訊、關於頁和 Service Worker 離線資源清單。

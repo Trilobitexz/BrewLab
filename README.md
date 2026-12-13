@@ -4,7 +4,7 @@
 
 - **正式網站：** <https://trilobitexz.github.io/BrewLab/>
 - **GitHub：** <https://github.com/Trilobitexz/BrewLab>
-- **目前版本：** `0.21.2`（版本規則見 [`docs/RELEASE-POLICY.md`](docs/RELEASE-POLICY.md)）
+- **目前版本：** `0.21.3`（版本規則見 [`docs/RELEASE-POLICY.md`](docs/RELEASE-POLICY.md)）
 - **UI 設計規範：** [`docs/UI-GUIDELINES.md`](docs/UI-GUIDELINES.md)
 - **視覺方向：** 紙張與深焙色系、內容優先的版面；桌面與手機依各自操作情境設計，不以裝飾或重複卡片取代實際資料。
 - **維護與錯誤紀錄：** [`docs/MAINTENANCE-LOG.md`](docs/MAINTENANCE-LOG.md)
@@ -189,7 +189,7 @@ BrewLab 採用**模組化單體前端**，以原生 JavaScript ES Modules 載入
 │   │   └── user-data-repository.js    # Firestore 路徑、欄位映射與 CRUD
 │   ├── infrastructure/browser/
 │   │   └── local-data-repository.js   # localStorage、舊模板遷移與本機資料快照
-│   ├── data/locales/                  # 英文介面、知識、範例、操作與配方文案
+│   ├── data/locales/                  # 英文介面、知識、範例、操作、配方與功能表單文案
 │   └── shared/
 │       ├── format.js                  # 日期、時間、粉水比與 HTML escaping
 │       ├── locale.js                  # 支援語系與目前介面語系狀態
