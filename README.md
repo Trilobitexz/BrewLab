@@ -4,8 +4,9 @@
 
 - **正式網站：** <https://trilobitexz.github.io/BrewLab/>
 - **GitHub：** <https://github.com/Trilobitexz/BrewLab>
-- **目前版本：** `0.21.6`（版本規則見 [`docs/RELEASE-POLICY.md`](docs/RELEASE-POLICY.md)）
+- **目前版本：** `1.0.0`（首次穩定版；版本規則見 [`docs/RELEASE-POLICY.md`](docs/RELEASE-POLICY.md)）
 - **UI 設計規範：** [`docs/UI-GUIDELINES.md`](docs/UI-GUIDELINES.md)
+- **開發者接手指南：** [`docs/AGENT-HANDOFF.md`](docs/AGENT-HANDOFF.md)
 - **視覺方向：** 紙張與深焙色系、內容優先的版面；桌面與手機依各自操作情境設計，不以裝飾或重複卡片取代實際資料。
 - **維護與錯誤紀錄：** [`docs/MAINTENANCE-LOG.md`](docs/MAINTENANCE-LOG.md)
 
@@ -110,9 +111,17 @@ flowchart TD
   Pages --> UI
 ```
 
-BrewLab 採用**模組化單體前端**，以原生 JavaScript ES Modules 載入，不使用 bundler、執行階段 npm 套件或伺服端應用程式。pnpm 僅管理開發與測試工具。GitHub Pages 提供靜態網站；Firebase 是登入和雲端資料服務。`src/domain/` 放置不依賴瀏覽器、Firebase 或其他模組的純業務規則；`src/application/` 編排帳號生命週期、雲端載入、匯入、同步、目錄和沖煮／實驗用例。`application-state-coordinator.mjs` 集中管理資料集合、偏好、表單評分和示範狀態，並處理登入前快照與帳號資料替換。Firebase SDK 與 Firestore 欄位映射留在 infrastructure。雲端同步的儲存與網路狀態由 `src/app.js` 注入，application/core 不直接讀取瀏覽器全域物件。`src/features/` 的控制器管理頁面事件與操作；純 HTML 呈現由 view 模組負責。豆款與沖煮模板各有獨立的 view 和 controller，`catalog-controller.js`／`catalog-view.js` 保留協調與相容匯出入口；咖啡知識控制器保存分類、收藏、學習進度與互動狀態，知識 view 專責渲染文章、建議、術語與比較畫面。英文介面字典依 UI、runtime、knowledge、guidance 和 recipe 資源分開維護，再由 `en-US.js` 組合。`app-shell-controller.js` 負責頁面導覽和跨頁 render 協調，`modal-controller.js` 封裝彈窗開關、表單單位限制與計時器／模擬／磨豆機互動的清理生命週期。共用基礎樣式留在 `src/styles.css`，總覽與沖煮實驗室的專屬樣式分別在 `src/features/dashboard.css` 和 `src/features/brew-lab.css`；`src/theme.css` 最後載入主題覆寫。`src/app.js` 負責依賴組裝，系統仍是漸進式分層的模組化單體，而非完整 Clean Architecture。
+BrewLab 採用**模組化單體前端**，以原生 JavaScript ES Modules 載入，不使用 bundler、執行階段 npm 套件或伺服端應用程式。pnpm 僅管理開發與測試工具。GitHub Pages 提供靜態網站；Firebase 是登入和雲端資料服務。`src/domain/` 放置不依賴瀏覽器、Firebase 或其他模組的純業務規則；`src/application/` 編排帳號生命週期、雲端載入、匯入、同步、目錄和沖煮／實驗用例。`application-state-coordinator.mjs` 集中管理資料集合、偏好、表單評分和示範狀態，並處理登入前快照與帳號資料替換。Firebase SDK 與 Firestore 欄位映射留在 infrastructure。雲端同步的儲存與網路狀態由 `src/app.js` 注入，application/core 不直接讀取瀏覽器全域物件。`src/features/` 的控制器管理頁面事件與操作；純 HTML 呈現由 view 模組負責。豆款與沖煮模板各有獨立的 view 和 controller，`catalog-controller.js`／`catalog-view.js` 保留協調與相容匯出入口；`recipe-localization.js` 只為內建模板提供翻譯檢視，自訂模板和個人輸入仍保留原文。咖啡知識控制器保存分類、收藏、學習進度與互動狀態，知識 view 專責渲染文章、建議、術語與比較畫面。英文介面字典依 UI、runtime、knowledge、guidance、recipe 和 feature-copy 資源分開維護，再由 `en-US.js` 組合。`app-shell-controller.js` 負責頁面導覽和跨頁 render 協調，`modal-controller.js` 封裝彈窗開關、表單單位限制與計時器／模擬／磨豆機互動的清理生命週期。共用基礎樣式留在 `src/styles.css`，總覽與沖煮實驗室的專屬樣式分別在 `src/features/dashboard.css` 和 `src/features/brew-lab.css`；`src/theme.css` 最後載入主題覆寫。`src/app.js` 負責依賴組裝，系統仍是漸進式分層的模組化單體，而非完整 Clean Architecture。
 
 `graphify-out/` 保存可在 GitHub 檢視的程式碼架構快照；其 Graphify 版本、範圍、重建方式和判讀限制記錄在 [`docs/GRAPHIFY.md`](docs/GRAPHIFY.md)。Graphify 是開發分析工具，不是 BrewLab 建置／執行依賴；GitHub Pages workflow 不會部署此資料夾。
+
+### Graphify 產品程式圖
+
+下圖將 Graphify 產品視圖中的符號依程式層分組。點代表程式符號，線包含抽取與推論出的關係；推論線請回看原始碼確認。
+
+![BrewLab Graphify 產品程式圖：依架構層分組的 83 個檔案、573 個符號與 1,578 條關係](docs/images/graphify-product-architecture.svg)
+
+[下載 Graphify 產品互動圖 HTML](graphify-out/product/graph.html) · [查看圖譜摘要](graphify-out/product/PRODUCT_REPORT.md) · [Graphify 更新方式](docs/GRAPHIFY.md)
 
 ### 程式碼目錄
 
@@ -121,7 +130,7 @@ BrewLab 採用**模組化單體前端**，以原生 JavaScript ES Modules 載入
 ```text
 .
 ├── index.html                         # SPA 畫面骨架、主要導覽與區塊
-├── coffee-bean.jpg                    # 頂部品牌咖啡豆插畫
+├── coffee-bean.jpg                    # 頂部品牌標記影像
 ├── coffee-bean.svg                    # 網站圖示與 PWA 圖示
 ├── manifest.json                      # PWA 名稱、圖示和安裝啟動設定
 ├── src/
@@ -173,6 +182,7 @@ BrewLab 採用**模組化單體前端**，以原生 JavaScript ES Modules 載入
 │   │   ├── brew-comparison.js         # 雙杯差異計算與比較表格
 │   │   ├── brew-timer.js              # 分段注水計時、悶蒸提醒與時間回填
 │   │   ├── brew-simulator.js          # 模板步驟預演、濾杯滴濾 SVG 動畫與水量進度
+│   │   ├── recipe-localization.js     # 內建模板英文檢視；不改寫原始資料
 │   │   ├── brew-activity-chart.js     # 總覽近七日每日沖煮杯數 SVG 圖表
 │   │   ├── flavor-analysis.js         # 感官趨勢、樣本標示與參數／喜好散佈圖
 │   │   ├── brew-experiments.js        # 同豆實驗分組及基準杯變化呈現
@@ -200,8 +210,11 @@ BrewLab 採用**模組化單體前端**，以原生 JavaScript ES Modules 載入
 ├── firestore.indexes.json            # Firestore 複合索引
 ├── firebase.json                     # Firebase CLI、Firestore 與 Emulator 設定
 ├── sw.js                              # 靜態 App Shell 離線快取，不快取個人資料
-├── package.json                       # 本機與 CI 測試命令
+├── package.json                       # 本機／CI 測試及 Graphify 工具命令
 ├── pnpm-lock.yaml                     # 開發測試工具鎖定版本
+├── scripts/
+│   ├── build-graphify-product-view.mjs # 從完整圖譜產生分層產品互動圖
+│   └── build-graphify-readme-image.mjs # 產生 README 嵌入的 SVG 架構圖
 ├── playwright.config.mjs              # 桌面 Chromium 與 iPhone 16 WebKit E2E 設定
 ├── playwright.firebase.config.mjs     # Auth／Firestore Emulator 帳號整合測試設定
 ├── tests/
@@ -235,6 +248,9 @@ BrewLab 採用**模組化單體前端**，以原生 JavaScript ES Modules 載入
 ├── CHANGELOG.md                      # 對使用者可見的版本變更
 └── docs/
     ├── README.md                    # 專案程式、資料及文件分類導覽
+    ├── AGENT-HANDOFF.md             # 架構邊界、接手方式、檢查與待辦
+    ├── images/
+    │   └── graphify-product-architecture.svg # README 使用的 Graphify 靜態圖
     ├── planning/
     │   ├── FINAL-SYSTEM-SPEC.md      # 目前系統需求、資料模型及驗收規格
     │   ├── 系統規劃書.md             # 原始需求來源
@@ -313,3 +329,5 @@ Playwright 專用測試埠為 `43817`，設定會自行啟動 BrewLab E2E server
 自動化測試涵蓋本機匯入規劃、近七日活動圖、Firestore Security Rules，以及桌面 Chromium 和 iPhone 16 WebKit 的主要流程；尚未加入 lint 或 build script。GitHub Actions 在部署前會執行單元、Rules Emulator 和瀏覽器測試。每批修改仍需檢查 Git diff、執行 `git diff --check`，對變更的 JavaScript 執行 `node --check <file>`，並在適用時檢視測試報告。Firebase 規則、索引或資料欄位變更，要另行記錄規則測試與實際部署狀態；不能只因靜態頁面載入成功就視為資料安全檢查通過。
 
 版本號、變更摘要、錯誤原因、修正、檢查結果及部署結果應依 [`AGENTS.md`](AGENTS.md) 的規則同步記錄。自我檢核紀錄模板在 [`docs/MAINTENANCE-LOG.md`](docs/MAINTENANCE-LOG.md)。
+
+首次接手時另請閱讀 [`docs/AGENT-HANDOFF.md`](docs/AGENT-HANDOFF.md)，確認資料邊界、不可誤刪的入口與相容模組，以及 Graphify 快照的日期；架構圖的更新方式見 [`docs/GRAPHIFY.md`](docs/GRAPHIFY.md)。

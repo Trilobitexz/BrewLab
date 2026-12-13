@@ -2,7 +2,7 @@
 
 ## 版本來源
 
-根目錄 `VERSION` 是 BrewLab 應用程式的唯一版本號來源，使用 `MAJOR.MINOR.PATCH` 格式。此專案目前設定為 `0.21.6`，屬於 `0.x` 開發階段；不以 Git commit 數量當版本號，也不需要為每個 commit 建 Git tag。
+根目錄 `VERSION` 是 BrewLab 應用程式的唯一版本號來源，使用 `MAJOR.MINOR.PATCH` 格式。本次將版本設定為 `1.0.0`，作為首個穩定版基線；此前 `0.21.6` 的資料結構與使用流程保持相容，沒有資料遷移。版本標記不表示 GitHub Release 或 tag 已建立。不以 Git commit 數量當版本號，也不需要為每個 commit 建 Git tag。
 
 ## 何時升版
 

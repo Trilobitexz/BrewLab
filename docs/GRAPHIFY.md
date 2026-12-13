@@ -18,10 +18,11 @@ graphify update . --force
 graphify cycles --json
 graphify god-nodes --json --top 20
 pnpm graphify:product
+pnpm graphify:readme-image
 git diff --check
 ```
 
-`update` 會一併產生報告與互動圖，程式碼抽取不需 LLM。只有在既有圖譜上需要單獨重分群時，才額外使用 `graphify cluster-only . --no-label`；該命令的報告會標示 corpus file stats unavailable，因此一般更新流程不需要再跑一次。檢查輸出後，只提交完整視圖的 `graph.json`、`GRAPH_REPORT.md`、`graph.html`、`manifest.json`，以及產品視圖的 `product/graph.html`、`product/PRODUCT_REPORT.md` 等可分享快照；不要提交 `graphify-out/product/graph.json`、`graphify-out/cache/`、`.graphify_analysis.json`、`.graphify_build.json`、`.graphify_build_state.json`、`.graphify_partition_cache.json`、`.graphify_root` 或 `.graphify_labels*` 等本機／暫存狀態。特別是 `.graphify_root` 會保存本機絕對路徑。若 CLI 版本升級，先比對報告和節點／關係變化，再更新本文件的已驗證版本。
+`update` 會一併產生報告與互動圖，程式碼抽取不需 LLM。`pnpm graphify:product` 從完整快照產生分層產品互動圖；`pnpm graphify:readme-image` 取同一份 Graphify JSON，輸出可嵌入 README 的靜態 SVG 符號網絡圖。只有在既有圖譜上需要單獨重分群時，才額外使用 `graphify cluster-only . --no-label`；該命令的報告會標示 corpus file stats unavailable，因此一般更新流程不需要再跑一次。檢查輸出後，只提交完整視圖的 `graph.json`、`GRAPH_REPORT.md`、`graph.html`、`manifest.json`，以及產品視圖的 `product/graph.html`、`product/PRODUCT_REPORT.md` 和 `docs/images/graphify-product-architecture.svg` 等可分享快照；不要提交 `graphify-out/product/graph.json`、`graphify-out/cache/`、`.graphify_analysis.json`、`.graphify_build.json`、`.graphify_build_state.json`、`.graphify_partition_cache.json`、`.graphify_root` 或 `.graphify_labels*` 等本機／暫存狀態。特別是 `.graphify_root` 會保存本機絕對路徑。若 CLI 版本升級，先比對報告和節點／關係變化，再更新本文件的已驗證版本。
 
 產品視圖由 `scripts/build-graphify-product-view.mjs` 從完整快照篩選，不重新抽取程式，也不呼叫 LLM；`pnpm graphify:product` 會產生 `product/graph.html` 與 `PRODUCT_REPORT.md`。中間 JSON 只在輸出 HTML 時暫存，成功後即刪除。完整圖譜保留測試、文件與工具節點作全貌查詢；產品視圖排除它們以降低視覺雜訊。更新完整圖譜後要重新執行此命令。社群語意標籤若需重命名，`graphify label` 會使用已設定的 LLM 後端；不得在未檢查後端與資料傳送範圍前執行。
 
@@ -30,8 +31,9 @@ git diff --check
 - [完整互動圖](../graphify-out/graph.html)：含測試與開發工具節點的全專案視圖。
 - [產品程式互動圖](../graphify-out/product/graph.html)：依 Runtime Shell、Composition Root、Domain、Application、Features、Infrastructure、Core、Shared、Data 分層著色。
 - [產品程式摘要](../graphify-out/product/PRODUCT_REPORT.md)：列出代表檔案數、節點／關係數與高連結節點。
+- [README 靜態程式圖](images/graphify-product-architecture.svg)：將產品圖中的符號點與關係線依來源層分組，方便在 GitHub README 預覽。
 
-互動 HTML 透過外部 CDN 載入圖形函式庫，因此瀏覽需要網路；摘要可離線閱讀。
+互動 HTML 透過外部 CDN 載入圖形函式庫，因此瀏覽需要網路；請下載後以瀏覽器開啟。GitHub 的程式碼檔案檢視器不會執行 HTML 內嵌腳本；摘要和 README 靜態 SVG 可直接在 GitHub 閱讀。
 
 ## 判讀限制
 

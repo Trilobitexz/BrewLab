@@ -17,7 +17,9 @@
 | src/shared/ | 日期、單位、偏好正規化等跨功能共用工具。 |
 | tests/ | 單元測試、Firestore Rules 測試及 Playwright 端對端流程；測試資料留在測試檔或測試專用輔助檔。 |
 | 根目錄 Firebase 設定 | firestore.rules、firestore.indexes.json、firebase.json 及 Firebase 專案設定。和應用程式資料分開版本管理。 |
-| 根目錄網站素材 | 目前網站使用的 coffee-bean.svg 等公開素材。index.html、manifest.json、sw.js 和 Pages 部署流程使用根目錄相對路徑。 |
+| 根目錄網站素材 | `coffee-bean.jpg` 是頂部品牌標記，`coffee-bean.svg` 用於網站圖示、關於頁及 PWA；`index.html`、`manifest.json`、`sw.js` 和 Pages 部署流程有實際引用。刪除或移動前先查所有引用。 |
+| scripts/ | Graphify 產品互動圖與 README 靜態 SVG 的本機產生工具；不進入網站執行流程。 |
+| docs/images/ | README 使用的 Graphify 架構 SVG，來源為 `graphify-out/graph.json`。 |
 
 使用者的豆款、模板、沖煮、實驗和偏好由 localStorage／Firestore Repository 處理，不應放入 src/data/ 或提交到 Git。src/data/ 的示範資料只用於預覽和明確的匯入操作。
 
@@ -26,6 +28,7 @@
 | 文件 | 用途與權責 |
 |---|---|
 | [專案 README](../README.md) | 目前功能、執行方式、測試、Firebase 設定與部署方式；描述已實作行為。 |
+| [AGENT 接手指南](AGENT-HANDOFF.md) | 架構邊界、不得誤刪的入口／相容模組、Graphify 快照狀態和接手檢查方式。 |
 | [最終系統規格書](planning/FINAL-SYSTEM-SPEC.md) | 目前需求、操作流程、技術架構、資料結構、驗收條件及明確限制；是開發與驗收依據。 |
 | [系統規劃書](planning/系統規劃書.md) | 原始需求與課程規劃來源，保留需求脈絡；與現況不同時以最終系統規格書和程式為準。 |
 | [系統架構決策](planning/系統架構決策.md) | 初期架構取捨與理由，作為歷史決策記錄；現行架構以 README、程式及最終系統規格書為準。 |

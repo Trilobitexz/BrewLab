@@ -4,6 +4,26 @@
 
 自我檢核規則見根目錄 [`AGENTS.md`](../AGENTS.md)，升版方式見 [`RELEASE-POLICY.md`](RELEASE-POLICY.md)。
 
+### 2026-12-13｜v1.0.0｜首個穩定版標記與 README Graphify 圖
+
+- **變更範圍：** 依使用者指示將 `VERSION` 升至 `1.0.0`；同步更新 README、About、CHANGELOG、Release Policy 和 Service Worker cache name。新增 `scripts/build-graphify-readme-image.mjs` 與 `pnpm graphify:readme-image`，以目前 Graphify 產品圖輸出靜態 SVG；README 內嵌圖並連到產品互動圖和摘要。
+- **資料相容與回復：** 這是版本標記和文件圖像更新，沒有變更 localStorage、Firestore、Rules、indexes、備份 schema 或應用程式操作流程；無資料遷移。回復方式為還原本批版本、文件和圖像產生工具差異。
+- **圖譜來源：** 嵌入圖依 Graphify 產品快照 `3d9d80d` 產生（83 個檔案、573 個符號、1,578 條關係）。本批 runtime 差異只有版本字串、About 文案及快取名稱，沒有模組依賴結構變化；SVG 明示來源 commit。腳本及 package command 是開發工具，不包含在產品圖範圍；完整 Graphify 快照仍指向 `3d9d80d`，待這批差異提交後可依 `docs/GRAPHIFY.md` 更新來源 commit 和工具節點。
+- **自我檢查：** `node --check scripts/build-graphify-readme-image.mjs`、`pnpm graphify:readme-image`、輸出 SVG XML 結構與來源統計檢查、全專案 Markdown 本機連結掃描及 `git diff --check` 通過。未執行完整程式測試。嘗試以 Playwright 將 SVG 轉成預覽圖時，因 Chromium 執行檔未安裝而無法啟動；未完成瀏覽器目視檢查。
+- **錯誤／警告：** Playwright 只安裝測試工具，未安裝 Chromium binary；本機圖像輸出成功，但瀏覽器預覽未驗證。版本 `1.0.0` 為使用者指定的穩定版標記，尚未推送／部署，不代表 GitHub Release 或 tag 已建立。
+- **推送／部署：** 依使用者安排保留在本機工作樹，由使用者自行推送；未提交，GitHub Pages Actions 未觸發。
+- **未解事項：** 推送版本差異後如需更新 Graphify 來源 commit，依 `docs/GRAPHIFY.md` 重建完整圖、產品圖及 README SVG。維護時不得將目前靜態 Graphify SVG 誤認為互動圖；細節請用 README 連結的產品圖檢視。
+
+### 2026-12-13｜文件維護｜AGENT 接手指南、README 與資源／架構盤點
+
+- **變更範圍：** 新增 `docs/AGENT-HANDOFF.md`，記錄分層責任、資料安全邊界、HTML 入口與相容匯出、語系及快取更新要點、驗證命令和拆分準則；在 `AGENTS.md`、`README.md`、`docs/README.md` 加入連結並補上配方語系模組和網站素材用途。未另改應用程式程式碼或產品素材。
+- **架構檢視：** 核對 `main`／`origin/main` 均在 `3d9d80d` 後，依 Graphify 0.9.127 重建完整與產品快照。完整圖 799 節點、2,043 邊、33 群集（175 inferred edges）；產品圖 83 個檔案、573 節點、1,578 邊。`graphify cycles --json` 為空；高連結節點是共用 escaping、Brew controller、語系服務與 Composition Root，均符合目前職責，沒有足夠證據支持立即拆分或全域重構。
+- **資源盤點：** 未找到可安全刪除的已追蹤產品資源。`coffee-bean.jpg`、`coffee-bean.svg` 均由網站、Service Worker 或 Pages workflow 使用；HTML 直接載入的功能模組及相容匯出也有入口／測試。只移除 Graphify 成功更新時自動建立、且已被 `.gitignore` 排除的舊圖譜日期備份；保留目前可分享的完整及產品視圖，不碰本機 Firebase 設定或其他忽略狀態。
+- **自我檢查：** `graphify --version` 為 0.9.127；`graphify update . --force`、`graphify cycles --json`、`graphify god-nodes --json --top 20`、`pnpm graphify:product` 均完成。全專案非 Graphify 產物 Markdown 的本機相對連結掃描通過，無失效連結；以靜態 import 搜尋配合 HTML 入口、測試、Service Worker、manifest 和部署清單確認資源引用；`git diff --check` 通過。未執行程式測試或瀏覽器驗收，因本批為文件、架構索引與靜態引用盤點。
+- **錯誤／警告：** Graphify 有 5 個設定／規則檔未分類、9 個檔案未抽取到符號，7 個群集標籤依 hub 自動改名；不影響程式。首次全專案 Markdown 掃描腳本誤用 callback 型別檔案 API，執行失敗；改用同步檔案 API 重跑，所有 Markdown 本機連結均通過。未執行需 LLM 的 `graphify label`。
+- **推送／部署：** 文件與 Graphify 快照維護，未觸發 GitHub Pages Actions；尚未提交或推送，工作階段 `.git` 為唯讀。檢查時 `HEAD` 與 `origin/main` 同為 `3d9d80d`。
+- **未解事項：** 日後程式結構變更提交後依 `docs/GRAPHIFY.md` 再更新快照，並比較來源 commit。版本維持 `0.21.6`，依政策不為純文件維護升版；未發現需刪除的已追蹤產品資源。
+
 ### 2026-12-13｜v0.21.6｜內建模板與手沖模擬英文版
 
 - **變更範圍：** 為內建配方名稱、研磨說明、注水步驟、來源與參數註記加入英文顯示；串接模板清單、編輯欄位、沖煮選單、手沖模擬與計時器。僅依內建模板 ID 顯示翻譯；自訂模板和個人輸入保留原文，未修改資料結構或儲存格式。更新版本、README、About、變更紀錄與 Service Worker 快取清單。

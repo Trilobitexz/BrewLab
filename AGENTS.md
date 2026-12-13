@@ -1,6 +1,6 @@
 # BrewLab 維護規範
 
-開始工作前先讀本檔、`README.md`、`VERSION`、`docs/RELEASE-POLICY.md` 和 `docs/MAINTENANCE-LOG.md`。先查 `git status` 與差異，只處理本次任務相關修改並保留使用者既有變更。
+開始工作前先讀本檔、[`docs/AGENT-HANDOFF.md`](docs/AGENT-HANDOFF.md)、`README.md`、`VERSION`、`docs/RELEASE-POLICY.md` 和 `docs/MAINTENANCE-LOG.md`。先查 `git status` 與差異，只處理本次任務相關修改並保留使用者既有變更。
 
 ## 每批修改的必要步驟
 

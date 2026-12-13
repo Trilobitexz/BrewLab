@@ -4,6 +4,16 @@
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-13
+
+### Stable
+
+- 將 BrewLab 標記為首個穩定版；承接 0.21.6 的既有功能，沒有使用者資料格式或 Firestore schema 遷移。
+
+### Documentation
+
+- README 新增由最新 Graphify 產品圖產生的靜態架構圖，並連結互動圖與產品圖摘要。
+
 ## [0.21.6] - 2026-12-13
 
 ### Improved
