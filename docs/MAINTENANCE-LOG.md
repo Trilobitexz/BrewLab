@@ -4,14 +4,23 @@
 
 自我檢核規則見根目錄 [`AGENTS.md`](../AGENTS.md)，升版方式見 [`RELEASE-POLICY.md`](RELEASE-POLICY.md)。
 
+### 2026-12-13｜v0.21.4｜沖煮詳情英文與豆款篩選排版
+
+- **變更範圍：** 為雷達圖比較圖例新增「本次／前次＋日期」英文動態翻譯；將空白品飲筆記提示移出使用者內容區，讓提示可翻譯、實際筆記維持原文。調整豆款篩選標籤與選單為桌面並排、窄版堆疊，標籤文字保持單行。更新版本、About、CHANGELOG、Release Policy 與 Service Worker 快取版本。
+- **資料相容與回復：** 只改介面文字與排版，不改使用者資料、localStorage、Firestore、Rules、indexes 或備份 schema；無資料遷移。回復方式為 revert 本次程式修改。
+- **自我檢查：** 對 `src/features/i18n.js`、`src/features/brew-detail-view.js`、`src/data/locales/en-US-feature-copy.js`、`src/data/locales/en-US.js` 與 `sw.js` 執行 `node --check`，全部通過；`git diff --check` 通過；「本次／前次＋日期」、「尚未填寫品飲筆記」、「烘焙狀態」及「全部狀態（1）」英文輸出均確認。未執行自動化測試。未完成畫面目視檢查：43820 本機預覽瀏覽器連線逾時；未確認原因，因此未宣稱桌面／手機畫面驗收通過。
+- **錯誤／警告：** 程式語法與差異檢查無錯誤；本機預覽連線逾時，原因未確認。
+- **推送／部署：** 尚未提交或推送，GitHub Actions 未觸發。
+- **未解事項：** 待可載入目前版本的預覽確認豆款篩選列在桌面及手機寬度的實際排列。無資料遷移。
+
 ### 2026-12-13｜v0.21.3｜補齊英文動態介面文案
 
 - **變更範圍：** 新增 `en-US-feature-copy.js` 集中維護豆款、沖煮表單、模板、實驗、分析和知識介面的英文；在 `i18n.js` 補上計數、比較、步驟、狀態選項筆數與版本摘要等動態文案規則。將新語系檔加入英文資源組合與 Service Worker 離線清單，並升級版本、快取及 About 摘要。
 - **資料相容與回復：** 只改介面顯示文字；使用者輸入、localStorage、Firestore、Rules、indexes 和備份 schema 均未變更，無資料遷移。回復方式為 revert 本次程式提交。
-- **自我檢查：** `node --check src/features/i18n.js`、`node --check src/data/locales/en-US-feature-copy.js`、`node --check src/data/locales/en-US.js`、`node --check sw.js` 和 `git diff --check` 均通過；檢查常見表單文案與動態翻譯樣本，含截圖中的 `全部狀態（1）→ All statuses (1)`，均得到英文輸出。未執行自動化測試。未完成目前工作目錄的瀏覽器畫面／操作驗收：43817 預覽顯示 `v0.17.10`，與工作目錄版本 `0.21.2` 不符；改用新埠 43818 時瀏覽器連線逾時。未確認預覽不一致與逾時的根因，故畫面驗收視為未完成，不以舊畫面作為本次通過證據。
+- **自我檢查：** `node --check src/features/i18n.js`、`node --check src/data/locales/en-US-feature-copy.js`、`node --check src/data/locales/en-US.js`、`node --check sw.js` 和 `git diff --check` 均通過；檢查常見表單文案與動態翻譯樣本，含截圖中的 `全部狀態（1）→ All statuses (1)`，均得到英文輸出。推送後 GitHub Actions `quality` 工作執行單元、Firestore Rules 與瀏覽器測試並成功；`deploy` 工作及 Pages smoke check 亦成功。未在本機執行自動化測試。未完成目前工作目錄的瀏覽器畫面／操作驗收：43817 預覽顯示 `v0.17.10`，與工作目錄版本 `0.21.2` 不符；改用新埠 43818 時瀏覽器連線逾時。未確認預覽不一致與逾時的根因，故畫面驗收視為未完成，不以舊畫面作為本次通過證據。
 - **錯誤／警告：** JavaScript 語法及差異檢查無錯誤；本機瀏覽器預覽無法取得目前工作目錄畫面，根因未確認。
-- **推送／部署：** 尚未提交或推送，GitHub Actions 未觸發，Pages 狀態未變更。第一次 `git add` 因 `.git/index.lock` 權限遭拒；向 auto-review 申請必要的 Git metadata 寫入權限後，該審查以「要求提升權限寫入唯讀 `.git`，目前政策禁止提供此類權限」拒絕，並要求不得透過替代或間接方式繞過。工作目錄改動保留，`main` 與 `origin/main` 仍維持原狀。
-- **未解事項：** 需在允許寫入 Git metadata 的工作環境提交並推送，才能確認 Pages Actions；另需在可載入目前版本的本機預覽或正式網站確認豆款、沖煮、實驗表單及手機畫面。無資料遷移。
+- **推送／部署：** 使用者已推送 commit `004db7b` 至 `main`；本機 `HEAD`、`origin/main` 與 `origin/HEAD` 皆為 `004db7b14a000be7355ef8009eafac3208707dd9`。GitHub Actions [run #119](https://github.com/Trilobitexz/BrewLab/actions/runs/49099436800) 的 `quality` 與 `deploy` 均成功，Pages smoke check 成功。
+- **未解事項：** 需在可載入目前版本的本機預覽或正式網站確認豆款、沖煮、實驗表單及手機畫面。無資料遷移。
 
 ### 2026-12-12｜v0.21.2｜豆款／模板模組拆分
 

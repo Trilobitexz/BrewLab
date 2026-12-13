@@ -753,7 +753,8 @@ textarea:focus { border-color: var(--amber) !important; box-shadow: 0 0 0 3px co
 .about-release > a { flex: none; color: var(--green2); font-size: var(--text-label); }
 .toolbar { align-items: flex-end; }
 .bean-toolbar .filters { min-width: 0; gap: var(--space-3); }
-.bean-freshness-filter { display: flex; align-items: center; gap: var(--space-2); }
+.bean-freshness-filter { display: grid; grid-template-columns: max-content minmax(0, 1fr); align-items: center; gap: var(--space-2); }
+.bean-freshness-filter > span { white-space: nowrap; }
 .bean-freshness-filter .control { min-width: 170px; }
 .modal { box-shadow: 0 20px 70px color-mix(in srgb, var(--ink) 24%, transparent); }
 .modal-head { padding: var(--space-5) var(--inset-panel); }
@@ -782,7 +783,7 @@ textarea:focus { border-color: var(--amber) !important; box-shadow: 0 0 0 3px co
   .knowledge-tab { min-height: 44px; gap: var(--space-1); font-size: var(--text-label); }
   .bean-card,
   .recipe-card { padding: var(--inset-card); }
-  .bean-freshness-filter { align-items: stretch; flex-direction: column; gap: var(--space-1); }
+  .bean-freshness-filter { grid-template-columns: minmax(0, 1fr); align-items: stretch; gap: var(--space-1); }
   .bean-freshness-filter .control { min-width: 0; width: 100%; }
   .bean-toolbar .filters { display: grid; grid-template-columns: minmax(0, 1fr); width: 100%; }
   .bean-toolbar .filters .search { width: 100%; }

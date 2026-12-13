@@ -7,6 +7,7 @@ export const EN_FEATURE_MESSAGES = Object.freeze({
   '分鐘': 'min',
   '秒': 'sec',
   '更新摘要：補齊豆款、沖煮、實驗等動態介面英文文案。': 'Update: complete English copy for dynamic bean, brewing, and experiment interfaces.',
+  '更新摘要：修正沖煮詳情英文圖例與豆款篩選標籤排列。': 'Update: fix English brew detail labels and the bean filter layout.',
 
   '編輯咖啡豆': 'Edit coffee bean',
   '編輯沖煮紀錄': 'Edit brew record',

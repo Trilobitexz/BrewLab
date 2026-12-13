@@ -24,6 +24,8 @@ export function translateText(source, locale = getLocale()) {
 
 const DYNAMIC_PATTERNS = [
   [/^最新更新 · v?(\d+\.\d+\.\d+)$/, match => `Latest update · v${match[1]}`],
+  [/^本次・(.+)$/, match => `Current · ${match[1]}`],
+  [/^前次・(.+)$/, match => `Previous · ${match[1]}`],
   [/^(\d+(?:\.\d+)?) 分$/, match => match[1] + ' min'],
   [/^(\d+(?:\.\d+)?) 秒$/, match => `${match[1]} sec`],
   [/^同步衝突：(.+)$/, match => `Sync conflict: ${match[1]}`],
