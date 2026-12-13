@@ -23,7 +23,6 @@ export function translateText(source, locale = getLocale()) {
 }
 
 const DYNAMIC_PATTERNS = [
-  [/^穩定版 · v(\d+\.\d+\.\d+)$/, match => `Stable release · v${match[1]}`],
   [/^最新更新 · v?(\d+\.\d+\.\d+)$/, match => `Latest update · v${match[1]}`],
   [/^本次・(.+)$/, match => `Current · ${match[1]}`],
   [/^前次・(.+)$/, match => `Previous · ${match[1]}`],

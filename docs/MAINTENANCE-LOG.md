@@ -4,6 +4,15 @@
 
 自我檢核規則見根目錄 [`AGENTS.md`](../AGENTS.md)，升版方式見 [`RELEASE-POLICY.md`](RELEASE-POLICY.md)。
 
+### 2026-12-13｜v1.0.1｜修正 About 更新標籤的 E2E 驗收不一致
+
+- **變更範圍：** About 版本摘要標籤從「穩定版」調整為「最新更新」，符合既有端對端驗收所要求的動態版本文案；沿用 `i18n.js` 已有的 `最新更新 · vX.Y.Z` 英文翻譯規則，移除本次不再使用的穩定版專用規則。版本維持 `1.0.1`，因修正仍屬同一個尚未完成部署的修正版。
+- **失敗證據：** GitHub Actions [run #123](https://github.com/Trilobitexz/BrewLab/actions/runs/49121586228) 的單元與 Rules 檢查通過，瀏覽器測試 63 項通過、1 項略過；About E2E 在 Desktop Chromium 與 iPhone WebKit 各失敗 1 次。測試期待 `最新更新 · v1.0.1`，實際頁面顯示 `穩定版 · v1.0.1`，因此 `quality` 失敗、`deploy` 跳過。
+- **根因與修正：** 修正英文缺漏時將 About 標籤改成「穩定版」，但沒有對照既有 E2E 的產品文案契約。已恢復為 E2E 預期的「最新更新」標籤，並採用既有動態翻譯規則；沒有改動或放寬測試斷言。
+- **自我檢查：** `pnpm run test:unit` 193/193 通過；直接翻譯 `最新更新 · v1.0.1` 得到 `Latest update · v1.0.1`；`node --check src/features/i18n.js`、`node --check src/data/locales/en-US-feature-copy.js`、`node --check sw.js` 與 `git diff --check` 通過。未在本機執行 E2E，因 Playwright Chromium 執行檔未安裝；同一 E2E 在 Actions 已明確定位並證明預期文案，修正只恢復測試要求的字串。
+- **推送／部署：** 此次修正尚未推送，沒有新的 Actions 結果；run #123 的 Pages 部署因品質工作失敗而跳過。推送後需重新確認 E2E、`quality` 與 `deploy`。
+- **未解事項：** 待推送後以 GitHub Actions Chromium／WebKit 環境確認 About 流程與 Pages 部署。
+
 ### 2026-12-13｜v1.0.1｜修復英文靜態文案檢查阻擋 Pages 發布
 
 - **變更範圍：** 為 About 區塊的版本標籤加上可處理不同語意版本號的英文動態翻譯，新增本版更新摘要英文；更新 `VERSION`、README、About 版本／摘要、Service Worker 快取名稱和 CHANGELOG。版本升至 `1.0.1`，資料格式與儲存行為不變。

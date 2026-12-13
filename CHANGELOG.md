@@ -8,7 +8,8 @@
 
 ### Fixed
 
-- 補齊「關於 BrewLab」中穩定版標籤與更新摘要的英文翻譯，修復 GitHub Actions 靜態英文文案檢查失敗。
+- 補齊「關於 BrewLab」中版本標籤與更新摘要的英文翻譯，修復 GitHub Actions 靜態英文文案檢查失敗。
+- About 區塊顯示的最新版本文字改為 E2E 驗收要求的動態更新標籤，沿用既有英文版本號翻譯規則。
 
 ### Documentation
 
