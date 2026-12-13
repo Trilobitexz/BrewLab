@@ -4,7 +4,7 @@
 
 - **正式網站：** <https://trilobitexz.github.io/BrewLab/>
 - **GitHub：** <https://github.com/Trilobitexz/BrewLab>
-- **目前版本：** `0.21.4`（版本規則見 [`docs/RELEASE-POLICY.md`](docs/RELEASE-POLICY.md)）
+- **目前版本：** `0.21.6`（版本規則見 [`docs/RELEASE-POLICY.md`](docs/RELEASE-POLICY.md)）
 - **UI 設計規範：** [`docs/UI-GUIDELINES.md`](docs/UI-GUIDELINES.md)
 - **視覺方向：** 紙張與深焙色系、內容優先的版面；桌面與手機依各自操作情境設計，不以裝飾或重複卡片取代實際資料。
 - **維護與錯誤紀錄：** [`docs/MAINTENANCE-LOG.md`](docs/MAINTENANCE-LOG.md)
@@ -29,7 +29,7 @@
 
 - 咖啡豆資料和單次沖煮分開儲存；豆名必填，產區、處理法、烘焙度等資料可之後補上。更改豆名會更新豆款資料及依 `beanId` 關聯的模板顯示；既有沖煮紀錄保留當時的名稱、參數和品飲結果，不會被回寫。豆款頁可依養豆中、賞味期、建議優先品飲或日期未記錄／待確認篩選；天數是一般參考，實際風味變化受烘焙度、保存與包裝影響。
 - 豆款可封存或恢復；封存豆不出現在新沖煮選單，既有歷史和相關模板仍保留，套用封存豆款模板時會提示改選目前使用的豆子。
-- 模板可保存常用的粉水量、溫度、時間、濾杯和研磨設定，並可編輯、刪除或直接套用；可記錄分段注水步驟、來源連結及參數註記。
+- 模板可保存常用的粉水量、溫度、時間、濾杯和研磨設定，並可編輯、刪除或直接套用；可記錄分段注水步驟、來源連結及參數註記。內建模板與手沖模擬內容會隨介面切換繁體中文／英文；自訂模板與個人輸入保留原文。
 - 模板可開啟互動式手沖模擬，逐段或自動預演注水；依模板辨識閥控浸泡、平底濾杯、4:6 比例或一般分段手沖，調整濾杯造型、水柱型態、注水節奏、濾杯暫存水位和分享壺液面。注水壺會隨注水傾斜，水面、注水量和分享壺液面逐幀平滑變化，並以水面漣漪和滴濾動畫補充細節；尊重系統減少動態設定。沒有步驟的模板以明確標示的三段示意注水播放。此視覺模擬不代表實際萃取或風味預測，也不寫入沖煮紀錄。
 - 內建粕谷哲 4:6 法、Switch 惡魔手沖 2.0、AD Cafe 厚實甜感四段注水，以及伊藤篤臣深焙三段注水模板。參考值與推算值會在模板中分開註明；教學配方不是保證結果，應依豆子、研磨機和濾杯調整。
 - 模板可關聯特定豆款，也可建立通用模板。
@@ -236,12 +236,12 @@ BrewLab 採用**模組化單體前端**，以原生 JavaScript ES Modules 載入
 └── docs/
     ├── README.md                    # 專案程式、資料及文件分類導覽
     ├── planning/
-    │   ├── README.md                 # 規劃文件索引與閱讀順序
     │   ├── FINAL-SYSTEM-SPEC.md      # 目前系統需求、資料模型及驗收規格
-    │   ├── 系統規劃書.md
-    │   ├── 系統架構決策.md
-    │   ├── 咖啡資料來源研究.md
-    │   └── 架設說明.md
+    │   ├── 系統規劃書.md             # 原始需求來源
+    │   ├── 系統架構決策.md           # 初期架構決策記錄
+    │   └── 咖啡資料來源研究.md       # 配方來源與授權研究
+    ├── UI-GUIDELINES.md             # 介面設計與響應式規範
+    ├── GRAPHIFY.md                  # 架構圖譜更新方式與判讀限制
     ├── RELEASE-POLICY.md             # 版本號、遷移和發佈規則
     ├── DOMAIN-RULES.md               # 跨功能業務口徑與統一規則
     └── MAINTENANCE-LOG.md            # 每次修改的自我檢核及錯誤紀錄
@@ -300,7 +300,7 @@ Playwright 專用測試埠為 `43817`，設定會自行啟動 BrewLab E2E server
 - 開發者可用 `pnpm dev:emulators` 啟動本機 Auth 與 Firestore Emulator，再於另一個終端執行 `node tests/e2e/server.mjs`，並開啟 `http://127.0.0.1:43817/?firebaseEmulator=1`。該伺服器預設使用 BrewLab 專用 E2E 埠 `43817`，可用 `PORT` 環境變數覆寫。只有 `localhost`、`127.0.0.1` 或 `::1` 搭配精確參數 `firebaseEmulator=1` 才會連至 `demo-brewlab-rules` 與本機 Emulator；正式網域忽略該參數。Rules CI 測試仍是獨立測試流程。
 - AI／Gemini 尚未整合，沒有前端 AI 金鑰或 Cloud Functions 部署流程。
 
-規劃與設計文件集中於 [`docs/planning/`](docs/planning/README.md)，閱讀順序和文件權責見該資料夾索引。
+文件分類、規格權責和原始需求來源見 [`docs/README.md`](docs/README.md)。
 
 ## 部署
 

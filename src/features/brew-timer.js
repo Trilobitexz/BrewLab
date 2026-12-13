@@ -1,5 +1,7 @@
 import { escapeHtml } from '../shared/format.js';
 import { formatDuration } from '../shared/duration.js';
+import { translateText } from './i18n.js';
+import { localizeRecipeText } from './recipe-localization.js';
 
 export function parseBrewSteps(text = '', totalTimeSeconds = 180) {
   const lines = String(text).split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
@@ -68,7 +70,7 @@ export function mountBrewTimer(root, form, recipe = null, recipeLibrary = []) {
   let steps = parseBrewSteps(selectedRecipe?.brewSteps || '', selectedRecipe?.time);
   let startedAt = 0, elapsedBeforePause = 0, intervalId = 0, running = false, finished = false, wakeLock = null, lastStep = -1;
   if (stepsList && recipe?.brewSteps) {
-    stepsList.innerHTML = steps.map((step, index) => `<li data-timer-step="${index}"><span>${formatDuration(step.at)}${step.estimated ? ' 約' : ''}</span><span>${step.water == null ? '依步驟' : `累計 ${step.water} g`} · ${escapeHtml(step.label)}</span></li>`).join('');
+    stepsList.innerHTML = steps.map((step, index) => `<li data-timer-step="${index}"><span>${formatDuration(step.at)}${step.estimated ? ` (${translateText('時間為估算')})` : ''}</span><span>${step.water == null ? translateText('依步驟') : `${translateText('累計')} ${step.water} g`} · <span data-user-content>${escapeHtml(localizeRecipeText(step.label, selectedRecipe))}</span></span></li>`).join('');
     stepsList.hidden = false;
   }
   stopButton.disabled = true;
@@ -85,11 +87,11 @@ export function mountBrewTimer(root, form, recipe = null, recipeLibrary = []) {
     if (!current) {
       const first = next || steps[0];
       const remaining = Math.max(0, first.at - seconds);
-      return { label: seconds ? '準備下一段注水' : '等待開始', detail: `下一段提醒 ${formatDuration(remaining)} 後`, progress: 0 };
+      return { label: translateText(seconds ? '準備下一段注水' : '等待開始'), detail: translateText(`下一段提醒 ${formatDuration(remaining)} 後`), progress: 0 };
     }
     const span = endAt == null ? 0 : Math.max(0, endAt - current.at);
     const progress = span ? Math.min(100, Math.max(0, (seconds - current.at) / span * 100)) : 100;
-    const detail = next ? `距下一段 ${formatDuration(Math.max(0, next.at - seconds))}` : endAt ? `預計完成 ${formatDuration(Math.max(0, endAt - seconds))} 後` : '最後一段・可依流速完成';
+    const detail = next ? translateText(`距下一段 ${formatDuration(Math.max(0, next.at - seconds))}`) : endAt ? translateText(`預計完成 ${formatDuration(Math.max(0, endAt - seconds))} 後`) : translateText('最後一段・可依流速完成');
     return { label: current.label, detail, progress };
   }
   async function holdScreenAwake() {
@@ -110,7 +112,7 @@ export function mountBrewTimer(root, form, recipe = null, recipeLibrary = []) {
     if (ring) ring.style.strokeDashoffset = String(ringCircumference * (1 - (seconds % 60) / 60));
     if (stageLabel && stageCountdown && stageProgress && stageFill) {
       const snapshot = stageSnapshot(seconds);
-      stageLabel.textContent = snapshot.label;
+      stageLabel.textContent = localizeRecipeText(snapshot.label, selectedRecipe);
       stageCountdown.textContent = snapshot.detail;
       stageProgress.setAttribute('aria-valuenow', String(Math.round(snapshot.progress)));
       stageFill.style.width = `${snapshot.progress}%`;
@@ -133,7 +135,7 @@ export function mountBrewTimer(root, form, recipe = null, recipeLibrary = []) {
     if (running && stepIndex > lastStep && stepIndex >= 0) {
       lastStep = stepIndex;
       const step = steps[stepIndex];
-      status.textContent = `${step.water == null ? '' : `目標累計 ${step.water} g · `}${step.label}${step.estimated ? '（時間為估算）' : ''}`;
+      status.textContent = `${step.water == null ? '' : `${translateText('目標累計')} ${step.water} g · `}${localizeRecipeText(step.label, selectedRecipe)}${step.estimated ? ` (${translateText('時間為估算')})` : ''}`;
       if (navigator.vibrate) navigator.vibrate(35);
     } else if (!running && seconds === 0) status.textContent = selectedRecipe?.brewSteps ? '開始後依模板步驟提示；結束時會將時間填入紀錄草稿。' : '30 秒提醒悶蒸完成；結束後會將時間填入紀錄草稿。';
     else if (running && stepIndex < 0) status.textContent = '計時中；準備開始模板第一段。';
@@ -162,9 +164,9 @@ export function mountBrewTimer(root, form, recipe = null, recipeLibrary = []) {
     elapsedBeforePause = seconds * 1000; paint();
     const targetSeconds = Number(selectedRecipe?.time);
     const comparison = Number.isFinite(targetSeconds) && targetSeconds > 0
-      ? `模板目標 ${formatDuration(targetSeconds)}，實際${seconds === targetSeconds ? '相同' : seconds > targetSeconds ? `較長 ${formatDuration(seconds - targetSeconds)}` : `較短 ${formatDuration(targetSeconds - seconds)}`}。`
+      ? translateText(`模板目標 ${formatDuration(targetSeconds)}，實際${seconds === targetSeconds ? '相同' : seconds > targetSeconds ? `較長 ${formatDuration(seconds - targetSeconds)}` : `較短 ${formatDuration(targetSeconds - seconds)}`}。`)
       : '';
-    status.textContent = `已把 ${formatDuration(seconds)} 填入沖煮紀錄草稿。${comparison}檢查內容後即可保存；時間差只供操作回顧。`;
+    status.textContent = `${translateText(`已把 ${formatDuration(seconds)} 填入沖煮紀錄草稿。`)}${comparison ? ` ${comparison}` : ''} ${translateText('檢查內容後即可保存；時間差只供操作回顧。')}`;
     form.dispatchEvent(new CustomEvent('brew-timer-finish', { bubbles: true, detail: { seconds, targetSeconds: Number.isFinite(targetSeconds) && targetSeconds > 0 ? targetSeconds : null } }));
   };
   const reset = () => {
@@ -180,7 +182,7 @@ export function mountBrewTimer(root, form, recipe = null, recipeLibrary = []) {
     steps = parseBrewSteps(selectedRecipe?.brewSteps || '', selectedRecipe?.time);
     lastStep = -1;
     if (stepsList) {
-      stepsList.innerHTML = nextRecipe?.brewSteps ? steps.map((step, index) => `<li data-timer-step="${index}"><span>${formatDuration(step.at)}${step.estimated ? ' 約' : ''}</span><span>${step.water == null ? '依步驟' : `累計 ${step.water} g`} · ${escapeHtml(step.label)}</span></li>`).join('') : '';
+      stepsList.innerHTML = nextRecipe?.brewSteps ? steps.map((step, index) => `<li data-timer-step="${index}"><span>${formatDuration(step.at)}${step.estimated ? ` (${translateText('時間為估算')})` : ''}</span><span>${step.water == null ? translateText('依步驟') : `${translateText('累計')} ${step.water} g`} · <span data-user-content>${escapeHtml(localizeRecipeText(step.label, selectedRecipe))}</span></span></li>`).join('') : '';
       stepsList.hidden = !nextRecipe?.brewSteps;
     }
     paint();

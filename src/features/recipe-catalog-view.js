@@ -1,5 +1,6 @@
 import { escapeHtml, ratio } from '../shared/format.js';
 import { formatTemperature, formatWeight, fromTemperatureInput, fromWeightInput, temperatureInputBounds, toTemperatureInput, toWeightInput, weightInputStep } from '../shared/units.js';
+import { localizeRecipeForDisplay } from './recipe-localization.js';
 
 function durationLabel(totalSeconds) {
   const seconds = Math.max(0, Math.floor(Number(totalSeconds) || 0));
@@ -47,27 +48,34 @@ function recipeBeanOptions(beans, recipe) {
 
 export function renderRecipeFormFields(recipe, preferences, beans, renderDurationFields) {
   const values = recipe || {};
-  return `<div class="field full"><label>模板名稱 <span>必填</span></label><input name="name" maxlength="120" required ${values.name ? `value="${escapeHtml(values.name)}"` : 'placeholder="例如 清透明亮・V60"'}></div>${recipeParameterFields(values, preferences)}${renderDurationFields(values.time ?? preferences.time)}<div class="field"><label>濾杯</label><input name="dripper" maxlength="80" required value="${escapeHtml(values.dripper || '')}" placeholder="例如 Hario V60"></div><div class="field"><label>適用豆款 <span>選填</span></label><select name="beanId">${recipeBeanOptions(beans, values)}</select></div><div class="field"><label>磨豆機 <span>選填</span></label><input name="grinder" maxlength="120" value="${escapeHtml(values.grinder ?? preferences.grinder ?? '')}" placeholder="磨豆機名稱"></div><div class="field"><label>研磨設定 <span>選填</span></label><input name="grind" maxlength="120" value="${escapeHtml(values.grind ?? preferences.grind ?? '')}" placeholder="刻度或描述"></div>${recipeSourceFields(values)}`;
+  const displayValues = localizeRecipeForDisplay(values);
+  return `<div class="field full"><label>模板名稱 <span>必填</span></label><input name="name" maxlength="120" required ${displayValues.name ? `value="${escapeHtml(displayValues.name)}"` : 'placeholder="例如 清透明亮・V60"'}></div>${recipeParameterFields(values, preferences)}${renderDurationFields(values.time ?? preferences.time)}<div class="field"><label>濾杯</label><input name="dripper" maxlength="80" required value="${escapeHtml(displayValues.dripper || '')}" placeholder="例如 Hario V60"></div><div class="field"><label>適用豆款 <span>選填</span></label><select name="beanId">${recipeBeanOptions(beans, values)}</select></div><div class="field"><label>磨豆機 <span>選填</span></label><input name="grinder" maxlength="120" value="${escapeHtml(displayValues.grinder ?? preferences.grinder ?? '')}" placeholder="磨豆機名稱"></div><div class="field"><label>研磨設定 <span>選填</span></label><input name="grind" maxlength="120" value="${escapeHtml(displayValues.grind ?? preferences.grind ?? '')}" placeholder="刻度或描述"></div>${recipeSourceFields(displayValues)}`;
 }
 
-export function readRecipeForm(form, preferences, readDuration) {
+export function readRecipeForm(form, preferences, readDuration, originalRecipe = null) {
   const data = new FormData(form);
+  const originalDisplay = originalRecipe ? localizeRecipeForDisplay(originalRecipe) : null;
+  const normalizeText = (value) => String(value ?? '').replace(/\r\n?/g, '\n').trim();
+  const textValue = (key) => {
+    const value = normalizeText(data.get(key));
+    return originalDisplay && normalizeText(originalDisplay[key]) === value ? String(originalRecipe[key] ?? '') : value;
+  };
   return {
-    name: String(data.get('name') || '').trim(),
+    name: textValue('name'),
     dose: fromWeightInput(data.get('dose'), preferences.weightUnit),
     water: fromWeightInput(data.get('water'), preferences.weightUnit),
     temp: fromTemperatureInput(data.get('temp'), preferences.temperatureUnit),
     time: readDuration(form),
-    dripper: String(data.get('dripper') || '').trim(),
+    dripper: textValue('dripper'),
     beanId: String(data.get('beanId') || ''),
-    grinder: String(data.get('grinder') || '').trim(),
-    grind: String(data.get('grind') || '').trim(),
-    brewSteps: String(data.get('brewSteps') || '').trim(),
-    sourceTitle: String(data.get('sourceTitle') || '').trim(),
+    grinder: textValue('grinder'),
+    grind: textValue('grind'),
+    brewSteps: textValue('brewSteps'),
+    sourceTitle: textValue('sourceTitle'),
     sourceUrl: String(data.get('sourceUrl') || '').trim(),
-    relatedSourceTitle: String(data.get('relatedSourceTitle') || '').trim(),
+    relatedSourceTitle: textValue('relatedSourceTitle'),
     relatedSourceUrl: String(data.get('relatedSourceUrl') || '').trim(),
-    sourceNote: String(data.get('sourceNote') || '').trim()
+    sourceNote: textValue('sourceNote')
   };
 }
 
@@ -77,7 +85,8 @@ export function renderRecipeCards({ recipes, beans, preferences }) {
     return bean ? `<span data-user-content>${escapeHtml(bean.name)}${bean.archivedAt ? '（已封存）' : ''}</span>` : '通用模板';
   };
   return recipes.map(recipe => {
+    const displayRecipe = localizeRecipeForDisplay(recipe);
     const id = escapeHtml(recipe.id);
-    return `<article class="card recipe-card"><div class="bean-card-top"><span class="pill">${beanLabel(recipe)}</span><button class="btn btn-quiet btn-small" aria-label="編輯模板 ${escapeHtml(recipe.name)}" data-brewlab-action="edit-recipe" data-record-id="${id}">編輯</button></div><h3 data-user-content>${escapeHtml(recipe.name)}</h3><div class="sub" data-user-content>${escapeHtml(recipe.dripper)}</div><div class="specs"><div>粉量<strong>${formatWeight(recipe.dose, preferences.weightUnit)}</strong></div><div>水量<strong>${formatWeight(recipe.water, preferences.weightUnit)}</strong></div><div>水溫<strong>${formatTemperature(recipe.temp, preferences.temperatureUnit)}</strong></div><div>粉水比<strong>1 : ${ratio(recipe.dose, recipe.water)}</strong></div><div>總時間<strong>${durationLabel(recipe.time)}</strong></div><div>研磨設定<strong data-user-content>${escapeHtml(recipe.grind || '未設定')}</strong></div></div>${recipeReferences(recipe)}<div class="recipe-foot"><button class="btn btn-light btn-small" data-brewlab-action="apply-recipe" data-record-id="${id}">套用模板</button><button class="btn btn-quiet btn-small" data-brewlab-action="simulate-recipe" data-record-id="${id}">手沖模擬</button></div></article>`;
+    return `<article class="card recipe-card"><div class="bean-card-top"><span class="pill">${beanLabel(recipe)}</span><button class="btn btn-quiet btn-small" aria-label="編輯模板 ${escapeHtml(displayRecipe.name)}" data-brewlab-action="edit-recipe" data-record-id="${id}">編輯</button></div><h3 data-user-content>${escapeHtml(displayRecipe.name)}</h3><div class="sub" data-user-content>${escapeHtml(displayRecipe.dripper)}</div><div class="specs"><div>粉量<strong>${formatWeight(recipe.dose, preferences.weightUnit)}</strong></div><div>水量<strong>${formatWeight(recipe.water, preferences.weightUnit)}</strong></div><div>水溫<strong>${formatTemperature(recipe.temp, preferences.temperatureUnit)}</strong></div><div>粉水比<strong>1 : ${ratio(recipe.dose, recipe.water)}</strong></div><div>總時間<strong>${durationLabel(recipe.time)}</strong></div><div>研磨設定<strong data-user-content>${escapeHtml(displayRecipe.grind || '未設定')}</strong></div></div>${recipeReferences(displayRecipe)}<div class="recipe-foot"><button class="btn btn-light btn-small" data-brewlab-action="apply-recipe" data-record-id="${id}">套用模板</button><button class="btn btn-quiet btn-small" data-brewlab-action="simulate-recipe" data-record-id="${id}">手沖模擬</button></div></article>`;
   }).join('') || '<div class="empty">建立你的第一個模板。</div>';
 }

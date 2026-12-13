@@ -39,7 +39,7 @@ export function createRecipeCatalogController({
     event.preventDefault();
     const existing = id ? getRecipes().find(item => String(item.id) === String(id)) : null;
     if (id && !existing) return;
-    const recipe = { ...(existing || {}), id: existing?.id || `r${Date.now()}`, ...readRecipeForm(event.target, getPreferences(), readDuration) };
+    const recipe = { ...(existing || {}), id: existing?.id || `r${Date.now()}`, ...readRecipeForm(event.target, getPreferences(), readDuration, existing) };
     const result = catalogService.saveRecipe(recipe);
     if (!result.ok) {
       toast(businessErrorMessage(result.reason, '沖煮模板資料無法保存，請檢查豆款、數值和來源網址。'));

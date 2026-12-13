@@ -1,7 +1,7 @@
 # BrewLab 最終系統規格書
 
-- **文件狀態：** 依已確認的第一階段需求更新；目前功能基線 v0.20.0。整帳號刪除仍僅有設計，沒有部署後端。
-- **整理日期：** 2026-12-11
+- **文件狀態：** 依已確認需求及 v0.21.5 工作目錄功能更新；整帳號刪除仍僅有設計，沒有部署後端。
+- **整理日期：** 2026-12-13
 - **需求來源：** [系統規劃書](系統規劃書.md)
 - **初版架構來源：** [系統架構決策](系統架構決策.md)
 - **現況核對：** README、Firebase Repository、Firestore Rules、GitHub Pages workflow
@@ -12,7 +12,7 @@
 
 ### 1.1 系統目標
 
-BrewLab 是繁體中文、手機優先的手沖咖啡紀錄 Web Application。系統將咖啡豆、可重用沖煮模板、單次沖煮紀錄和個人設定分開管理，協助使用者快速記錄、搜尋、比較和重用沖煮參數。登入後，個人資料可透過 Firebase Firestore 在同一 Google 帳號的裝置間同步。
+BrewLab 是繁體中文／英文、手機優先的手沖咖啡紀錄 Web Application。介面與內建咖啡知識可切換繁體中文／英文，使用者自行輸入的豆名、沖煮筆記和其他內容保留原文。系統將咖啡豆、可重用沖煮模板、單次沖煮紀錄和個人設定分開管理，協助使用者快速記錄、搜尋、比較和重用沖煮參數。登入後，個人資料可透過 Firebase Firestore 在同一 Google 帳號的裝置間同步。
 
 ### 1.2 目標使用者
 
@@ -57,13 +57,14 @@ BrewLab 是繁體中文、手機優先的手沖咖啡紀錄 Web Application。�
 | FR-10 | 計時器與模板模擬 | 計時器支援開始、暫停、重設、模板分段時間／目標水量提示，完成時將實際時間回填未保存草稿。模板模擬只做視覺預演，不預測萃取或風味，也不建立紀錄。 |
 | FR-11 | 知識與學習 | 提供主題搜尋／分類、快速解答、推薦、六步學習路徑、術語與概念比較。文章收藏和進度僅保存在目前瀏覽器，不同步至 Firebase。內容需標示來源／性質。 |
 | FR-12 | 匯出、備份與匯入 | 可匯出包含豆款、模板、沖煮、實驗和偏好的 JSON schema v2（可讀取 v1），以及沖煮 CSV。匯入前預覽新增、重複、ID 衝突和無效資料；確認後只新增、不覆寫，重複略過、衝突重編 ID 並保留關聯。 |
-| FR-13 | 個人設定 | 支援繁體中文、指定時區、g／oz、°C／°F、沖煮預設、磨豆機及研磨參考設定。偏好儲存在本機；登入後同步至本人 settings 文件。 |
+| FR-13 | 個人設定與語言 | 支援繁體中文／英文介面與內建咖啡知識、指定時區、g／oz、°C／°F、沖煮預設、磨豆機及研磨參考設定。介面語言偏好保存在目前瀏覽器；登入後同步至本人 settings 文件。使用者輸入內容不自動翻譯。 |
 | FR-14 | 離線與同步狀態 | App Shell 可離線開啟；已登入且雲端資料完成載入後，變更先寫入依 UID 區隔的本機待同步佇列，再嘗試雲端同步。顯示載入、同步中、離線、待同步、失敗和最後確認寫入時間。登入與雲端同步仍需網路。 |
 | FR-15 | 分享卡 | 沖煮詳情可產生風味 PNG；裝置支援 Web Share API 時開啟分享，否則下載圖片。 |
 
 ### 3.2 明確不屬本版範圍
 
 - Gemini 或其他 AI 風味診斷、Cloud Functions、伺服端秘密管理流程。
+- 整個 Firebase 帳號及其雲端資料的永久刪除；目前沒有部署安全的伺服端刪除工作。
 - 多人協作、公開社群、雲端共享食譜或公開使用者資料。
 - 庫存量與到期提醒、外部商品／品種資料自動匯入、正式 SCA CVA 評鑑表。
 - App Check enforcement 的啟用承諾；其狀態依 Firebase 專案實際設定確認。
@@ -149,7 +150,7 @@ BrewLab 是繁體中文、手機優先的手沖咖啡紀錄 Web Application。�
 | recipes | name 1–120 字元；doseGrams (0,100]、waterGrams (0,5000]、temperatureC [50,100]、dripper 1–80 字元、totalTimeSeconds 1–7200 整數。 | beanId 128、grinderName／grindSetting 120、brewSteps 2400、來源標題 160、sourceNote 2000 字元內；來源 URL 為空或 HTTPS 且不超過 500 字元。 |
 | brews | beanNameSnapshot 1–120 字元；doseGrams (0,100]、waterGrams (0,5000]、temperatureC [50,100]、dripper 1–80 字元、totalTimeSeconds 1–7200 整數、overallRating 為 1–5 整數；brewedAt、createdAt、updatedAt 為 Timestamp。 | beanId／recipeId 128、grinderName／grindSetting 120、tastingNotes 3000 字元內；各感官自評為 1–5，最多 10 個新風味標籤且單一標籤最多 80 字元。舊有超過 10 個標籤可原樣保留或縮減。 |
 | experiments | name 1–120 字元；variable 為允許的六種值；brewIds 為 2–20 個不重複 ID；baselineBrewId 必須在清單內。 | notes 最多 2000 字元；紀錄 ID 為 1–128 字元。 |
-| settings/preferences | locale 固定 zh-TW；timezone 僅接受台北、東京、首爾、新加坡、香港、雪梨、倫敦、巴黎、洛杉磯、紐約或 UTC；weightUnit 為 g／oz、temperatureUnit 為 C／F。 | dose (0,100]、water (0,5000]、temp [50,100]、time 1–7200 整數；dripper 1–80、grinder／grind 各 120 字元內。 |
+| settings/preferences | locale 為 zh-TW／en-US；timezone 僅接受台北、東京、首爾、新加坡、香港、雪梨、倫敦、巴黎、洛杉磯、紐約或 UTC；weightUnit 為 g／oz、temperatureUnit 為 C／F。 | dose (0,100]、water (0,5000]、temp [50,100]、time 1–7200 整數；dripper 1–80、grinder／grind 各 120 字元內。 |
 
 ## 7. 技術架構與部署
 
@@ -191,8 +192,22 @@ BrewLab 是繁體中文、手機優先的手沖咖啡紀錄 Web Application。�
 ## 9. 預設與後續確認事項
 
 - 本次將使用者所稱的「系統開發需求定義書」對應為工作區的系統規劃書.md，將「初版系統規格書」對應為系統架構決策.md；這是依工作區實際可找到的文件名稱推定。
-- 目前功能基線按 README 與程式碼標示為 v0.20.0；規格文件不代表未來帳號刪除功能已實作，也不變更 localStorage／Firestore schema。
+- 目前工作目錄功能基線為 v0.21.5；該版本的介面變更尚待視覺驗收及發布，文件不代表已部署。
+- 語言設定支援 `zh-TW` 與 `en-US`，保存在偏好中；Firestore Rules 同樣允許這兩種語系值。語言切換只翻譯介面與內建知識，不改寫使用者輸入內容。
 - 30 秒指標以熟悉使用者和已有常用資料為前提，採五次中位數；不是所有新手首次使用的保證。
 - Firebase Rules 已於 2026-12-04 部署至 `brewlab-trilobitexz-2026`；Emulator 驗證與正式部署結果仍分別記錄，Pages 部署不代表 Rules 部署。
 - 不在本版承諾瀏覽器最低版本、使用者量上限或可用性 SLA；課程驗收以 GitHub Pages 上當期 Chrome／Safari 相容瀏覽器及專案現有 Chromium／WebKit E2E 為基準。
 - 未來若新增外部咖啡資料、AI、Cloud Functions 或多人共享，須另做資料授權、秘密保存、存取規則、失敗回復和驗收規格，不自動包含於本文件。
+
+### 9.1 整帳號刪除安全設計（未實作）
+
+GitHub Pages 是靜態網站，瀏覽器不可持有 Firebase Admin SDK 或服務帳號憑證。若未來實作永久刪除，須由受控 Callable Function 處理，並先重新確認 `users/{uid}` 下的所有集合及其他 Firebase 儲存位置。
+
+1. 設定頁列明刪除範圍並提供 JSON 備份；備份為選擇性操作，不得為此自動上傳本機資料。
+2. 使用者以 Google 重新驗證；若 Popup 受阻則使用 Redirect。導頁返回後必須再次確認，不保存可自動觸發刪除的旗標。
+3. 使用者明確輸入刪除確認文字。後端自行驗證登入身分、UID 和近期驗證時間，不接受客戶端任意指定 UID。
+4. 後端建立位於待刪資料樹之外的工作記錄，逐集合分批清除豆款、模板、沖煮、實驗與設定；工作需冪等、可重試，不記錄咖啡內容、email 或 token。
+5. 確認個人資料清除後才刪除 Firebase Authentication 使用者。任何部分失敗均顯示未完成並允許重試，不可提前清空本機待同步佇列或回報成功。
+6. 後端確認完成後，前端才清除該 UID 的待同步佇列及畫面狀態並登出。與帳號分離的本機資料及其他 UID 的待同步資料保留。
+
+開放此功能前須驗證跨 UID 拒絕、重複呼叫、分批中斷、Auth 刪除失敗和重新登入後重試；並確認 Functions 計費／部署條件及 Rules 維持禁止客戶端直接刪除。此設計不代表功能已完成。

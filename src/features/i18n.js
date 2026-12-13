@@ -38,6 +38,17 @@ const DYNAMIC_PATTERNS = [
   [/^(\d+) 次沖煮$/, match => match[1] + ' brews'],
   [/^(.+)（(\d+)）$/, match => `${translateText(match[1])} (${match[2]})`],
   [/^(\d+) \/ 2 已選$/, match => `${match[1]} / 2 selected`],
+  [/^注入第 (\d+) 段（([\d.]+) g）$/, match => `Pour ${match[1]} (${match[2]} g)`],
+  [/^進行第 (\d+) 步$/, match => `Continue to step ${match[1]}`],
+  [/^(\d+) \/ (\d+) 完成$/, match => `${match[1]} / ${match[2]} complete`],
+  [/^下一段提醒 (.+) 後$/, match => `Next step in ${match[1]}`],
+  [/^距下一段 (.+)$/, match => `${match[1]} until the next pour`],
+  [/^預計完成 (.+) 後$/, match => `Estimated finish in ${match[1]}`],
+  [/^已把 (.+) 填入沖煮紀錄草稿。$/, match => `Added ${match[1]} to the brew draft.`],
+  [/^模板目標 (.+)，實際(相同|較長 .+|較短 .+)。$/, match => {
+    const actual = match[2] === '相同' ? 'matches the target' : match[2].replace(/^較長 /, 'longer by ').replace(/^較短 /, 'shorter by ');
+    return `Recipe target ${match[1]}; actual time ${actual}.`;
+  }],
   [/^(\d+) 筆紀錄已選$/, match => `${match[1]} records selected`],
   [/^比較已選紀錄，(\d+) \/ 2 筆$/, match => `Compare selected brews, ${match[1]} / 2`],
   [/^第 (\d+) 步$/, match => `Step ${match[1]}`],

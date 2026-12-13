@@ -4,13 +4,40 @@
 
 自我檢核規則見根目錄 [`AGENTS.md`](../AGENTS.md)，升版方式見 [`RELEASE-POLICY.md`](RELEASE-POLICY.md)。
 
+### 2026-12-13｜v0.21.6｜內建模板與手沖模擬英文版
+
+- **變更範圍：** 為內建配方名稱、研磨說明、注水步驟、來源與參數註記加入英文顯示；串接模板清單、編輯欄位、沖煮選單、手沖模擬與計時器。僅依內建模板 ID 顯示翻譯；自訂模板和個人輸入保留原文，未修改資料結構或儲存格式。更新版本、README、About、變更紀錄與 Service Worker 快取清單。
+- **資料相容與回復：** 不變更 localStorage、Firestore、Rules、indexes 或備份 schema；英文檢視內建模板而未修改欄位時，保存時沿用原始內容。無資料遷移；回復方式為還原本批程式及文件差異。
+- **自我檢查：** 對新增及修改的 10 個 JavaScript 檔案執行 `node --check`，通過；`git diff --check` 通過。以 Node 直接呈現內建模板卡與模擬 HTML，確認起始／策展模板名稱、注水步驟、模擬控制英文輸出；計時標籤「依步驟／累計」亦確認輸出為 “By step / Total”；並確認自訂模板內容保留原文。未執行自動化測試。桌面／手機瀏覽器目視檢查未完成：Computer Use 未獲准操作 Chrome；ChatGPT in-app browser 無法連至本機預覽，回報 `ERR_CONNECTION_TIMED_OUT`。
+- **錯誤／警告：** 本機畫面檢查受執行環境限制，無法確認桌面、iPhone 寬度及深淺色下的實際換行與互動；瀏覽器連線失敗原因未確認。程式語法、渲染抽樣與差異檢查無錯誤。
+- **推送／部署：** 尚未提交或推送；工作階段 `.git` 為唯讀，GitHub Actions 未觸發。
+- **未解事項：** 待可存取目前工作目錄的瀏覽器環境時，確認模板編輯視窗和手沖模擬的桌面／手機版面。無資料遷移。
+
+### 2026-12-13｜v0.21.5｜雷達圖例間距與彈窗圓角
+
+- **變更範圍：** 將雷達圖英文比較圖例往右移 16px，手機版重設為置中；彈窗標題列繼承右側上角圓角，視窗限制水平溢出。升級版本、About 摘要與 Service Worker 快取版本。
+- **資料相容與回復：** 僅改 UI 版面和版本文字，不影響使用者資料、localStorage、Firestore、Rules、indexes 或備份格式；無資料遷移。回復方式為 revert 本次程式修改。
+- **自我檢查：** `git diff --check`、`node --check src/data/locales/en-US-feature-copy.js`、`node --check sw.js` 通過；`pnpm test` 的單元測試 193/193 通過，Firestore Rules Emulator 27/27 通過。另以暫存的 `XDG_CONFIG_HOME` 執行 `pnpm run test:rules`，完整成功。Firebase Auth／Firestore 整合測試未能啟動瀏覽器案例：Playwright Chromium 執行檔不存在；嘗試安裝 Chromium／WebKit 時，`cdn.playwright.dev` DNS 查詢回報 `ENOTFOUND`。一般瀏覽器 E2E 未執行。尚未完成畫面目視檢查：本機靜態預覽與瀏覽器連線至 `127.0.0.1:43820` 逾時，該埠未出現監聽程序。
+- **錯誤／警告：** 首次完整 `pnpm test` 在 Rules Emulator 測試 27/27 通過後，Firebase CLI 關閉 Emulator 時因本機 update-config store 權限錯誤回傳失敗；指定可寫暫存 `XDG_CONFIG_HOME` 後，Rules 專項流程成功。Playwright 瀏覽器缺失與本機預覽逾時屬執行環境限制，尚未完成桌面／手機畫面驗收。
+- **推送／部署：** 尚未提交或推送；目前工作階段的 `.git` 為唯讀，GitHub Actions 未觸發。
+- **未解事項：** 待本機預覽可連線時確認桌面與手機彈窗圓角及圖例間距。無資料遷移。
+
+### 2026-12-13｜v0.21.5｜文件索引與規格整併
+
+- **變更範圍：** 將 `docs/README.md` 設為唯一文件索引，合併 `docs/planning/README.md` 的閱讀順序與權責；更新根目錄 README 的文件樹。把已確認的雙語範圍及帳號刪除安全設計整合至最終系統規格，刪除重複的規劃索引、舊架設筆記和已實作／未排期的 Graphify 規劃清單。保留原始系統需求、初期架構決策與咖啡資料來源研究供追溯。
+- **資料相容與回復：** 純文件整理，不更動程式、使用者資料、localStorage、Firestore、Rules、indexes 或備份 schema；無資料遷移。回復時還原移除的文件與本次索引／規格差異。
+- **自我檢查：** `git diff --check` 通過；全專案本機 Markdown 連結檢查均解析成功；搜尋確認已刪文件沒有活躍文件連結。未執行程式測試。舊 Graphify manifest 仍列有刪除前的 `docs/planning/README.md` 和兩份 Graphify 規劃文件；圖譜快照應在整理結果提交後重建，避免快照的來源 commit 與內容不一致。
+- **錯誤／警告：** 無文件連結錯誤；Graphify manifest 的舊路徑是尚待重建的歷史快照內容。
+- **推送／部署：** 尚未提交或推送；目前工作階段的 `.git` 為唯讀，GitHub Actions 未觸發。
+- **未解事項：** 在文件與 v0.21.5 程式修改提交後更新 Graphify 快照，並以新 manifest 確認移除的文件不再列入。無資料遷移。
+
 ### 2026-12-13｜v0.21.4｜沖煮詳情英文與豆款篩選排版
 
 - **變更範圍：** 為雷達圖比較圖例新增「本次／前次＋日期」英文動態翻譯；將空白品飲筆記提示移出使用者內容區，讓提示可翻譯、實際筆記維持原文。調整豆款篩選標籤與選單為桌面並排、窄版堆疊，標籤文字保持單行。更新版本、About、CHANGELOG、Release Policy 與 Service Worker 快取版本。
 - **資料相容與回復：** 只改介面文字與排版，不改使用者資料、localStorage、Firestore、Rules、indexes 或備份 schema；無資料遷移。回復方式為 revert 本次程式修改。
 - **自我檢查：** 對 `src/features/i18n.js`、`src/features/brew-detail-view.js`、`src/data/locales/en-US-feature-copy.js`、`src/data/locales/en-US.js` 與 `sw.js` 執行 `node --check`，全部通過；`git diff --check` 通過；「本次／前次＋日期」、「尚未填寫品飲筆記」、「烘焙狀態」及「全部狀態（1）」英文輸出均確認。未執行自動化測試。未完成畫面目視檢查：43820 本機預覽瀏覽器連線逾時；未確認原因，因此未宣稱桌面／手機畫面驗收通過。
 - **錯誤／警告：** 程式語法與差異檢查無錯誤；本機預覽連線逾時，原因未確認。
-- **推送／部署：** 尚未提交或推送，GitHub Actions 未觸發。
+- **推送／部署：** 使用者已推送 commit `9a56eef` 至 `main`；本機 `HEAD`、`origin/main` 與 `origin/HEAD` 皆為 `9a56eef7355601a448d3f9292507f8b365c492b8`。GitHub Actions [run #120](https://github.com/Trilobitexz/BrewLab/actions/runs/49100296088) 的品質檢查、部署與 Pages smoke check 均成功。
 - **未解事項：** 待可載入目前版本的預覽確認豆款篩選列在桌面及手機寬度的實際排列。無資料遷移。
 
 ### 2026-12-13｜v0.21.3｜補齊英文動態介面文案

@@ -1,4 +1,6 @@
 import { escapeHtml } from '../shared/format.js';
+import { translateText } from './i18n.js';
+import { localizeRecipeForDisplay, localizeRecipeText } from './recipe-localization.js';
 
 const CLIP_PATH = 'sim-dripper-clip';
 const CONE_SHAPE = 'M92 96h136l-31 97h-74Z';
@@ -127,10 +129,11 @@ export function renderBrewSimulation(recipe) {
   const { estimated, steps } = parseRecipeSteps(recipe);
   const profile = inferProfile(recipe);
   const filterShape = shapePath(profile.shape);
-  const stepMarkup = steps.map((step, index) => `<li data-sim-step="${index}"><span class="sim-step-number">${index + 1}</span><span class="sim-step-copy"><strong>${escapeHtml(step.text)}</strong><small>${escapeHtml(formatTime(step.time))}${step.amount > 0 ? `　·　注入 ${step.amount} g　·　累計 ${step.target} g` : ''}</small></span></li>`).join('');
+  const displayRecipe = localizeRecipeForDisplay(recipe);
+  const stepMarkup = steps.map((step, index) => `<li data-sim-step="${index}"><span class="sim-step-number">${index + 1}</span><span class="sim-step-copy"><strong>${escapeHtml(localizeRecipeText(step.text, recipe))}</strong><small>${escapeHtml(formatTime(step.time))}${step.amount > 0 ? `　·　${translateText('注入')} ${step.amount} g　·　${translateText('累計')} ${step.target} g` : ''}</small></span></li>`).join('');
   const ratio = Number(recipe.dose) > 0 ? (Number(recipe.water) / Number(recipe.dose)).toFixed(1) : '—';
   const valveDisplay = profile.immersion ? '' : ' hidden';
-  return `<div class="modal-head"><div><div class="eyebrow">手沖模擬視圖</div><h2>手沖沖煮模擬</h2><p>${escapeHtml(recipe.name)}　·　${escapeHtml(recipe.dripper || '未指定濾杯')}</p></div><button class="close" onclick="closeModal()" aria-label="關閉模擬">×</button></div><section class="brew-simulator" id="brew-simulation" data-sim-method="${profile.method}" data-sim-shape="${profile.shape}"><div class="sim-params"><span>沖法：${profile.label}</span><span>${Number(recipe.dose) || 0} g 粉</span><span>${Number(recipe.water) || 0} g 水</span><span>${recipe.temp || '—'} °C</span><span>1 : ${ratio}</span></div><p class="sim-caveat">${estimated ? '此模板沒有分段步驟，以下以三段比例示意注水，並非原始配方。' : '依此模板的濾杯、沖法、分段注水與總水量調整演示；水位和滴濾速度是視覺示意，不代表實際萃取。時間標記供參考，演示速度依水量調整。'}</p><div class="sim-layout"><div class="sim-visual-column"><div class="sim-visual" data-sim-visual data-sim-valve-state="open"><svg class="sim-brew-svg" viewBox="0 0 320 300" role="img" aria-labelledby="sim-svg-title sim-svg-desc"><title id="sim-svg-title">依沖法變化的咖啡注水動畫</title><desc id="sim-svg-desc">咖啡水柱流入對應濾杯，依模板水量改變水位並滴入分享壺。</desc><g class="sim-kettle-group" data-sim-kettle><path class="sim-kettle" d="M27 36h62l14 20-15 13H42L27 56Z"/><path class="sim-kettle-spout" d="m91 43 39 9-10 14-33-3"/></g><path class="sim-pour-stream" data-sim-stream d="M126 67 C132 80 143 89 153 105"/><circle class="sim-pour-bead" cx="153" cy="108" r="2.5"/><path class="sim-dripper" data-sim-dripper d="${filterShape}"/><g clip-path="url(#${CLIP_PATH})"><path d="${filterShape}" fill="#f5f0e5"/><rect data-sim-water x="105" y="193" width="110" height="0" rx="3"/><ellipse class="sim-water-surface" data-sim-water-surface cx="160" cy="193" rx="54" ry="2.5"/></g><defs><clipPath id="${CLIP_PATH}"><path data-sim-clip-shape d="${filterShape}"/></clipPath></defs><path class="sim-coffee-bed" d="M127 181h66l-7 13h-52Z"/><ellipse class="sim-drop" data-sim-drop cx="160" cy="205" rx="4" ry="7"/><path class="sim-server" d="M91 225h138l-10 55H101Z"/><path class="sim-server-handle" d="M229 237h18q14 0 14 14t-14 14h-20"/><rect class="sim-server-coffee" data-sim-coffee x="103" y="273" width="114" height="0" rx="2"/><path class="sim-server-mark" d="M111 239h97"/><g class="sim-valve" data-sim-valve${valveDisplay}><path class="sim-valve-rod" d="M154 192v13"/><circle class="sim-valve-seat" cx="160" cy="204" r="8"/><path class="sim-valve-handle" d="M160 205v8h18"/><circle class="sim-valve-indicator" cx="180" cy="213" r="4"/></g><text class="sim-label" x="160" y="294" text-anchor="middle">分享壺</text></svg><div class="sim-stage-status" data-sim-status aria-live="polite">準備開始，依序預演每一段注水。</div><div class="sim-valve-status" data-sim-valve-status${valveDisplay}>閥門：開啟</div></div><div class="sim-water-meter"><div><span>累計注水</span><strong data-sim-water-label>0 / ${Number(recipe.water) || 0} g</strong></div><div class="sim-meter-track" role="progressbar" aria-label="累計模擬注水量" aria-valuemin="0" aria-valuemax="${Number(recipe.water) || 0}" aria-valuenow="0"><span data-sim-meter></span></div></div><div class="sim-controls"><button class="btn btn-primary" type="button" data-sim-next>注入第一段</button><button class="btn btn-light" type="button" data-sim-auto>自動演示</button><button class="btn btn-quiet" type="button" data-sim-reset>重播</button></div></div><div class="sim-step-panel"><div class="sim-panel-heading"><div><div class="eyebrow">步驟進度</div><h3>注水步驟</h3></div><span class="pill" data-sim-step-count>1 / ${steps.length}</span></div><ol class="sim-step-list">${stepMarkup}</ol></div></div></section>`;
+  return `<div class="modal-head"><div><div class="eyebrow">${translateText('手沖模擬視圖')}</div><h2>${translateText('手沖沖煮模擬')}</h2><p><span data-user-content>${escapeHtml(displayRecipe.name)}</span>　·　<span data-user-content>${escapeHtml(displayRecipe.dripper || translateText('未指定濾杯'))}</span></p></div><button class="close" onclick="closeModal()" aria-label="關閉模擬">×</button></div><section class="brew-simulator" id="brew-simulation" data-sim-method="${profile.method}" data-sim-shape="${profile.shape}"><div class="sim-params"><span>${translateText('沖法：')}${translateText(profile.label)}</span><span>${Number(recipe.dose) || 0} ${translateText('g 粉')}</span><span>${Number(recipe.water) || 0} ${translateText('g 水')}</span><span>${recipe.temp || '—'} °C</span><span>1 : ${ratio}</span></div><p class="sim-caveat">${estimated ? translateText('此模板沒有分段步驟，以下以三段比例示意注水，並非原始配方。') : translateText('依此模板的濾杯、沖法、分段注水與總水量調整演示；水位和滴濾速度是視覺示意，不代表實際萃取。時間標記供參考，演示速度依水量調整。')}</p><div class="sim-layout"><div class="sim-visual-column"><div class="sim-visual" data-sim-visual data-sim-valve-state="open"><svg class="sim-brew-svg" viewBox="0 0 320 300" role="img" aria-labelledby="sim-svg-title sim-svg-desc"><title id="sim-svg-title">${translateText('依沖法變化的咖啡注水動畫')}</title><desc id="sim-svg-desc">${translateText('咖啡水柱流入對應濾杯，依模板水量改變水位並滴入分享壺。')}</desc><g class="sim-kettle-group" data-sim-kettle><path class="sim-kettle" d="M27 36h62l14 20-15 13H42L27 56Z"/><path class="sim-kettle-spout" d="m91 43 39 9-10 14-33-3"/></g><path class="sim-pour-stream" data-sim-stream d="M126 67 C132 80 143 89 153 105"/><circle class="sim-pour-bead" cx="153" cy="108" r="2.5"/><path class="sim-dripper" data-sim-dripper d="${filterShape}"/><g clip-path="url(#${CLIP_PATH})"><path d="${filterShape}" fill="#f5f0e5"/><rect data-sim-water x="105" y="193" width="110" height="0" rx="3"/><ellipse class="sim-water-surface" data-sim-water-surface cx="160" cy="193" rx="54" ry="2.5"/></g><defs><clipPath id="${CLIP_PATH}"><path data-sim-clip-shape d="${filterShape}"/></clipPath></defs><path class="sim-coffee-bed" d="M127 181h66l-7 13h-52Z"/><ellipse class="sim-drop" data-sim-drop cx="160" cy="205" rx="4" ry="7"/><path class="sim-server" d="M91 225h138l-10 55H101Z"/><path class="sim-server-handle" d="M229 237h18q14 0 14 14t-14 14h-20"/><rect class="sim-server-coffee" data-sim-coffee x="103" y="273" width="114" height="0" rx="2"/><path class="sim-server-mark" d="M111 239h97"/><g class="sim-valve" data-sim-valve${valveDisplay}><path class="sim-valve-rod" d="M154 192v13"/><circle class="sim-valve-seat" cx="160" cy="204" r="8"/><path class="sim-valve-handle" d="M160 205v8h18"/><circle class="sim-valve-indicator" cx="180" cy="213" r="4"/></g><text class="sim-label" x="160" y="294" text-anchor="middle">${translateText('分享壺')}</text></svg><div class="sim-stage-status" data-sim-status aria-live="polite">${translateText('準備開始，依序預演每一段注水。')}</div><div class="sim-valve-status" data-sim-valve-status${valveDisplay}>${translateText('閥門：開啟')}</div></div><div class="sim-water-meter"><div><span>${translateText('累計注水')}</span><strong data-sim-water-label>0 / ${Number(recipe.water) || 0} g</strong></div><div class="sim-meter-track" role="progressbar" aria-label="${translateText('累計模擬注水量')}" aria-valuemin="0" aria-valuemax="${Number(recipe.water) || 0}" aria-valuenow="0"><span data-sim-meter></span></div></div><div class="sim-controls"><button class="btn btn-primary" type="button" data-sim-next>${translateText('注入第一段')}</button><button class="btn btn-light" type="button" data-sim-auto>${translateText('自動演示')}</button><button class="btn btn-quiet" type="button" data-sim-reset>${translateText('重播')}</button></div></div><div class="sim-step-panel"><div class="sim-panel-heading"><div><div class="eyebrow">${translateText('步驟進度')}</div><h3>${translateText('注水步驟')}</h3></div><span class="pill" data-sim-step-count>1 / ${steps.length}</span></div><ol class="sim-step-list">${stepMarkup}</ol></div></div></section>`;
 }
 
 export function mountBrewSimulation(root, recipe) {
@@ -202,13 +205,13 @@ export function mountBrewSimulation(root, recipe) {
     if (!profile.immersion) return;
     valveState = state;
     visual.dataset.simValveState = state;
-    valveStatus.textContent = `閥門：${state === 'closed' ? '關閉・浸泡中' : '開啟・滴濾中'}`;
+    valveStatus.textContent = `${translateText('閥門：')}${translateText(state === 'closed' ? '關閉・浸泡中' : '開啟・滴濾中')}`;
   };
   const stopAuto = () => {
     clearTimeout(autoTimeout);
     autoTimeout = 0;
     running = false;
-    autoButton.textContent = '自動演示';
+    autoButton.textContent = translateText('自動演示');
   };
   const updateSteps = () => {
     listItems.forEach((item, index) => {
@@ -217,18 +220,18 @@ export function mountBrewSimulation(root, recipe) {
       item.setAttribute('aria-current', index === stepIndex && stepIndex < steps.length ? 'step' : 'false');
     });
     if (stepIndex >= steps.length) {
-      stepCount.textContent = `${steps.length} / ${steps.length} 完成`;
-      nextButton.textContent = '模擬完成';
+      stepCount.textContent = translateText(`${steps.length} / ${steps.length} 完成`);
+      nextButton.textContent = translateText('模擬完成');
       nextButton.disabled = true;
-      status.textContent = `預演完成，累計注水 ${Number(poured.toFixed(1))} g。`;
+      status.textContent = `${translateText('預演完成，累計注水')} ${Number(poured.toFixed(1))} g.`;
       stopAuto();
       return;
     }
     stepCount.textContent = `${stepIndex + 1} / ${steps.length}`;
     const step = steps[stepIndex];
-    nextButton.textContent = step.amount > 0 ? `注入第 ${stepIndex + 1} 段（${Number(step.amount.toFixed(1))} g）` : `進行第 ${stepIndex + 1} 步`;
+    nextButton.textContent = step.amount > 0 ? translateText(`注入第 ${stepIndex + 1} 段（${Number(step.amount.toFixed(1))} g）`) : translateText(`進行第 ${stepIndex + 1} 步`);
     nextButton.disabled = false;
-    status.textContent = `下一步：${step.text}`;
+    status.textContent = `${translateText('下一步：')} ${localizeRecipeText(step.text, recipe)}`;
   };
   const continueSequence = () => {
     if (running && stepIndex < steps.length) autoTimeout = window.setTimeout(advance, 220);
@@ -267,9 +270,9 @@ export function mountBrewSimulation(root, recipe) {
           : 'M126 67 C132 82 143 96 153 112');
       stream.style.strokeWidth = `${flow.width}px`;
       visual.style.setProperty('--sim-drip-period', `${Math.max(240, 900 - drained / totalWater * 500)}ms`);
-      status.textContent = `注水中：${Number(amount.toFixed(1))} g${profile.immersion && nextValveState === 'closed' ? '，準備浸泡' : ''}`;
+      status.textContent = `${translateText('注水中：')} ${Number(amount.toFixed(1))} g${profile.immersion && nextValveState === 'closed' ? `, ${translateText('準備浸泡')}` : ''}`;
     } else {
-      status.textContent = `停留或等待：${step.text}`;
+      status.textContent = `${translateText('停留或等待：')} ${localizeRecipeText(step.text, recipe)}`;
     }
     updateMeters();
     if (profile.immersion) updateValve(nextValveState);
@@ -282,7 +285,7 @@ export function mountBrewSimulation(root, recipe) {
     }, () => {
       visual.classList.remove('is-pouring');
       if (drained > 0) visual.classList.add('is-dripping', 'is-draining');
-      status.textContent = amount <= 0 ? step.text : drained > 0 ? '滴濾中，液面逐漸下降。' : step.text;
+      status.textContent = amount <= 0 ? localizeRecipeText(step.text, recipe) : drained > 0 ? translateText('滴濾中，液面逐漸下降。') : localizeRecipeText(step.text, recipe);
       animatePhase(drainDuration, progress => {
         const currentHeld = beforeHeld + (afterHeld - beforeHeld) * progress;
         const currentCollected = collected + (afterCollected - collected) * progress;
@@ -304,12 +307,12 @@ export function mountBrewSimulation(root, recipe) {
   const toggleAuto = () => {
     if (running) {
       stopAuto();
-      status.textContent = '自動演示已暫停。';
+      status.textContent = translateText('自動演示已暫停。');
       return;
     }
     if (stepIndex >= steps.length) return;
     running = true;
-    autoButton.textContent = '暫停演示';
+    autoButton.textContent = translateText('暫停演示');
     advance();
   };
   const reset = () => {
